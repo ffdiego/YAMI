@@ -5,6 +5,7 @@ using System.Numerics;
 
 static partial class Game
 {
+    static DuelDeckChooser? duelDeckChooser;
     static CpuDuelController? cpuOpponent;
     static bool cpuBlocked;
     static TimeSpan cpuDelay;
@@ -46,10 +47,12 @@ static partial class Game
     {
         try
         {
-            // Each side gets its own random Deck of implemented cards (RandomDeck); the headless run keeps the starter deck.
-            var (deck, fusion) = RandomDeck.Create(playableCards, Random.Shared);
-            var (cpuDeck, cpuFusion) = RandomDeck.Create(playableCards, Random.Shared);
-            duel = Duel.FromDecks(deck, cpuDeck, Random.Shared.Next(), fusion, cpuFusion);
+            // DuelDeckChooser: the CPU plays one of Joey's CPU decks; the player a deck from user/decks (or a CPU deck).
+            var chooser = duelDeckChooser ?? throw new InvalidDataException("Deck chooser unavailable.");
+            var player = chooser.ChoosePlayer(Random.Shared);
+            var cpu = chooser.ChooseCpu(Random.Shared);
+            Console.WriteLine($"[deck] player: {player.Source} | CPU: {cpu.Source}");
+            duel = Duel.FromDecks(player.Deck, cpu.Deck, Random.Shared.Next(), player.FusionDeck, cpu.FusionDeck);
         }
         catch (InvalidDataException ex)
         {

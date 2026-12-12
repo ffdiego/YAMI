@@ -154,6 +154,7 @@ static partial class Game
             Console.WriteLine($"Read {archive.Entries.Count} archive entries and {cards.Count} card records from {path}");
             Console.WriteLine($"Card List: {orderedCards.Count} entries (include unused: {includeUnused})");
             InitializeDeck(args, path);
+            duelDeckChooser = DuelDeckChooser.FromArgs(archive, cards, Option(args, "--user-dir=") ?? "user", args);
             dataArchivePath = path;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)

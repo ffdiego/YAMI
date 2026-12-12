@@ -12,3 +12,4 @@ __pycache__/
 match-logs/
 # Local sprite overlay of the Enhanced look and feel (game assets, never versioned).
 /data/
+/user/

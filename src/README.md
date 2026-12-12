@@ -143,6 +143,21 @@ trilha dinâmica ou fade nativo. Música repete por buffer decodificado.
 Se arquivo/dispositivo faltar, o jogo continua e imprime [audio].
 Nenhum áudio é exportado do DAT.
 
+## Decks do duelo contra a CPU
+
+`Joey.Core/Decks/DuelDeckChooser.cs` escolhe os decks de `--duel` / duelo da CPU:
+
+- **CPU**: um dos 58 decks da própria CPU do Joey no `data.dat`
+  (`j\file\cpu_*.ydc` e `j\file\ful_*.ydc`, tabela de `CpuDeckSelection`, VA 0044BBE0).
+  Sem progressão de campanha no sandbox, o sorteio é uniforme entre todos.
+- **Jogador**: um `.ydc` aleatório de `user/decks/` (pasta criada automaticamente,
+  relativa ao diretório atual; `--user-dir=` muda a pasta `user/`). Sem deck válido lá,
+  usa um deck da CPU.
+- **Forçar**: `--player-deck=` e `--cpu-deck=` aceitam caminho de `.ydc` ou nome de deck
+  da CPU (ex.: `--cpu-deck=ful_3exo`).
+
+Decks da CPU contêm cartas ainda não implementadas (ver manifesto); elas entram sem efeito.
+
 ## Importar e comparar um deck original
 
 O inspetor procura `deck.ydc` ao lado de `data.dat`. Para outra localização,
