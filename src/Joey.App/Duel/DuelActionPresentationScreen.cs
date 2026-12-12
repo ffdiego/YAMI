@@ -10,7 +10,7 @@ static partial class Game
 
     abstract record ActionVisualSnapshot;
     sealed record ActionPreview(DuelActionPresentation Action, Rectangle? Origin, ActionOrigin CommandOrigin,
-        bool SourceFaceDown) : ActionVisualSnapshot;
+        bool SourceFaceDown, DuelCommand? Command = null) : ActionVisualSnapshot;
     sealed record SpellDeparture(CardTarget Source, Card Card, CardTravelPose Pose) : ActionVisualSnapshot;
 
     sealed class AppActionPresentationGate : ICommandPresentationGate
@@ -69,7 +69,8 @@ static partial class Game
                     _ => false
                 });
             active.Capture(command.Sequence, description is null ? null :
-                new ActionPreview(description, origin, description.DeclarationOrigin ?? command.Origin, sourceFaceDown));
+                new ActionPreview(description, origin, description.DeclarationOrigin ?? command.Origin, sourceFaceDown,
+                    command.Command));
         }
 
         public bool CanComplete(QueuedDuelCommand command, CommandResult result)
@@ -188,11 +189,43 @@ static partial class Game
                 BeginSpellActivation(zoneCenter.X, zoneCenter.Y, category: 0);
                 break;
             case ActionPresentationKind.Flip:
+            {
                 ShowActivatedDetail(a.Card);
                 var center = NativeDuelLayout.MonsterCenter(slot, near);
-                BeginSpellActivation(center.X, center.Y, category: 1);
+                bool flipSummon = preview.Command is FlipCommand;
+                bool flipEffect = (preview.Command is FlipCommand || preview.Command is { } c && Duel.IsBattleFlip(c)) && duel.HasLiveFlipEffect(a.Card);
+                void Glow()
+                {
+                    // Native 0xAD (00407440 -> 00403C80 -> 00403770) reacts before the FLIP effect's use (0x72);
+                    // the glow waits for the reaction (AdvanceLiveActivationReaction) and is hidden meanwhile.
+                    if (flipEffect) BeginFlipEffectReaction(side, battle: preview.Command is { } bc && Duel.IsBattleFlip(bc));
+                    BeginSpellActivation(center.X, center.Y, category: 1);
+                }
+                if (flipSummon && presentation.Style.PlayAnimations)
+                {
+                    // Native 0x6F after the flip (0x7F): the summon effect of 0044F9F0 (33 updates), as after a Normal
+                    // Summon, then 0xAD/0x72. The glow starts once that effect ends (jam capture BMbYGj).
+                    // The visual starts with the command, under the 0xE6 voice: wait for the voice and the flip pose.
+                    deferredFlipGlow = () =>
+                    {
+                        QueueNormalSummonEffect(a.Card, side, slot);
+                        deferredFlipGlow = Glow;
+                    };
+                }
+                else Glow();
                 break;
+            }
         }
+    }
+
+    // The FLIP glow (and its 0xAD reaction) waiting for the Flip Summon's 0x6F effect.
+    static Action? deferredFlipGlow;
+
+    static void AdvanceDeferredFlipGlow()
+    {
+        if (deferredFlipGlow is not { } glow || CardEffectsBusy || liveReaction is not null || FieldPoseBusy) return;
+        deferredFlipGlow = null;
+        glow();
     }
 
     static bool IsQueuedPreviewCard(int side, int index) =>

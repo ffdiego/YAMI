@@ -396,6 +396,34 @@ portava `00403310`, só no lado do Joey; a pose de virada espera a fala terminar
 203 (+28,5) e nenhuma outra mudou; total −1504 → −1419. Fora do escopo: tipos 1/2 (bustos fortes, reação 13/8) e 4/5
 do outro lado.
 
+## `0x6F` e `0xAD` depois da virada (11.ª rodada, 12/12/2026)
+
+Despacho lido do PE (`005B9AEC`/`005B9838`): `0x6F → 004061B0`, `0xAD → 00407440`, `0x60 → 00408B90`,
+`0x86 → 00571BC0`, `0x7F → 00407C70`. O mapeamento confere com o já auditado `0x72 → 00406B20`.
+
+Invocação-Virada do Parasite Paracide no original (jam `BMbYGj`), em atualizações: `0xE6` 31 · `0x7F` 3 · `0x6F` 34 ·
+`0x92` 1 · `0x0E` 1 · `0xAD` 84 · `0x72` 20 · `0x86` 1 · `0x8F` 2 · `0x60` 42. Antes, o App fazia só a fala, o brilho
+e o embaralhamento.
+
+- `0x6F` é o efeito de invocação de `0044F9F0` (33), o mesmo da Invocação Normal.
+- `0xAD` → `00403C80 → 005DA3E8 = 00403770(lado, carta, B)`. O 3.º argumento é a palavra baixa do 2.º argumento do
+  comando (lido no assembly de `00407440`); vale 1 quando a virada veio de uma batalha. No lado do Joey, busto
+  reaction05 com fala `0x50` (`0x4F` se B≠0); no outro lado, reaction04 com fala `0x58`. Nas duas capturas, o `0xAD`
+  sempre vem antes do `0x72` de um efeito FLIP: Joey 84–85 atualizações, outro lado 44–45 (jam `BMbYGj`, chainlink `oWe014`).
+
+**App.**
+- Invocação-Virada: fala → pose → efeito de invocação → reação `0xAD` → brilho.
+- Virada por batalha de um monstro FLIP: reação → brilho.
+- O brilho fica escondido e pausado durante a reação (mecanismo existente).
+
+**Jam:** −1419 → −878. Paracide de −146 para −21 (×3); virada com efeito (seq 53) de −89 para −5; efeito FLIP numa
+batalha (seq 103) de −79 para +5. Nenhuma outra lacuna mudou.
+
+**Aberto:**
+- Os −21 restantes do Paracide.
+- No App, o `FlipCommand` brilha mesmo sem efeito FLIP; ainda não se sabe se o original faz isso.
+- O chainlink não foi remedido.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

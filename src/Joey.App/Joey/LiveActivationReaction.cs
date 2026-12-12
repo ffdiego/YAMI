@@ -111,6 +111,15 @@ static partial class Game
         flipSummonReactionPending = true;
     }
 
+    /// <summary>Native 0xAD: 00403770(side, card, battle). The Joey side shows reaction05 with voice 0x50, or 0x4F when the
+    /// monster was flipped by an attack; the other side shows reaction04 with voice 0x58. Captures: Joey 84-85 updates,
+    /// the other side 44-45 (jam BMbYGj, chainlink oWe014).</summary>
+    static void BeginFlipEffectReaction(int side, bool battle)
+    {
+        if (!presentation.Style.PlayAnimations) return;
+        StartLiveReaction(side != ViewPlayer ? new(5, battle ? 0x1000004Fu : 0x10000050u) : new(4, 0x10000058));
+    }
+
     static void BeginPlayerActivationReaction()
     {
         if (activationCard is not { } card ||

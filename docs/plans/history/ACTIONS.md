@@ -1057,3 +1057,4 @@ busto (máscara do código 13). Ver
 [comparação de tempo](../../../RE/docs/research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).
 
 - **12/12/2026 — `0xE6` da Invocação-Virada.** `0xE6` da Invocação-Virada do Joey: fala `0x4D` por `00403310` (modo 3) antes da virada (jam −1504 → −1419). Medido com `app_replay_timing.sh` no jam contra a captura `BMbYGj`: só as 3 lacunas do Parasite Paracide mudaram (+28,5 cada). Detalhes na 10.ª rodada de `RE/docs/research/replay-timing-comparison.md`.
+- **12/12/2026 — `0x6F`/`0xAD` depois da virada.** Efeito de invocação depois da Invocação-Virada e reação `0xAD` (`00403770`: reaction05 com fala `0x50`/`0x4F` no lado do Joey, reaction04 com fala `0x58` no outro) antes do brilho do efeito FLIP. Jam −1419 → −878 contra `BMbYGj`. 11.ª rodada de `RE/docs/research/replay-timing-comparison.md`.

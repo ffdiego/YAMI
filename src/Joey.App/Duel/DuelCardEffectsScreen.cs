@@ -62,7 +62,7 @@ static partial class Game
     // confuse this gate with MotionBusy, which also blocks actions while LP
     // numbers are still catching up with the already-committed Core state.
     static bool CardMotionBusy => flight is not null || attackCue is not null ||
-                                  ActivationBusy || CardEffectsBusy;
+                                  ActivationBusy || CardEffectsBusy || deferredFlipGlow is not null;
     static bool LifePresentationBusy => presentation.Style.PlayAnimations &&
         Enumerable.Range(0, lifeDisplays.Length).Any(player =>
             lifeDisplays[player].CommandBusy ||
@@ -71,6 +71,7 @@ static partial class Game
 
     static void ResetCardEffects()
     {
+        deferredFlipGlow = null;
         legacyCardEffects.Clear();
         commandCardEffects.Reset();
         cardEffectClock.Reset();

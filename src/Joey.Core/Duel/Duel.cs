@@ -132,6 +132,11 @@ public sealed partial class Duel
     public bool FlipEffectsNegated =>
         FieldRuleActive(Joey.Cards.FieldRule.NegateFlipEffects, 0) || FieldRuleActive(Joey.Cards.FieldRule.NegateFlipEffects, 1);
 
+    /// <summary>A FLIP monster whose FLIP effect is not negated now (presentation: native 0xAD reacts before its use).</summary>
+    public static bool IsBattleFlip(DuelCommand command) => command is RunBattleFlipCommand;
+    public bool HasLiveFlipEffect(Card card) =>
+        !FlipEffectsNegated && card.IsMonster && Joey.Cards.CardRegistry.For(card.Id) is Joey.Cards.FlipMonster;
+
     /// <summary>
     /// Determined destroyed at damage calculation, but still present during FLIP resolution.
     /// Such monsters cannot be returned to the hand by Penguin Soldier.
