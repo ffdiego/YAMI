@@ -422,7 +422,9 @@ batalha (seq 103) de −79 para +5. Nenhuma outra lacuna mudou.
 **Aberto:**
 - Os −21 restantes do Paracide.
 - No App, o `FlipCommand` brilha mesmo sem efeito FLIP; ainda não se sabe se o original faz isso.
-- O chainlink não foi remedido.
+- **Chainlink (`oWe014`), remedido:** −806 → −540 em 109 lacunas. A Invocação-Virada da seq 115 ficou em −0,5. A Cyber Jar
+  virada por batalha (seq 68) já mostra reação + brilho (63), mas fica em −72,5 pelos `0x79`/`0xF1`/`0x75`/`0x20` seguintes.
+  A Spear Cretin (seq 57, −68,9) ganha `0xAD` (B=1) no original, mas no App o efeito dela não passa por `RunBattleFlipCommand`.
 
 ## Limites do método (o que NÃO está provado)
 
