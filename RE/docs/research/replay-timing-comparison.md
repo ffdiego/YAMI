@@ -426,6 +426,26 @@ batalha (seq 103) de −79 para +5. Nenhuma outra lacuna mudou.
   virada por batalha (seq 68) já mostra reação + brilho (63), mas fica em −72,5 pelos `0x79`/`0xF1`/`0x75`/`0x20` seguintes.
   A Spear Cretin (seq 57, −68,9) ganha `0xAD` (B=1) no original, mas no App o efeito dela não passa por `RunBattleFlipCommand`.
 
+## Revelação das cartas pegas pelo Cyber Jar (12.ª rodada, 12/12/2026)
+
+Despacho: `0x75 → 00407120`, `0x20 → 0040AE80`, `0xF1 → 0040BA20`, `0x6C → 005729E0`, `0x79 → 00404B40`.
+
+No chainlink (`oWe014`), cada uma das 10 cartas pegas pelo Cyber Jar tem a sequência `0x75` 1 · `0x20` 9 · `0xF1` 31 e,
+depois, `0x61` 3 (vai para a mão) ou `0x70` 40 (Invocação Especial).
+- `0x75` põe a carta no painel de detalhes.
+- `0x20` com B=13 pega a pilha do Deck (`0041CF60`: objeto lado·0x460+0x160), toca o som raw 6 (`card_open`) e vira a
+  carta do topo (`0043C750`). Espera `0041D050`.
+- `0xF1` espera a palavra alta do comando (30 aqui, 15 nos danos do Paracide no jam).
+
+**Core.** `RevealDeckTopCommand`, sem efeito nas regras, antes de cada carta de `PickUpTopCard`.
+
+**App.** Carta no painel, `card_open` e espera de 9 + 31. A virada da carta sobre a pilha do Deck **não** é desenhada
+(geometria não portada): pendência visual.
+
+**Resultado.** `replay_regression.sh`: os 8 replays iguais à linha de base. Chainlink −540 → −433 (113 lacunas limpas,
+antes 109). As lacunas da revelação ficaram entre −0,1 e +0,6; o Cyber Jar (lacuna da batalha) passou de −72,5 para −32.
+O `0x61` depois da revelação dura 3 no original e 12 no App; não foi alterado.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

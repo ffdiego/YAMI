@@ -35,6 +35,7 @@ static partial class Game
             if (command.Command is BeginStandbyPhaseCommand && LivePhasePresentation && displayedPhase == DuelPhaseDisplay.Draw)
                 ShowPhase(DuelPhaseDisplay.Standby);
             if (command.Command is FlipCommand flipSummon) BeginFlipSummonReaction(flipSummon);
+            if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side);
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&
@@ -217,6 +218,20 @@ static partial class Game
             }
         }
     }
+
+    /// <summary>Native 0x75 (00407120: the card in the detail panel), 0x20 (0040AE80 with B=13, the Deck pile: card_open
+    /// through 0044EF40(6) and the pile's top card turns over, 9 updates) and 0xF1 (0040BA20: wait 30, 31 updates).
+    /// The pile's own turn-over is not drawn yet (its geometry is not ported): the panel shows the card meanwhile.</summary>
+    static void BeginDeckTopReveal(int side)
+    {
+        var deck = duel.DeckSnapshot(side);
+        if (!presentation.Style.PlayAnimations || deck.Count == 0) return;
+        ShowPlayedCardDetail(deck[0]);
+        PlayDuelSound(DuelSoundCue.CardOpen);
+        if (!FieldPoseBusy) fieldPoseClock.Reset();
+        fieldShowHold = DeckTopRevealUpdates;
+    }
+    const int DeckTopRevealUpdates = 9 + 31;
 
     // The FLIP glow (and its 0xAD reaction) waiting for the Flip Summon's 0x6F effect.
     static Action? deferredFlipGlow;

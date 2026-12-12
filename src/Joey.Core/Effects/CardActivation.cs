@@ -846,12 +846,14 @@ public sealed partial class Duel
                 if (decks[pickUp.Side].Count == 0) return new([], resume);
                 var top = decks[pickUp.Side].Peek();
                 bool hasFreeZone = Enumerable.Range(0, 5).Any(z => ZoneFree(pickUp.Side, z));
+                // Each picked-up card is shown first (native 0x75/0x20/0xF1), then summoned (0x70) or added to the hand (0x61).
+                var reveal = new RevealDeckTopCommand(pickUp.Side);
                 if (hasFreeZone && pickUp.SummonIf(CardEffects.Info(top)))
                 {
                     pickUp.Candidate = new ZoneCard(pickUp.Side, CardZone.Deck, 0, CardEffects.Info(top));
-                    return new([], resume);
+                    return new([reveal], resume);
                 }
-                return new([new DrawCommand(pickUp.Side)], resume);
+                return new([reveal, new DrawCommand(pickUp.Side)], resume);
             }
             case ExcavateUntilMonsters excavate:
                 var commands = new List<DuelCommand>();
