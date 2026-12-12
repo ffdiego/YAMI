@@ -1055,3 +1055,5 @@ reação antes do voo da carta. `00A577FA` = jogador do turno (bit 0) + fase (bi
 Armadilha do Joey no Battle Phase do oponente. Jam −2422 → −1511, chainlink −1214 → −806. A reaction10 segue sem
 busto (máscara do código 13). Ver
 [comparação de tempo](../../../RE/docs/research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).
+
+- **12/12/2026 — `0xE6` da Invocação-Virada.** `0xE6` da Invocação-Virada do Joey: fala `0x4D` por `00403310` (modo 3) antes da virada (jam −1504 → −1419). Medido com `app_replay_timing.sh` no jam contra a captura `BMbYGj`: só as 3 lacunas do Parasite Paracide mudaram (+28,5 cada). Detalhes na 10.ª rodada de `RE/docs/research/replay-timing-comparison.md`.

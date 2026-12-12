@@ -34,6 +34,7 @@ static partial class Game
             // Native 0x51 (00404920): the Standby notice opens inside the draw batch and holds it like a phase command.
             if (command.Command is BeginStandbyPhaseCommand && LivePhasePresentation && displayedPhase == DuelPhaseDisplay.Draw)
                 ShowPhase(DuelPhaseDisplay.Standby);
+            if (command.Command is FlipCommand flipSummon) BeginFlipSummonReaction(flipSummon);
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&

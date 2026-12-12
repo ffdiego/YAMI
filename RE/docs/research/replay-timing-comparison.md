@@ -382,6 +382,20 @@ Com o modo de seis escolhas ligado:
 `contador·256 / max(256, voz·8)` (`004AD9C0`, superfície em `obj+B0`). Os grupos com flag (1001) desenham pela via
 `00417F40` + `[+0x4C]`. Portar sem quadros nativos para comparar seria inventar a composição.
 
+## `0xE6`: Invocação-Virada do Joey (10.ª rodada, 12/12/2026)
+
+`0xE6` (`00407BE0`) chama `00403C20 → 00403310(lado, carta, tipo)` com o lado no bit 15 da palavra, a carta na palavra
+alta e o tipo na palavra alta do 2.º argumento (0 normal, 1/2 invocação forte, 3 virada, 4 especial, 5 da mão).
+Na captura do jam (`BMbYGj`), 29 de 32 `0xE6` duram 1 atualização. As exceções:
+- 3 Invocações-Viradas do Parasite Paracide (762) do lado do Joey: reação 0, fala `0x1000004D`, 31 atualizações,
+  depois `0x7F` (virada);
+- 1 tipo 1 do Joey (carta 1440) com 177 atualizações sem registro de reação na probe: ainda não explicado.
+
+**App.** `BeginFlipSummonReaction` (no início do `FlipCommand`) usa `NativeJoeyCinematicRouting.Summon(..., 3)`, que já
+portava `00403310`, só no lado do Joey; a pose de virada espera a fala terminar. Jam: as três lacunas foram de 174,5 para
+203 (+28,5) e nenhuma outra mudou; total −1504 → −1419. Fora do escopo: tipos 1/2 (bustos fortes, reação 13/8) e 4/5
+do outro lado.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

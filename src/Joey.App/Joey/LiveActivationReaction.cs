@@ -91,6 +91,26 @@ static partial class Game
         StartLiveReaction(new(5, 0x10000041));
     }
 
+    // Set by the Flip Summon reaction: the flip pose waits for it, as native 0xE6 holds the queue before 0x7F.
+    static bool flipSummonReactionPending;
+
+    /// <summary>Native 0xE6 (00407BE0) with summon type 3, a Flip Summon: 00403C20 -> 00403310(side, card, 3). Only the
+    /// Joey side ((~00A54E5C)&amp;1) reacts: voice 0x4D through 00402E00 (reaction 0, voice only), or a card-specific voice
+    /// or bust for the IDs 00403310 lists. The other side gets nothing for type 3. Observed in the jam capture
+    /// (BMbYGj): Parasite Paracide (762) holds 0xE6 for 31 updates with voice 0x4D, then flips.</summary>
+    static void BeginFlipSummonReaction(FlipCommand flip)
+    {
+        if (!presentation.Style.PlayAnimations || flip.Target.Side == ViewPlayer) return;
+        int side = flip.Target.Side;
+        int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
+            duel.TryCaptureCardTarget(side, DuelZone.Monster, z, out var at) && at == flip.Target, -1);
+        if (slot < 0 || !duel.MonsterFaceDown[side, slot] || duel.Monsters[side, slot] is not { } card) return;
+        var routed = NativeJoeyCinematicRouting.Summon(true, card.Id, card.Attack, eventType: 3);
+        if (routed.Kind is not (NativeJoeySummonKind.SoundOnly or NativeJoeySummonKind.Reaction)) return;
+        StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
+        flipSummonReactionPending = true;
+    }
+
     static void BeginPlayerActivationReaction()
     {
         if (activationCard is not { } card ||
@@ -202,6 +222,7 @@ static partial class Game
 
     static void StopLiveActivationReaction()
     {
+        flipSummonReactionPending = false;
         if (liveActivationVoiceStarted) duelAudio?.StopOpeningVoice();
         liveActivationVoiceStarted = false;
         liveReaction = null;

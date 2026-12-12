@@ -56,6 +56,8 @@ static partial class Game
             ResetFieldPoses();
             return;
         }
+        // The Flip Summon voice (0xE6) comes before the flip (0x7F): the monster stays face-down until it ends.
+        if (flipSummonReactionPending && liveReaction is not null) { fieldPoseClock.Reset(); return; }
         int updates = fieldPoseClock.Advance(elapsed, presentation.Style);
         fieldShowHold = Math.Max(0, fieldShowHold - updates);
         foreach (var transition in fieldPoseTransitions)
