@@ -72,7 +72,7 @@ public sealed partial class Duel
         private FinishBattleDamageDrawCommand? pendingBattleDrawFinish;
 
         // Drill Bug: the Paracide goes from the Deck to the top of it after the shuffle (asked first: AskParasiteSearch).
-        private CommandResult ResolveBattleParasiteSearch(ResolveBattleParasiteSearchCommand command)
+        private CommandResult ResolveBattleParasiteSearch(ResolveBattleParasiteSearchCommand command, IActionCommandSink followups)
         {
             var deck = duel.decks[command.Side].ToList();
             int at = deck.FindIndex(card => card.Id == BattleDamageEffectRules.ParasiteParacide);
@@ -85,6 +85,8 @@ public sealed partial class Duel
             duel.decks[command.Side].Enqueue(paracide);
             foreach (var card in all.Where(card => !ReferenceEquals(card, paracide))) duel.decks[command.Side].Enqueue(card);
             duel.DeckShuffled?.Invoke(command.Side);
+            // Native 0x6C, then the top card turns over, 0xF1 15 and turns back (0x20 twice): jam BMbYGj, 4 times.
+            followups.Enqueue(new RevealDeckTopCommand(command.Side, TurnBack: true));
             return new(CommandOutcome.Applied);
         }
 

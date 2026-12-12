@@ -104,7 +104,8 @@ internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTar
 public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one card
 /// <summary>Shows the top card of a Deck before it is picked up (Cyber Jar). No rule effect: native 0x75 (detail panel),
 /// 0x20 (00040AE80: the Deck pile's top card turns over, card_open) and 0xF1 (wait 30) per card, chainlink 141-188.</summary>
-public sealed record RevealDeckTopCommand(int Side) : DuelCommand(Side);
+/// <remarks>TurnBack: Drill Bug's Paracide on top of the Deck: 0x20, 0xF1 (wait 15, 16 updates), 0x20 again, no 0x75.</remarks>
+public sealed record RevealDeckTopCommand(int Side, bool TurnBack = false) : DuelCommand(Side);
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
 public sealed record SummonCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side)
 {

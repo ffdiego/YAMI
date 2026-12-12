@@ -446,6 +446,20 @@ depois, `0x61` 3 (vai para a mão) ou `0x70` 40 (Invocação Especial).
 antes 109). As lacunas da revelação ficaram entre −0,1 e +0,6; o Cyber Jar (lacuna da batalha) passou de −72,5 para −32.
 O `0x61` depois da revelação dura 3 no original e 12 no App; não foi alterado.
 
+## Paracide no topo do Deck pelo Drill Bug (13.ª rodada, 12/12/2026)
+
+No jam, depois do dano do Drill Bug, o original faz `0x72` 20 · `0x60` 42 · `0x6C` 1 · `0x20` 9 · `0xF1`(15) 16 · `0x20` 9: a
+carta do topo vira, espera e desvira, sem `0x75`. Isso acontece 4 vezes. O App fazia o uso (20) e a busca com
+embaralhamento (41).
+
+**Core.** `ResolveBattleParasiteSearch` emite `RevealDeckTopCommand(lado, TurnBack: true)` quando o Paracide foi para o topo.
+
+**App.** Segura 9 + 16 + 9. O segundo `card_open` e a virada sobre a pilha não são feitos (mesma pendência visual da
+rodada anterior).
+
+**Resultado.** Regressão dos 8 replays inalterada. As 3 lacunas limpas foram de ≈ −34 para +0,5 / 0,0 / +0,4; jam
+−878 → −774.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

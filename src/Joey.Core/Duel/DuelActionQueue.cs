@@ -381,7 +381,7 @@ public sealed partial class Duel
             if (command is ResolveBattleDamageDiscardCommand battleDiscard)
                 return ResolveBattleDamageDiscard(battleDiscard, followups);
             if (command is ResolveBattleParasiteSearchCommand parasiteSearch)
-                return ResolveBattleParasiteSearch(parasiteSearch);
+                return ResolveBattleParasiteSearch(parasiteSearch, followups);
             if (command is FinishBattleDamageDrawCommand finishBattleDraw)
                 return FinishBattleDamageDraw(finishBattleDraw);
             if (command is ContinueAttackCommand continueAttack)
