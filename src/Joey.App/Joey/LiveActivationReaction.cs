@@ -70,6 +70,12 @@ static partial class Game
             activationReactionPending = true;
             return;
         }
+        // 004030F0 also runs for the Joey side after the reveal: card-specific reactions only.
+        if (NativeReactionSelector.JoeyAfter(action.Card.Id) is { } after)
+        {
+            joeyAfterReaction = after;
+            activationReactionPending = true;
+        }
         int subtype = (int)((action.Card.Properties >> 17) & 7);
         // 00A577FA: bit 0 is the turn player (flipped by 004048C0 with the turn counter 00A577F8), bits 1..3 the
         // phase (00404920; 3 = Battle Phase). Six picks when Joey answers in the other player's Battle Phase.
@@ -132,17 +138,21 @@ static partial class Game
         flipSummonReactionPending = true;
     }
 
-    /// <summary>Native 0xE6 with type 1/2 (a Tribute Summon; the type is the Tribute count) before the Tributes:
-    /// 00403310 on the Joey side. Printed ATK &gt; 0x739 shows reaction13 (or reaction08 for the alternate IDs) with voice
+    /// <summary>Native 0xE6 for a Normal Summon (type = Tribute count) before the Tributes and the placement: 00403310.
+    /// Joey side: the card IDs it lists (Time Wizard, Thousand Dragon, Rocket Warrior, Alligator's Sword, Insect Queen,
+    /// Jinzo, ...) react even without Tributes. Other side, type 1/2: reaction01 with voice 0x54 when printed ATK &gt;= 2000,
+    /// otherwise the voice alone. Joey side, type 1/2: Printed ATK &gt; 0x739 shows reaction13 (or reaction08 for the alternate IDs) with voice
     /// 0x28/0x2A (one sample of the presentation RNG) then 0x2C (one Tribute) or 0x2B (two), through 00416A00. Jam
     /// BMbYGj: 177 updates = Joey_04 + Joey_08. Red-Eyes (0x51) and 0x2E8 take the summon.txt signature instead: not
     /// drawn yet, so no hold is reserved for them.</summary>
     static void BeginTributeSummonReaction(DuelCommand command)
     {
-        if (!presentation.Style.PlayAnimations || command.Side == ViewPlayer ||
-            !duel.TryDescribeTributeSummon(command, out var card, out int tributes)) return;
-        var routed = NativeJoeyCinematicRouting.Summon(true, card.Id, card.Attack, Math.Min(tributes, 2),
-            (uint)reactionRandom.Next());
+        if (!presentation.Style.PlayAnimations || !duel.TryDescribeTributeSummon(command, out var card, out int tributes)) return;
+        bool joeySide = command.Side != ViewPlayer;
+        int type = Math.Min(tributes, 2);
+        // The RNG sample is drawn only on the branch that consumes it (Joey side, type 1/2, printed ATK > 0x739).
+        uint? sample = joeySide && type is 1 or 2 && card.Attack > 0x739 ? (uint)reactionRandom.Next() : null;
+        var routed = NativeJoeyCinematicRouting.Summon(joeySide, card.Id, card.Attack, type, sample);
         if (routed.Kind == NativeJoeySummonKind.Reaction && routed.ReactionNumber != 0 && routed.PrimarySound != 0)
         {
             StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound), routed.SecondarySound);
@@ -174,8 +184,17 @@ static partial class Game
         damageReactionRunning = true;
     }
 
+    static NativeReactionSelector.Request? joeyAfterReaction;
+
     static void BeginPlayerActivationReaction()
     {
+        if (joeyAfterReaction is { } joeyAfter)
+        {
+            joeyAfterReaction = null;
+            playerActivationReaction = true;
+            StartLiveReaction(joeyAfter);
+            return;
+        }
         if (activationCard is not { } card ||
             NativeReactionSelector.OtherSide(card.ClassCode, () => (uint)reactionRandom.Next()) is not { } request)
             return;

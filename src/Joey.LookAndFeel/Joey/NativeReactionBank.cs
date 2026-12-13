@@ -157,10 +157,29 @@ public static class NativeReactionSelector
     /// <summary>00402BE0: card IDs with their own branch (no generic reaction here).</summary>
     static readonly HashSet<int> JoeySpecial = [0x28a, 0x3c7, 0x3de, 0x3f0, 0x420, 0x438, 0x443, 0x447, 0x487, 0x4b3, 0x4b4, 0x4de, 0x76e];
 
+    /// <summary>004030F0, Joey-side branch: the reaction after a Joey activation of these cards (Dark Hole, Kunai with
+    /// Chain, Shield &amp; Sword, Magic-Arm Shield, Trap Hole, Monster Reborn, Change of Heart, Mirror Force, Giant Trunade,
+    /// Graverobber, Graceful Dice, Skull Dice, Copycat, Scapegoat). Other cards: nothing on the Joey side.</summary>
+    static readonly Dictionary<int, Request> JoeyAfterSpecial = new()
+    {
+        [0x14f] = new(0, 0x1000003b), [0x28a] = new(2, 0x10000035), [0x3c7] = new(7, 0x10000068),
+        [0x3de] = new(7, 0x1000006c), [0x3ea] = new(0, 0x1000003e), [0x3f0] = new(0, 0x1000003d),
+        [0x403] = new(0, 0x1000003c), [0x420] = new(0, 0x1000003f), [0x438] = new(2, 0x10000069),
+        [0x443] = new(2, 0x1000006b), [0x4b3] = new(7, 0x10000066), [0x4b4] = new(7, 0x1000006a),
+        [0x4de] = new(5, 0x1000006d), [0x76e] = new(7, 0x10000067),
+    };
+
+    /// <summary>004030F0 on the Joey side: the card-specific reaction after the activation, or null.</summary>
+    public static Request? JoeyAfter(ushort resourceId) =>
+        JoeyAfterSpecial.TryGetValue(resourceId, out var request) ? request : null;
+
     /// <summary>The Joey side's reaction (00402BE0); null when it requests nothing or takes a special branch.
     /// sixWay: 00A577FA has the other side's bit and state 6 in bits 1..3 (six choices instead of three).</summary>
     public static Request? JoeySide(ushort resourceId, int cardClass, int spellSubtype, bool sixWay, Func<uint> random)
     {
+        // Monster Reborn, Call of the Haunted, The Shallow Grave: voice 0x43/0x44 (one sample); Mirror Force: reaction05.
+        if (resourceId is 0x3f0 or 0x447 or 0x487) return new(0, 0x10000043u + (random() & 1));
+        if (resourceId == 0x420) return new(5, 0x10000037);
         if (JoeySpecial.Contains(resourceId)) return null;
         if (cardClass == 22) return new(7, spellSubtype == 2 ? 0x10000051u : 0x1000003au);
         if (cardClass != 21) return null;

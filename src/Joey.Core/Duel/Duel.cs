@@ -135,14 +135,14 @@ public sealed partial class Duel
     /// <summary>A FLIP monster whose FLIP effect is not negated now (presentation: native 0xAD reacts before its use).</summary>
     public static bool IsBattleFlip(DuelCommand command) => command is RunBattleFlipCommand;
 
-    /// <summary>Presentation: a face-up Normal Summon from the hand that begins with Tributes (native 0xE6 type = Tribute
-    /// count, emitted before the Tributes 0x57/0x95), with the monster and how many Tributes.</summary>
+    /// <summary>Presentation: a face-up Normal Summon from the hand (native 0xE6 type = Tribute count, emitted before the
+    /// Tributes 0x57/0x95 and the placement), with the monster and how many Tributes.</summary>
     public bool TryDescribeTributeSummon(DuelCommand command, out Card card, out int tributes)
     {
         card = null!; tributes = 0;
-        if (command is not PrepareNormalPlacementCommand { FaceDown: false, Special: false, FirstTribute: not null } prepare ||
+        if (command is not PrepareNormalPlacementCommand { FaceDown: false, Special: false } prepare ||
             !TryResolveCardTarget(prepare.Source, out _, out card)) return false;
-        tributes = 1 + (prepare.SecondTribute is null ? 0 : 1) + prepare.MoreTributes.Count;
+        tributes = prepare.FirstTribute is null ? 0 : 1 + (prepare.SecondTribute is null ? 0 : 1) + prepare.MoreTributes.Count;
         return true;
     }
     public bool HasLiveFlipEffect(Card card) =>

@@ -527,6 +527,58 @@ consumida pelo sorteio da reação forte muda a reação sorteada depois no `0x9
 **Correção da 14.ª rodada:** `native-joey-reaction-audio-2026-11-24.md` já registrava que `00A55D64` é o LP anterior ao
 dano. Portanto, não é inferência.
 
+## Reações a cartas especiais (18.ª rodada, 13/12/2026)
+
+Comparações explícitas de ID nos seletores (nomes do catálogo do DAT local):
+
+**`00402BE0`** (Joey ativa, antes de a carta mover):
+- Monster Reborn, Call of the Haunted e The Shallow Grave: fala `0x43`/`0x44` (uma amostra).
+- Mirror Force: reaction05 com fala `0x37`.
+- Kunai with Chain, Shield & Sword, Magic-Arm Shield, Giant Trunade, Graverobber, Graceful Dice, Skull Dice, Copycat e
+  Scapegoat: nada nesse ponto.
+
+**`004030F0`**, ramo do Joey (depois da revelação):
+
+| Carta | Reação | Fala |
+| --- | ---: | --- |
+| Dark Hole | 0 | `0x3B` |
+| Kunai with Chain | 2 | `0x35` |
+| Shield & Sword | 7 | `0x68` |
+| Magic-Arm Shield | 7 | `0x6C` |
+| Trap Hole | 0 | `0x3E` |
+| Monster Reborn | 0 | `0x3D` |
+| Change of Heart | 0 | `0x3C` |
+| Mirror Force | 0 | `0x3F` |
+| Giant Trunade | 2 | `0x69` |
+| Graverobber | 2 | `0x6B` |
+| Graceful Dice | 7 | `0x66` |
+| Skull Dice | 7 | `0x6A` |
+| Copycat | 5 | `0x6D` |
+| Scapegoat | 7 | `0x67` |
+
+O outro jogador recebe a reação genérica.
+
+**`00403310`** (invocações, já portado em `NativeJoeyCinematicRouting.Summon`):
+- Time Wizard: fala `0x61`.
+- Thousand Dragon: reaction02 com fala `0x32`.
+- Red-Eyes / Panther Warrior: cenas `summon.txt` / `summon2.txt` (V54).
+- Jinzo: fala `0x2F`, ou `0x65` no ramo forte.
+- Alligator's Sword: fala `0x63`.
+- Insect Queen: fala `0x2E`.
+- Rocket Warrior: fala `0x62`.
+- The Legendary Fisherman: variante alternativa do busto forte.
+
+**Evidência no original:** a probe 93 do jam (`BMbYGj`) registra, para o Monster Reborn do Joey, `0x43` vindo de
+`00402CAE` e `0x3D` vindo de `004031CD`, e, para o Change of Heart, `0x3C` vindo de `004031BB`.
+
+**App.**
+- `NativeReactionSelector.JoeySide` com os ramos especiais e `JoeyAfter` (tabela de `004030F0`), tocado no brilho.
+- O seletor de invocações passa a rodar em toda Invocação Normal face-up: as cartas especiais reagem mesmo sem Tributo.
+- No outro lado, com tipo 1/2: reaction01 com fala `0x54` se ATK ≥ 2000, senão só a fala.
+
+**Medição:** os totais não mudaram (jam −540, chainlink −308), porque esses casos caem fora das lacunas limpas do
+comparador. O App ficou 211 atualizações mais longo no jam.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
