@@ -479,6 +479,19 @@ Bustos 6 e 12 passam a ser lidos pelo `NativeReactionBank`. A reaction10 continu
 **Jam:** dano de 1700 de 30,5 para 195 (original 195); de 18,5 para 51 (51); de 258,5 para 291 (294). Total −774 → −544.
 Chainlink inalterado (−433): nenhuma lacuna limpa tem dano no lado do Joey.
 
+## Fala do Joey ao mudar a posição (15.ª rodada, 13/12/2026)
+
+`0x7F` (`00407C70`), estágio 0, com B alto ≠ 0 e B baixo = 0 (mudança manual, não virada): `00403E10(lado, 1 − bit0)`.
+Só no lado do Joey, um objeto de som (`005DA3FC`) segura a fila pela fala `0x4B + (bit0 == 0)`. No chainlink #297
+(defesa → ataque) o `0x7F` dura 71 = Joey_39 (`0x4B`, 58,6) + a pose. Logo, bit0 = 1 é Defesa: `0x4B` ao ir para Ataque,
+`0x4C` (Joey_40) ao ir para Defesa.
+
+**App.** `BeginPositionChangeReaction`: fala no início do `ChangePositionCommand` do lado do Joey; a pose espera a fala
+(mesmo mecanismo da Invocação-Virada).
+
+**Chainlink:** a lacuna foi de 61,5 para 121,5 (original 157); total −433 → −373. O que sobra é um `0x8B` (33) na End Phase,
+sem contraparte no App. Jam inalterado (−544).
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

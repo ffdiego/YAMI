@@ -91,7 +91,7 @@ static partial class Game
         StartLiveReaction(new(5, 0x10000041));
     }
 
-    // Set by the Flip Summon reaction: the flip pose waits for it, as native 0xE6 holds the queue before 0x7F.
+    // Set by the Flip Summon (0xE6) and position change (0x7F stage 0) voices: the pose waits for the voice.
     static bool flipSummonReactionPending;
 
     /// <summary>Native 0xE6 (00407BE0) with summon type 3, a Flip Summon: 00403C20 -> 00403310(side, card, 3). Only the
@@ -118,6 +118,16 @@ static partial class Game
     {
         if (!presentation.Style.PlayAnimations) return;
         StartLiveReaction(side != ViewPlayer ? new(5, battle ? 0x1000004Fu : 0x10000050u) : new(4, 0x10000058));
+    }
+
+    /// <summary>Native 0x7F stage 0 for a manual position change (B high nonzero, B low 0): 00403E10 on the Joey side
+    /// plays voice 0x4B (to Attack Position: chainlink #297, 71 updates = Joey_39 + the pose) or 0x4C (to Defense)
+    /// and holds before the pose. Voice only, no bust.</summary>
+    static void BeginPositionChangeReaction(ChangePositionCommand change)
+    {
+        if (!presentation.Style.PlayAnimations || change.Side == ViewPlayer) return;
+        StartLiveReaction(new(0, change.Defense ? 0x1000004Cu : 0x1000004Bu));
+        flipSummonReactionPending = true;
     }
 
     // Native 043 stage 1: the reaction starts once the Life Points display settles (00408470).
