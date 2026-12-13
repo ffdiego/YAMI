@@ -24,7 +24,27 @@ static partial class Game
     static uint liveReactionScene;
     static JoeyVoiceLengths? joeyVoiceLengths;
     // 0055C140 is the presentation RNG; the rules RNG must not see these draws.
-    static readonly Random reactionRandom = new(0x55C140);
+    static Random reactionRandom = new(0x55C140);
+
+    /// <summary>Replay playback: the presentation RNG takes the replay's rules seed (the .ydr header seed), so the same
+    /// replay always picks the same reactions. Intentional difference: the original seeds 0055C140 once with
+    /// GetTickCount at startup (00411063), so its reactions vary between runs. See docs/architecture/replay-presentation-seed.md.</summary>
+    internal static void SeedPresentationForReplay(uint seed)
+    {
+        reactionRandom = new(unchecked((int)seed));
+        lock (reactionDraws) reactionDraws.Clear();
+    }
+    /// <summary>A11 harness: every presentation RNG draw of a reaction, with the replay timing frame and the selector
+    /// (the reaction's group). The original seeds 0055C140 with GetTickCount (00411063), so which reaction of the group
+    /// plays, and how long it holds, differs between runs; the comparison leaves those gaps out.</summary>
+    internal static readonly List<(int Frame, string Group)> reactionDraws = [];
+    internal static int replayTimingFrame = -1;
+
+    static uint ReactionSample(string group)
+    {
+        if (replayTimingFrame >= 0) lock (reactionDraws) reactionDraws.Add((replayTimingFrame, group));
+        return (uint)reactionRandom.Next();
+    }
 
     static NativeReaction07 ReadActivationReaction(Archive archive) =>
         NativeReaction07.Parse(Encoding.Latin1.GetString(archive.Read(NativeReaction07.Manifest)),
@@ -81,7 +101,7 @@ static partial class Game
         // phase (00404920; 3 = Battle Phase). Six picks when Joey answers in the other player's Battle Phase.
         bool sixWay = action.Source.Side != duel.ActivePlayer && duel.Phase == DuelPhase.Battle;
         if (NativeReactionSelector.JoeySide(action.Card.Id, action.Card.ClassCode, subtype, sixWay,
-                () => (uint)reactionRandom.Next()) is { } request)
+                () => ReactionSample("00402BE0")) is { } request)
             StartLiveReaction(request);
     }
 
@@ -156,7 +176,7 @@ static partial class Game
         bool joeySide = command.Side != ViewPlayer;
         int type = Math.Min(tributes, 2);
         // The RNG sample is drawn only on the branch that consumes it (Joey side, type 1/2, printed ATK > 0x739).
-        uint? sample = joeySide && type is 1 or 2 && card.Attack > 0x739 ? (uint)reactionRandom.Next() : null;
+        uint? sample = joeySide && type is 1 or 2 && card.Attack > 0x739 ? ReactionSample("00403310") : null;
         var routed = NativeJoeyCinematicRouting.Summon(joeySide, card.Id, card.Attack, type, sample);
         if (routed.Kind == NativeJoeySummonKind.Signature)
         {
@@ -206,7 +226,7 @@ static partial class Game
             return;
         }
         if (activationCard is not { } card ||
-            NativeReactionSelector.OtherSide(card.ClassCode, () => (uint)reactionRandom.Next()) is not { } request)
+            NativeReactionSelector.OtherSide(card.ClassCode, () => ReactionSample("004030F0")) is not { } request)
             return;
         playerActivationReaction = true;
         StartLiveReaction(request);

@@ -1071,3 +1071,4 @@ busto (máscara do código 13). Ver
 - **13/12/2026 — Alvo virado.** `0x80` + `0x75` (13) no resultado de batalha quando o defensor estava virado; lacunas 82 vs 83,5. 23.ª rodada.
 - **13/12/2026 — Tributo da marca.** Liberação a partir de 0x80 (34, medido 34–35); chainlink seq 373 307 → 275. 24.ª rodada.
 - **13/12/2026 — Volta ao Deck.** `ReturnToDeckCommand` com mínimo de 11 (`0x8F`, 3 de 3 amostras); jam −468 → −436. 25.ª rodada.
+- **13/12/2026 — Semente de apresentação no replay.** O original semeia o MT `0055C140` com `GetTickCount`, então a reação sorteada varia entre execuções. No App, o replay usa a semente das regras (determinístico, diferença intencional); o comparador deixa de fora as lacunas com reação sorteada. 26.ª rodada.

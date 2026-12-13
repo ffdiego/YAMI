@@ -83,7 +83,11 @@ print(f"native speed word(s) at 005EB618: {dict(speeds)}; App profile {app['prof
 if set(speeds) - {30}:
     print("WARNING: the original ran at another speed than Classic (30); the comparison is not valid")
 
-table = []
+# Gaps in which the App drew a reaction from the presentation RNG: the original seeds that generator with GetTickCount,
+# so which reaction of the group plays (and how long it holds) varies between its runs. Listed apart, not in the total
+# (docs/architecture/replay-presentation-seed.md).
+draws = [d["frame"] for d in app.get("reactionDraws", [])]
+table, random_gaps = [], []
 dirty = 0
 for (j0, c0, i0), (j1, c1, i1) in zip(pairs, pairs[1:]):
     native_updates = (rows[j1]["t"] - rows[j0]["t"]) * UPS
@@ -95,10 +99,14 @@ for (j0, c0, i0), (j1, c1, i1) in zip(pairs, pairs[1:]):
     if i1 != i0 + 1 or native_only:
         dirty += 1
         continue
-    table.append(dict(anchor=f"0x{rows[j0]['op']:02X}", native_row=j0, native_updates=round(native_updates, 1),
+    row = dict(anchor=f"0x{rows[j0]['op']:02X}", native_row=j0, native_updates=round(native_updates, 1),
                       app_updates=round(app_updates, 1), delta=round(app_updates - native_updates, 1),
-                      sequence=c0["sequence"], gap_native_ops=dict(gap)))
-print(f"{len(table)} clean gaps; {dirty} gaps skipped (anchors not adjacent in the App, or the original ran an anchor-type command between them)")
+                      sequence=c0["sequence"], gap_native_ops=dict(gap))
+    if any(c0["startFrame"] <= f < c1["startFrame"] for f in draws):
+        random_gaps.append(row)
+    else:
+        table.append(row)
+print(f"{len(table) + len(random_gaps)} clean gaps ({len(random_gaps)} with a random reaction, left out); {dirty} gaps skipped (anchors not adjacent in the App, or the original ran an anchor-type command between them)")
 
 by_anchor = defaultdict(list)
 for t in table:
@@ -108,10 +116,14 @@ for op, deltas in sorted(by_anchor.items()):
     print(f"  {op}: n={len(deltas):3d} median {statistics.median(deltas):+6.1f}  min {min(deltas):+6.1f}  max {max(deltas):+6.1f}")
 tot_n = sum(t["native_updates"] for t in table); tot_a = sum(t["app_updates"] for t in table)
 print(f"\ntotal over {len(table)} gaps: original {tot_n:.0f} updates, App {tot_a:.0f} updates ({tot_a - tot_n:+.0f})")
+if random_gaps:
+    rn = sum(t["native_updates"] for t in random_gaps); ra = sum(t["app_updates"] for t in random_gaps)
+    print(f"left out, random reaction: {len(random_gaps)} gaps, original {rn:.0f}, App {ra:.0f} ({ra - rn:+.0f}): "
+          + ", ".join(f"seq {t['sequence']} {t['delta']:+.1f}" for t in random_gaps))
 flagged = [t for t in table if abs(t["delta"]) > args.threshold]
 print(f"{len(flagged)} gaps differ by more than {args.threshold:g} updates (first 25):")
 for t in flagged[:25]:
     print(f"  seq {t['sequence']:5d} anchor {t['anchor']} native {t['native_updates']:7.1f}  App {t['app_updates']:7.1f}  "
           f"delta {t['delta']:+7.1f}  native gap ops {t['gap_native_ops']}")
 if args.json:
-    args.json.write_text(json.dumps(dict(speedWords=dict(speeds), appProfile=app["profile"], pairs=len(pairs), table=table), indent=1))
+    args.json.write_text(json.dumps(dict(speedWords=dict(speeds), appProfile=app["profile"], pairs=len(pairs), table=table, randomReactionGaps=random_gaps), indent=1))

@@ -689,6 +689,18 @@ modelado e leva 33 no App.
   34) coincide com o App (16 + 18 até o comando seguinte).
 - Chainlink 248–250: o ataque direto e o dano formam par (100 contra 93); o último ataque encerra o duelo.
 
+## Semente de apresentação no replay (26.ª rodada, 13/12/2026)
+
+- O MT de apresentação `0055C140` é semeado com `GetTickCount()` (`00411063`) ao abrir o jogo. A reação sorteada
+  dentro do grupo varia entre execuções do original. Se há reação e qual é o grupo não variam.
+- O replay do App usa a semente das regras (`.ydr`) nesse gerador: diferença intencional,
+  [semente de apresentação](../../../docs/architecture/replay-presentation-seed.md).
+- Duas execuções do jam: os mesmos 15 sorteios, nos mesmos quadros, e 44848 quadros nas duas.
+- O comparador deixa de fora as lacunas com reação sorteada:
+  - chainlink: −35 em 108 lacunas; ficam de fora 5 (+120, o Appropriate é +81);
+  - jam: −266 em 214 lacunas; ficam de fora 6 (−142, o `0x91` do seq 288 é −145).
+- Regressão 8/8.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

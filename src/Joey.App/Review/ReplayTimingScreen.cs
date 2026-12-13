@@ -118,6 +118,7 @@ static partial class Game
             {
                 driver.WaitFrame(); // the render thread draws one frame: update half, then draw half
                 frame++;
+                replayTimingFrame = (int)frame;
                 Stamp(session);
                 if (frame % 3000 == 0 && session.Queue.IsBusy)
                     Console.Error.WriteLine($"[timing] frame {frame}: busy, active {session.Queue.Active?.Command}, motion {MotionBusy}, phase {PhaseBusy}, " +
@@ -134,7 +135,12 @@ static partial class Game
         driver.Start(() =>
         {
             YdrReplayReport report;
-            try { report = YdrReplayRunner.Run(YdrFile.Read(replayPath), cards, int.MaxValue, host); }
+            try
+            {
+                var ydr = YdrFile.Read(replayPath);
+                driver.OnMain(() => SeedPresentationForReplay(ydr.Seed));
+                report = YdrReplayRunner.Run(ydr, cards, int.MaxValue, host);
+            }
             catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException)
             { Console.Error.WriteLine("Replay timing failed: " + ex.Message); driver.ExitCode = 1; return; }
             if (labSession is not null) Stamp(labSession);
@@ -158,6 +164,8 @@ static partial class Game
                 framesPerSecond = 60,
                 totalFrames = frame,
                 commands,
+                // Presentation RNG draws of the reactions (frame, selector); see reactionDraws.
+                reactionDraws = reactionDraws.Select(d => new { frame = d.Frame, group = d.Group }).ToArray(),
                 // Every command the App ran, mapped or not, so that a gap can be attributed to what filled it.
                 allCommands = names.OrderBy(n => n.Key).Select(n => new
                 {
