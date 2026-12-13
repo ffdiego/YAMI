@@ -964,6 +964,7 @@ static partial class Game
         DrawLiveActivationReaction();
         DrawDuelResultNotice(frameElapsed);
         DrawOnlineNotice();
+        DrawSummonCutIn();
         DrawDuelOpening();
         DrawJankenWipe();
         if (duelDebug) DrawDuelDebug(selectingCard);

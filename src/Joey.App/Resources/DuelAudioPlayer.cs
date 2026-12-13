@@ -101,10 +101,11 @@ internal sealed class DuelAudioPlayer : IDisposable
             if(NativeJoeyVoice.Path(request) is { } path)yield return path;
     }
 
-    internal void Play(DuelSoundCue cue)
+    internal void Play(DuelSoundCue cue) => PlayFile(DuelSoundAssets.Effect(cue));
+
+    internal void PlayFile(string path)
     {
         if(disposed)return;
-        string path=DuelSoundAssets.Effect(cue);
         if(!effects.TryGetValue(path,out var sound))
         {
             if(Load(path) is not { } loaded)return;

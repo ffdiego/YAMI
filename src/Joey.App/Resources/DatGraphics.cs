@@ -310,7 +310,7 @@ sealed class DatGraphics : IDisposable
             var sprite = NativeYgaSprite.Decode(
                 (archive ?? throw new InvalidOperationException("No DAT open")).Read(name),
                 static (data, size) => Archive.Decode(data, size),
-                NativeDuelCursor.UsesSourceAlpha(name) || NativePhaseNoticeResources.UsesSourceAlpha(name)
+                NativeDuelCursor.UsesSourceAlpha(name) || NativePhaseNoticeResources.UsesSourceAlpha(name) || NativeSummonCutIn.UsesSourceAlpha(name)
                     ? YgaTransparencyMode.SourceAlpha
                     : name.Equals(ShuffleFrameEnglish, StringComparison.OrdinalIgnoreCase)
                         // The frame's inside is black at alpha 102 (nibble 6): a dark see-through panel, not a hole.

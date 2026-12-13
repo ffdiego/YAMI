@@ -139,6 +139,7 @@ static partial class Game
             ConfigureAlternativeExclusionReview(args, archive);
             ConfigureReactionReview(args, archive);
             ConfigureLiveActivationReaction(archive);
+            ConfigureSummonCutIn(archive);
             ConfigureLiveOpeningBust(archive);
             ConfigureLiveJanken(archive);
             ConfigureLiveResultBust(archive);
@@ -337,7 +338,7 @@ static partial class Game
             if (screen == "duel" && pendingJanken) BeginLiveJanken();
             const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
-                ? DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
+                ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
             CaptureJankenExit();
             CaptureSceneTransition(canvas);

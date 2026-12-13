@@ -74,6 +74,7 @@ static partial class Game
     static void ResetCardEffects()
     {
         deferredFlipGlow = null;
+        summonCutInMusic = false;
         pendingDamageReaction = null;
         legacyCardEffects.Clear();
         commandCardEffects.Reset();
@@ -293,6 +294,7 @@ static partial class Game
         if (current.Kind is ShuffleDeck)
             for (int sound = NativeShuffleFrame.SoundCount(cardEffects.ElapsedUpdates, consumed); sound > 0; sound--)
                 PlayDuelSound(DuelSoundCue.CardMove);
+        if (current.Kind is SummonCutIn cutIn) AdvanceSummonCutInSounds(cutIn, cardEffects.ElapsedUpdates, consumed);
         if (current.Kind is TributePlacement tributeStep &&
             NativeTributeFrame.CrossesSoundUpdate(tributeStep.StartUpdate + cardEffects.ElapsedUpdates,consumed))
             PlayDuelSound(DuelSoundCue.Tribute);
@@ -553,7 +555,7 @@ static partial class Game
             case SpecialSummonPlacement special:
                 DrawSpecialSummon(special.Summon, cardEffects.ElapsedUpdates);
                 break;
-            case DuelOpening:
+            case DuelOpening or SummonCutIn:
                 // Drawn last, over the whole duel frame (DrawDuelOpening): the dim composes the screen.
                 break;
             case ShuffleDeck shuffled:

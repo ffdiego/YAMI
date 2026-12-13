@@ -114,6 +114,11 @@ static partial class Game
             duel.TryCaptureCardTarget(side, DuelZone.Monster, z, out var at) && at == flip.Target, -1);
         if (slot < 0 || !duel.MonsterFaceDown[side, slot] || duel.Monsters[side, slot] is not { } card) return;
         var routed = NativeJoeyCinematicRouting.Summon(true, card.Id, card.Attack, eventType: 3);
+        if (routed.Kind == NativeJoeySummonKind.Signature)
+        {
+            QueueSummonCutIn(routed.SignatureManifest);
+            return;
+        }
         if (routed.Kind is not (NativeJoeySummonKind.SoundOnly or NativeJoeySummonKind.Reaction)) return;
         StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
         flipSummonReactionPending = true;
@@ -143,8 +148,8 @@ static partial class Game
     /// Jinzo, ...) react even without Tributes. Other side, type 1/2: reaction01 with voice 0x54 when printed ATK &gt;= 2000,
     /// otherwise the voice alone. Joey side, type 1/2: Printed ATK &gt; 0x739 shows reaction13 (or reaction08 for the alternate IDs) with voice
     /// 0x28/0x2A (one sample of the presentation RNG) then 0x2C (one Tribute) or 0x2B (two), through 00416A00. Jam
-    /// BMbYGj: 177 updates = Joey_04 + Joey_08. Red-Eyes (0x51) and 0x2E8 take the summon.txt signature instead: not
-    /// drawn yet, so no hold is reserved for them.</summary>
+    /// BMbYGj: 177 updates = Joey_04 + Joey_08. Red-Eyes (0x51) and 0x2E8 take the summon.txt
+    /// signature cut-in instead (V54, SummonCutIn).</summary>
     static void BeginTributeSummonReaction(DuelCommand command)
     {
         if (!presentation.Style.PlayAnimations || !duel.TryDescribeTributeSummon(command, out var card, out int tributes)) return;
@@ -153,6 +158,11 @@ static partial class Game
         // The RNG sample is drawn only on the branch that consumes it (Joey side, type 1/2, printed ATK > 0x739).
         uint? sample = joeySide && type is 1 or 2 && card.Attack > 0x739 ? (uint)reactionRandom.Next() : null;
         var routed = NativeJoeyCinematicRouting.Summon(joeySide, card.Id, card.Attack, type, sample);
+        if (routed.Kind == NativeJoeySummonKind.Signature)
+        {
+            QueueSummonCutIn(routed.SignatureManifest);
+            return;
+        }
         if (routed.Kind == NativeJoeySummonKind.Reaction && routed.ReactionNumber != 0 && routed.PrimarySound != 0)
         {
             StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound), routed.SecondarySound);
