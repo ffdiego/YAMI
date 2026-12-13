@@ -192,9 +192,11 @@ static partial class Game
                 NativeSetFrame.MaximumRadius + 1);
         var center = DuelCardLayout.Center(DuelCardZone.Monster,
             tribute.Player == ViewPlayer, tribute.Zone);
+        // The 0x57 mark comes before every 0x95 and holds at 0x80; the release goes on from there: 49 - 16 + 1 = 34
+        // measured (BMbYGj 35, oWe014 34). The second of two Tributes measures 21 (not modelled: it takes 33).
         QueueCardEffect(new TributePlacement(tribute,
-            NativeTributeFrame.ParticleOrigins(center, radii, effectCosine)),
-            NativeTributeFrame.ReleasedUpdates);
+            NativeTributeFrame.ParticleOrigins(center, radii, effectCosine), NativeTributeFrame.HoldUpdates),
+            NativeTributeFrame.ReleasedUpdates - NativeTributeFrame.HoldUpdates);
     }
 
     static bool HasQueuedTributesFor(int player) =>

@@ -661,6 +661,23 @@ impacto da espada, não depois dela.
 **Totais.** Chainlink +45 → +110; os desvios positivos restantes ficaram expostos (`0x61` +117 com o RNG da
 Appropriate, `0x7C` +45, `0x43` +26). Jam −466 → −452. Regressão: 8/8.
 
+## Tributo continuando da marca (24.ª rodada, 13/12/2026)
+
+O `0x57` marca cada Tributo, e a marca fica parada no contador 0x80. O `0x95` (`004074F0`) libera a marca e a
+animação continua dali: 49 − 16 + 1 = 34, medido 34–35. Dois Tributos no chainlink medem 34 + 21; o segundo não está
+modelado e leva 33 no App.
+
+**App.** Fora da marca do jogador (CPU e replay), `TributePlacement` começa em `NativeTributeFrame.HoldUpdates`.
+
+**Resultado:**
+- Chainlink seq 373: 307 → 275 (original 263); total +110 → +78.
+- Jam seq 241: 288 → 272 (original 299); total −452 → −468. O déficit desse trecho fica no resto dele (`0xE6` forte).
+- Regressão: 8/8.
+
+**Desvios que são pareamento, não duração:**
+- Chainlink 248–250: ataque direto, `0x34` −36,5 compensado por `0x43` +28,5.
+- Chainlink 57: o segundo `0x72` da Spear Cretin cai em outra lacuna.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
