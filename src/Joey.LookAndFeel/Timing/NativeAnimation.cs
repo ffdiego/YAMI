@@ -113,6 +113,9 @@ public static class NativeBattleResult
     /// (every 0x31 measured holds 33), and the native 0x0C, 0x35 and 0x30 between 0x33 and 0x31 take one update each
     /// (jam BMbYGj, 13 attacks: 33 + 3 + 33). The three are added to this hold, after its start (sound and LP).</summary>
     public const int HoldUpdates = Updates + 1 + 3;
+    /// <summary>Against a face-down target, 0x80 (00407E60: flips it face-up through 0040CD70) holds 12 and 0x75
+    /// (the detail panel) 1 more before 0x31 (chainlink oWe014: 82 instead of 69).</summary>
+    public const int FaceDownTargetUpdates = 12 + 1;
 }
 
 /// <summary>Native update counts for the phase notice at 00480B40 / 00480C20 / 00480C60.</summary>

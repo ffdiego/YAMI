@@ -42,6 +42,7 @@ static partial class Game
     static AttackCue? attackCue;
     static readonly PresentationTickClock attackClock = new();
     static int attackUpdates;
+    static bool attackTargetWasFaceDown;
 
     static void StartCpuDuel()
     {
@@ -303,6 +304,8 @@ static partial class Game
         attackClock.Reset();
         attackUpdates = 0;
         PlayDuelSound(DuelSoundCue.Attack);
+        attackTargetWasFaceDown = hiddenTarget is not null ||
+            target is >= 0 and < 5 && duel.MonsterFaceDown[1 - player, target] && duel.Monsters[1 - player, target] is not null;
         attackCue = new(from, to, near, alreadyAimed ?? (target >= 0 && (HotSeat || player == HumanSide)), hiddenTarget);
     }
 

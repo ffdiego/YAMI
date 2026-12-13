@@ -648,6 +648,19 @@ mascarava esse déficit com outros desvios positivos.
 - `0x43` −153 na seq 288: RNG (reaction10 do Numinous Healer).
 - `0x42` −107.
 
+## Ataque contra monstro virado para baixo (23.ª rodada, 13/12/2026)
+
+Entre `0x35` e `0x30`, o original faz:
+- `0x80` (`00407E60`): vira o defensor por `0040CD70`; 12 atualizações.
+- `0x75`: painel de detalhes; 1 atualização.
+
+O App soma `NativeBattleResult.FaceDownTargetUpdates` (13) ao resultado quando o alvo estava virado para baixo na
+declaração. Lacunas desse tipo: 82 no original, 83,5 no App (5 no chainlink, 1 no jam). A virada continua desenhada no
+impacto da espada, não depois dela.
+
+**Totais.** Chainlink +45 → +110; os desvios positivos restantes ficaram expostos (`0x61` +117 com o RNG da
+Appropriate, `0x7C` +45, `0x43` +26). Jam −466 → −452. Regressão: 8/8.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

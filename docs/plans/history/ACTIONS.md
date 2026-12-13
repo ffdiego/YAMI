@@ -1068,3 +1068,4 @@ busto (máscara do código 13). Ver
 - **13/12/2026 — `0x8B` do Swords.** Contador de turnos (`AddSpellTrapCounter` → `AddCounterCommand` com zona) com 33 atualizações de animação no App; chainlink −171 → −70. O +81 da Appropriate é divergência do RNG de apresentação. 20.ª rodada.
 - **13/12/2026 — Pausa do Cyber Jar e escolha no Cemitério.** `Pause`/`PauseCommand` (`0xF1`) e `GraveyardPick` (`0xDF` + `0x08`, 26) por carta escolhida no Cemitério; chainlink −70 → −12, regressão 8/8. 21.ª rodada.
 - **13/12/2026 — Liberação da espada.** Espada segura 33 e resultado 36 (`0x33` 33 + `0x0C`/`0x35`/`0x30` + `0x31` 33); jam −540 → −466, chainlink `0x33` −101 → −46. 22.ª rodada.
+- **13/12/2026 — Alvo virado.** `0x80` + `0x75` (13) no resultado de batalha quando o defensor estava virado; lacunas 82 vs 83,5. 23.ª rodada.

@@ -23,8 +23,8 @@ static partial class Game
         // sword is travelling. The LP catch-up is itself a motion barrier to
         // keep CPU/turn actions from starting another move mid-number.
         AdvanceCommandPacing(elapsed);
-        if (battleResultSequence is not null && battleResultUpdates < NativeBattleResult.HoldUpdates)
-            battleResultUpdates += Math.Min(NativeBattleResult.HoldUpdates - battleResultUpdates,
+        if (battleResultSequence is not null && battleResultUpdates < battleResultHold)
+            battleResultUpdates += Math.Min(battleResultHold - battleResultUpdates,
                 battleResultClock.Advance(elapsed, presentation.Style));
         // A battle change prepared by the battle result that never reaches Core (Kuriboh) is cancelled once the duel
         // is idle. Hypothesis: the original's cancel point (0047C550) is not recovered.
@@ -54,6 +54,7 @@ static partial class Game
     // The battle result (031) hold: 00414110 state 7, after the sword.
     static long? battleResultSequence;
     static int battleResultUpdates;
+    static int battleResultHold = NativeBattleResult.HoldUpdates;
     static readonly PresentationTickClock battleResultClock = new();
 
     static bool BattleResultHolding(QueuedDuelCommand command, CommandResult result)
@@ -65,6 +66,8 @@ static partial class Game
             if (MotionBusy) return true; // the sword (033) first
             battleResultSequence = command.Sequence;
             battleResultUpdates = 0;
+            battleResultHold = NativeBattleResult.HoldUpdates +
+                (attackTargetWasFaceDown ? NativeBattleResult.FaceDownTargetUpdates : 0);
             battleResultClock.Reset();
             bool sounded = false;
             foreach (var damage in calculation.PlannedDamage)
@@ -76,7 +79,7 @@ static partial class Game
             }
             return true;
         }
-        return battleResultUpdates < NativeBattleResult.HoldUpdates;
+        return battleResultUpdates < battleResultHold;
     }
 
     static void ResetDuelDetail()
