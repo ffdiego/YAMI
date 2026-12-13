@@ -144,11 +144,17 @@ static partial class Game
             catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException)
             { Console.Error.WriteLine("Replay timing failed: " + ex.Message); driver.ExitCode = 1; return; }
             if (labSession is not null) Stamp(labSession);
+            // Native 0x7C starts the battle-removed card's exit; the engine maps it to FinishBattleRemovalCommand, which
+            // runs after DetachBattleRemovalCommand has played that exit. Time the anchor from the Detach right before it.
+            long AnchorStart(long sequence) =>
+                names.GetValueOrDefault(sequence) == "FinishBattleRemovalCommand" &&
+                names.GetValueOrDefault(sequence - 1) == "DetachBattleRemovalCommand" &&
+                started.TryGetValue(sequence - 1, out var detach) ? detach : started.GetValueOrDefault(sequence, -1);
             var commands = mapped.Select(row => new
             {
                 sequence = row.Sequence,
                 words = row.Words,
-                startFrame = started.GetValueOrDefault(row.Sequence, -1),
+                startFrame = AnchorStart(row.Sequence),
                 completedFrame = completed.GetValueOrDefault(row.Sequence, -1),
             }).ToArray();
             var output = new

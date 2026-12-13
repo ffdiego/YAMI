@@ -713,6 +713,14 @@ modelado e leva 33 no App.
   em +0,5 (meio quadro). Ficam acima as que trazem um `RunBattleFlipCommand` mais longo que o `0xAD` + `0x72` nativo,
   antes escondido: chainlink seq 71 +4 e 57 +26,6, jam seq 103 +9.
 
+## Âncora `0x7C` no Detach (28.ª rodada, 13/12/2026)
+
+O `0x7C` nativo começa a saída da carta removida em batalha (26,5). O Core mapeia essas palavras ao
+`FinishBattleRemovalCommand`, que só começa depois do `DetachBattleRemovalCommand` (26) do App. Esses 26 caíam na
+lacuna anterior: chainlink seq 57 +26,6 e seq 61 −22,1. O JSON de tempo agora conta a âncora a partir do Detach logo
+antes dela. A correção é só do harness: o mapeamento do replay não muda. Totais iguais (chainlink +26, jam −158).
+Chainlink seq 57 sai da lista; os `0x7C` do jam ficam entre −2,5 e −3,5, e o seq 111/302 (+15) é outra questão.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
