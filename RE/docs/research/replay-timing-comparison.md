@@ -492,6 +492,19 @@ Só no lado do Joey, um objeto de som (`005DA3FC`) segura a fila pela fala `0x4B
 **Chainlink:** a lacuna foi de 61,5 para 121,5 (original 157); total −433 → −373. O que sobra é um `0x8B` (33) na End Phase,
 sem contraparte no App. Jam inalterado (−544).
 
+## Spear Cretin como carta FLIP (16.ª rodada, 13/12/2026)
+
+No chainlink (`oWe014`), o Spear Cretin (1116) virado por ataque faz `0x3C` · `0xAD` (B=1) 44,5 · `0x72` 20 · `0x94` ·
+`0x7C` 26,5 · `0x72` (efeito no Cemitério) … O original o trata como carta FLIP. No Core ele era `EffectMonster`, só com
+o efeito no Cemitério. Agora é `FlipMonster` com `OnFlip` vazio (o "FLIP:" só arma o gatilho `WasFlipped`), e o
+`RunBattleFlipCommand` mostra reação + brilho.
+
+**Regressão:** os 8 replays continuam iguais à linha de base.
+
+**Chainlink:** −373 → −308. As duas lacunas do trecho somam 182,5 contra 208 no original (antes 117). Mas a lacuna do
+`0x3C` passou do original (92 contra 69,4) e a do `0x7C` ficou abaixo (90,5 contra 138,6): no App, a reação e o brilho
+ainda caem antes da remoção, em outra ordem que no original. A investigar.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
