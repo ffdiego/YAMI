@@ -36,6 +36,7 @@ static partial class Game
                 ShowPhase(DuelPhaseDisplay.Standby);
             if (command.Command is FlipCommand flipSummon) BeginFlipSummonReaction(flipSummon);
             if (command.Command is ChangePositionCommand positionChange) BeginPositionChangeReaction(positionChange);
+            BeginTributeSummonReaction(command.Command);
             if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);

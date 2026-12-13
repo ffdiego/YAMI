@@ -69,7 +69,7 @@ static partial class Game
             lifeDisplays[player].Displayed != NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]));
     // The Joey damage reaction (043 stage 1) waits for the Life Points display, which itself waits for CardMotionBusy.
     static bool MotionBusy => CardMotionBusy || LifePresentationBusy || FieldPoseBusy ||
-        pendingDamageReaction is not null || damageReactionRunning;
+        pendingDamageReaction is not null || damageReactionRunning || tributeSummonReactionRunning;
 
     static void ResetCardEffects()
     {

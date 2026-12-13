@@ -570,3 +570,14 @@ Status: `Pendente`. Visto sob Proton (12/12/2026): Duel Mode troca os botões do
 linha desabilitada, Replay Mode e 2-Player Duel, sobre o mesmo fundo; Single Duel inicia a íris 0x20 para a abertura.
 O App inicia o duelo contra a CPU direto da linha Duel Mode. Próximo: ler a cena do menu (`0048AD46` e vizinhos) para
 a troca de botões e a transição entre os dois menus.
+
+## V54 — Cena de invocação do Red-Eyes (`bust_up/summon.txt`)
+
+Status: `Pendente`. Rota: `00403310` com o ID 0x51 (Red-Eyes) ou 0x2E8, tipo 1/2 (Invocação-Tributo) no lado do Joey →
+`summon.txt`/`summon2.txt`, som `0x2000000B` (`NativeJoeyCinematicRouting.Summon`, já portado como rota). Captura sob
+Proton do chainlink (`scratch/proton-capture.iIfYWW`, capturas a ~3,3/s): o `0xE6` dura 121 atualizações nesta execução
+(137 em `oWe014`). Sequência vista: o fundo vermelho com kanji (真紅眼 黒龍) entra sobre o campo, um clarão branco em
+silhueta do Joey, o Joey com a carta e o duel disk, o letreiro "Red-Eyes Black Dragon" em verde, e a saída para o campo.
+Sem desenho no App, nenhum tempo é reservado (política de cinemáticas). Próximo: ler o manifesto e o renderizador do
+corte e portar com comparação quadro a quadro.
+

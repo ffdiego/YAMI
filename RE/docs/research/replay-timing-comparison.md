@@ -505,6 +505,28 @@ o efeito no Cemitério. Agora é `FlipMonster` com `OnFlip` vazio (o "FLIP:" só
 `0x3C` passou do original (92 contra 69,4) e a do `0x7C` ficou abaixo (90,5 contra 138,6): no App, a reação e o brilho
 ainda caem antes da remoção, em outra ordem que no original. A investigar.
 
+## Invocação-Tributo forte do Joey (17.ª rodada, 13/12/2026)
+
+O tipo do `0xE6` é o número de Tributos: 0 sem Tributo, 1/2 com Tributo, 3 virada, 4/5 especiais. Ele vem antes dos
+Tributos (`0x57`/`0x95`). Com ATK impresso > 0x739, `00403310` usa reaction13 (ou reaction08 para os IDs alternativos),
+com fala `0x28`/`0x2A` (uma amostra do RNG de apresentação) e depois `0x2C` (1 Tributo) ou `0x2B` (2), por `00416A00`.
+Jam: 177 = Joey_04 (107,8) + Joey_08 (63,4) + ~6. O manifesto da reaction13 só usa os códigos 1/2, já lidos pelo
+`NativeReactionBank`: o bloqueio do código 13 era só da reaction10.
+
+**App.**
+- `BeginTributeSummonReaction` (no `PrepareNormalPlacementCommand`) toca a reação com a segunda fala promovida, e a
+  espera é recontada pela duração dela.
+- Bustos 8 e 13 passam a ser lidos.
+- O som imediato `0x2000000C` ainda não é tocado.
+- Red-Eyes/0x2E8 vão para a cena própria `summon.txt` (V54), ainda sem tempo reservado.
+
+**Jam:** a lacuna foi de 134,5 para 288 (original 299). Outra lacuna (`0x43` com `0x91`) caiu de 291 para 141: a amostra
+consumida pelo sorteio da reação forte muda a reação sorteada depois no `0x91`. O RNG de apresentação do App não é o
+`0055C140`, e aquela lacuna antes batia por coincidência. Total −544 → −540.
+
+**Correção da 14.ª rodada:** `native-joey-reaction-audio-2026-11-24.md` já registrava que `00A55D64` é o LP anterior ao
+dano. Portanto, não é inferência.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

@@ -11,6 +11,8 @@ static partial class Game
         NativeReactionPlayback Playback, int VoiceUpdates, int VoiceFrames)
     {
         public int Updates;
+        // The frames of the voice now playing: the second voice of 00416A00 replaces them when it is promoted.
+        public int Frames = VoiceFrames;
     }
 
     static bool playerActivationReaction;
@@ -32,7 +34,7 @@ static partial class Game
     {
         liveReactionBanks.Clear();
         var names = archive.Entries.Select(entry => entry.Name).ToArray();
-        foreach (int reaction in (int[])[1, 2, 4, 5, 6, 7, 10, 12])
+        foreach (int reaction in (int[])[1, 2, 4, 5, 6, 7, 8, 10, 12, 13])
         {
             try
             {
@@ -130,6 +132,30 @@ static partial class Game
         flipSummonReactionPending = true;
     }
 
+    /// <summary>Native 0xE6 with type 1/2 (a Tribute Summon; the type is the Tribute count) before the Tributes:
+    /// 00403310 on the Joey side. Printed ATK &gt; 0x739 shows reaction13 (or reaction08 for the alternate IDs) with voice
+    /// 0x28/0x2A (one sample of the presentation RNG) then 0x2C (one Tribute) or 0x2B (two), through 00416A00. Jam
+    /// BMbYGj: 177 updates = Joey_04 + Joey_08. Red-Eyes (0x51) and 0x2E8 take the summon.txt signature instead: not
+    /// drawn yet, so no hold is reserved for them.</summary>
+    static void BeginTributeSummonReaction(DuelCommand command)
+    {
+        if (!presentation.Style.PlayAnimations || command.Side == ViewPlayer ||
+            !duel.TryDescribeTributeSummon(command, out var card, out int tributes)) return;
+        var routed = NativeJoeyCinematicRouting.Summon(true, card.Id, card.Attack, Math.Min(tributes, 2),
+            (uint)reactionRandom.Next());
+        if (routed.Kind == NativeJoeySummonKind.Reaction && routed.ReactionNumber != 0 && routed.PrimarySound != 0)
+        {
+            StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound), routed.SecondarySound);
+            tributeSummonReactionRunning = true;
+        }
+        else if (routed.Kind is NativeJoeySummonKind.SoundOnly or NativeJoeySummonKind.Reaction && routed.PrimarySound != 0)
+        {
+            StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
+            tributeSummonReactionRunning = true;
+        }
+    }
+    static bool tributeSummonReactionRunning;
+
     // Native 043 stage 1: the reaction starts once the Life Points display settles (00408470).
     static (int Reaction, uint Sound)? pendingDamageReaction;
     static bool damageReactionRunning;
@@ -157,7 +183,10 @@ static partial class Game
         StartLiveReaction(request);
     }
 
-    static void StartLiveReaction(NativeReactionSelector.Request request)
+    static int VoiceFrameCount(uint sound) =>
+        joeyVoiceLengths?.Milliseconds(sound) is { } length ? (int)Math.Ceiling(length * 30 / 1000) : 0;
+
+    static void StartLiveReaction(NativeReactionSelector.Request request, uint secondary = 0)
     {
         NativeReactionBank? bank = null;
         if (request.Reaction != 0 && liveReactionBanks.TryGetValue(request.Reaction, out var known) && known is not null)
@@ -177,7 +206,7 @@ static partial class Game
         }
         double? ms = joeyVoiceLengths?.Milliseconds(request.Sound);
         int frames = ms is { } length ? (int)Math.Ceiling(length * 30 / 1000) : 0;
-        liveReaction = new(request, bank, new(request.Sound), NativeReactionBank.VoiceUpdates(ms), frames);
+        liveReaction = new(request, bank, new(request.Sound, secondary), NativeReactionBank.VoiceUpdates(ms), frames);
         liveReactionClock.Reset();
     }
 
@@ -196,7 +225,7 @@ static partial class Game
 
         // 005C0490: the voice requested on the first Update has played for its WAV length. The length comes from the
         // header, so the hold is the same with or without an audio device.
-        bool complete = live.Updates >= live.VoiceFrames &&
+        bool complete = live.Updates >= live.Frames &&
             (!liveActivationVoiceStarted || duelAudio?.OpeningVoiceComplete != false);
         if (live.Request.Reaction == 0)
         {
@@ -206,7 +235,11 @@ static partial class Game
             live.Updates++;
             return true;
         }
-        if (playback.Step(complete).RequestedSound is { } request) RequestReactionVoice(request);
+        if (playback.Step(complete).RequestedSound is { } request)
+        {
+            RequestReactionVoice(request);
+            if (request != live.Request.Sound) { live.Updates = 0; live.Frames = VoiceFrameCount(request); }
+        }
         if (playback.Counter > 8) live.Updates++;
         // The activation stays busy until the reaction's terminal Draw.
         return true;
@@ -261,6 +294,7 @@ static partial class Game
     {
         flipSummonReactionPending = false;
         damageReactionRunning = false;
+        tributeSummonReactionRunning = false;
         if (liveActivationVoiceStarted) duelAudio?.StopOpeningVoice();
         liveActivationVoiceStarted = false;
         liveReaction = null;
