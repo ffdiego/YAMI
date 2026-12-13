@@ -584,6 +584,23 @@ comparador. O App ficou 211 atualizações mais longo no jam.
 V54 portado (`SummonCutIn`). No chainlink, o `0xE6` do Red-Eyes passa a segurar 137 atualizações no App; o original
 leva 121 em `iIfYWW` e 137 em `oWe014`. Totais: chainlink −308 → −171 contra `oWe014`, −367 → −230 contra `iIfYWW`.
 
+## Contagem de Swords of Revealing Light (20.ª rodada, 13/12/2026)
+
+O `0x8B` (`0040B270`) da End Phase do chainlink é o contador de turnos de Swords of Revealing Light: soma 1 aos bits
+2..5 de `00A55D7A` do slot (saturando em 15), põe o objeto de status do card no estado 3 em 0x200 e espera os objetos
+de campo (`0041D050`): 33 atualizações nas três ocorrências. No terceiro, `0x79` manda a carta ao Cemitério.
+
+**Core.** `AddCounterCommand` agora é público, com zona (`Monster` ou `SpellTrap`). O passo `AddSpellTrapCounter`
+existe, e o Swords soma um contador em cada End Phase do oponente, destruindo-se no terceiro.
+
+**App.** `BeginCounterAnimation` segura 33 atualizações. O ícone do contador não é desenhado.
+
+**Chainlink** (`oWe014`): −171 → −70. A regressão de replays passa.
+
+**Ativação de Appropriate (+81 na seq 150).** No original, o `0x91` do Joey dura 52 atualizações; com reação em busto,
+dura cerca de 125. Portanto, o original sorteou a reação só com voz (`0x36`), e o App sorteou um busto. É divergência
+do RNG de apresentação, uma limitação já conhecida.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

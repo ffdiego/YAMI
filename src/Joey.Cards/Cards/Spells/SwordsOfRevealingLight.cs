@@ -22,8 +22,10 @@ public sealed class SwordsOfRevealingLight : SpellCard
 
     public override IEnumerable<EffectStep> OnEndPhase(EffectContext ctx)
     {
-        if (ctx.Board.ActivePlayer == ctx.Opponent && ctx.TurnsOf(ctx.Opponent) >= 3 && ctx.SelfSpellTrap is { } self)
-            yield return ctx.Destroy(self);
+        // Native: every End Phase of the opponent adds one turn counter (0x8B); the third also sends it away (0x79).
+        if (ctx.Board.ActivePlayer != ctx.Opponent || ctx.SelfSpellTrap is not { } self) yield break;
+        yield return new AddSpellTrapCounter(self);
+        if (ctx.TurnsOf(ctx.Opponent) >= 3) yield return ctx.Destroy(self);
     }
 
     private static int Strongest(EffectContext ctx, int side) =>

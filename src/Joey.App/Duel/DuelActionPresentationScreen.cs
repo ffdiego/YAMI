@@ -39,6 +39,7 @@ static partial class Game
             BeginTributeSummonReaction(command.Command);
             if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
+            if (command.Command is AddCounterCommand) BeginCounterAnimation();
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&
@@ -234,6 +235,16 @@ static partial class Game
         PlayDuelSound(DuelSoundCue.CardOpen);
         if (!FieldPoseBusy) fieldPoseClock.Reset();
         fieldShowHold = turnBack ? 9 + 16 + 9 : 9 + 31;
+    }
+
+    /// <summary>Native 0x8B (0040B270): the card's status object enters state 3 at 0x200 and the opcode waits until no
+    /// field object is busy (0041D050). Observed 33 updates per Swords of Revealing Light count (chainlink oWe014, three
+    /// End Phases). The status icon itself is not drawn.</summary>
+    static void BeginCounterAnimation()
+    {
+        if (!presentation.Style.PlayAnimations) return;
+        if (!FieldPoseBusy) fieldPoseClock.Reset();
+        fieldShowHold = Math.Max(fieldShowHold, 33);
     }
 
     // The FLIP glow (and its 0xAD reaction) waiting for the Flip Summon's 0x6F effect.

@@ -513,6 +513,8 @@ public sealed record DestroyAtEndOfTurn(FieldMonster Monster) : EffectStep
 public sealed record BarAttackNextTurn(FieldMonster Monster) : EffectStep;
 /// <summary>Add one counter to the monster; its counters are lost when it leaves the field.</summary>
 public sealed record AddCounter(FieldMonster Monster) : EffectStep;
+/// <summary>Add one counter to a face-up Spell/Trap, e.g. the turn count of Swords of Revealing Light.</summary>
+public sealed record AddSpellTrapCounter(FieldSpellTrap Card) : EffectStep;
 
 /// <summary>Negate the attack being declared (it does not resolve); optionally end the Battle Phase.</summary>
 /// <summary>The attack being answered now aims at <paramref name="Target"/> instead (Shift, Magic-Arm Shield).

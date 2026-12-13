@@ -35,7 +35,6 @@ internal sealed record TossCoinCommand(int Side, int Region, int Call, CallCoinT
 internal sealed record TossCoinsCommand(int Side, int Region, TossCoins Step) : DuelCommand(Side);
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target, int TurnsLater = 0) : DuelCommand(Side);
 internal sealed record BarAttackNextTurnCommand(int Side, CardTarget Target) : DuelCommand(Side);
-internal sealed record AddCounterCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record EndPhaseTokenCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -1019,6 +1018,9 @@ public sealed partial class Duel
             case AddCounter counter:
                 return TryCaptureCardTarget(counter.Monster.Side, DuelZone.Monster, counter.Monster.Slot, out var counted)
                     ? [new AddCounterCommand(counter.Monster.Side, counted)] : [];
+            case AddSpellTrapCounter spellCounter:
+                return TryCaptureCardTarget(spellCounter.Card.Side, DuelZone.SpellTrap, spellCounter.Card.Slot, out var spellCounted)
+                    ? [new AddCounterCommand(spellCounter.Card.Side, spellCounted, DuelZone.SpellTrap)] : [];
             case BarAttackNextTurn barred:
                 return TryCaptureCardTarget(barred.Monster.Side, DuelZone.Monster, barred.Monster.Slot, out var barredTarget)
                     ? [new BarAttackNextTurnCommand(barred.Monster.Side, barredTarget)] : [];

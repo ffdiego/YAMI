@@ -105,6 +105,9 @@ public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one c
 /// <summary>Shows the top card of a Deck before it is picked up (Cyber Jar). No rule effect: native 0x75 (detail panel),
 /// 0x20 (00040AE80: the Deck pile's top card turns over, card_open) and 0xF1 (wait 30) per card, chainlink 141-188.</summary>
 /// <remarks>TurnBack: Drill Bug's Paracide on top of the Deck: 0x20, 0xF1 (wait 15, 16 updates), 0x20 again, no 0x75.</remarks>
+/// <summary>One counter on a face-up card on the field (native 0x8B, 0040B270: the card's status counter in
+/// 00A55D7A bits 2..5, saturating at 15, with the field card's state-3 animation). Monsters or Spells/Traps.</summary>
+public sealed record AddCounterCommand(int Side, CardTarget Target, DuelZone Zone = DuelZone.Monster) : DuelCommand(Side);
 public sealed record RevealDeckTopCommand(int Side, bool TurnBack = false) : DuelCommand(Side);
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
 public sealed record SummonCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side)
@@ -342,7 +345,7 @@ internal static class DuelCommandValidation
                 Target(scheduled.Target, scheduled.Target.Side, DuelZone.Monster);
                 break;
             case AddCounterCommand counter:
-                Target(counter.Target, counter.Target.Side, DuelZone.Monster);
+                Target(counter.Target, counter.Target.Side, counter.Zone);
                 break;
             case BarAttackNextTurnCommand barred:
                 Target(barred.Target, barred.Target.Side, DuelZone.Monster);
