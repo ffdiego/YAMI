@@ -1070,3 +1070,4 @@ busto (máscara do código 13). Ver
 - **13/12/2026 — Liberação da espada.** Espada segura 33 e resultado 36 (`0x33` 33 + `0x0C`/`0x35`/`0x30` + `0x31` 33); jam −540 → −466, chainlink `0x33` −101 → −46. 22.ª rodada.
 - **13/12/2026 — Alvo virado.** `0x80` + `0x75` (13) no resultado de batalha quando o defensor estava virado; lacunas 82 vs 83,5. 23.ª rodada.
 - **13/12/2026 — Tributo da marca.** Liberação a partir de 0x80 (34, medido 34–35); chainlink seq 373 307 → 275. 24.ª rodada.
+- **13/12/2026 — Volta ao Deck.** `ReturnToDeckCommand` com mínimo de 11 (`0x8F`, 3 de 3 amostras); jam −468 → −436. 25.ª rodada.

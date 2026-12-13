@@ -216,4 +216,7 @@ public static class NativeCommandPacing
     public const int DestroyUpdates = 7;
     /// <summary>0x8F → 00409240: a resolved Spell/Trap travels to the Graveyard; measured, every sample 11.</summary>
     public const int ResolvedSpellToGraveyardUpdates = 11;
+    /// <summary>0x8F also carries a field card back into a Deck (Parasite Paracide after 0x86); jam BMbYGj, 3 of 3
+    /// samples 11.</summary>
+    public const int ReturnToDeckUpdates = 11;
 }

@@ -14,6 +14,7 @@ static partial class Game
         TurnDrawCommand or DrawCommand => NativeCommandPacing.DrawUpdates,
         DiscardCommand or EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates,
         DestroyCommand => NativeCommandPacing.DestroyUpdates,
+        ReturnToDeckCommand => NativeCommandPacing.ReturnToDeckUpdates,
         SendToGraveyardCommand when resolvedSpellDeparture => NativeCommandPacing.ResolvedSpellToGraveyardUpdates,
         _ => 0,
     };

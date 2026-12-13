@@ -678,6 +678,17 @@ modelado e leva 33 no App.
 - Chainlink 248–250: ataque direto, `0x34` −36,5 compensado por `0x43` +28,5.
 - Chainlink 57: o segundo `0x72` da Spear Cretin cai em outra lacuna.
 
+## Volta ao Deck e lacunas restantes (25.ª rodada, 13/12/2026)
+
+- Jam: depois do `0x86`, o Parasite Paracide volta ao Deck por `0x8F` (`00409240`), 11 atualizações nas 3 amostras.
+  No App, o `ReturnToDeckCommand` durava 0. Agora tem mínimo de 11 (`NativeCommandPacing.ReturnToDeckUpdates`). Jam
+  −468 → −436; regressão 8/8.
+- Jam seq 241, `0xE6` forte (177 contra 153,5): é RNG. O original sorteou `0x28` (Joey_04, 107,8) e o App `0x2A`
+  (Joey_06, 86,0); a fala seguinte é `0x2C` (Joey_08, 63,4).
+- Jam seq 415/446: sobra o `0x7F` 12 (3 em outra amostra) contra a pose do App. A Standby + Main (`0x51` + `0x52`,
+  34) coincide com o App (16 + 18 até o comando seguinte).
+- Chainlink 248–250: o ataque direto e o dano formam par (100 contra 93); o último ataque encerra o duelo.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
