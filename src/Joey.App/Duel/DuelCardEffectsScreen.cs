@@ -67,11 +67,14 @@ static partial class Game
         Enumerable.Range(0, lifeDisplays.Length).Any(player =>
             lifeDisplays[player].CommandBusy ||
             lifeDisplays[player].Displayed != NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]));
-    static bool MotionBusy => CardMotionBusy || LifePresentationBusy || FieldPoseBusy;
+    // The Joey damage reaction (043 stage 1) waits for the Life Points display, which itself waits for CardMotionBusy.
+    static bool MotionBusy => CardMotionBusy || LifePresentationBusy || FieldPoseBusy ||
+        pendingDamageReaction is not null || damageReactionRunning;
 
     static void ResetCardEffects()
     {
         deferredFlipGlow = null;
+        pendingDamageReaction = null;
         legacyCardEffects.Clear();
         commandCardEffects.Reset();
         cardEffectClock.Reset();

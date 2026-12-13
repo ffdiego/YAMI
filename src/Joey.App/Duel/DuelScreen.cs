@@ -818,6 +818,7 @@ static partial class Game
         if (!AdvanceLiveActivationReaction(frameElapsed)) AdvanceSpellActivation(frameElapsed);
         if (effectsCouldAdvance) AdvanceCardEffects(frameElapsed);
         AdvanceDeferredFlipGlow();
+        AdvancePendingDamageReaction();
         AdvanceDuelPhases(frameElapsed);
         for (int player = 0; player < 2; player++)
             SynchronizeHand(player, VisibleHand(player), hoverUpdates);

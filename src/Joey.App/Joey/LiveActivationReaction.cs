@@ -32,7 +32,7 @@ static partial class Game
     {
         liveReactionBanks.Clear();
         var names = archive.Entries.Select(entry => entry.Name).ToArray();
-        foreach (int reaction in (int[])[1, 2, 4, 5, 7, 10])
+        foreach (int reaction in (int[])[1, 2, 4, 5, 6, 7, 10, 12])
         {
             try
             {
@@ -118,6 +118,24 @@ static partial class Game
     {
         if (!presentation.Style.PlayAnimations) return;
         StartLiveReaction(side != ViewPlayer ? new(5, battle ? 0x1000004Fu : 0x10000050u) : new(4, 0x10000058));
+    }
+
+    // Native 043 stage 1: the reaction starts once the Life Points display settles (00408470).
+    static (int Reaction, uint Sound)? pendingDamageReaction;
+    static bool damageReactionRunning;
+
+    static void BeginDamageReaction(DamageCommand damage)
+    {
+        if (!presentation.Style.PlayAnimations || !damage.IsDamage || damage.Side == ViewPlayer) return;
+        pendingDamageReaction = NativeJoeyCinematicRouting.Damage(duel.Life[damage.Side], damage.Amount);
+    }
+
+    static void AdvancePendingDamageReaction()
+    {
+        if (pendingDamageReaction is not { } request || LifePresentationBusy || liveReaction is not null) return;
+        pendingDamageReaction = null;
+        StartLiveReaction(new(request.Reaction, request.Sound));
+        damageReactionRunning = true;
     }
 
     static void BeginPlayerActivationReaction()
@@ -232,6 +250,7 @@ static partial class Game
     static void StopLiveActivationReaction()
     {
         flipSummonReactionPending = false;
+        damageReactionRunning = false;
         if (liveActivationVoiceStarted) duelAudio?.StopOpeningVoice();
         liveActivationVoiceStarted = false;
         liveReaction = null;

@@ -460,6 +460,24 @@ rodada anterior).
 **Resultado.** Regressão dos 8 replays inalterada. As 3 lacunas limpas foram de ≈ −34 para +0,5 / 0,0 / +0,4; jam
 −878 → −774.
 
+## Reação do Joey ao sofrer dano (14.ª rodada, 13/12/2026)
+
+`0x43` (`00408470`), estágio 1: quando o argumento 3 ≠ 0 (dano, não pagamento), chama `00403CE0 → 005DA3F0 = 00403900(lado, 0, −valor)`
+depois de o LP assentar. Só o lado do Joey reage, com índice:
+- 5 se LP − dano < 1;
+- se LP ≤ 4000: 4 se dano > 2000, 3 se dano ≤ 1000, senão 2;
+- se LP > 4000: (dano − 1)/500 − 1, limitado a 0..3.
+
+Busto `005DA3C0[i]` = 10, 10, 6, 6, 12, 12; fala `0x10000045 + i`. `00A55D64` é lido como o LP **antes** do dano
+(inferência: só assim o índice 5 significa "dano letal").
+
+**App.** `NativeJoeyCinematicRouting.Damage`; a reação começa quando o LP assenta e segura o portão via `MotionBusy`.
+Não pode ser via `CardMotionBusy`, porque a animação de LP espera por ele: travou o harness na primeira tentativa.
+Bustos 6 e 12 passam a ser lidos pelo `NativeReactionBank`. A reaction10 continua com a fala e a espera, sem busto
+(código 13).
+
+**Jam:** dano de 1700 de 30,5 para 195 (original 195); de 18,5 para 51 (51); de 258,5 para 291 (294). Total −774 → −544.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

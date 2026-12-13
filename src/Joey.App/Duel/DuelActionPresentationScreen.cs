@@ -35,6 +35,7 @@ static partial class Game
             if (command.Command is BeginStandbyPhaseCommand && LivePhasePresentation && displayedPhase == DuelPhaseDisplay.Draw)
                 ShowPhase(DuelPhaseDisplay.Standby);
             if (command.Command is FlipCommand flipSummon) BeginFlipSummonReaction(flipSummon);
+            if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);

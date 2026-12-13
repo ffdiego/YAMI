@@ -73,6 +73,22 @@ public static class NativeJoeyCinematicRouting
             secondary,0x2000000c,true);
     }
 
+    // 005DA3C0: the bust of each damage index of 00403900.
+    private static readonly int[] DamageBusts = [10, 10, 6, 6, 12, 12];
+
+    /// <summary>00403900 (043 stage 1 through 00403CE0, argument 3 nonzero): only the Joey side reacts to damage. life is
+    /// 00A55D64 for that side (read here as the Life Points before the damage: inference), damage &gt; 0. Returns the bust
+    /// number and voice 0x10000045 + index, or null.</summary>
+    public static (int Reaction, uint Sound)? Damage(int life, int damage)
+    {
+        if (damage <= 0 || life <= 0) return null;
+        int index;
+        if (life - damage < 1) index = 5;
+        else if (life <= 4000) index = damage > 2000 ? 4 : damage <= 1000 ? 3 : 2;
+        else index = Math.Clamp((damage - 1) / 500 - 1, 0, 3);
+        return (DamageBusts[index], 0x10000045u + (uint)index);
+    }
+
     private static NativeJoeySummonRequest Reaction(int number,uint sound) =>
         new(sound==0?NativeJoeySummonKind.None:
             number==0?NativeJoeySummonKind.SoundOnly:NativeJoeySummonKind.Reaction,
