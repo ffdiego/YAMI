@@ -1072,3 +1072,4 @@ busto (máscara do código 13). Ver
 - **13/12/2026 — Tributo da marca.** Liberação a partir de 0x80 (34, medido 34–35); chainlink seq 373 307 → 275. 24.ª rodada.
 - **13/12/2026 — Volta ao Deck.** `ReturnToDeckCommand` com mínimo de 11 (`0x8F`, 3 de 3 amostras); jam −468 → −436. 25.ª rodada.
 - **13/12/2026 — Semente de apresentação no replay.** O original semeia o MT `0055C140` com `GetTickCount`, então a reação sorteada varia entre execuções. No App, o replay usa a semente das regras (determinístico, diferença intencional); o comparador deixa de fora as lacunas com reação sorteada. 26.ª rodada.
+- **13/12/2026 — Set e `0x3C`.** Mínimo do Set 32 (monstro) / 34 (Magia/Armadilha), foto da remoção em batalha 4; chainlink −35 → +26, jam −266 → −158. 27.ª rodada.

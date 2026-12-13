@@ -46,7 +46,7 @@ internal sealed record RunBattleFlipCommand(int Side, CardTarget Defender) : Due
 /// <summary>A face-up monster's effect begins: no state change, only its activation is shown
 /// before the effect's own commands run.</summary>
 internal sealed record ShowCardEffectCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
+public sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.BattleDestruction;
     /// <summary>Only the native 03C record: the monster stays on the field until a <see cref="DetachBattleRemovalCommand"/>

@@ -701,6 +701,18 @@ modelado e leva 33 no App.
   - jam: −266 em 214 lacunas; ficam de fora 6 (−142, o `0x91` do seq 288 é −145).
 - Regressão 8/8.
 
+## Set e foto da remoção em batalha (27.ª rodada, 13/12/2026)
+
+- `0xCE` (Set de monstro) e `0xCF` (Set de Magia/Armadilha) duram 34 de cabeça a cabeça em todas as amostras sem
+  reação nem efeito. O `0xCF` ainda tem duas passagens `0x0D`, e o intervalo até a próxima cabeça vira 36. No App,
+  voo + quadro de Set (22) = 31, mais 2 updates até o comando seguinte. Mínimo do `SetCommand`: 32 para monstro,
+  34 para Magia/Armadilha.
+- `0x3C` (foto da remoção em batalha, antes do dano): 4 em todas as 15 amostras do jam e em 11 das 16 do chainlink.
+  O App não segurava nada (0,5). Mínimo de 4 no `SnapshotBattleRemovalCommand`, que passa a ser público.
+- Sem reação sorteada: chainlink −35 → +26, jam −266 → −158. Regressão 8/8. As lacunas `0x3C` comuns agora ficam
+  em +0,5 (meio quadro). Ficam acima as que trazem um `RunBattleFlipCommand` mais longo que o `0xAD` + `0x72` nativo,
+  antes escondido: chainlink seq 71 +4 e 57 +26,6, jam seq 103 +9.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
