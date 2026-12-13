@@ -624,6 +624,30 @@ enfileira `GraveyardPick` (26) por carta escolhida no Cemitério. A troca do top
 - +44 na seq 373.
 - −36,5 nos `0x34` 248/250, compensados por +28,5 no 249 (pareamento).
 
+## Liberação da espada e bloco de batalha (22.ª rodada, 13/12/2026)
+
+No jam, cada ataque com alvo tem `0x33` 33 · `0x0C`/`0x35`/`0x30` 1 cada · `0x31` 33, ou seja, 69 atualizações. O App
+gastava 64 (espada 32 + resultado 32), porque os opcodes nativos liberam um update depois do fim do contador e os três
+comandos intermediários custam um update cada.
+
+**App:**
+- A espada segura 33; o último quadro desenhado continua sendo o 31.
+- O resultado segura `NativeBattleResult.HoldUpdates` = 32 + 1 + 3. Os três updates entram depois do início, já com
+  som e LP preparados, o que é uma aproximação.
+
+**Resultado.** Jam −540 → −466 (`0x33`: −79 → −3,6). Chainlink −12 → +45 (`0x33`: −101 → −46); o −12 anterior
+mascarava esse déficit com outros desvios positivos.
+
+**Resta no chainlink:**
+- `0x33` com alvo virado para baixo (`0x80`/`0x75`): −12 cada.
+- `0x61` +117, em boa parte RNG.
+- `0x7C` +45.
+- `0x34` −71.
+
+**Resta no jam:**
+- `0x43` −153 na seq 288: RNG (reaction10 do Numinous Healer).
+- `0x42` −107.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

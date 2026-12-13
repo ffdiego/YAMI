@@ -109,6 +109,10 @@ public enum NativeExplosionPasses
 public static class NativeBattleResult
 {
     public const int Updates = 0x100 / 8;
+    /// <summary>What the 0x31 block holds after the sword: the opcode releases one update after its counter ends
+    /// (every 0x31 measured holds 33), and the native 0x0C, 0x35 and 0x30 between 0x33 and 0x31 take one update each
+    /// (jam BMbYGj, 13 attacks: 33 + 3 + 33). The three are added to this hold, after its start (sound and LP).</summary>
+    public const int HoldUpdates = Updates + 1 + 3;
 }
 
 /// <summary>Native update counts for the phase notice at 00480B40 / 00480C20 / 00480C60.</summary>

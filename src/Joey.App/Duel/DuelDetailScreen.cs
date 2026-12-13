@@ -23,8 +23,8 @@ static partial class Game
         // sword is travelling. The LP catch-up is itself a motion barrier to
         // keep CPU/turn actions from starting another move mid-number.
         AdvanceCommandPacing(elapsed);
-        if (battleResultSequence is not null && battleResultUpdates < NativeBattleResult.Updates)
-            battleResultUpdates += Math.Min(NativeBattleResult.Updates - battleResultUpdates,
+        if (battleResultSequence is not null && battleResultUpdates < NativeBattleResult.HoldUpdates)
+            battleResultUpdates += Math.Min(NativeBattleResult.HoldUpdates - battleResultUpdates,
                 battleResultClock.Advance(elapsed, presentation.Style));
         // A battle change prepared by the battle result that never reaches Core (Kuriboh) is cancelled once the duel
         // is idle. Hypothesis: the original's cancel point (0047C550) is not recovered.
@@ -76,7 +76,7 @@ static partial class Game
             }
             return true;
         }
-        return battleResultUpdates < NativeBattleResult.Updates;
+        return battleResultUpdates < NativeBattleResult.HoldUpdates;
     }
 
     static void ResetDuelDetail()

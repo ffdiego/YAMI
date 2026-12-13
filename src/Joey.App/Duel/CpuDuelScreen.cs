@@ -326,7 +326,7 @@ static partial class Game
 
     static void DrawAttackCue()
     {
-        if (attackCue is not { } cue) return;
+        if (attackCue is not { } cue || attackUpdates >= NativeAttackFrame.Updates) return;
         var frame = NativeAttackFrame.Sample(attackUpdates, cue.Origin, cue.Target, cue.NearSide, effectCosine,
             cue.AlreadyAimed);
         if (frame.ImpactScaleFixed16 > 0)
@@ -438,8 +438,9 @@ static partial class Game
     {
         if (attackCue is not null)
         {
-            attackUpdates += Math.Min(NativeAttackFrame.Updates, attackClock.Advance(elapsed, presentation.Style));
-            if (attackUpdates >= NativeAttackFrame.Updates) attackCue = null;
+            // The 0x33 opcode releases one update after the sword's last sample (33 measured).
+            attackUpdates += Math.Min(NativeAttackFrame.Updates + 1, attackClock.Advance(elapsed, presentation.Style));
+            if (attackUpdates >= NativeAttackFrame.Updates + 1) attackCue = null;
         }
         // A Joey reaction in CF case 0 (Set) plays before the card leaves the hand.
         if (flight is { } placement && liveReaction is null && travelClock.Advance(elapsed, presentation.Style) > 0)
