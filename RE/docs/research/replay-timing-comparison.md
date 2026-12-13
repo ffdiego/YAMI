@@ -477,6 +477,7 @@ Bustos 6 e 12 passam a ser lidos pelo `NativeReactionBank`. A reaction10 continu
 (código 13).
 
 **Jam:** dano de 1700 de 30,5 para 195 (original 195); de 18,5 para 51 (51); de 258,5 para 291 (294). Total −774 → −544.
+Chainlink inalterado (−433): nenhuma lacuna limpa tem dano no lado do Joey.
 
 ## Limites do método (o que NÃO está provado)
 
