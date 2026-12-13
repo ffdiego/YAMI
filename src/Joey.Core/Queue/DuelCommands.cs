@@ -108,6 +108,8 @@ public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one c
 /// <summary>One counter on a face-up card on the field (native 0x8B, 0040B270: the card's status counter in
 /// 00A55D7A bits 2..5, saturating at 15, with the field card's state-3 animation). Monsters or Spells/Traps.</summary>
 public sealed record AddCounterCommand(int Side, CardTarget Target, DuelZone Zone = DuelZone.Monster) : DuelCommand(Side);
+/// <summary>Native 0xF1: a presentation pause of <paramref name="Updates"/> updates; the rules do not change.</summary>
+public sealed record PauseCommand(int Side, int Updates) : DuelCommand(Side);
 public sealed record RevealDeckTopCommand(int Side, bool TurnBack = false) : DuelCommand(Side);
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
 public sealed record SummonCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side)
@@ -700,6 +702,8 @@ internal static class DuelCommandValidation
             case ResolveCardChoiceCommand:
                 break;
             case RevealDeckTopCommand:
+                break;
+            case PauseCommand pause when pause.Updates >= 0:
                 break;
             default:
                 throw new ArgumentException("Unknown command or invalid arguments.", nameof(command));

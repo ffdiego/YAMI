@@ -3,7 +3,7 @@ using Joey.Cards;
 namespace Joey.Core;
 
 /// <summary>The chooser's picks for a card-effect selection from a Deck or Graveyard.</summary>
-internal sealed record ResolveZoneChoiceCommand(int Side, IReadOnlyList<CardTarget> Targets, bool FaceDownDefense = false)
+public sealed record ResolveZoneChoiceCommand(int Side, IReadOnlyList<CardTarget> Targets, bool FaceDownDefense = false)
     : DuelCommand(Side);
 
 public sealed partial class Duel

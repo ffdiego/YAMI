@@ -33,6 +33,13 @@ static partial class Game
     sealed record GeneralFusionPlacement(DuelSpecialSummon Summon, NativeFusionPlayback Playback,
         string[] Miniatures, CardBounds[] Sizes) : CardEffect;
     sealed record DuelOpening : CardEffect;
+    // Native 0xDF (00407160: the Graveyard pile shows the picked card, card_move, waits for the field) 9 updates, then
+    // 0x08 with 0xE (00404460: the pile object in state 1 at 0x100) 17, for each card picked from a Graveyard in the
+    // selection window, before it is summoned (oWe014, BMbYGj). The pile top change is not drawn.
+    sealed record GraveyardPick(int Side) : CardEffect
+    {
+        public const int Updates = 9 + 17;
+    }
     sealed record ShuffleDeck(int Player) : CardEffect;
     sealed record HandRoulette(int Player, int Count) : CardEffect;
     // Use the same FIFO as card animations. A cinematic with unknown Draw
@@ -285,6 +292,7 @@ static partial class Game
                 GraveyardTravel or ControlTravel=>DuelSoundCue.CardMove,
                 SpecialSummonPlacement=>DuelSoundCue.SpecialSummon,
                 DuelOpening=>DuelSoundCue.Start,
+                GraveyardPick=>DuelSoundCue.CardMove,
                 _=>null
             };
             if(cue is { } sound)PlayDuelSound(sound);

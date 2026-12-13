@@ -601,6 +601,29 @@ existe, e o Swords soma um contador em cada End Phase do oponente, destruindo-se
 dura cerca de 125. Portanto, o original sorteou a reação só com voz (`0x36`), e o App sorteou um busto. É divergência
 do RNG de apresentação, uma limitação já conhecida.
 
+## Pausa do Cyber Jar e escolha no Cemitério (21.ª rodada, 13/12/2026)
+
+**Cyber Jar.** Depois das destruições, o original faz um `0xF1` (B alto = 30, 31 atualizações) antes da primeira
+revelação. Cada carta segue depois com `0x75` · `0x20` 9 · `0xF1` 31.
+- Core: passo genérico `Pause(Side, Updates)` → `PauseCommand`, sem efeito nas regras.
+- App: segura N + 1 atualizações.
+- Lacuna seq 71: −32 → 0.
+
+**Escolha no Cemitério.** Quando um jogador escolhe uma carta do Cemitério na janela de seleção (Spear Cretin, Monster
+Reborn, The Shallow Grave), o original faz, antes da Invocação:
+- `0xDF` (`00407160`): a pilha mostra a carta, toca `card_move` e espera o campo; 9 atualizações.
+- `0x08` com 0xE (`00404460`): pilha no estado 1 em 0x100; 17 atualizações.
+
+Time Machine e Revival Jam, sem escolha, não têm esses opcodes. `ResolveZoneChoiceCommand` ficou público, e o App
+enfileira `GraveyardPick` (26) por carta escolhida no Cemitério. A troca do topo da pilha não é desenhada.
+
+**Totais.** Chainlink (`oWe014`): −70 → −12. Jam: −540, inalterado. Regressão: 8/8.
+
+**Restam no chainlink:**
+- +81 da Appropriate, por divergência do RNG.
+- +44 na seq 373.
+- −36,5 nos `0x34` 248/250, compensados por +28,5 no 249 (pareamento).
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

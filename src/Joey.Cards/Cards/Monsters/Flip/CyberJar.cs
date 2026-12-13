@@ -15,6 +15,8 @@ public sealed class CyberJar : FlipMonster
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         foreach (var monster in ctx.Board.Monsters) yield return ctx.Destroy(monster);
+        // chainlink: 0xF1 with 30 after the destructions, before the first card is picked up.
+        yield return new Pause(ctx.Board.ActivePlayer, 30);
         foreach (int side in new[] { ctx.Board.ActivePlayer, 1 - ctx.Board.ActivePlayer })
             for (int i = 0; i < 5; i++)
             {

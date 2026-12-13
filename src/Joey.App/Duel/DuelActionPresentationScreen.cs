@@ -40,6 +40,12 @@ static partial class Game
             if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
             if (command.Command is AddCounterCommand) BeginCounterAnimation();
+            if (command.Command is PauseCommand pause) BeginPause(pause.Updates);
+            // A card picked from a Graveyard in the selection window (Spear Cretin, Monster Reborn, The Shallow Grave);
+            // a summon without a choice (Time Machine, Revival Jam) has no 0xDF/0x08.
+            if (command.Command is ResolveZoneChoiceCommand picked)
+                foreach (var target in picked.Targets.Where(target => target.Zone == DuelZone.Graveyard))
+                    QueueCardEffect(new GraveyardPick(target.Side), GraveyardPick.Updates);
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&
@@ -240,6 +246,14 @@ static partial class Game
     /// <summary>Native 0x8B (0040B270): the card's status object enters state 3 at 0x200 and the opcode waits until no
     /// field object is busy (0041D050). Observed 33 updates per Swords of Revealing Light count (chainlink oWe014, three
     /// End Phases). The status icon itself is not drawn.</summary>
+    /// <summary>Native 0xF1 (0040BA20): measured N + 1 updates for a pause of N (30 → 31 in the chainlink).</summary>
+    static void BeginPause(int updates)
+    {
+        if (!presentation.Style.PlayAnimations) return;
+        if (!FieldPoseBusy) fieldPoseClock.Reset();
+        fieldShowHold = Math.Max(fieldShowHold, updates + 1);
+    }
+
     static void BeginCounterAnimation()
     {
         if (!presentation.Style.PlayAnimations) return;

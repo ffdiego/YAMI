@@ -922,6 +922,8 @@ public sealed partial class Duel
                 return [new ShuffleFieldCommand(shuffleField.Side)];
             case ShuffleHand shuffleHand:
                 return [new ShuffleHandCommand(shuffleHand.Side)];
+            case Pause pause:
+                return [new PauseCommand(pause.Side, pause.Updates)];
             case SkipNextDrawPhase skip:
                 return [new SkipNextDrawPhaseCommand(skip.Side)];
             case SkipNextTurn skipTurn:

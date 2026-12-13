@@ -456,6 +456,9 @@ public sealed record ShuffleFaceDownMonsters(int Side) : EffectStep;
 
 /// <summary>Shuffle a player's hand (native 0xC6): the opponent cannot track positions.</summary>
 public sealed record ShuffleHand(int Side) : EffectStep;
+/// <summary>A pause of <paramref name="Updates"/> native updates with no effect on the rules (native 0xF1, 0040BA20,
+/// which waits for the high word of its command), e.g. Cyber Jar's pause before it picks up cards.</summary>
+public sealed record Pause(int Side, int Updates) : EffectStep;
 
 /// <summary>Pick up (not Draw) the top card of a Deck: no draw event. A card for which <paramref name="SummonIf"/> holds,
 /// with a free monster zone, is left on the Deck for the effect to Special Summon (<see cref="Candidate"/>); any other

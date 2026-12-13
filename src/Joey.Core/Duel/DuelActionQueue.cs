@@ -720,6 +720,8 @@ public sealed partial class Duel
                     return duel.NegateAttack(negate, followups);
                 case ShowChainLinksCommand or ReleaseChainLinkCommand:
                     return new(CommandOutcome.Applied);
+                case PauseCommand:
+                    return new(CommandOutcome.Applied);
                 case RevealDeckTopCommand reveal:
                     return duel.DeckCount(reveal.Side) > 0 ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "Empty Deck.");
                 case RevealFaceUpAttackCommand reveal:
