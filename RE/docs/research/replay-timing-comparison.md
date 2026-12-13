@@ -579,6 +579,11 @@ O outro jogador recebe a reação genérica.
 **Medição:** os totais não mudaram (jam −540, chainlink −308), porque esses casos caem fora das lacunas limpas do
 comparador. O App ficou 211 atualizações mais longo no jam.
 
+## Corte do Red-Eyes (19.ª rodada, 13/12/2026)
+
+V54 portado (`SummonCutIn`). No chainlink, o `0xE6` do Red-Eyes passa a segurar 137 atualizações no App; o original
+leva 121 em `iIfYWW` e 137 em `oWe014`. Totais: chainlink −308 → −171 contra `oWe014`, −367 → −230 contra `iIfYWW`.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

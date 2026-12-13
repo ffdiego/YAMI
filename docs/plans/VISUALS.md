@@ -573,11 +573,27 @@ a troca de botões e a transição entre os dois menus.
 
 ## V54 — Cena de invocação do Red-Eyes (`bust_up/summon.txt`)
 
-Status: `Pendente`. Rota: `00403310` com o ID 0x51 (Red-Eyes) ou 0x2E8, tipo 1/2 (Invocação-Tributo) no lado do Joey →
-`summon.txt`/`summon2.txt`, som `0x2000000B` (`NativeJoeyCinematicRouting.Summon`, já portado como rota). Captura sob
-Proton do chainlink (`scratch/proton-capture.iIfYWW`, capturas a ~3,3/s): o `0xE6` dura 121 atualizações nesta execução
-(137 em `oWe014`). Sequência vista: o fundo vermelho com kanji (真紅眼 黒龍) entra sobre o campo, um clarão branco em
-silhueta do Joey, o Joey com a carta e o duel disk, o letreiro "Red-Eyes Black Dragon" em verde, e a saída para o campo.
-Sem desenho no App, nenhum tempo é reservado (política de cinemáticas). Próximo: ler o manifesto e o renderizador do
-corte e portar com comparação quadro a quadro.
+Status: `Implementado` (13/12/2026). Rota: `00403310` com o ID 0x51 ou 0x2E8 no lado do Joey → construtor `00414A20`
+(vtable `005DA7F0`: Update `00414CF0`, Draw `00414DC0`; decompilados com Ghidra headless em `scratch/v54/dec1.c`).
 
+- Construtor: stream `0x2000000B` (m_red.wav); dim da cena (`005F3400`) com alvo 1, modo 6, velocidade 0x20, ligado
+  às camadas do corte. Modo 6 em `00486290`: slots 1 e 2 recebem a tela, a camada 0 (`kanji_haikei.yga`) é desenhada em
+  (0,0) no slot 2 sem escurecer, e o slot 2 entra pela faixa `004246F0` (a mesma do V51).
+- Update (só com o dim escuro): `0x1000000B` (gofuken.wav) no primeiro, contador += 4, voz `0x1000002D` (Joey_09) ou
+  `0x10000064` (Joey_64) em 0x60; a partir de 0x164, o primeiro poll com a voz encerrada põe 0x10000.
+- Draw: nada no contador 4; slot 2; a partir de 0x20 o Joey (chave 2, (187,0)), a boca `005DA768=[0,5,6,5]` abaixo de
+  0x10000, e abaixo de 0x60 a máscara branca (chave 1, (195,8)) por `+48h` com intensidade cos[(2c−0x40)&0x1FF]>>8
+  (`0041AB90`: ≥255 é blit com chave, abaixo é alfa); a partir de 0x100 o letreiro (chave 7) por `00424E80` em
+  (400−w/2, 0x250−h) com progresso 4c−0x400 (opaco até a borda menos ¼ da largura, depois ¼ em degradê). Acima de
+  0x1005F zera o alvo do dim e chama `0044BA00` → `0044C320`, que pede de novo a música do duelo.
+- O fundo YGA usa alfa de origem: o kanji a 204 deixa o campo aparecer; o buraco em silhueta é preto opaco, o que
+  explica o quadro preto do original antes da máscara branca.
+
+App: `NativeSummonCutIn` (LookAndFeel) e `SummonCutIn` na fila de efeitos (`SummonCutInScreen.cs`), com a linha do
+tempo `NativeDuelDim.Opening`. Comparado com as capturas `iIfYWW`: silhueta preta, clarão branco, Joey esmaecendo e
+letreiro coincidem. O App gasta 137 atualizações (o original, 121 e 137). Chainlink `oWe014`: −308 → −171.
+
+Inferido/pendente:
+- A faixa de saída mostra o último Draw do corte. Isso foi visto no original, porque o backbuffer não é redesenhado.
+- A mistura das camadas sobrepostas nas linhas de borda da faixa de saída é aproximada camada a camada.
+- O corte do 0x2E8 (`summon2.txt`) usa o mesmo código, mas não tem captura.

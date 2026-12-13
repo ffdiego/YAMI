@@ -1890,4 +1890,4 @@ abertura → janken. Validação: checks C# sem falhas (2 novos), capturas Xvfb 
 
 Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0x4B da abertura para o janken iguais
 às do App; o primeiro quadro do janken na transição já tem as caixas. Novo achado: submenu Duel Mode (V53).
-
+- **13/12/2026 — V54 implementado.** Corte de invocação do Red-Eyes portado do Update/Draw `00414CF0`/`00414DC0` e do dim modo 6, com música, sons e alfa de origem do fundo. Conferido quadro a quadro contra `iIfYWW`; chainlink −308 → −171.
