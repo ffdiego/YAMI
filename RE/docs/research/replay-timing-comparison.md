@@ -747,6 +747,14 @@ Agora o brilho só vem com efeito FLIP. Seq 203: +31 → −9. Chainlink +46 →
 - Os dois comandos passam a ser públicos no Core.
 - Jam seq 103 (virada em batalha da carta 1337): −17,5 → +3,5. Jam −134 → −113; chainlink inalterado (+6). Regressão 8/8.
 
+## Fim de turno direto da Battle Phase (32.ª rodada, 13/12/2026)
+
+- Depois da batalha (`0x56`), o lado 0 sempre mostra o banner da Main Phase 2 (`0x54`, 17): 12 de 12 no jam.
+  No jam, o lado 1 vai direto ao `0x55` em 2 de 3 casos. No replay, isso é um `0x55` gravado ainda na Battle Phase.
+- O runner mandava "battle end" e depois "turn end", e o App mostrava a Main 2 (16,5). Agora manda só "turn end":
+  o `EndTurnCommand` do Core já sai da Battle Phase (passa pela Main só com trabalho de fim de batalha).
+- Regressão 8/8 (Match). Jam seq 111/302: +15,5 → −1,5. Total −113 → −147: os dois banners compensavam outra falta.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

@@ -1077,3 +1077,4 @@ busto (máscara do código 13). Ver
 - **13/12/2026 — `0x7F` 12.** A pose da virada/mudança de posição segura 12 como o `0x7F` nativo; jam −158 → −134, chainlink +26 → +46 (peças batem, sobras em outras partes). 29.ª rodada.
 - **13/12/2026 — Virada sem efeito.** Sem brilho de uso na Invocação-Virada de carta sem efeito FLIP; chainlink +46 → +6. 30.ª rodada.
 - **13/12/2026 — Alvo no campo e `0x80`.** Escolha de carta no campo segura 17 (`0x08`); virada por efeito 12 (`0x80`); jam −134 → −113. 31.ª rodada.
+- **13/12/2026 — Fim de turno da Battle Phase.** `0x55` gravado na Battle Phase vira só "turn end", sem banner da Main 2; jam seq 111/302 +15,5 → −1,5. 32.ª rodada.

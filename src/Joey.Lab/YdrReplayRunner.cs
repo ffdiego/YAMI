@@ -647,7 +647,8 @@ public static class YdrReplayRunner
                 case 0x54: inEffect = false; if (!Issue(rec, "battle end")) goto done; continue;
                 case 0x55:
                     inEffect = false;
-                    if (duel.Phase == DuelPhase.Battle && !Issue(rec, "battle end")) goto done;
+                    // 0x55 straight from the Battle Phase: the original skips Main Phase 2 and its 0x54 banner (jam
+                    // BMbYGj, 2 of 3 side-1 cases); the engine's End Phase leaves the Battle Phase itself.
                     if (!Issue(rec, "turn end")) goto done;
                     inEffect = true; // End Phase effects (a timed Spell destroyed after its last turn: 08B notice + 079) follow
                     if (duel.Phase == DuelPhase.End && !Issue(rec, "turn end", settle: false)) goto done; // second call advances the turn
