@@ -12,7 +12,7 @@ static partial class Game
     static readonly FieldPoseTransition?[,] fieldPoseTransitions = new FieldPoseTransition?[2, 5];
     static readonly PresentationTickClock fieldPoseClock = new();
     const int NativeShowWaitUpdates = 0xF; // 005B9170(0xF1, 0xF) -> 0040BA20
-    // Native 0x7F (Flip Summon and manual position change, 00407C70): the 8-update turn plus the handler passes; every
+    // Native 0x7F (Flip Summon and manual position change, 00407C70) and 0x80 (an effect turning a monster face-up): the 8-update turn plus the handler passes; every
     // sample without a voice 12 (jam BMbYGj and chainlink oWe014). Set while such a command runs.
     const int NativePositionCommandUpdates = 12;
     static bool positionCommandRunning;

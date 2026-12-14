@@ -49,7 +49,7 @@ internal sealed record ApplyCannotAttackCommand(int Side, CardTarget Source, Car
 internal sealed record OfferPhaseTrapsCommand(int Side, DuelCommand Then) : DuelCommand(Side);
 
 /// <summary>Turn a face-down monster face-up without its FLIP effect, in Attack Position or in place.</summary>
-internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool ToAttack = true,
+public sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool ToAttack = true,
     bool ActivateFlip = false) : DuelCommand(Side)
 {
     /// <summary>The monster must keep this position for the rest of the turn.</summary>

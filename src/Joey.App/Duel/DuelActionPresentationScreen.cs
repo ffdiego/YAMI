@@ -34,7 +34,7 @@ static partial class Game
             // Native 0x51 (00404920): the Standby notice opens inside the draw batch and holds it like a phase command.
             if (command.Command is BeginStandbyPhaseCommand && LivePhasePresentation && displayedPhase == DuelPhaseDisplay.Draw)
                 ShowPhase(DuelPhaseDisplay.Standby);
-            positionCommandRunning = command.Command is FlipCommand or ChangePositionCommand;
+            positionCommandRunning = command.Command is FlipCommand or ChangePositionCommand or RevealFaceUpAttackCommand;
             if (command.Command is FlipCommand flipSummon) BeginFlipSummonReaction(flipSummon);
             if (command.Command is ChangePositionCommand positionChange) BeginPositionChangeReaction(positionChange);
             BeginTributeSummonReaction(command.Command);
@@ -47,6 +47,10 @@ static partial class Game
             if (command.Command is ResolveZoneChoiceCommand picked)
                 foreach (var target in picked.Targets.Where(target => target.Zone == DuelZone.Graveyard))
                     QueueCardEffect(new GraveyardPick(target.Side), GraveyardPick.Updates);
+            // Native 0x08 (00404460) after an effect's use: the picked field card is pointed at; 17 updates in every jam
+            // BMbYGj sample (B = the zone), 15/24 in chainlink oWe014.
+            if (command.Command is ResolveCardChoiceCommand { Target.Zone: DuelZone.Monster or DuelZone.SpellTrap or DuelZone.FieldSpell })
+                BeginPause(NativeFieldPickUpdates - 1);
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&
@@ -250,6 +254,8 @@ static partial class Game
     /// field object is busy (0041D050). Observed 33 updates per Swords of Revealing Light count (chainlink oWe014, three
     /// End Phases). The status icon itself is not drawn.</summary>
     /// <summary>Native 0xF1 (0040BA20): measured N + 1 updates for a pause of N (30 → 31 in the chainlink).</summary>
+    const int NativeFieldPickUpdates = 17;
+
     static void BeginPause(int updates)
     {
         if (!presentation.Style.PlayAnimations) return;

@@ -13,7 +13,7 @@ public sealed record PendingCardChoice(long Id, int Owner, Card Source, IReadOnl
 }
 
 /// <summary>The chooser's answer to a pending card choice (null target: declined).</summary>
-internal sealed record ResolveCardChoiceCommand(int Side, long ChoiceId, CardTarget? Target) : DuelCommand(Side);
+public sealed record ResolveCardChoiceCommand(int Side, long ChoiceId, CardTarget? Target) : DuelCommand(Side);
 
 public sealed partial class Duel
 {

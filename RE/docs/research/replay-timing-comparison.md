@@ -738,6 +738,15 @@ No chainlink seq 203, a carta 800, sem efeito FLIP, é virada duas vezes: `0xE6`
 `0x92`/`0x0E`. Não vêm `0xAD` nem `0x72`. O App tocava o brilho de uso (cerca de 20) depois de toda Invocação-Virada.
 Agora o brilho só vem com efeito FLIP. Seq 203: +31 → −9. Chainlink +46 → +6; jam inalterado (−134). Regressão 8/8.
 
+## Alvo no campo e `0x80` (31.ª rodada, 13/12/2026)
+
+- `0x08` (`00404460`) depois de um uso de efeito (`0x72`) aponta a carta escolhida no campo (B = zona): 17 nas
+  7 amostras do jam; no chainlink, 15 e 24. O `ResolveCardChoiceCommand` com alvo no campo segura 17 no App.
+- `0x80`, um efeito que vira um monstro para cima: 12 em todas as amostras. O `RevealFaceUpAttackCommand` entra na
+  espera de 12 da pose (como o `0x7F`).
+- Os dois comandos passam a ser públicos no Core.
+- Jam seq 103 (virada em batalha da carta 1337): −17,5 → +3,5. Jam −134 → −113; chainlink inalterado (+6). Regressão 8/8.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
