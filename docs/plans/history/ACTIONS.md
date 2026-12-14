@@ -1099,4 +1099,7 @@ busto (máscara do código 13). Ver
 - Probe 92: grava os sorteios do RNG `0055C140` por chamador (os seletores de reação são excluídos do total) e restaura
   `005EB558` = −8 no início do duelo, porque a demo deixava 0 e suprimia a reação ao Set no turno 0 (o seq 6).
   Chainlink +340 (108 intervalos); jam +472 (234 intervalos, nenhum acima de 20). Resíduo de +1 a +9 por intervalo só em Fast.
+- Duas passadas do scheduler por atualização em qualquer perfil (`AdvanceDuelFrame`). Antes, Fast tinha uma passada
+  por quadro, e cada passagem de 2 passadas custava uma atualização a mais. Chainlink +340 → +25; jam +472 → −17.
+  Regressão 8/8. `Joey.Tests` (`V31.11`) e `--check-console-startup` (combate) falham, como antes da mudança.
 

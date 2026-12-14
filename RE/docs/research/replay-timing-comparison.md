@@ -823,6 +823,11 @@ Chainlink, mesmo código do App (`a7fafab` + comparador):
   jam passa de 20. O resíduo é sistemático e só aparece em Fast: em relação ao par Classic, o App fica +1 a +9 por intervalo
   mais lento que o original (`0x7C` +9, `0xCE` +5,5, `0x61` +3). A hipótese é latência por quadro no App, que custa
   1 atualização a 60/s e meia a 30/s; ainda não foi provada.
+- **Resíduo resolvido:** o App fazia uma passada do scheduler por quadro de 60 FPS, ou seja, 2 por atualização em
+  Classic e só 1 em Fast. As passagens entre comandos custam 1 ou 2 passadas (162 de cada no chainlink); sob Fast,
+  as de 2 passadas custavam uma atualização a mais. `AdvanceDuelFrame` agora faz `round(updates/s ÷ 30)` passadas por quadro
+  (2 em Fast; fora do online). Resultado: **chainlink +340 → +25, jam +472 → −17**, medianas por âncora entre −2 e
+  +1,5. Sobram `0x34` −36 (×2) e `0x43` +29 no chainlink. Regressão de replays 8/8.
 - Medianas por âncora em Speedy: `0x34` −35, `0x7C` +8, `0x61` +4; as demais ficam entre +1 e +3.
 
 ## Limites do método (o que NÃO está provado)

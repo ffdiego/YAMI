@@ -823,7 +823,12 @@ static partial class Game
         for (int player = 0; player < 2; player++)
             SynchronizeHand(player, VisibleHand(player), hoverUpdates);
         AdvanceCpuDuel(frameElapsed);
-        AdvanceQueuedDuel();
+        // The scheduler pacing was calibrated with one passage per 60 FPS frame at Classic's 30 updates/s, i.e. two
+        // passages per update. Keep two per update at any profile rate (Fast: two per frame); with one, every
+        // two-passage handoff cost a whole extra update under Fast (A11, 14/12/2026).
+        int passages = online is null && presentation.Style.PlayAnimations
+            ? Math.Max(1, (int)Math.Round(presentation.Style.UpdatesPerSecond / DuelLookAndFeel.ClassicUpdatesPerSecond)) : 1;
+        for (int passage = 0; passage < passages; passage++) AdvanceQueuedDuel();
         AdvanceConsoleLab();
         return hoverUpdates;
     }
