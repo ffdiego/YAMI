@@ -37,6 +37,7 @@ Carregar apenas os documentos pertinentes, antes de decidir ou implementar a tar
 ## Validação e restrições
 
 - Validação principal: [duelos diferenciais](docs/architecture/duel-differential-policy.md), build/CI, infraestrutura, scheduler e visual. Não executar testes históricos de cartas por obrigação nem criar novos testes individuais por carta.
+- Evidência nativa em Linux: rodar `joey_pc.exe` sob Proton (Xvfb, sem janela) com GDB via `RE/scripts/proton_capture.sh` para capturar breakpoints, memória e timing; ver [RE/README.md](RE/README.md) e [validação Proton](RE/docs/research/joey-proton-validation.md). Preferir essa via a pedir coleta em outra máquina.
 - Consultar [guia do SQLite](RE/docs/research/joey-knowledge-sqlite.md) e evidência existente antes de pedir coleta; usar `RE/scripts/pending/` para dependências de outra máquina, sem rodá-las automaticamente no CI.
 - Não alegar teste executado sem executá-lo. Declarar validações pendentes. Não versionar EXE, DAT, saves, SQLite, ZIPs privados, dumps integrais ou traces brutos; usar `scratch/`. Não alterar o executável original nem encerrar PIDs alheios; preservar integridade e proveniência.
 - Consultar mantenedor para mudança destrutiva, decisão arquitetural fora dos contratos ou conflito sem resolução segura.
