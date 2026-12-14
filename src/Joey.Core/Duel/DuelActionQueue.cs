@@ -691,6 +691,8 @@ public sealed partial class Duel
                     return duel.LockSummons(lockSummons);
                 case PreventBattleDamageCommand noDamage:
                     return duel.PreventBattleDamage(noDamage);
+                case GrantExtraBattlePhaseCommand extraBattle:
+                    return duel.GrantExtraBattlePhase(extraBattle);
                 case SkipBattlePhaseCommand skipBattle:
                     return duel.SkipBattlePhase(skipBattle);
                 case ReverseStatChangesCommand:

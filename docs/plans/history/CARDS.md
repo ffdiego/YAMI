@@ -1186,6 +1186,12 @@ Coleta 96 no Ghidra local (`RE/scripts/completed/96-peek-card-primaries.sh`). Pa
 
 Validação: console do Lab (Patrol Robo olha uma Armadilha Set e o Trap Master Set do oponente, sem ativar), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Cobertura 740/771.
 
+### C06 — Weather Report (14/12/2026)
+
+Coleta 97 no Ghidra local. FLIP: destrói os Swords of Revealing Light face-up do oponente; se destruiu algum, o controlador pode entrar numa segunda Battle Phase a partir da Main Phase 2 neste turno, ou no próximo se virou no turno do oponente (passo `GrantExtraBattlePhase`; o gate `AllowsBattlePhaseChange` aceita a segunda entrada e zera as declarações de ataque do lado). Makiu cancela a concessão do turno. O leitor nativo do efeito de tipo 3 não foi localizado: a posição da segunda Battle Phase é inferida.
+
+Validação: console do Lab (Swords do oponente destruído pelo Flip Summon; dois ataques diretos em duas Battle Phases; a terceira é recusada), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Cobertura 741/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

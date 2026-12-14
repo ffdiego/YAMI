@@ -598,6 +598,14 @@ public sealed partial class Duel
         (!CardEffects.Behavior(attacker).CannotAttackDirectly || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
         !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker) &&
         !AttacksTooSoon(attacker) && CanPayAttackCost(ActivePlayer, zone, attacker);
+    // Whether the monster could attack once its declarations are cleared by a second Battle Phase.
+    private bool MayAttackInSecondBattle(int zone)
+    {
+        byte saved = attackDeclarations[ActivePlayer, zone];
+        attackDeclarations[ActivePlayer, zone] = 0;
+        try { return MayAttackInBattle(zone); }
+        finally { attackDeclarations[ActivePlayer, zone] = saved; }
+    }
     // A monster in Defense Position cannot attack, unless its card says it can (Total Defense Shogun).
     private bool BlockedByDefense(int side, int slot, Card attacker) =>
         DefensePosition[side, slot] && !(CardEffects.Behavior(attacker) is MonsterCard { AttacksFromDefense: true });
@@ -966,12 +974,22 @@ public sealed partial class Duel
         }
     }
     private bool AllowsBattlePhaseChange(bool enterBattle) => enterBattle
-        ? Turn > 1 && Phase == DuelPhase.Main && !battlePhaseEndedThisTurn && Enumerable.Range(0, 5).Any(MayAttackInBattle)
+        ? Turn > 1 && Phase == DuelPhase.Main && (!battlePhaseEndedThisTurn || ExtraBattlePhaseAvailable) &&
+            Enumerable.Range(0, 5).Any(zone => MayAttackInBattle(zone) || battlePhaseEndedThisTurn && MayAttackInSecondBattle(zone))
         : Phase == DuelPhase.Battle;
 
     private void ApplyBattlePhaseChange(bool enterBattle)
     {
-        if (enterBattle) Phase = DuelPhase.Battle;
+        if (enterBattle)
+        {
+            // The second Battle Phase (Weather Report): every monster may attack again.
+            if (battlePhaseEndedThisTurn)
+            {
+                extraBattleTurn[ActivePlayer] = -1;
+                for (int zone = 0; zone < 5; zone++) attackDeclarations[ActivePlayer, zone] = 0;
+            }
+            Phase = DuelPhase.Battle;
+        }
         else EnterMainPhase2();
     }
 

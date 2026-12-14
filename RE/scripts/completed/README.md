@@ -113,3 +113,10 @@ uma vez), candidatos `0057AA30` (zona face-down do oponente, incluindo Magias/Ar
 (vira, `0x75`, espera 0xF, desvira, `0x94`). Inspection: disponibilidade `00581CD0` (Set, Standby do oponente, PV ≥ 501,
 mão do oponente não vazia), custo `0057D8B0` (500 de `0057C450`), primária `0058C2E0` (índice sorteado por `005BDDB0`,
 `0x21`, `0x08` na mão `0x0B`, `0x75` por `00578430`, `0x1F`). Sem importação no SQLite.
+
+[97-weather-report-ghidra.sh](97-weather-report-ghidra.sh) (C06), executado em 14/12/2026 no Ghidra local (bundle privado
+`scratch/ghidra-weather-report.zip`, 4/4 funções). Weather Report: primária `00585F50` destrói junto (`00576940`) as zonas
+de Magia/Armadilha face-up do oponente com `0x15B` e, se houve alguma, registra no jogador um efeito de tipo 3 por
+`00579790` (opcode `0x86`, handler `00571BC0` → `0056AB60`, lista da zona `0xB`) com momento 0 (este turno), 1 (próximo
+turno, no turno do oponente) ou 2 (próprio turno, fase `0x8`); disponibilidade `0057FA60`. O leitor do tipo 3 na troca de
+fase não foi localizado. Sem importação no SQLite.

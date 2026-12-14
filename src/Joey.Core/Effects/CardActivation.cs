@@ -19,6 +19,7 @@ internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextTurnCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipBattlePhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record GrantExtraBattlePhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record ReverseStatChangesCommand(int Side) : DuelCommand(Side);
 internal sealed record NegateCardsThisTurnCommand(int Side, NegatedCardKind Kind) : DuelCommand(Side);
 internal sealed record EndBattlePhaseCommand(int Side) : DuelCommand(Side);
@@ -947,6 +948,8 @@ public sealed partial class Duel
                 return allow.Monster.Side != allow.Side &&
                     TryCaptureCardTarget(allow.Monster.Side, DuelZone.Monster, allow.Monster.Slot, out var lentMonster)
                     ? [new AllowTributeCommand(allow.Side, lentMonster)] : [];
+            case GrantExtraBattlePhase extraBattle:
+                return [new GrantExtraBattlePhaseCommand(extraBattle.Side)];
             case SkipBattlePhase skipBattle:
                 return [new SkipBattlePhaseCommand(skipBattle.Side)];
             case ReverseStatChangesThisTurn reverse:

@@ -124,12 +124,24 @@ public sealed partial class Duel
             _ => card.ClassCode == 21 && card.SpellSubtype == 4,
         });
 
+    // Weather Report: the turn on which each side may enter a second Battle Phase (from Main Phase 2), or -1.
+    private readonly int[] extraBattleTurn = [-1, -1];
+
+    private bool ExtraBattlePhaseAvailable => extraBattleTurn[ActivePlayer] == Turn;
+
+    internal CommandResult GrantExtraBattlePhase(GrantExtraBattlePhaseCommand command)
+    {
+        extraBattleTurn[command.Side] = command.Side == ActivePlayer ? Turn : Turn + 1;
+        return new(CommandOutcome.Applied);
+    }
+
     // Makiu: the rest of the turn plays as Main Phase 2 (the Battle Phase is no longer reachable).
     private CommandResult SkipBattlePhase(SkipBattlePhaseCommand command)
     {
         if (command.Side != ActivePlayer || Phase != DuelPhase.Main || battlePhaseEndedThisTurn)
             return new(CommandOutcome.Skipped, "Not in the side's Main Phase 1.");
         battlePhaseEndedThisTurn = true;
+        if (extraBattleTurn[command.Side] == Turn) extraBattleTurn[command.Side] = -1;
         return new(CommandOutcome.Applied);
     }
 

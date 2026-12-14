@@ -7106,6 +7106,26 @@
       "limitations": [
         "A Spell/Trap gets a 0xF pause instead of the native 0x75 show (no Spell/Trap show presentation yet); the final 0x94 opcode is not reproduced. The card is shown on the field to both players, as the native flip does. Lab console on 2026-12-14."
       ]
+    },
+    {
+      "id": "monster.weather-report",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "status": "Done",
+      "resourceIds": [
+        582
+      ],
+      "mechanics": [
+        "FLIP: destroys every face-up Swords of Revealing Light of the opponent; if any was destroyed its controller may enter a second Battle Phase from Main Phase 2 this turn, or in its next turn when flipped in the opponent's turn (step GrantExtraBattlePhase); monsters may attack again in that Battle Phase"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/WeatherReport.cs",
+        "src/Joey.Core/Duel/SummonLock.cs",
+        "RE/scripts/completed/97-weather-report-ghidra.sh"
+      ],
+      "limitations": [
+        "The native reader of the type-3 player effect was not found: the phase order of the second Battle Phase (from Main Phase 2), the native timing value 2 (flipped during the own Battle Phase) and the destruction as one simultaneous event (here one command per Swords) are inferred. The CPU may enter the second Battle Phase through CanBeginBattle. Lab console on 2026-12-14."
+      ]
     }
   ]
 }
