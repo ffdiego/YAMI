@@ -1,6 +1,6 @@
 # 92 — timing of the original's command queue while it plays a replay (Replay Mode), under Proton.
 # Logs every change of the head command (00A550A0/00A550A4) seen by the dispatcher 005B9470 with
-# wall-clock time, and every enqueue (005B9170). No screenshots (see 89 for those).
+# wall-clock time, the dispatcher call count (i) and the main loop counter 005F2FB4 (f), and every enqueue (005B9170). No screenshots (see 89 for those).
 # Output: JSON lines in $YUGIRE_PROBE_OUT. Drive the menu with scripts/native_replay_play.py.
 set confirm off
 set pagination off
@@ -19,7 +19,7 @@ class Dispatch(gdb.Breakpoint):
         key = (read(0x00a550a0), read(0x00a550a4))
         if key != state["last"]:
             state["last"] = key
-            out.write(json.dumps(dict(k="d", i=state["n"], t=round(time.time(), 3), a=key[0], b=key[1], s=read(0x005eb618))) + "\n")
+            out.write(json.dumps(dict(k="d", i=state["n"], t=round(time.time(), 3), a=key[0], b=key[1], s=read(0x005eb618), f=read(0x005f2fb4))) + "\n")
         return False
 class Enqueue(gdb.Breakpoint):
     def __init__(self): super().__init__("*0x005b9170", type=gdb.BP_HARDWARE_BREAKPOINT, internal=True)

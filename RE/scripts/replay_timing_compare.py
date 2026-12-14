@@ -49,7 +49,12 @@ for c in cmds:
 cmds = folded
 
 def rows_of(segment):
-    return [dict(words=(r["a"] & 0xFFFF, r["a"] >> 16, r["b"] & 0xFFFF, r["b"] >> 16), t=r["t"] - segment[0]["t"], op=r["a"] & 0xFFF,
+    # Probes with the main loop counter 005F2FB4 ("f", one per loop iteration) count native updates exactly; older probes
+    # fall back to wall-clock time, which matched the counter to 2 in 12 168 updates (chainlink, -speedy, 14/12/2026).
+    # Do not use the dispatcher count "i": 005B9470 is skipped for whole stretches of iterations.
+    exact = all("f" in r for r in segment)
+    return [dict(words=(r["a"] & 0xFFFF, r["a"] >> 16, r["b"] & 0xFFFF, r["b"] >> 16),
+                 t=(r["f"] - segment[0]["f"]) / r["s"] if exact else r["t"] - segment[0]["t"], op=r["a"] & 0xFFF,
                  speed=r.get("s")) for r in segment]
 
 ANCHOR_OPS = {0x61, 0x42, 0x43, 0xCE, 0xCF, 0x33, 0x3C, 0x7C, 0x03}

@@ -798,6 +798,11 @@ Chainlink, mesmo código do App (`a7fafab` + comparador):
   Isso ainda não foi provado.
 - A régua da A11 passa a ser **`-speedy` × Fast**. Os totais anteriores (Classic) continuam válidos só para o par
   Classic. Uma lacuna só é atribuída a um opcode se aparecer nos dois pares.
+- **Escala exata:** o probe 92 grava agora o contador do laço principal `005F2FB4` (`f`), que avança um por iteração.
+  O comparador usa esse contador quando ele existe. No chainlink em `-speedy`, o contador deu 12 168 atualizações e
+  tempo × 60 deu 12 166, e o total ficou igual (+102). Então a medida por relógio já era confiável: o original não
+  atrasou sob GDB/Proton. A contagem de chamadas do dispatcher (`i`, `005B9470`) não serve como escala: ela pula
+  iterações em blocos (10 643 chamadas contra 12 168 iterações), e daria −14% ao original.
 - Medianas por âncora em Speedy: `0x34` −35, `0x7C` +8, `0x61` +4; as demais ficam entre +1 e +3.
 
 ## Limites do método (o que NÃO está provado)
