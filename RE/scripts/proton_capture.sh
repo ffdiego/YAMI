@@ -46,7 +46,10 @@ if [ -n "${YUGIRE_REPLAYS:-}" ]; then
   for f in $YUGIRE_REPLAYS; do cp -- "$f" "$common/"; done
 fi
 "$wine" reg.exe add 'HKCU\Software\KONAMI\Yu-Gi-Oh! Power Of Chaos' /v InstallDirJ /t REG_SZ /d 'C:\joey' /f >>"$run/wineboot.log" 2>&1
-(cd "$game_dir" && exec "$wine" joey_pc.exe "$@") >"$run/game.log" 2>&1 &
+# -speedy (60 updates/s) is the default so the original matches the App's default Fast profile;
+# YUGIRE_CLASSIC=1 runs the native 30 updates/s instead.
+speedy=(-speedy); [ "${YUGIRE_CLASSIC:-}" = 1 ] && speedy=()
+(cd "$game_dir" && exec "$wine" joey_pc.exe "${speedy[@]}" "$@") >"$run/game.log" 2>&1 &
 
 pid=
 for _ in {1..300}; do

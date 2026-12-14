@@ -83,7 +83,9 @@ static partial class Game
     // a raylib window. This is the regression for the first-frame deck-out.
     static int CheckConsoleStartup()
     {
-        if (SelectPresentationStyle([]).GetType() != typeof(DuelLookAndFeel) || SelectPresentationStyle([]).UpdatesPerSecond != 30 ||
+        if (SelectPresentationStyle([]) is not FastLookAndFeel || SelectPresentationStyle([]).UpdatesPerSecond != 60 ||
+            SelectPresentationStyle(["--classic"]).UpdatesPerSecond != 30 ||
+            SelectPresentationStyle(["--mute-joey"]).UpdatesPerSecond != 60 ||
             SelectPresentationStyle(["--fast"]) is not FastLookAndFeel ||
             SelectPresentationStyle(["--fast"]).UpdatesPerSecond != 60 ||
             SelectPresentationStyle(["--classic"]).GetType() != typeof(DuelLookAndFeel) ||

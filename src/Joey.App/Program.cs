@@ -24,8 +24,8 @@ static partial class Game
     static bool includeUnused;
     static readonly DuelPresentationClock presentation = new(new DuelLookAndFeel());
     static string previousDuelMessage = "";
-    // Classic (30 updates/s, the original's cadence) is the App default so that timing comparisons with the original
-    // use the same profile; --fast (2x) and --instant are explicit opt-ins. Explicit profile precedence is kept.
+    // Fast (60 updates/s, the original under -speedy) is the App default since 14/12/2026: comparisons run the
+    // original with -speedy and step update by update. --classic (30 updates/s) and --instant are explicit opt-ins.
     // --enhanced is a resource profile and wins over the timing profiles: it is already Fast and
     // honours --mute-joey; --instant is reported as ignored instead of silently dropping the HD faces.
     static DuelLookAndFeel SelectPresentationStyle(string[] args)
@@ -42,9 +42,9 @@ static partial class Game
             };
         }
         return args.Contains("--instant") ? new InstantLookAndFeel()
-            : args.Contains("--fast") ? new FastLookAndFeel()
-            : args.Contains("--mute-joey") ? new SilentLookAndFeel()
-            : new DuelLookAndFeel();
+            : args.Contains("--classic") ? (args.Contains("--mute-joey") ? new SilentLookAndFeel() : new DuelLookAndFeel())
+            : args.Contains("--mute-joey") ? new SilentLookAndFeel { SpeedOverride = 2.0 }
+            : new FastLookAndFeel();
     }
 
     // --enhanced (not the native presentation): the logical 800x600 scene is drawn into a canvas

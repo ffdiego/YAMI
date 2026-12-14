@@ -65,7 +65,7 @@ public class DuelLookAndFeel
     }
 }
 
-/// <summary>Twice as fast as Classic; an explicit App profile (<c>--fast</c>). Extend to customize individual cues.</summary>
+/// <summary>Twice as fast as Classic; the App default (<c>--fast</c>), matching the original under <c>-speedy</c>; <c>--classic</c> selects 30 Hz. Extend to customize individual cues.</summary>
 public class FastLookAndFeel : DuelLookAndFeel
 {
     public override string Name => "Fast";
@@ -77,6 +77,9 @@ public class FastLookAndFeel : DuelLookAndFeel
 public class SilentLookAndFeel : DuelLookAndFeel
 {
     public override string Name => "Silent";
+    /// <summary>Speed multiplier; 2.0 matches the App default (Fast / original -speedy).</summary>
+    public double SpeedOverride { get; init; } = 1.0;
+    public override double Speed => SpeedOverride;
     public override bool PlayJoeyVoice => false;
 }
 
