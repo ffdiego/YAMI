@@ -232,8 +232,11 @@ static partial class Game
         StartLiveReaction(request);
     }
 
-    static int VoiceFrameCount(uint sound) =>
-        joeyVoiceLengths?.Milliseconds(sound) is { } length ? (int)Math.Ceiling(length * 30 / 1000) : 0;
+    // 005C0490 waits for the voice to end in real time, so its length costs twice the updates under -speedy (60/s)
+    // as in Classic: convert at the profile's rate, not at 30 (chainlink 0xAD +41 under -speedy, 14/12/2026).
+    static int VoiceFrameCount(uint sound) => VoiceFrameCount(joeyVoiceLengths?.Milliseconds(sound));
+    static int VoiceFrameCount(double? milliseconds) => milliseconds is { } length && presentation.Style.PlayAnimations
+        ? (int)Math.Ceiling(length * presentation.Style.UpdatesPerSecond / 1000) : 0;
 
     static void StartLiveReaction(NativeReactionSelector.Request request, uint secondary = 0)
     {
@@ -254,7 +257,7 @@ static partial class Game
             }
         }
         double? ms = joeyVoiceLengths?.Milliseconds(request.Sound);
-        int frames = ms is { } length ? (int)Math.Ceiling(length * 30 / 1000) : 0;
+        int frames = VoiceFrameCount(ms);
         liveReaction = new(request, bank, new(request.Sound, secondary), NativeReactionBank.VoiceUpdates(ms), frames);
         liveReactionClock.Reset();
     }

@@ -803,6 +803,17 @@ Chainlink, mesmo código do App (`a7fafab` + comparador):
   tempo × 60 deu 12 166, e o total ficou igual (+102). Então a medida por relógio já era confiável: o original não
   atrasou sob GDB/Proton. A contagem de chamadas do dispatcher (`i`, `005B9470`) não serve como escala: ela pula
   iterações em blocos (10 643 chamadas contra 12 168 iterações), e daria −14% ao original.
+- **Origem da diferença:** a reação do Joey (`0x91`, `0xAD`, `0xE6`, `0x7F`, `0xCF` da mão) só termina com o contador
+  ≥ `0x100` **e** a fala terminada (`005C0490`). A fala toca em tempo real, então em `-speedy` custa o dobro de
+  atualizações. Comparando os dois presets do original comando a comando: `0xAD` +41 nas 3 ocorrências, `0x7F` +59,
+  `0xE6` +28/+27/+69, `0x91` +37/+54/+54; os outros opcodes variam no máximo 15 atualizações. O parâmetro de desenho `00416B80` (ms/33) não muda.
+- **Correção no App:** `LiveActivationReaction.VoiceFrameCount` convertia a fala a 30 atualizações/s fixos. Agora usa
+  a taxa do perfil (Classic continua igual). Ela também alimenta o cut-in de invocação. Depois disso, o crescimento do
+  App de `--classic` para Fast bate intervalo a intervalo com o do original (59/59, 56/55, 41/41, 41/41, 202/202).
+- **Total depois da correção:** +744 em 108 intervalos. O seq 6 (`0xCF`) dá +403 sozinho: nessa execução `-speedy`, o
+  original sorteou (`GetTickCount`) uma reação curta, e na Classic uma longa; o seq 258 inverte. Sem o seq 6 sobram +341,
+  com +1 a +8 por intervalo em quase todas as âncoras. O total anterior (+102) só parecia bom porque o −202 do seq 258
+  escondia esse resíduo. Falta: tirar do total os sorteios nativos (hoje só os do App são excluídos) e explicar esse +1 a +8.
 - Medianas por âncora em Speedy: `0x34` −35, `0x7C` +8, `0x61` +4; as demais ficam entre +1 e +3.
 
 ## Limites do método (o que NÃO está provado)

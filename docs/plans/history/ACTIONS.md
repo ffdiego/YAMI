@@ -1090,4 +1090,10 @@ busto (máscara do código 13). Ver
 - As contagens variam com a velocidade: original +197 (`0xCE` +107, `0x3C` +82, `0x61` +43); App +320. A hipótese é
   espera por relógio de parede; não foi provada. O jam ainda não foi medido em Speedy.
 - Detalhes: [comparação](../../../RE/docs/research/replay-timing-comparison.md#régua-em-speedy-35ª-rodada-14122026).
+- Escala exata: contador do laço `005F2FB4` no probe 92 (12 168 contra 12 166 pelo relógio). A contagem do dispatcher
+  pula iterações e não serve.
+- A diferença entre os presets vem das falas do Joey: a reação espera `005C0490`, ou seja, a fala em tempo real. O App
+  passou a converter a fala pela taxa do perfil (`VoiceFrameCount`) e agora cresce como o original em cada intervalo.
+  Chainlink `-speedy` × Fast: +744, dos quais +403 são o seq 6 (sorteio nativo diferente); sem ele, +341 (+1 a +8 por
+  intervalo). `Joey.Tests` falha em `V31.11 Spell subtype`, tanto antes quanto depois da mudança.
 
