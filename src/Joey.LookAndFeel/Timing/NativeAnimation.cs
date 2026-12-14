@@ -231,4 +231,7 @@ public static class NativeCommandPacing
     /// waits on 0041D050): the card comes out of the hand before the usual 20-update use. Jam BMbYGj, both samples
     /// 36.</summary>
     public const int HandEffectUseUpdates = 36;
+    /// <summary>0x03, the turn advance, before the turn flip (0x01, 64) and the Draw notice (0x50, 17): 1 in every
+    /// sample (jam BMbYGj 52, chainlink oWe014 28).</summary>
+    public const int TurnAdvanceUpdates = 1;
 }

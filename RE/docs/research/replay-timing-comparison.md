@@ -769,6 +769,14 @@ Agora o brilho só vem com efeito FLIP. Seq 203: +31 → −9. Chainlink +46 →
 - Jam seq 462: +22 → +4,5. Total −147 → −164: o outro Parasite comprado também perdeu os 54 do dano. Regressão 8/8;
   chainlink inalterado (+6).
 
+## Cabeça do `0x03` antes da virada (34.ª rodada, 13/12/2026)
+
+- O `0x03` dura 1 em todas as amostras (jam 52, chainlink 28). Depois vêm a virada `0x01` (64) e o banner da Draw
+  `0x50` (17): 82 no total. O App fazia 81.
+- O App começa a virada sozinho, sem esperar o `AdvanceTurnCommand`; um mínimo no comando não mudou nada. Agora a
+  virada começa em −1 (`NativeCommandPacing.TurnAdvanceUpdates`); o desenho limita o valor a 0.
+- `0x03`: mediana −1,0 → 0,0 nos dois replays. Jam −164 → −112; chainlink +6 → +21. Regressão 8/8.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

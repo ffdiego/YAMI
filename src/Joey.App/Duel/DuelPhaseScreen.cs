@@ -132,7 +132,9 @@ static partial class Game
             phaseUpdates = 0;
             if (animate)
             {
-                turnFlipElapsed = 0;
+                // The 0x03 head (the turn advance) takes one update before the flip (0x01) starts; the flip is drawn
+                // from elapsed 0 (NativeCommandPacing.TurnAdvanceUpdates).
+                turnFlipElapsed = -NativeCommandPacing.TurnAdvanceUpdates;
                 phaseClock.Reset();
                 return;
             }
@@ -190,7 +192,7 @@ static partial class Game
             int sourceY = red ? frameHeight : 0;
             if (TurnFlipping)
             {
-                if (NativePhaseTurnFlip.Frame(i, turnFlipElapsed) is int frame)
+                if (NativePhaseTurnFlip.Frame(i, Math.Max(0, turnFlipElapsed)) is int frame)
                 {
                     spriteName = (red ? DatGraphics.PhaseFlipToRed : DatGraphics.PhaseFlipToBlue)[i];
                     sourceX = frame * frameWidth;
@@ -227,7 +229,7 @@ static partial class Game
     static void DrawPhaseNotice()
     {
         if (TurnFlipping && turnNoticePlan is { } plan)
-            DrawTurnNotice(plan,turnFlipElapsed);
+            DrawTurnNotice(plan,Math.Max(0, turnFlipElapsed));
         if (phaseUpdates <= 0) return;
         var banners = RedPhaseSide ? DatGraphics.PhaseBannersRed : DatGraphics.PhaseBannersBlue;
         string asset = banners[(int)displayedPhase];
