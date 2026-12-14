@@ -1180,6 +1180,12 @@ Rotina nativa comum 00589494 (primária 00589480) em `RevealAllFaceDown`: lado d
 
 Validação: console do Lab (Seal: 8000 → 7000, só o Trap Master e a armadilha do oponente viram e voltam, sem efeito FLIP; Stern Mystic: os dois lados na ordem nativa e de volta), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Limites: sem animação de virada de Magia/Armadilha no App; sem comparação nativa. Cobertura 739/771.
 
+### C06 — Patrol Robo; evidência de Inspection (14/12/2026)
+
+Coleta 96 no Ghidra local (`RE/scripts/completed/96-peek-card-primaries.sh`). Patrol Robo: na própria Standby, face-up, pergunta e uma escolha entre os monstros e as Magias/Armadilhas face-down do oponente; a carta vira, é mostrada e volta (00585E70). `ChooseSpellTrap.AlsoMonsters` abre uma escolha mista (opções dos dois tipos; App, console e CPU aceitam), com `ChosenMonster`. Inspection decodificada (disponibilidade 00581CD0 na Standby do oponente, custo 500, índice sorteado da mão, `0x21`/`0x08`/`0x75`/`0x1F`), mas fica pendente: falta uma janela de ativação na Standby do oponente e a apresentação de uma carta da mão no App (o `HandCardRevealed` do Crush Card também não tem apresentação).
+
+Validação: console do Lab (Patrol Robo olha uma Armadilha Set e o Trap Master Set do oponente, sem ativar), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Cobertura 740/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

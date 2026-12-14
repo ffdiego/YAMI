@@ -18,7 +18,7 @@ public sealed partial class DuelConsoleSession
         if (Queue.IsBusy) return new(false, "Wait for the current command.");
         if (duel.PendingCardChoice is not { } choice) return new(false, "No pending card choice.");
         return new(true, string.Join("\n", new[] { $"Side {choice.Owner} chooses for {choice.Source.Name}; " +
-                (choice.PicksSpellTrap ? "select-flip SIDE st SLOT|SIDE field" : "select-flip SIDE SLOT") +
+                (choice.PicksSpellTrap ? choice.PicksMonster ? "select-flip SIDE SLOT|SIDE st SLOT|SIDE field" : "select-flip SIDE st SLOT|SIDE field" : "select-flip SIDE SLOT") +
                 (choice.MayDecline ? "|decline:" : ":") }
             .Concat(choice.Options.Select(o => o.Monster is { } m
                 ? $"{m.Side} {m.Slot}: {(m.FaceDown ? "hidden" : m.Card.Id.ToString())}"
@@ -36,7 +36,7 @@ public sealed partial class DuelConsoleSession
                 duel.TrySubmitSpellTrapChoice(choice, fieldSide, 5, out choiceMessage, ActionOrigin.Console),
             [_, var s1, "st", var z1] when Side(s1, out int stSide) && Slot(z1, out int stSlot) =>
                 duel.TrySubmitSpellTrapChoice(choice, stSide, stSlot, out choiceMessage, ActionOrigin.Console),
-            [_, var s2, var z2] when !choice.PicksSpellTrap && Side(s2, out int monsterSide) && Slot(z2, out int monsterSlot) =>
+            [_, var s2, var z2] when choice.PicksMonster && Side(s2, out int monsterSide) && Slot(z2, out int monsterSlot) =>
                 duel.TrySubmitCardChoice(choice, monsterSide, monsterSlot, out choiceMessage, ActionOrigin.Console),
             _ => false,
         };

@@ -75,6 +75,12 @@ public sealed record ChooseSpellTrap(int Chooser, Func<FieldSpellTrap, bool> Fil
 
     /// <summary>The card's own native text, shown with OK before the field pick.</summary>
     public string? Prompt { get; init; }
+
+    /// <summary>Monsters also offered in the same pick (any field card, Patrol Robo); a picked monster lands in
+    /// <see cref="ChosenMonster"/> and <see cref="Chosen"/> stays null. The CPU weighs them with <see cref="MonsterPreference"/>.</summary>
+    public Func<FieldMonster, bool>? AlsoMonsters { get; init; }
+    public Func<FieldMonster, int> MonsterPreference { get; init; } = _ => 0;
+    public FieldMonster? ChosenMonster { get; internal set; }
 }
 
 /// <summary>Destroy / return to its owner's hand a Spell or Trap on the field.</summary>

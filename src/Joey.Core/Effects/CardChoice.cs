@@ -9,7 +9,8 @@ public sealed record CardChoiceOption(CardTarget Target, FieldMonster? Monster, 
 public sealed record PendingCardChoice(long Id, int Owner, Card Source, IReadOnlyList<CardChoiceOption> Options,
     Func<CardChoiceOption, int> CpuPreference, bool MayDecline = false, string? Prompt = null)
 {
-    public bool PicksSpellTrap => Options.Count > 0 && Options[0].SpellTrap is not null;
+    public bool PicksSpellTrap => Options.Any(option => option.SpellTrap is not null);
+    public bool PicksMonster => Options.Any(option => option.Monster is not null);
 }
 
 /// <summary>The chooser's answer to a pending card choice (null target: declined).</summary>

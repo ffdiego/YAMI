@@ -106,3 +106,10 @@ Cada bundle permanece privado em `scratch/coord-evidence/v16/`.
 `00461080` (0x2A, sem escurecer); o escurecimento é o dim da cena do duelo (`00486290`), ligado em `00451738` com
 velocidade 0x20. Ver [V51](../../../docs/plans/VISUALS.md#v51). Sem importação no SQLite.
 
+
+[96-peek-card-primaries.sh](96-peek-card-primaries.sh) (C06), executado em 14/12/2026 no Ghidra local (bundle privado
+`scratch/ghidra-peek-card-primaries.zip`, 7/7 funções). Patrol Robo: disponibilidade `0057F9F0` (própria Standby, face-up,
+uma vez), candidatos `0057AA30` (zona face-down do oponente, incluindo Magias/Armadilhas e Campo), primária `00585E70`
+(vira, `0x75`, espera 0xF, desvira, `0x94`). Inspection: disponibilidade `00581CD0` (Set, Standby do oponente, PV ≥ 501,
+mão do oponente não vazia), custo `0057D8B0` (500 de `0057C450`), primária `0058C2E0` (índice sorteado por `005BDDB0`,
+`0x21`, `0x08` na mão `0x0B`, `0x75` por `00578430`, `0x1F`). Sem importação no SQLite.

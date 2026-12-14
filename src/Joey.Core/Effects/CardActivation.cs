@@ -541,10 +541,15 @@ public sealed partial class Duel
                 }
                 case ChooseSpellTrap chooseSpell:
                     var spellOptions = ChoiceOptions(chooseSpell);
+                    if (chooseSpell.AlsoMonsters is { } alsoMonsters)
+                        spellOptions.InsertRange(0, ChoiceOptions(new ChooseMonster(chooseSpell.Chooser, alsoMonsters, _ => 0), source));
+                    chooseSpell.ChosenMonster = null;
                     if (spellOptions.Count == 0) { chooseSpell.Chosen = null; continue; }
                     return new(commands, opened => OpenCardChoice(source, chooseSpell.Chooser, spellOptions,
-                        option => chooseSpell.CpuPreference(option.SpellTrap!), chooseSpell.Optional,
-                        picked => chooseSpell.Chosen = picked?.SpellTrap, steps, after, chooseSpell.Prompt));
+                        option => option.Monster is { } m ? chooseSpell.MonsterPreference(m) : chooseSpell.CpuPreference(option.SpellTrap!),
+                        chooseSpell.Optional,
+                        picked => { chooseSpell.Chosen = picked?.SpellTrap; chooseSpell.ChosenMonster = picked?.Monster; },
+                        steps, after, chooseSpell.Prompt));
                 case Joey.Cards.SpecialSummon summon:
                     // One at a time, so each summon takes the first zone still free.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(summon, steps), after));

@@ -770,7 +770,7 @@ static partial class Game
     static void ReadSpellTrapChoice(PendingCardChoice choice)
     {
         if (!PointerPressed(MouseButton.Left)) return;
-        foreach (var card in choice.Options.Select(option => option.SpellTrap!))
+        foreach (var card in choice.Options.Where(option => option.SpellTrap is not null).Select(option => option.SpellTrap!))
         {
             var area = card.IsFieldSpell ? FieldZoneBounds(card.Side) : ZoneBounds(card.Side, card.Slot, true);
             if (!Hit(area)) continue;
@@ -943,7 +943,7 @@ static partial class Game
             !selectingCard && !MotionBusy && !PhaseBusy && queuedDuel?.IsBusy == false, handHovered);
         // Provisional caption, only for card choices without a native target text.
         if (duel.PendingCardChoice is { Prompt: null } pendingChoice && !HasNativeTargetPrompt(pendingChoice.Source))
-            Label($"{pendingChoice.Source.Name}: select {(pendingChoice.PicksSpellTrap ? "a Spell/Trap" : "a monster")}" +
+            Label($"{pendingChoice.Source.Name}: select {(pendingChoice.PicksSpellTrap ? pendingChoice.PicksMonster ? "a card" : "a Spell/Trap" : "a monster")}" +
                   (pendingChoice.MayDecline ? " or Done" : ""), 10, 587, 11, Gold);
         if (actionInput && queuedSpellTrapSelection is not null && !queuedSpellTrapNativePrompt)
             Label("Choose a Spell or Trap (Backspace cancels)", 10, 587, 11, Gold);

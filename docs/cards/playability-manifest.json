@@ -7087,6 +7087,25 @@
       "limitations": [
         "Activation offered only above 1000 LP (assumption). No App flip animation for a Spell/Trap turned face-up or back (the zone simply redraws); the monster reveal uses the position-change presentation. No native comparison. Lab console on 2026-12-14."
       ]
+    },
+    {
+      "id": "monster.patrol-robo",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "status": "Done",
+      "resourceIds": [
+        579
+      ],
+      "mechanics": [
+        "In its controller's Standby Phase while face-up, a yes/no offer; then one pick among the opponent's face-down monsters and Spells/Traps (ChooseSpellTrap.AlsoMonsters); the card is turned face-up, shown, and turned face-down again, without activating (native 0057F9F0 / 0057AA30 / 00585E70)"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/PatrolRobo.cs",
+        "RE/scripts/completed/96-peek-card-primaries.sh"
+      ],
+      "limitations": [
+        "A Spell/Trap gets a 0xF pause instead of the native 0x75 show (no Spell/Trap show presentation yet); the final 0x94 opcode is not reproduced. The card is shown on the field to both players, as the native flip does. Lab console on 2026-12-14."
+      ]
     }
   ]
 }
