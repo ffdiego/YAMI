@@ -221,7 +221,9 @@ static partial class Game
                     deferredFlipGlow = () =>
                     {
                         QueueNormalSummonEffect(a.Card, side, slot);
-                        deferredFlipGlow = Glow;
+                        // 0xAD/0x72 only come for a FLIP effect: a plain Flip Summon ends after 0x6F (chainlink
+                        // oWe014, card 800: 0xE6 31, 0x7F 12, 0x6F 34, 0x92/0x0E).
+                        deferredFlipGlow = flipEffect ? Glow : null;
                     };
                 }
                 else Glow();

@@ -732,6 +732,12 @@ Chainlink seq 57 sai da lista; os `0x7C` do jam ficam entre −2,5 e −3,5, e o
 - Chainlink: as peças batem (seq 130: Flip 108 contra 113 nativo; seq 170: mudança de posição com fala 72 contra
   71), mas três lacunas passam a sobrar 3–4 por outras partes. Total +26 → +46. Regressão 8/8.
 
+## Invocação-Virada sem efeito não brilha (30.ª rodada, 13/12/2026)
+
+No chainlink seq 203, a carta 800, sem efeito FLIP, é virada duas vezes: `0xE6` 31, `0x7F` 12, `0x6F` 34,
+`0x92`/`0x0E`. Não vêm `0xAD` nem `0x72`. O App tocava o brilho de uso (cerca de 20) depois de toda Invocação-Virada.
+Agora o brilho só vem com efeito FLIP. Seq 203: +31 → −9. Chainlink +46 → +6; jam inalterado (−134). Regressão 8/8.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
