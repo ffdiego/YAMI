@@ -564,10 +564,11 @@ static partial class Game
         DrawHandSelectionFrame(rect, nearSide: false);
     }
 
-    // Face-up only while an opponent-hand pick is open (005A9B50); always rotated like the rest of that hand.
+    // Face-up while an opponent-hand pick is open (005A9B50) or a card shows that hand (0056D3F0 via 005BA060: The Eye of
+    // Truth, Ceremonial Bell, Respect Play); always rotated like the rest of that hand.
     static void DrawCpuHandCard(Card card, Rectangle rect)
     {
-        if (OpponentHandRevealed)
+        if (OpponentHandRevealed || duel.HandRevealed(1 - ViewPlayer))
             DrawArtwork(card, (int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
         else DrawCardBack((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
     }

@@ -46,6 +46,10 @@ public sealed partial class Duel
             effect.MonsterType == EffectiveMonsterType(side, monster)));
     }
 
+    /// <summary><paramref name="side"/>'s hand is shown to the opponent (native 0056D3F0).</summary>
+    public bool HandRevealed(int side) => FieldRuleActive(FieldRule.HandRevealed, side) ||
+        side == ActivePlayer && FieldRuleActive(FieldRule.ActivePlayerHandRevealed, side);
+
     /// <summary>Traps cannot be activated by <paramref name="side"/>.</summary>
     internal bool TrapsCannotBeActivated(int side) => SpellTrapsLocked || FieldRuleActive(FieldRule.CannotActivateTraps, side);
 

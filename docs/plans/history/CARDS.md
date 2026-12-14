@@ -1162,6 +1162,12 @@ Base `SetCardBreakerFlip` para o FLIP que destrói 1 carta de um tipo no campo, 
 
 Validação: build, `RE/scripts/duel_smoke.sh 1 30` (30/30, 495 ataques), `RE/scripts/replay_regression.sh` (7 Match e o replay com Relinquished Inconclusive, como antes). Joey.Tests para em V31.11 (seletor de reação), falha que já existe na main sem esta mudança. Sem comparação nativa de Trap Master e Armed Ninja. Cobertura 733/771.
 
+### C06 — The Eye of Truth, Respect Play e Ceremonial Bell (14/12/2026)
+
+Regras de campo `HandRevealed` e `ActivePlayerHandRevealed`, lidas por `Duel.HandRevealed(lado)` como o nativo 0056D3F0 (chamado a cada update por 005BA060, que liga a flag 3 da mão): Eye of Truth mostra a mão do oponente do controlador (005699A0(1 - lado, 0x445)), Ceremonial Bell as duas (0x461), Respect Play a do jogador do turno (0x480). O App desenha a mão do oponente face-up enquanto a regra vale. Eye of Truth: na Standby do oponente, ele ganha 1000 PV se tiver Magia na mão.
+
+Validação: console do Lab (Eye ativada; Standby do oponente com Mystical Space Typhoon na mão: `HealCommand`, 8000 → 9000), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Sem comparação nativa da exibição. Cobertura 736/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

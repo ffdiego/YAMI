@@ -150,7 +150,7 @@ static partial class Game
             var far = VisibleHand(opponent);
             if (hoverCpuHand >= 0 && hoverCpuHand < far.Count &&
                 !IncomingTransferInFlight(opponent, hoverCpuHand, far[hoverCpuHand]))
-                return OpponentHandRevealed ? (far[hoverCpuHand], false) : (null, true);
+                return OpponentHandRevealed || duel.HandRevealed(opponent) ? (far[hoverCpuHand], false) : (null, true);
         }
 
         for (int player = 0; player < 2; player++)

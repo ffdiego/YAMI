@@ -77,7 +77,7 @@ Chain Energy (`FieldRule.HandPlaysCostLifePoints`), Dimensionhole (`BanishUntilN
 `CpuWantsToRespond`), Big Shield Gardna completa (passo `SpellShield`), a pergunta do Drill Bug (dlg 0x47) e Thunder Dragon
 (efeito de monstro ativado da mão, `ActivatesFromHand`, passo `AddFirstFromDeck`) e Destruction Punch (janela de
 declaração; a nativa vem no cálculo de dano) e Fairy's Hand Mirror (`ChainLinkView.OtherTargets`, passo
-`RedirectPreviousLink`); Dimensional Warrior pela fila de batalha (`BanishesBattlersAfterDamage`). Em 14/12: Trap Master e Armed Ninja (`SetCardBreakerFlip`). 733/771. Pendentes: Ultimate Offering
+`RedirectPreviousLink`); Dimensional Warrior pela fila de batalha (`BanishesBattlersAfterDamage`). Em 14/12: Trap Master e Armed Ninja (`SetCardBreakerFlip`); The Eye of Truth, Respect Play e Ceremonial Bell (regras `HandRevealed`, nativo 0056D3F0). 736/771. Pendentes: Ultimate Offering
 (Normal Summon dentro do efeito), Armored Glass (janela após equipar), Spirit Elimination
 (consumidores do sinal nativo desconhecidos); Gust, Driving Snow e Fake
 Trap aguardam observação nativa; as cartas de menu/revelação ficam por último.

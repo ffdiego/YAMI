@@ -6990,6 +6990,47 @@
       "limitations": [
         "Native availability 00581540, target preparation 00595360 (dlg 0x8A, CPU: first valid monster on its own side, then the other) and primary 00589C00 read; 00582520 excludes the current target and asks the Spell's own check. The native single-target list (00567C90, Equip Spells through 00567B00) is declared by the card classes (SpellCard.TargetsOneMonster; Equip Spells by subtype); only links formed through the card-class chain whose activation made exactly 1 monster pick are offered (legacy Equip Spells that do not form chain links are not). A redirected link runs its card's effect again from the start with the recorded activation answers and the new monster (the step after the activation steps was already built with the old target). The CPU always uses it when offered (native CPU choice not read). Lab console on 2026-12-11: Change of Heart, Snatch Steal and Nobleman of Crossout redirected; not offered without a second target. The App click test was not completed (the CPU did not play the scenario)."
       ]
+    },
+    {
+      "id": "hand-reveal.field-rules",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Field rules HandRevealed / ActivePlayerHandRevealed (native 0056D3F0, read every update by 005BA060): The Eye of Truth shows its controller's opponent's hand, Ceremonial Bell both hands, Respect Play the turn player's hand; the App draws the opponent's hand face-up while one applies",
+        "The Eye of Truth: at the opponent's Standby Phase that player gains 1000 LP if their hand holds a Spell"
+      ],
+      "resourceIds": [
+        1093,
+        1152
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/Duel/ActiveFieldRules.cs",
+        "src/Joey.App/Duel/CpuDuelScreen.cs"
+      ],
+      "limitations": [
+        "The CPU already reads the full state, so the rule changes only what the human sees. Whether the native hand reveal plays an extra animation, and the 0x445 Standby sequence, are not compared. Lab console on 2026-12-14."
+      ],
+      "status": "Done"
+    },
+    {
+      "id": "monster.ceremonial-bell",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "While face-up, both players' hands are shown (FieldRule.HandRevealed, native 0056D3F0 count 0x461); the App draws the opponent's hand face-up"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1121
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/Duel/ActiveFieldRules.cs"
+      ],
+      "limitations": [
+        "No native comparison of the hand display."
+      ]
     }
   ]
 }

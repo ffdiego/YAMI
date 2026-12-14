@@ -44,6 +44,11 @@ public enum FieldRule
     /// is allowed only while that cost is below the player's Life Points (Chain Energy, native 005699C0(0x436) in 00570A10,
     /// 0057EAC0 and 0059D040).</summary>
     HandPlaysCostLifePoints,
+    /// <summary>The affected players play with their hand shown to the opponent (The Eye of Truth, Ceremonial Bell; native
+    /// 0056D3F0, read every update by 005BA060 to set hand flag 3).</summary>
+    HandRevealed,
+    /// <summary>The player whose turn it is plays with their hand shown (Respect Play, native 0056D3F0 count 0x480).</summary>
+    ActivePlayerHandRevealed,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>

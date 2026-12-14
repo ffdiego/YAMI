@@ -98,3 +98,34 @@ public sealed class ChainEnergy : SpellCard
 {
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.HandPlaysCostLifePoints)];
 }
+
+// "As long as this card remains face-up on the field, your opponent must show his/her hand. Your opponent increases his/her
+// Life Points by 1000 points at each of his/her Standby Phases if he/she has a Spell Card in his/her hand."
+// Native 0056D3F0: 005699A0(1 - side, 0x445) shows the hand of the controller's opponent.
+[CardId(1093)]
+public sealed class TheEyeOfTruth : TrapCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.HandRevealed, RuleScope.Opponent)];
+
+    public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
+    {
+        if (ctx.Board.ActivePlayer != ctx.Opponent || !ctx.Board.HandHas(ctx.Opponent, card => card.IsSpell)) yield break;
+        yield return ctx.GainLifePoints(ctx.Opponent, 1000);
+    }
+}
+
+// "During their respective turns, each player must show their opponent their hand." Native 0056D3F0 count 0x480, only
+// for the turn player.
+[CardId(1152)]
+public sealed class RespectPlay : TrapCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.ActivePlayerHandRevealed)];
+}
+
+// "As long as this card remains face-up on the field, you and your opponent must show your respective hands to each other."
+// Native 0056D3F0 count 0x461 (either side).
+[CardId(1121)]
+public sealed class CeremonialBell : EffectMonster
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.HandRevealed)];
+}
