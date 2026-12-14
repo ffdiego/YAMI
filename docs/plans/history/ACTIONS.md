@@ -1074,3 +1074,4 @@ busto (máscara do código 13). Ver
 - **13/12/2026 — Semente de apresentação no replay.** O original semeia o MT `0055C140` com `GetTickCount`, então a reação sorteada varia entre execuções. No App, o replay usa a semente das regras (determinístico, diferença intencional); o comparador deixa de fora as lacunas com reação sorteada. 26.ª rodada.
 - **13/12/2026 — Set e `0x3C`.** Mínimo do Set 32 (monstro) / 34 (Magia/Armadilha), foto da remoção em batalha 4; chainlink −35 → +26, jam −266 → −158. 27.ª rodada.
 - **13/12/2026 — Âncora `0x7C`.** O harness conta a âncora a partir do `DetachBattleRemovalCommand`; tira o deslocamento de 26 entre lacunas. 28.ª rodada.
+- **13/12/2026 — `0x7F` 12.** A pose da virada/mudança de posição segura 12 como o `0x7F` nativo; jam −158 → −134, chainlink +26 → +46 (peças batem, sobras em outras partes). 29.ª rodada.

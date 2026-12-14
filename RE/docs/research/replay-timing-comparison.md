@@ -721,6 +721,17 @@ lacuna anterior: chainlink seq 57 +26,6 e seq 61 −22,1. O JSON de tempo agora 
 antes dela. A correção é só do harness: o mapeamento do replay não muda. Totais iguais (chainlink +26, jam −158).
 Chainlink seq 57 sai da lista; os `0x7C` do jam ficam entre −2,5 e −3,5, e o seq 111/302 (+15) é outra questão.
 
+## `0x7F` segura 12 (29.ª rodada, 13/12/2026)
+
+- Todas as amostras de `0x7F` sem fala medem 12: 4 + 2 no jam, 4 + 1 no chainlink, inclusive a virada do outro lado
+  (590). O "3" da 11.ª rodada estava errado. Com fala, o chainlink seq 170 dá 71.
+- No App, a pose (`NativeFieldPoseTransition`) dura 8. Durante um `FlipCommand` ou um `ChangePositionCommand`, ela
+  agora segura 12, contados depois da fala. O `0x80` da batalha continua só no `battleResultHold`.
+- Jam: as Invocações-Virada do Parasite Paracide vão de −10 para −6 (seq 415/446/474) e o seq 146 de −9,5 para −1,5.
+  Total −158 → −134.
+- Chainlink: as peças batem (seq 130: Flip 108 contra 113 nativo; seq 170: mudança de posição com fala 72 contra
+  71), mas três lacunas passam a sobrar 3–4 por outras partes. Total +26 → +46. Regressão 8/8.
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
