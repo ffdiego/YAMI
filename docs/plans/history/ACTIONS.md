@@ -1080,3 +1080,14 @@ busto (máscara do código 13). Ver
 - **13/12/2026 — Fim de turno da Battle Phase.** `0x55` gravado na Battle Phase vira só "turn end", sem banner da Main 2; jam seq 111/302 +15,5 → −1,5. 32.ª rodada.
 - **13/12/2026 — Parasite comprado.** Uso da mão 36 (`0x72` com 0041CF60) e dano sem `0x43` que não segura a fila; jam seq 462 +22 → +4,5. 33.ª rodada.
 - **13/12/2026 — Cabeça do `0x03`.** A virada de turno começa 1 update depois, como o `0x03` nativo; mediana −1 → 0, jam −164 → −112. 34.ª rodada.
+
+### Régua em Speedy (35.ª rodada, 14/12/2026)
+
+- App padrão Fast (`a7fafab`); `proton_capture.sh` passa `-speedy`. `replay_timing_compare.py` converte o tempo
+  nativo pelo valor de `005EB618` lido no probe, não mais por 30 fixo, e aborta se o valor faltar ou variar.
+- Chainlink, mesmo App: Classic × `--classic` −22 (7839/7817); `-speedy` × Fast +100 (8036/8137). O original leva
+  ≈150 s em vez de 373 s.
+- As contagens variam com a velocidade: original +197 (`0xCE` +107, `0x3C` +82, `0x61` +43); App +320. A hipótese é
+  espera por relógio de parede; não foi provada. O jam ainda não foi medido em Speedy.
+- Detalhes: [comparação](../../../RE/docs/research/replay-timing-comparison.md#régua-em-speedy-35ª-rodada-14122026).
+

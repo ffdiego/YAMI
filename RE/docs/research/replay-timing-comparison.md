@@ -1,7 +1,7 @@
 # Tempo do App × original no mesmo replay (03/12/2026)
 
 Objetivo: conferir que **o comando de animação e o seu tempo** coincidem com o original, sem exigir pixel ou cor.
-Ambos em Classic: o probe 92 lê o DWORD `005EB618` a cada troca de comando do original (valor **30** em todas as 677
+(Até 13/12/2026, ambos em Classic. A régua atual é `-speedy` × Fast; ver [Régua em Speedy](#régua-em-speedy-35ª-rodada-14122026).) O probe 92 lê o DWORD `005EB618` a cada troca de comando do original (valor **30** em todas as 677
 trocas do replay) e o App usa o perfil Classic (30 atualizações/s, padrão desde e0e8494).
 
 ## Como rodar
@@ -776,6 +776,29 @@ Agora o brilho só vem com efeito FLIP. Seq 203: +31 → −9. Chainlink +46 →
 - O App começa a virada sozinho, sem esperar o `AdvanceTurnCommand`; um mínimo no comando não mudou nada. Agora a
   virada começa em −1 (`NativeCommandPacing.TurnAdvanceUpdates`); o desenho limita o valor a 0.
 - `0x03`: mediana −1,0 → 0,0 nos dois replays. Jam −164 → −112; chainlink +6 → +21. Regressão 8/8.
+
+## Régua em Speedy (35.ª rodada, 14/12/2026)
+
+Desde 14/12/2026 o App roda em Fast (60 atualizações/s) por padrão, e `proton_capture.sh` passa `-speedy` ao original
+(`YUGIRE_CLASSIC=1` volta a 30). O comparador conta **atualizações lógicas**: o tempo do original multiplicado pelo valor
+de `005EB618` lido no probe, e os quadros do App multiplicados pelo `updatesPerSecond` do perfil. Os dois pares, Classic e
+Speedy, ficam na mesma unidade. Agora o comparador aborta se o valor de velocidade faltar ou mudar durante o replay.
+
+Chainlink, mesmo código do App (`a7fafab` + comparador):
+
+| Par | Original | App | App − original | Duração do original |
+| --- | ---: | ---: | ---: | ---: |
+| Classic × `--classic` | 7839 | 7817 | −22 | 373 s |
+| `-speedy` × Fast (padrão) | 8036 | 8137 | +100 | ≈150 s |
+
+- As contagens não são invariantes à velocidade. Em `-speedy`, o original faz +197 atualizações (+2,5%), concentradas em
+  `0xCE` (+107), `0x3C` (+82) e `0x61` (+43). O App em Fast faz +320 em relação a `--classic`, com 3–12 a mais por
+  intervalo nas reações e banners. Esperas de relógio de parede, como os timers por `GetTickCount` (ver
+  [speedy-parser-and-timers](../evidence/speedy-parser-and-timers-findings-2026-11-06.md)), devem explicar parte disso.
+  Isso ainda não foi provado.
+- A régua da A11 passa a ser **`-speedy` × Fast**. Os totais anteriores (Classic) continuam válidos só para o par
+  Classic. Uma lacuna só é atribuída a um opcode se aparecer nos dois pares.
+- Medianas por âncora em Speedy: `0x34` −35, `0x7C` +8, `0x61` +4; as demais ficam entre +1 e +3.
 
 ## Limites do método (o que NÃO está provado)
 

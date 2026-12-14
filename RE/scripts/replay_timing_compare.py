@@ -4,16 +4,18 @@
 Usage: scripts/replay_timing_compare.py NATIVE_PROBE.jsonl APP_TIMING.json [--json out.json] [--threshold 2]
 NATIVE_PROBE.jsonl: probe 92 written while scripts/native_replay_play.py played the replay in the original.
 APP_TIMING.json: `Joey.App DATA.DAT --replay-timing=X.ydr --timing-out=APP_TIMING.json` (App gate, real frame loop,
-fixed 60 FPS frames; Classic profile = 30 updates/s).
+fixed 60 FPS frames; the default Fast profile = 60 updates/s, --classic = 30).
 
 The two sides share "anchor" commands: the ones the engine maps to the replay's own four words (draws, LP, placements,
 attack declarations, battle removal, turn advance). Anchors are paired in order by those words; identical anchors run back to back are folded into one on both sides
 (the probe only sees a change of head). Between two anchors the
 original also runs commands the engine does not model as commands (phase banners, notices, shuffles...); their native
-durations are listed in the gap so that a difference can be blamed on an opcode. Everything is in 30 Hz updates: the
-original's speed word at 005EB618 is read from the probe and must be 30 (Classic) for the comparison to be valid.
+durations are listed in the gap so that a difference can be blamed on an opcode. Everything is in logical updates, which
+do not depend on the speed: the original's elapsed time is multiplied by its speed word at 005EB618 (read from the probe:
+30 in Classic, 60 under -speedy) and the App's frames by its profile's updates/s. Pair -speedy with the default Fast
+profile and Classic with --classic; both pairings report the same update counts.
 """
-import argparse, json, statistics
+import argparse, json, statistics, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -45,7 +47,6 @@ for c in cmds:
     else:
         folded.append(dict(c, lastSequence=c["sequence"], run=1))
 cmds = folded
-UPS = 30.0
 
 def rows_of(segment):
     return [dict(words=(r["a"] & 0xFFFF, r["a"] >> 16, r["b"] & 0xFFFF, r["b"] >> 16), t=r["t"] - segment[0]["t"], op=r["a"] & 0xFFF,
@@ -80,8 +81,11 @@ pairs = pair(rows)
 speeds = Counter(r["speed"] for r in rows)
 print(f"native speed word(s) at 005EB618: {dict(speeds)}; App profile {app['profile']} {app_ups:g} updates/s; "
       f"{len(rows)} native commands (segment {best} of {len(segments)}), {len(cmds)} timed App commands, {len(pairs)} paired anchors")
-if set(speeds) - {30}:
-    print("WARNING: the original ran at another speed than Classic (30); the comparison is not valid")
+if len(speeds) != 1 or None in speeds:
+    sys.exit("the original's speed word is missing or changed during the replay; the comparison is not valid")
+UPS = float(next(iter(speeds)))
+if UPS != app_ups:
+    print(f"note: the original ran at {UPS:g} updates/s and the App at {app_ups:g}; counts are still in logical updates")
 
 # Gaps in which the App drew a reaction from the presentation RNG: the original seeds that generator with GetTickCount,
 # so which reaction of the group plays (and how long it holds) varies between its runs. Listed apart, not in the total

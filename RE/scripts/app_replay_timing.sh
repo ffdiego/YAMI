@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Play an original replay (.ydr) through the App's real gate and frame loop under Xvfb (software GL) and write the
-# per-command frame timing. Usage: RE/scripts/app_replay_timing.sh REPLAY.ydr OUT.json [Joey.App options, e.g. --fast]
+# per-command frame timing. Usage: RE/scripts/app_replay_timing.sh REPLAY.ydr OUT.json [Joey.App options, e.g. --classic]
 # Env: YUGIRE_XVFB (Xvfb binary), YUGIRE_DISPLAY (default 92). Compare with RE/scripts/replay_timing_compare.py.
 set -euo pipefail
 replay="$(realpath "$1")"; out="$(realpath -m "$2")"; shift 2
