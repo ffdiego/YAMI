@@ -131,3 +131,12 @@ CPU: Atributos dos monstros do oponente (`005B0090`, duas passagens) e o resto a
 (`00441C90`, vtable `005DAEC0`) é a de Tipo (handler `005A9870`, dlg 0xF1, DNA Surgery 0x479 e Regulation of Tribe 0x47A).
 Earthshaker `0058A690`, disponibilidade `00581740`; Scroll of Bewitchment `00584500` (opcode 0x88) e preparação
 `005971A0`. Sem importação no SQLite.
+
+[99-type-window-ghidra.sh](99-type-window-ghidra.sh) (V55/C06), executado em 14/12/2026 no Ghidra local (bundles
+privados `scratch/ghidra-type-window.zip`, 3/4 funções, e `scratch/ghidra-type-window2.zip`, 4/4). Janela tipo 4: grade
+10 × 2 (`00442050`: X = centro + (i mod 10 − 5)·0x20, Y = centro − 0x20 + (i div 10)·0x20), altura = texto + 0x60
+(`00441DC2`), clique `004420D0` (caixa [X, X + 2w) × [Y, Y + 2h), primeira escolha fecha, `0044EF40(1)`), nome do Tipo
+`00402590(i + 1)` = dlg 0x1F5 + i em Y + 0x28, vtable `005DAEC0` (slot 7 `00442210`: pronto após 16 Updates de piscar,
+compartilhado com a janela de Atributo). Handler `005A9870`: humano dlg 0xF1 + `005BF9A0(4, 0)`; CPU de DNA Surgery
+(0x479) Inseto com Insect Barrier (0x548) e Guerreiro com Kinetic Soldier (0x4E5) por `005B0540` (mão `0056D2C0` e
+outras zonas), senão nenhum; Regulation of Tribe (0x47A) o Tipo do monstro do oponente escolhido por `005B0090`.

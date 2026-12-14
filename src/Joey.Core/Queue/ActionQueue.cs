@@ -220,6 +220,7 @@ public sealed class ActionQueue : IActionCommandSink
             {
                 EffectDecisionKind.ChooseOption => picked < 0 || picked >= pending.OptionCount,
                 EffectDecisionKind.ChooseAttributes => !Duel.ValidAttributeMask(picked, pending.OptionCount, pending.AttributeMask),
+                EffectDecisionKind.ChooseMonsterType => picked < 0 || picked >= Duel.MonsterTypeCount,
                 _ => true,
             }))
             return false;

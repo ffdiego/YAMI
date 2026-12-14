@@ -174,10 +174,11 @@ static partial class Game
             ShowCoinCallDialog(id);
             return;
         }
-        // dlg 0xF2 with OK, then the native type-5 window (AttributeDialogScreen) carries the picks.
-        if (request.Kind == EffectDecisionKind.ChooseAttributes && NativeAttributeWindowAvailable())
+        // The dlg text with OK, then the native type-5/4 window (IconChoiceDialogScreen) carries the picks.
+        if (request.Kind is EffectDecisionKind.ChooseAttributes or EffectDecisionKind.ChooseMonsterType &&
+            NativeIconChoiceWindowAvailable())
         {
-            AttributePromptPending(request);
+            ShowIconChoicePrompt(request);
             return;
         }
         if (request is { Kind: EffectDecisionKind.ChooseOption, OptionCount: > 0 })

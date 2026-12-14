@@ -39,6 +39,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>The turn this face-up Spell/Trap was first on the field (0: unknown or not there).</summary>
     public int SelfFaceUpSinceTurn { get; init; }
 
+    /// <summary>The Monster Type this card's <see cref="ChooseFieldMonsterType"/> picked (class code); 0 when none.</summary>
+    public int ChosenMonsterType { get; init; }
+
     /// <summary>How many turns of <paramref name="side"/> there have been since this card was face-up,
     /// the current one included (turns alternate; the active player owns the current turn).</summary>
     public int TurnsOf(int side)

@@ -10,7 +10,10 @@ namespace Joey.Core;
 public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall, RitualTribute, Notice, ChooseOption,
     /// <summary>Pick <see cref="PendingEffectDecision.OptionCount"/> Attributes among <see cref="PendingEffectDecision.AttributeMask"/>:
     /// the answer's option is the picked mask (window type 5, 00442640); Accept alone takes the CPU's mask.</summary>
-    ChooseAttributes }
+    ChooseAttributes,
+    /// <summary>Pick one Monster Type: the answer's option is the Type's index 0-19 (class code − 1; window type 4,
+    /// 00441C90); Accept alone takes the CPU's Type (<see cref="PendingEffectDecision.DefaultOption"/>, −1 = none).</summary>
+    ChooseMonsterType }
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 

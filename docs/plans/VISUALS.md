@@ -602,7 +602,7 @@ Inferido/pendente:
 
 <a id="v55"></a>
 
-Status: `Em andamento` (14/12/2026; janela de Atributo portada). Evidência: coleta 98 (`RE/scripts/completed/98-attribute-choice-ghidra.sh`).
+Status: `Concluído` (14/12/2026). Evidência: coleta 98 (`RE/scripts/completed/98-attribute-choice-ghidra.sh`).
 
 - Atributo: pedido tipo 10 (`005BCF80`), handler `005A99C0` (humano: dlg 0xF2 com OK e `005BF9A0(5, quantos | máscara<<8)`).
   Construtor `00442640` (vtable `005DAEF8`: Update `00442C00`, Draw `00442DF0`, clique `00442A70`, foco por teclado
@@ -620,5 +620,9 @@ Status: `Em andamento` (14/12/2026; janela de Atributo portada). Evidência: col
   vertical (a Draw/clique leem a altura desenhada; o limite inferior do decompilado está truncado) e o warp inicial ao
   ícone 0 (`00442A40`), não portado. Validado no console (máscaras inválidas recusadas; Earthshaker destrói EARTH);
   a captura visual a 800×600 fica pendente (sem sessão gráfica no ambiente).
-- Falta: a janela de Tipo (tipo 4, `icon_syuzoku.bmp`, 20 ícones), DNA Surgery, Regulation of Tribe e o Atributo efetivo
-  de Scroll of Bewitchment.
+- Feito (Tipo, coleta 99): `NativeTypeDialog` com a janela tipo 4 (dlg 0xF1 com OK; grade 10 × 2 de `icon_syuzoku.bmp`;
+  em foco opaco, piscando após a escolha, os demais 0x80; nome dlg 0x1F5 + i em Y + 0x28; altura texto + 0x60). As duas
+  janelas compartilham `NativeIconChoiceDialog`/`IconChoiceDialogScreen` e só fecham após 16 Updates de piscar (`00442210`).
+  A caixa de clique [X, X + 2w) × [Y, Y + 2h) foi confirmada em `004420D0`. Decisão `ChooseMonsterType` (opção = índice
+  0-19). Não portado: o warp inicial do ponteiro ao abrir (`00442A40`/`004420A0`). Captura visual a 800×600 pendente.
+- Fora deste item: o Atributo efetivo de Scroll of Bewitchment (Core).

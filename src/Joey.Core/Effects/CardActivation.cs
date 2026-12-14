@@ -186,6 +186,7 @@ public sealed partial class Duel
                 ? SpellTrapViews().FirstOrDefault(view => ReferenceEquals(SpellTrapCardAt(view.Side, view.IsFieldSpell ? SpellTrapTargetRules.FieldZone : view.Slot), spellLink.Target))
                 : null,
             SelfFaceUpSinceTurn = FaceUpSince(card, at),
+            ChosenMonsterType = Modifier<ChosenTypeModifier>(card)?.Type ?? 0,
             ActivatedWhileFaceUp = at is { } again && reactivatedLinks.Contains(again),
         };
 
@@ -547,8 +548,27 @@ public sealed partial class Duel
                     }, attributeQuestion));
                 }
                 case ChooseFieldMonsterType chooseType:
-                    SetModifier(source, new ChosenTypeModifier(ChooseMonsterType(chooseType)));
-                    continue;
+                {
+                    if (typeChooser?.Invoke(chooseType.Chooser) is { } supplied && supplied is >= 1 and <= MonsterTypeCount)
+                    {
+                        SetModifier(source, new ChosenTypeModifier(supplied));
+                        continue;
+                    }
+                    var typeQuestion = new PendingEffectDecision(++nextEffectDecisionId, chooseType.Chooser, source,
+                        EffectDecisionKind.ChooseMonsterType, 0, Turn)
+                    {
+                        OptionCount = MonsterTypeCount, DefaultOption = CpuMonsterType(chooseType) - 1,
+                    };
+                    return new(commands, flushed => new([], answer =>
+                    {
+                        int picked = Actions.DecisionOption ?? typeQuestion.DefaultOption;
+                        if (picked is < 0 or >= MonsterTypeCount) picked = typeQuestion.DefaultOption;
+                        SetModifier(source, new ChosenTypeModifier(picked + 1));
+                        effectDecisionHistory.Add(new(typeQuestion.Id, chooseType.Chooser, typeQuestion.Kind,
+                            answer ?? EffectDecisionAnswer.Accept, Turn, Life[chooseType.Chooser], Life[chooseType.Chooser]));
+                        return RunSteps(source, steps, after);
+                    }, typeQuestion));
+                }
                 case SummonSameNameFromDeck sameName:
                 {
                     int copyAt = decks[sameName.Side].Select((card, i) => (card, i)).FirstOrDefault(pair => pair.card.Id == sameName.ResourceId, (null!, -1)).Item2;

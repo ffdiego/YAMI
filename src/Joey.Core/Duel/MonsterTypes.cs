@@ -69,14 +69,27 @@ public sealed partial class Duel
         return chosen;
     }
 
-    private int ChooseMonsterType(ChooseFieldMonsterType choose)
+    /// <summary>The Types of the type-4 window (icon_syuzoku.bmp, class codes 1-20).</summary>
+    public const int MonsterTypeCount = 20;
+
+    // Native 005A9870, CPU branch: DNA Surgery takes Insect when the CPU owns Insect Barrier and Warrior when it owns
+    // Kinetic Soldier (005B0540: the hand 0056D2C0, then other zones; here hand and field), Regulation of Tribe the Type
+    // of the opponent's monster 005B0090 picks (inferred: the strongest face-up one). 0 = none (index −1).
+    private int CpuMonsterType(ChooseFieldMonsterType choose)
     {
-        if (typeChooser?.Invoke(choose.Chooser) is { } picked && picked is >= 1 and <= 20) return picked;
-        // Default: the Type most common among the face-up monsters, Insect (10) when there are none.
-        var counts = new Dictionary<int, int>();
-        for (int side = 0; side < 2; side++)
-            for (int slot = 0; slot < 5; slot++)
-                if (Monsters[side, slot] is { } m && !MonsterFaceDown[side, slot]) counts[m.ClassCode] = counts.GetValueOrDefault(m.ClassCode) + 1;
-        return counts.Count == 0 ? 10 : counts.OrderByDescending(pair => pair.Value).First().Key;
+        int side = choose.Chooser, type = 0;
+        bool Owns(int id) => hands[side].Any(card => card.Id == id) ||
+                             Enumerable.Range(0, 5).Any(z => Monsters[side, z]?.Id == id || Spells[side, z]?.Id == id);
+        foreach (var (id, picked) in choose.CpuOwnedPicks)
+            if (Owns(id)) type = picked;
+        if (choose.CpuOpponentsStrongest)
+        {
+            int opponent = 1 - side;
+            var strongest = Enumerable.Range(0, 5)
+                .Where(z => Monsters[opponent, z] is not null && !MonsterFaceDown[opponent, z])
+                .Select(z => Monsters[opponent, z]!).OrderByDescending(m => CardEffects.Info(m).Attack).FirstOrDefault();
+            if (strongest is not null) type = EffectiveMonsterType(opponent, strongest);
+        }
+        return type;
     }
 }

@@ -3707,16 +3707,37 @@
       "mechanics": [
         "Offered after the opponent's Draw Phase draw; the player selects a Monster Type and while it stays face-up every face-up monster is treated as that Type (field spells, Insect Barrier and the type shield see it)"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1145
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/DnaSurgery.cs",
-        "src/Joey.Core/Duel/MonsterTypes.cs"
+        "src/Joey.Core/Duel/MonsterTypes.cs",
+        "RE/scripts/completed/99-type-window-ghidra.sh"
       ],
       "limitations": [
-        "The App has no Type menu: without a chooser the duel takes the most common Type on the field (the replay runner supplies the original's pick, jam 23-27). Other ClassCode checks in the engine (Kinetic Soldier, Toon rules) still read the printed Type."
+        "The human picks through the native type-4 window (V55, collection 99); the CPU takes Insect with Insect Barrier, Warrior with Kinetic Soldier, otherwise no Type (005A9870); 005B0540 also counts zones other than hand and field, not modeled. Other ClassCode checks in the engine (Kinetic Soldier, Toon rules) still read the printed Type."
+      ]
+    },
+    {
+      "id": "trap.regulation-of-tribe",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "The owner selects a Monster Type (type-4 window; CPU: the Type of the opponent's strongest face-up monster); monsters currently of that Type cannot attack; at each of the owner's Standby Phases one of the owner's monsters is Tributed, or the card is destroyed when none can be"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1146
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/RegulationOfTribe.cs",
+        "src/Joey.Core/Duel/MonsterTypes.cs",
+        "RE/scripts/completed/99-type-window-ghidra.sh"
+      ],
+      "limitations": [
+        "Inferred: the Standby Tribute comes from the owner's monsters and is paid whenever possible (native maintenance routine not decoded); 005B0090's pick read as the strongest face-up monster. Lab console on 2026-12-14."
       ]
     },
     {

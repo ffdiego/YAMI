@@ -1204,6 +1204,12 @@ O passo `ChooseAttributes` agora pausa numa decisão `ChooseAttributes` (respost
 
 Validação: console do Lab (máscaras 7 e 1 recusadas para 2 escolhas; 48 aceita; o oponente escolhe Terra e Trap Master e Patrol Robo são destruídos), build, `duel_smoke.sh 1 30` e `replay_regression.sh`. Pendente: captura visual da janela a 800×600 (sem sessão gráfica no ambiente). Cobertura 742/771.
 
+### C06/V55 — Janela nativa de Tipo; DNA Surgery e The Regulation of Tribe (14/12/2026)
+
+Coleta 99 no Ghidra local. `ChooseFieldMonsterType` agora pausa numa decisão `ChooseMonsterType` (opção = índice 0-19; o gancho `UseTypeChooser` dos replays continua tendo prioridade) com a regra nativa da CPU de `005A9870` (DNA Surgery: Inseto com Insect Barrier, Guerreiro com Kinetic Soldier, senão nenhum; Regulation of Tribe: Tipo do monstro mais forte do oponente). `EffectContext.ChosenMonsterType` expõe o Tipo guardado. The Regulation of Tribe (nova classe): ninguém daquele Tipo ataca; na Standby do dono, um Tributo próprio ou a carta é destruída. App: janela tipo 4 (`NativeTypeDialog`), com a de Atributo sob `NativeIconChoiceDialog`; ambas fecham após 16 Updates de piscar.
+
+Validação: console do Lab (opção 20 recusada; Máquina escolhida impede o ataque de Patrol Robo; Guerreiro deixa Patrol Robo destruir Trap Master; Standby seguinte oferece Patrol Robo e, sem monstros, destrói a carta), build, `duel_smoke.sh 1 30` e `replay_regression.sh`. Pendente: captura visual a 800×600. Cobertura 744/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

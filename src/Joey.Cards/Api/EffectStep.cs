@@ -461,9 +461,17 @@ public sealed record DestroyHandMonsters(int Side, int MinAttack) : EffectStep;
 /// <paramref name="MinAttack"/> is destroyed; the hand is shuffled after each check (Crush Card).</summary>
 public sealed record WatchDraws(int Side, int Turns, int MinAttack) : EffectStep;
 
-/// <summary>The chooser picks a Monster Type for the source card (DNA Surgery); its <see cref="FieldRule.TreatMonstersAsType"/> uses it.
-/// Until the App has a Type menu the duel picks one unless a chooser was installed (<c>Duel.UseTypeChooser</c>).</summary>
-public sealed record ChooseFieldMonsterType(int Chooser) : EffectStep;
+/// <summary>The chooser picks a Monster Type for the source card (DNA Surgery, The Regulation of Tribe), kept on the card
+/// (<see cref="EffectContext.ChosenMonsterType"/>; <see cref="FieldRule.TreatMonstersAsType"/> uses it). Native request
+/// (handler 005A9870): the human gets dlg 0xF1 and the type-4 window (00441C90, twenty Type icons). The CPU takes the
+/// Type of the first of <see cref="CpuOwnedPicks"/> it owns (005B0540: hand or field; later entries win), or with
+/// <see cref="CpuOpponentsStrongest"/> the Type of the opponent's strongest face-up monster (005B0090); otherwise none.</summary>
+public sealed record ChooseFieldMonsterType(int Chooser) : EffectStep
+{
+    /// <summary>(resource ID, Type) pairs checked in order; a later owned entry replaces an earlier one.</summary>
+    public IReadOnlyList<(int ResourceId, int Type)> CpuOwnedPicks { get; init; } = [];
+    public bool CpuOpponentsStrongest { get; init; }
+}
 
 /// <summary><paramref name="Chooser"/> picks <paramref name="Count"/> Attributes among <paramref name="Mask"/> (bit n =
 /// <see cref="CardAttribute"/> n + 1). Native request kind 10 (005BCF80 → handler 005A99C0): the human gets dlg 0xF2 and
