@@ -814,6 +814,15 @@ Chainlink, mesmo código do App (`a7fafab` + comparador):
   original sorteou (`GetTickCount`) uma reação curta, e na Classic uma longa; o seq 258 inverte. Sem o seq 6 sobram +341,
   com +1 a +8 por intervalo em quase todas as âncoras. O total anterior (+102) só parecia bom porque o −202 do seq 258
   escondia esse resíduo. Falta: tirar do total os sorteios nativos (hoje só os do App são excluídos) e explicar esse +1 a +8.
+- **Sorteios e estado da demo:** o probe 92 grava as chamadas do RNG `0055C140` com o chamador. O comparador exclui
+  os intervalos em que um seletor de reação (`00402000`–`00404000`) sorteou; no chainlink, foram os mesmos 5 do App. O
+  seq 6 não era sorteio: a reação ao baixar carta (`00403700`) usa a janela de turnos `[005EB558, +8)`, e a demo
+  anterior ao replay deixava 0 nesse endereço. Agora o probe restaura o valor de boot (−8) no início de cada duelo e
+  grava o valor anterior (`k: "w"`).
+- **Régua atual:** chainlink +340 em 108 intervalos (8439/8779); jam +472 em 234 (18 970/19 442). Nenhum intervalo do
+  jam passa de 20. O resíduo é sistemático e só aparece em Fast: em relação ao par Classic, o App fica +1 a +9 por intervalo
+  mais lento que o original (`0x7C` +9, `0xCE` +5,5, `0x61` +3). A hipótese é latência por quadro no App, que custa
+  1 atualização a 60/s e meia a 30/s; ainda não foi provada.
 - Medianas por âncora em Speedy: `0x34` −35, `0x7C` +8, `0x61` +4; as demais ficam entre +1 e +3.
 
 ## Limites do método (o que NÃO está provado)

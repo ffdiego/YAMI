@@ -1096,4 +1096,7 @@ busto (máscara do código 13). Ver
   passou a converter a fala pela taxa do perfil (`VoiceFrameCount`) e agora cresce como o original em cada intervalo.
   Chainlink `-speedy` × Fast: +744, dos quais +403 são o seq 6 (sorteio nativo diferente); sem ele, +341 (+1 a +8 por
   intervalo). `Joey.Tests` falha em `V31.11 Spell subtype`, tanto antes quanto depois da mudança.
+- Probe 92: grava os sorteios do RNG `0055C140` por chamador (os seletores de reação são excluídos do total) e restaura
+  `005EB558` = −8 no início do duelo, porque a demo deixava 0 e suprimia a reação ao Set no turno 0 (o seq 6).
+  Chainlink +340 (108 intervalos); jam +472 (234 intervalos, nenhum acima de 20). Resíduo de +1 a +9 por intervalo só em Fast.
 
