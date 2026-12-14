@@ -1,15 +1,33 @@
 namespace Joey.Cards;
 
-// "FLIP: Destroy 1 Trap Card on the field." The controller picks a Set card (exodia replay 251-263: 008 names it, 075 shows it, 079 destroys a
-// Trap); a Spell picked (exodia2 509-516) is only shown and turned face-down again, as Bait Doll does.
-[CardId(83)]
-public sealed class ReaperOfTheCards : FlipMonster
+// "FLIP: Destroy 1 <Trap / Spell> Card on the field. If this card's target is face-down, flip it face-up. If the card is a
+// <Trap / Spell> Card, it is destroyed. If not, it is returned to its face-down position."
+// The controller picks a Set card or a face-up card of the named kind (exodia replay 251-263: 008 names it, 075 shows it,
+// 079 destroys a Trap); a Set card of the other kind (exodia2 509-516) is only shown and turned face-down again, as Bait
+// Doll does. Reaper of the Cards and Trap Master share the native profile P017 (primary 00584160); Armed Ninja is P067
+// (primary 005859E0, shared with De-Spell).
+public abstract class SetCardBreakerFlip(bool trap) : FlipMonster
 {
+    private bool OfKind(CardInfo card) => trap ? card.IsTrap : card.IsSpell;
+
+    private bool Eligible(FieldSpellTrap card) => card.FaceDown ? !card.IsFieldSpell : OfKind(card.Card);
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
-        var target = ctx.ChooseSpellTrap(card => card.FaceDown && !card.IsFieldSpell,
-            card => card.Side == ctx.Owner ? -1 : card.FaceDown ? 2 : 1);
+        var target = ctx.ChooseSpellTrap(Eligible, card => card.Side == ctx.Owner ? -1 : card.FaceDown ? 2 : 1);
         yield return target;
-        if (target.Chosen is { Card.IsTrap: true } chosen) yield return ctx.Destroy(chosen);
+        if (target.Chosen is { } chosen && OfKind(chosen.Card)) yield return ctx.Destroy(chosen);
     }
 }
+
+// "FLIP: Destroy 1 Trap Card on the field."
+[CardId(83)]
+public sealed class ReaperOfTheCards() : SetCardBreakerFlip(trap: true);
+
+// "FLIP: Destroys 1 Trap Card on the field. If this card's target is face-down, flip it face-up. ..."
+[CardId(223)]
+public sealed class TrapMaster() : SetCardBreakerFlip(trap: true);
+
+// "FLIP: Destroys 1 Spell Card on the field. If this card's target is face-down, flip it face-up. ..."
+[CardId(468)]
+public sealed class ArmedNinja() : SetCardBreakerFlip(trap: false);

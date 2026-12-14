@@ -1156,6 +1156,12 @@ O cemitério agora guarda quais cartas chegaram como material de Fusão (`Duel.S
 
 Validação: console no Lab (Thousand Dragon por Baby Dragon na mão + Time Wizard no campo; o FLIP do Supply oferece só os dois materiais e os devolve, a Polymerization fica). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 708/771.
 
+### C06 — Trap Master e Armed Ninja (14/12/2026)
+
+Base `SetCardBreakerFlip` para o FLIP que destrói 1 carta de um tipo no campo, revelando uma carta Set: Reaper of the Cards (83) e Trap Master (223) dividem o perfil nativo P017 (primária 00584160), Armed Ninja (468) é P067 (005859E0, o mesmo do De-Spell). Oferece cartas Set (menos Field Spell) e cartas face-up do tipo do texto; uma Set do outro tipo é só mostrada e fica Set, como no Reaper observado (exodia 251-263, exodia2 509-516). Mudança no Reaper: agora também aceita Armadilha face-up, como diz o texto.
+
+Validação: build, `RE/scripts/duel_smoke.sh 1 30` (30/30, 495 ataques), `RE/scripts/replay_regression.sh` (7 Match e o replay com Relinquished Inconclusive, como antes). Joey.Tests para em V31.11 (seletor de reação), falha que já existe na main sem esta mudança. Sem comparação nativa de Trap Master e Armed Ninja. Cobertura 733/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>
