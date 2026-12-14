@@ -33,16 +33,20 @@ public sealed partial class Duel
     /// null leaves the pick to the native CPU rule.</summary>
     public void UseAttributeChooser(Func<int, int, int, int?>? chooser) => attributeChooser = chooser;
 
+    internal static bool ValidAttributeMask(int picked, int count, int mask) =>
+        (picked & ~mask) == 0 && System.Numerics.BitOperations.PopCount((uint)picked) == count;
+
+    private int? SuppliedAttributeMask(ChooseAttributes choose, int count) =>
+        attributeChooser?.Invoke(choose.Chooser, count, choose.Mask) is { } picked && ValidAttributeMask(picked, count, choose.Mask)
+            ? picked : null;
+
     // Native 005A99C0, CPU branch: two passes over the opponent's monsters (005B0090) add each one's Attribute when it is
     // still offered; the rest is filled from a random start (005BDDB0(6)) with the next offered Attribute. Inferred: the
     // monsters are visited face-up, strongest ATK first.
-    private int ChooseAttributeMask(ChooseAttributes choose)
+    private int CpuAttributeMask(int chooser, int count, int mask)
     {
-        int count = Math.Min(choose.Count, System.Numerics.BitOperations.PopCount((uint)choose.Mask));
-        if (attributeChooser?.Invoke(choose.Chooser, count, choose.Mask) is { } picked &&
-            (picked & ~choose.Mask) == 0 && System.Numerics.BitOperations.PopCount((uint)picked) == count) return picked;
-        int offered = choose.Mask, chosen = 0, left = count;
-        int opponent = 1 - choose.Chooser;
+        int offered = mask, chosen = 0, left = count;
+        int opponent = 1 - chooser;
         var monsters = Enumerable.Range(0, 5)
             .Where(z => Monsters[opponent, z] is not null && !MonsterFaceDown[opponent, z])
             .Select(z => Monsters[opponent, z]!).OrderByDescending(m => CardEffects.Info(m).Attack).Take(2);

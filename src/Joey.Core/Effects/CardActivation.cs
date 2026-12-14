@@ -526,8 +526,26 @@ public sealed partial class Duel
                     continue;
                 }
                 case ChooseAttributes chooseAttributes:
-                    chooseAttributes.Chosen = ChooseAttributeMask(chooseAttributes);
-                    continue;
+                {
+                    int count = Math.Min(chooseAttributes.Count, System.Numerics.BitOperations.PopCount((uint)chooseAttributes.Mask));
+                    if (count <= 0) { chooseAttributes.Chosen = 0; continue; }
+                    if (SuppliedAttributeMask(chooseAttributes, count) is { } supplied) { chooseAttributes.Chosen = supplied; continue; }
+                    var attributeQuestion = new PendingEffectDecision(++nextEffectDecisionId, chooseAttributes.Chooser, source,
+                        EffectDecisionKind.ChooseAttributes, 0, Turn)
+                    {
+                        OptionCount = count, AttributeMask = chooseAttributes.Mask,
+                        DefaultOption = CpuAttributeMask(chooseAttributes.Chooser, count, chooseAttributes.Mask),
+                    };
+                    return new(commands, flushed => new([], answer =>
+                    {
+                        int picked = Actions.DecisionOption ?? attributeQuestion.DefaultOption;
+                        chooseAttributes.Chosen = ValidAttributeMask(picked, count, chooseAttributes.Mask)
+                            ? picked : attributeQuestion.DefaultOption;
+                        effectDecisionHistory.Add(new(attributeQuestion.Id, chooseAttributes.Chooser, attributeQuestion.Kind,
+                            answer ?? EffectDecisionAnswer.Accept, Turn, Life[chooseAttributes.Chooser], Life[chooseAttributes.Chooser]));
+                        return RunSteps(source, steps, after);
+                    }, attributeQuestion));
+                }
                 case ChooseFieldMonsterType chooseType:
                     SetModifier(source, new ChosenTypeModifier(ChooseMonsterType(chooseType)));
                     continue;

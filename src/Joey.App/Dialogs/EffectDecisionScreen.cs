@@ -174,6 +174,12 @@ static partial class Game
             ShowCoinCallDialog(id);
             return;
         }
+        // dlg 0xF2 with OK, then the native type-5 window (AttributeDialogScreen) carries the picks.
+        if (request.Kind == EffectDecisionKind.ChooseAttributes && NativeAttributeWindowAvailable())
+        {
+            AttributePromptPending(request);
+            return;
+        }
         if (request is { Kind: EffectDecisionKind.ChooseOption, OptionCount: > 0 })
         {
             ShowOptionDialog(id, request.Text ?? "", request.OptionCount, request.CancelOption, () => queuedDuel?.PendingDecision?.Id == id,

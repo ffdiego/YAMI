@@ -215,8 +215,13 @@ public sealed class ActionQueue : IActionCommandSink
             !Enum.IsDefined(answer))
             return false;
         // A ChooseOption decision takes its option with an Accept (default: DefaultOption); nothing else takes one.
-        if (option is int picked && (pending.Kind != EffectDecisionKind.ChooseOption || answer != EffectDecisionAnswer.Accept ||
-                                     picked < 0 || picked >= pending.OptionCount))
+        // A ChooseAttributes decision takes the picked mask the same way (OptionCount bits inside AttributeMask).
+        if (option is int picked && (answer != EffectDecisionAnswer.Accept || pending.Kind switch
+            {
+                EffectDecisionKind.ChooseOption => picked < 0 || picked >= pending.OptionCount,
+                EffectDecisionKind.ChooseAttributes => !Duel.ValidAttributeMask(picked, pending.OptionCount, pending.AttributeMask),
+                _ => true,
+            }))
             return false;
         CardTarget? chosen = null;
         if (answer == EffectDecisionAnswer.Accept && pending.Choices is { Count: > 0 } choices)

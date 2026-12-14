@@ -1198,6 +1198,12 @@ Coleta 98 no Ghidra local. Passo `ChooseAttributes(escolhedor, quantos, máscara
 
 Validação: console do Lab (Terra escolhida dos dois lados; Trap Master e Patrol Robo destruídos, Ceremonial Bell fica), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Cobertura 741/771 (Earthshaker Partial).
 
+### C06/V55 — Janela nativa de Atributo; Earthshaker completa (14/12/2026)
+
+O passo `ChooseAttributes` agora pausa numa decisão `ChooseAttributes` (resposta = máscara, validada por `Duel.ValidAttributeMask` também em `SubmitDecision`; a CPU responde a regra de `005A99C0`). App: dlg 0xF2 com OK e a janela tipo 5 (`NativeAttributeDialog`/`AttributeDialogScreen`, coleta 98). Earthshaker passa a Done.
+
+Validação: console do Lab (máscaras 7 e 1 recusadas para 2 escolhas; 48 aceita; o oponente escolhe Terra e Trap Master e Patrol Robo são destruídos), build, `duel_smoke.sh 1 30` e `replay_regression.sh`. Pendente: captura visual da janela a 800×600 (sem sessão gráfica no ambiente). Cobertura 742/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

@@ -7,7 +7,10 @@ namespace Joey.Core;
 /// <summary><see cref="SummonPosition"/>: Accept = Attack, Decline = Defense (native window 0xF7, index 0/1).</summary>
 /// <summary><see cref="CoinCall"/>: Accept calls Heads, Decline calls Tails.</summary>
 /// <summary><see cref="Notice"/>: a card's native text with OK only; any answer goes on.</summary>
-public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall, RitualTribute, Notice, ChooseOption }
+public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall, RitualTribute, Notice, ChooseOption,
+    /// <summary>Pick <see cref="PendingEffectDecision.OptionCount"/> Attributes among <see cref="PendingEffectDecision.AttributeMask"/>:
+    /// the answer's option is the picked mask (window type 5, 00442640); Accept alone takes the CPU's mask.</summary>
+    ChooseAttributes }
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 
@@ -43,6 +46,9 @@ public sealed record PendingEffectDecision(
 
     /// <summary>ChooseOption only: the option an Accept without an explicit option takes (the CPU's).</summary>
     public int DefaultOption { get; init; }
+
+    /// <summary>ChooseAttributes only: the Attributes offered (bit n = Attribute n + 1).</summary>
+    public int AttributeMask { get; init; }
 
     /// <summary>ChooseOption only: the option the window's cancel gives (native default answer ≥ 0); null: no cancel.</summary>
     public int? CancelOption { get; init; }

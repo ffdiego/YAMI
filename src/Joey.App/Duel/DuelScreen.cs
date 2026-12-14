@@ -987,6 +987,7 @@ static partial class Game
         AdvanceAndDrawPositionDialog(frameElapsed);
         AdvanceAndDrawDiscardCountDialog(frameElapsed);
         AdvanceAndDrawRitualDialog(frameElapsed);
+        AdvanceAndDrawAttributeDialog(frameElapsed);
         DrawConsoleLab();
     }
     static void DrawDuelDebug(bool selectingCard)
