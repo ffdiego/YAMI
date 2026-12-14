@@ -671,6 +671,9 @@ internal static class DuelCommandValidation
             case TurnFaceDownCommand hide:
                 Target(hide.Target, hide.Side, DuelZone.Monster);
                 break;
+            case TurnSpellTrapCommand turnSpell:
+                Target(turnSpell.Target, turnSpell.Side, DuelZone.SpellTrap, DuelZone.FieldSpell);
+                break;
             case BecomeEquipCardCommand becomeEquip when becomeEquip.Slot is >= 0 and < 5:
                 Target(becomeEquip.Source, becomeEquip.Source.Side, DuelZone.Graveyard, DuelZone.Monster);
                 Target(becomeEquip.Target, becomeEquip.Target.Side, DuelZone.Monster);

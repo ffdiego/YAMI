@@ -61,6 +61,7 @@ internal sealed record ShowMonsterCommand(int Side, CardTarget Target) : DuelCom
 
 /// <summary>Turn a face-up monster face-down in its current position.</summary>
 internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCommand(Side);
+internal sealed record TurnSpellTrapCommand(int Side, CardTarget Target, bool FaceDown) : DuelCommand(Side);
 
 /// <summary>The face-up Spell/Trap stays linked to the monster like an Equip Card (no stat change).</summary>
 internal sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
@@ -913,6 +914,9 @@ public sealed partial class Duel
                     ? [new DestroyCommand(destroySpell.Card.Side, doomedSpell) { Banish = destroySpell.Banish }] : [];
             case BanishFromDecks fromDecks:
                 return PlanDeckBanishment(fromDecks);
+            case TurnSpellTrap turnSpell:
+                return SpellTrapTarget(turnSpell.Card) is { } turned
+                    ? [new TurnSpellTrapCommand(turnSpell.Card.Side, turned, turnSpell.FaceDown)] : [];
             case ReturnSpellTrapToHand bounceSpell:
                 return SpellTrapTarget(bounceSpell.Card) is { } bouncedSpell ? [new ReturnToHandCommand(bounceSpell.Card.Side, bouncedSpell)] : [];
             case ReturnToHand bounce:
@@ -1917,6 +1921,18 @@ public sealed partial class Duel
     internal bool IsEquipmentSource(CardTarget source) =>
         source.Zone == DuelZone.SpellTrap && TryResolveCardTarget(source, out int slot, out var card) &&
         equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot && ReferenceEquals(e.Card, card));
+
+    internal CommandResult TurnSpellTrap(TurnSpellTrapCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out int slot, out _))
+            return new(CommandOutcome.Skipped, "The card left its zone.");
+        bool field = command.Target.Zone == DuelZone.FieldSpell;
+        if ((field ? FieldSpellFaceDown[command.Side] : SpellFaceDown[command.Side, slot]) == command.FaceDown)
+            return new(CommandOutcome.Skipped, "The card already faces that way.");
+        if (field) FieldSpellFaceDown[command.Side] = command.FaceDown;
+        else SpellFaceDown[command.Side, slot] = command.FaceDown;
+        return new(CommandOutcome.Applied);
+    }
 
     internal CommandResult TurnFaceDown(TurnFaceDownCommand command)
     {

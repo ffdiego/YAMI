@@ -7050,6 +7050,43 @@
       "limitations": [
         "Only in the controller's own Main Phase: the native 005976F0 case 0x16 hints at a use in the opponent's turn, not modeled. No confirmation prompt: choosing the extra summon pays. The CPU may use every extra summon its hand allows. Lab console on 2026-12-14."
       ]
+    },
+    {
+      "id": "monster.the-stern-mystic",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "status": "Done",
+      "resourceIds": [
+        1048
+      ],
+      "mechanics": [
+        "FLIP: every face-down card on both sides is turned face-up without activating (opponent's side first, zones in order, 0xF-update wait each), then a 0x3C wait, then all are turned face-down again (own side first, last zone first), as native 00589494; new step TurnSpellTrap"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/RevealAllFaceDown.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "No App flip animation for a Spell/Trap turned face-up or back (the zone simply redraws); the monster reveal uses the position-change presentation. No native comparison. Lab console on 2026-12-14."
+      ]
+    },
+    {
+      "id": "spell.seal-of-the-ancients",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "status": "Done",
+      "resourceIds": [
+        1183
+      ],
+      "mechanics": [
+        "Pays 1000 LP on activation, then reveals and returns only the opponent's face-down cards (native 00589494 skips the controller's side for 0x49F)"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/RevealAllFaceDown.cs"
+      ],
+      "limitations": [
+        "Activation offered only above 1000 LP (assumption). No App flip animation for a Spell/Trap turned face-up or back (the zone simply redraws); the monster reveal uses the position-change presentation. No native comparison. Lab console on 2026-12-14."
+      ]
     }
   ]
 }

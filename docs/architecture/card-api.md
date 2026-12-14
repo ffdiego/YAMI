@@ -120,6 +120,7 @@ exemplo ao oponente; `ctx.SendFromDeckToGraveyard(carta)` manda uma carta escolh
 
 - `ctx.CallCoinToss()`: o dono chama cara ou coroa e a moeda cai sobre a zona da carta; depois do
   `yield return`, `CalledRight` diz se acertou (`TimeWizard.cs`).
+- `new TurnSpellTrap(carta, FaceDown)`: vira uma Magia/Armadilha Set para cima sem ativar, ou de volta (`RevealAllFaceDown.cs`: The Stern Mystic, Seal of the Ancients).
 - `ctx.SetFromHand(carta)`: seta uma Magia/Armadilha escolhida da mão, em qualquer fase (`DustTornado.cs`).
 - `ctx.Confirm() with { Question = "...", CpuAccepts = false }`: pergunta com o texto nativo da carta
   e resposta fixa da CPU.

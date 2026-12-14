@@ -85,6 +85,10 @@ public sealed record DestroySpellTrap(FieldSpellTrap Card) : EffectStep
 }
 public sealed record ReturnSpellTrapToHand(FieldSpellTrap Card) : EffectStep;
 
+/// <summary>Turn a Set Spell/Trap face-up (<paramref name="FaceDown"/> false) without activating it, or face-down again
+/// (native 00575160 on a Spell/Trap zone: The Stern Mystic, Seal of the Ancients).</summary>
+public sealed record TurnSpellTrap(FieldSpellTrap Card, bool FaceDown) : EffectStep;
+
 /// <summary>A card in a Deck or Graveyard, as card code sees it.</summary>
 public sealed record ZoneCard(int Side, CardZone Zone, int Index, CardInfo Card);
 

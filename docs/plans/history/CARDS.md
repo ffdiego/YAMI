@@ -1174,6 +1174,12 @@ Regra de campo `ExtraNormalSummonForLifePoints` (escopo do controlador): com o U
 
 Validação: console do Lab (ativado; três Ceremonial Bell no mesmo turno, invocação, invocação e Set: 8000 → 7000), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Limites: uso no turno do oponente (005976F0 caso 0x16) não modelado, sem pergunta de confirmação. Cobertura 737/771.
 
+### C06 — The Stern Mystic e Seal of the Ancients (14/12/2026)
+
+Rotina nativa comum 00589494 (primária 00589480) em `RevealAllFaceDown`: lado do oponente e depois o próprio, cada zona ocupada e face-down (monstros 0-4, Magias/Armadilhas, Campo) vira face-up sem ativar (00575160 arg 1) com espera de 0xF updates (0xF1); depois 0x3C; depois tudo volta face-down, o próprio lado primeiro e da última zona para a primeira. Com o Seal (0x49F) o lado do controlador é pulado. Passo novo `TurnSpellTrap` (comando `TurnSpellTrapCommand`) para virar Magia/Armadilha sem ativar; monstros usam `RevealFaceUp`/`TurnFaceDown`. Seal paga 1000 PV na ativação.
+
+Validação: console do Lab (Seal: 8000 → 7000, só o Trap Master e a armadilha do oponente viram e voltam, sem efeito FLIP; Stern Mystic: os dois lados na ordem nativa e de volta), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Limites: sem animação de virada de Magia/Armadilha no App; sem comparação nativa. Cobertura 739/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>
