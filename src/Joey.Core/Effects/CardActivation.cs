@@ -525,6 +525,9 @@ public sealed partial class Duel
                     drawWatches.Add((watch.Side, first, first + 2 * (watch.Turns - 1), watch.MinAttack));
                     continue;
                 }
+                case ChooseAttributes chooseAttributes:
+                    chooseAttributes.Chosen = ChooseAttributeMask(chooseAttributes);
+                    continue;
                 case ChooseFieldMonsterType chooseType:
                     SetModifier(source, new ChosenTypeModifier(ChooseMonsterType(chooseType)));
                     continue;

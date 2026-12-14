@@ -27,6 +27,44 @@ public sealed partial class Duel
         return type;
     }
 
+    private Func<int, int, int, int?>? attributeChooser;
+
+    /// <summary>Installs who picks Attributes (side, count, mask → picked mask), e.g. a replay or the App window;
+    /// null leaves the pick to the native CPU rule.</summary>
+    public void UseAttributeChooser(Func<int, int, int, int?>? chooser) => attributeChooser = chooser;
+
+    // Native 005A99C0, CPU branch: two passes over the opponent's monsters (005B0090) add each one's Attribute when it is
+    // still offered; the rest is filled from a random start (005BDDB0(6)) with the next offered Attribute. Inferred: the
+    // monsters are visited face-up, strongest ATK first.
+    private int ChooseAttributeMask(ChooseAttributes choose)
+    {
+        int count = Math.Min(choose.Count, System.Numerics.BitOperations.PopCount((uint)choose.Mask));
+        if (attributeChooser?.Invoke(choose.Chooser, count, choose.Mask) is { } picked &&
+            (picked & ~choose.Mask) == 0 && System.Numerics.BitOperations.PopCount((uint)picked) == count) return picked;
+        int offered = choose.Mask, chosen = 0, left = count;
+        int opponent = 1 - choose.Chooser;
+        var monsters = Enumerable.Range(0, 5)
+            .Where(z => Monsters[opponent, z] is not null && !MonsterFaceDown[opponent, z])
+            .Select(z => Monsters[opponent, z]!).OrderByDescending(m => CardEffects.Info(m).Attack).Take(2);
+        foreach (var monster in monsters)
+        {
+            int bit = ChooseAttributes.Bit(CardEffects.Info(monster).Attribute);
+            if (left > 0 && (offered & bit) != 0) { chosen |= bit; offered ^= bit; left--; }
+        }
+        while (left > 0)
+        {
+            int start = effectRandom.Next(6);
+            for (int i = 0; i < 6; i++)
+            {
+                int bit = 1 << ((start + i) % 6);
+                if ((offered & bit) == 0) continue;
+                chosen |= bit; offered ^= bit; break;
+            }
+            left--;
+        }
+        return chosen;
+    }
+
     private int ChooseMonsterType(ChooseFieldMonsterType choose)
     {
         if (typeChooser?.Invoke(choose.Chooser) is { } picked && picked is >= 1 and <= 20) return picked;

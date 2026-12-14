@@ -120,3 +120,14 @@ de Magia/Armadilha face-up do oponente com `0x15B` e, se houve alguma, registra 
 `00579790` (opcode `0x86`, handler `00571BC0` → `0056AB60`, lista da zona `0xB`) com momento 0 (este turno), 1 (próximo
 turno, no turno do oponente) ou 2 (próprio turno, fase `0x8`); disponibilidade `0057FA60`. O leitor do tipo 3 na troca de
 fase não foi localizado. Sem importação no SQLite.
+
+[98-attribute-choice-ghidra.sh](98-attribute-choice-ghidra.sh) (C06/V55), executado em 14/12/2026 no Ghidra local (bundle
+privado `scratch/ghidra-attribute-choice.zip`, 14/14 funções; complementos `scratch/ghidra-attr-vtables.zip` e
+`scratch/ghidra-attr-geometry.zip`). Pedido nativo tipo 10 (`005BCF80` → `005BCC70(lado, 10, quantos|máscara<<8)`) com
+handler `005A99C0`: humano recebe dlg 0xF2 e a janela tipo 5 (`005BF9C0` caso 5 → `00442640`, vtable `005DAEF8`, Update
+`00442C00`, Draw `00442DF0`, clique `00442A70`, ícone i em X = centro + (i − 3)·0x20, Y = centro − 0x10 por `00442A10`,
+altura = texto + 0x40, banco `duel_card_icon.txt`, nome do Atributo em foco em 0x80FF80 fonte 0x12, modos 0x100/0x20/0x80);
+CPU: Atributos dos monstros do oponente (`005B0090`, duas passagens) e o resto a partir de `005BDDB0(6)`. Janela tipo 4
+(`00441C90`, vtable `005DAEC0`) é a de Tipo (handler `005A9870`, dlg 0xF1, DNA Surgery 0x479 e Regulation of Tribe 0x47A).
+Earthshaker `0058A690`, disponibilidade `00581740`; Scroll of Bewitchment `00584500` (opcode 0x88) e preparação
+`005971A0`. Sem importação no SQLite.

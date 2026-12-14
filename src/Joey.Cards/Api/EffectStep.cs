@@ -465,6 +465,20 @@ public sealed record WatchDraws(int Side, int Turns, int MinAttack) : EffectStep
 /// Until the App has a Type menu the duel picks one unless a chooser was installed (<c>Duel.UseTypeChooser</c>).</summary>
 public sealed record ChooseFieldMonsterType(int Chooser) : EffectStep;
 
+/// <summary><paramref name="Chooser"/> picks <paramref name="Count"/> Attributes among <paramref name="Mask"/> (bit n =
+/// <see cref="CardAttribute"/> n + 1). Native request kind 10 (005BCF80 → handler 005A99C0): the human gets dlg 0xF2 and
+/// the type-5 window (00442640, six Attribute icons); the CPU takes the Attributes of the opponent's monsters first, then
+/// random ones. <see cref="Chosen"/> is the picked mask.</summary>
+public sealed record ChooseAttributes(int Chooser, int Count, int Mask) : EffectStep
+{
+    public const int All = 0x3F;
+    public int Chosen { get; internal set; }
+
+    public static int Bit(CardAttribute attribute) => attribute == CardAttribute.None ? 0 : 1 << ((int)attribute - 1);
+    public static CardAttribute Lowest(int mask) =>
+        mask == 0 ? CardAttribute.None : (CardAttribute)(System.Numerics.BitOperations.TrailingZeroCount(mask) + 1);
+}
+
 /// <summary>Shuffle the zones of a player's face-down monsters (native 0xAE); nothing happens with fewer than two.</summary>
 public sealed record ShuffleFaceDownMonsters(int Side) : EffectStep;
 

@@ -1192,6 +1192,12 @@ Coleta 97 no Ghidra local. FLIP: destrói os Swords of Revealing Light face-up d
 
 Validação: console do Lab (Swords do oponente destruído pelo Flip Summon; dois ataques diretos em duas Battle Phases; a terceira é recusada), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Cobertura 741/771.
 
+### C06 — Earthshaker parcial; escolha de Atributo (14/12/2026)
+
+Coleta 98 no Ghidra local. Passo `ChooseAttributes(escolhedor, quantos, máscara)` com a regra nativa da CPU (`005A99C0`: Atributos dos monstros do oponente, depois sorteio) e o gancho `Duel.UseAttributeChooser`. Earthshaker (`0058A690`): o dono escolhe 2, o oponente 1 dos dois, e os monstros face-up desse Atributo são destruídos (lado do oponente primeiro). Partial: o App ainda não tem a janela tipo 5 (V55), então a escolha do humano segue a regra da CPU. Scroll of Bewitchment fica para depois de um Atributo efetivo no Core. A janela de Tipo (DNA Surgery, Regulation of Tribe) é a tipo 4 da mesma família.
+
+Validação: console do Lab (Terra escolhida dos dois lados; Trap Master e Patrol Robo destruídos, Ceremonial Bell fica), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Cobertura 741/771 (Earthshaker Partial).
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

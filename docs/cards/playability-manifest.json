@@ -7126,6 +7126,26 @@
       "limitations": [
         "The native reader of the type-3 player effect was not found: the phase order of the second Battle Phase (from Main Phase 2), the native timing value 2 (flipped during the own Battle Phase) and the destruction as one simultaneous event (here one command per Swords) are inferred. The CPU may enter the second Battle Phase through CanBeginBattle. Lab console on 2026-12-14."
       ]
+    },
+    {
+      "id": "trap.earthshaker",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "status": "Partial",
+      "resourceIds": [
+        1097
+      ],
+      "mechanics": [
+        "Activated while a face-up monster is on the field: the controller picks 2 Attributes, the opponent picks 1 of them (step ChooseAttributes, native request kind 10 / handler 005A99C0 with its CPU rule), and every face-up monster with it is destroyed, the opponent's side first"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Earthshaker.cs",
+        "src/Joey.Core/Duel/MonsterTypes.cs",
+        "RE/scripts/completed/98-attribute-choice-ghidra.sh"
+      ],
+      "limitations": [
+        "The App has no Attribute window yet (V55): a human's pick follows the CPU rule unless a chooser is installed. dlg 0x108 naming the Attribute is not shown. The printed Attribute is compared (no Attribute changes exist yet). The CPU's monster order (strongest ATK first) is inferred. Lab console on 2026-12-14."
+      ]
     }
   ]
 }

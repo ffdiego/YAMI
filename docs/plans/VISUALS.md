@@ -597,3 +597,19 @@ Inferido/pendente:
 - A faixa de saída mostra o último Draw do corte. Isso foi visto no original, porque o backbuffer não é redesenhado.
 - A mistura das camadas sobrepostas nas linhas de borda da faixa de saída é aproximada camada a camada.
 - O corte do 0x2E8 (`summon2.txt`) usa o mesmo código, mas não tem captura.
+
+## V55 — Janelas de Atributo e Tipo (tipos 5 e 4)
+
+<a id="v55"></a>
+
+Status: `Pronto` (14/12/2026). Evidência: coleta 98 (`RE/scripts/completed/98-attribute-choice-ghidra.sh`).
+
+- Atributo: pedido tipo 10 (`005BCF80`), handler `005A99C0` (humano: dlg 0xF2 com OK e `005BF9A0(5, quantos | máscara<<8)`).
+  Construtor `00442640` (vtable `005DAEF8`: Update `00442C00`, Draw `00442DF0`, clique `00442A70`, foco por teclado
+  `00442A40`), base de listas `005DAD30`, banco `duel_card_icon.txt` em `data/J/`. Altura = bloco de texto + 0x40. Ícone i
+  (0-5) em X = centro + (i − 3)·0x20, Y = centro − 0x10 (`00442A10`). Clique: só ícones na máscara (+0x19C) ainda não
+  escolhidos; cada um soma o bit em +0x10 e fecha ao chegar à contagem (+0x198). Draw: modo 0x100 escolhido, 0x20 fora da
+  máscara, 0x80 disponível sem foco; com foco, o nome (`004025B0(i + 1)`) em 0x80FF80, fonte 0x12, centrado em Y + 0x18.
+- Tipo: janela tipo 4 (`00441C90`, vtable `005DAEC0`, Update `00442220`, Draw `00442420`), handler `005A9870` (dlg 0xF1).
+- Core pronto: `ChooseAttributes` e `Duel.UseAttributeChooser`; o Tipo usa `UseTypeChooser`. Falta: o índice de sprite de
+  cada Atributo/Tipo no banco, o desenho do App e a ligação ao gancho.
