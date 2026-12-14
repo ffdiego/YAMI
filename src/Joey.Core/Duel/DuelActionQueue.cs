@@ -1258,7 +1258,7 @@ public sealed partial class Duel
             !summon.FaceDownDefense && summon.FaceUpDefense == special.Defense && paidTributes.SetEquals(Tributes(special));
 
         private bool CanPlace(int side, Card card, bool faceDown = false) =>
-            duel.ActivePlayer == side && duel.Phase == DuelPhase.Main && !duel.summoned && !duel.SummonsLocked(side, null, faceDown) &&
+            duel.ActivePlayer == side && duel.Phase == DuelPhase.Main && duel.NormalSummonAvailable(side) && !duel.SummonsLocked(side, null, faceDown) &&
             card.IsMonster && !NormalSummonRules.RequiresSpecialSummon(card);
 
         private CommandResult PreparePlacement(PrepareNormalPlacementCommand prepare, IActionCommandSink followups)

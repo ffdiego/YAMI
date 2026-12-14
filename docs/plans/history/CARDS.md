@@ -1168,6 +1168,12 @@ Regras de campo `HandRevealed` e `ActivePlayerHandRevealed`, lidas por `Duel.Han
 
 Validação: console do Lab (Eye ativada; Standby do oponente com Mystical Space Typhoon na mão: `HealCommand`, 8000 → 9000), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Sem comparação nativa da exibição. Cobertura 736/771.
 
+### C06 — Ultimate Offering (14/12/2026)
+
+Regra de campo `ExtraNormalSummonForLifePoints` (escopo do controlador): com o Ultimate Offering face-up, depois da Invocação Normal do turno o controlador pode invocar ou setar de novo na sua Main Phase, pagando 500 PV antes de cada colocação extra (tabela de custo nativa 0057C450: 500 para 0x3F9). `Duel.NormalSummonAvailable(lado)` substitui o teste de `summoned` no gate, na recusa e na fila; o custo entra no prelúdio de admissão, como o do Chain Energy, e só vale enquanto 500 fica abaixo dos PV.
+
+Validação: console do Lab (ativado; três Ceremonial Bell no mesmo turno, invocação, invocação e Set: 8000 → 7000), build, `duel_smoke.sh 1 30` (30/30), `replay_regression.sh` (7 Match, Relinquished Inconclusive como antes). Limites: uso no turno do oponente (005976F0 caso 0x16) não modelado, sem pergunta de confirmação. Cobertura 737/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

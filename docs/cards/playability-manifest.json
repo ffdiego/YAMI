@@ -7031,6 +7031,25 @@
       "limitations": [
         "No native comparison of the hand display."
       ]
+    },
+    {
+      "id": "trap.ultimate-offering",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "status": "Done",
+      "resourceIds": [
+        1017
+      ],
+      "mechanics": [
+        "While face-up, after the turn's Normal Summon its controller may Normal Summon or Set again in its Main Phase, paying 500 LP before each extra placement (FieldRule.ExtraNormalSummonForLifePoints; native cost table 0057C450 returns 500 for 0x3F9); refused when 500 is not below the player's LP"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/Duel/HandPlayCost.cs"
+      ],
+      "limitations": [
+        "Only in the controller's own Main Phase: the native 005976F0 case 0x16 hints at a use in the opponent's turn, not modeled. No confirmation prompt: choosing the extra summon pays. The CPU may use every extra summon its hand allows. Lab console on 2026-12-14."
+      ]
     }
   ]
 }

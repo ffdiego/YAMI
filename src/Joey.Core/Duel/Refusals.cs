@@ -71,7 +71,7 @@ public sealed partial class Duel
         if (index < 0 || index >= Hand.Count || !Hand[index].IsMonster) return RefusalReason.None;
         if (Phase == DuelPhase.Battle) return RefusalReason.SummonInBattlePhase;
         if (Phase != DuelPhase.Main || NormalSummonRules.RequiresSpecialSummon(Hand[index])) return RefusalReason.None;
-        if (summoned) return RefusalReason.NormalSummonUsed;
+        if (!NormalSummonAvailable(ActivePlayer)) return RefusalReason.NormalSummonUsed;
         if (SummonsLocked(ActivePlayer)) return RefusalReason.SummonBlockedByEffect;
         if (HasInsufficientNormalSummonTributes(index)) return RefusalReason.TributeRequired;
         if (NormalTributesFor(ActivePlayer, Hand[index]) == 0 && FirstFreeMonsterZone() < 0) return RefusalReason.MonsterZoneFull;

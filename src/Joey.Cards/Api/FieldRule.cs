@@ -49,6 +49,9 @@ public enum FieldRule
     HandRevealed,
     /// <summary>The player whose turn it is plays with their hand shown (Respect Play, native 0056D3F0 count 0x480).</summary>
     ActivePlayerHandRevealed,
+    /// <summary>The affected player may Normal Summon or Set again after the turn's Normal Summon, paying 500 Life Points
+    /// each time (Ultimate Offering, native cost table 0057C450 id 0x3F9).</summary>
+    ExtraNormalSummonForLifePoints,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>

@@ -413,7 +413,7 @@ public sealed partial class Duel
         monster.SummonsWithoutTribute(ActivationContext(card, side)) ? 0 : NormalTributes(card);
     private bool CanAttemptNormalSummon(int index, bool forSet = false) => !ActionsBlocked && Phase == DuelPhase.Main &&
         !SummonsLocked(ActivePlayer, null, forSet) && index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
-        (SummonsAsSpecial(index) || !summoned && !NormalSummonRules.RequiresSpecialSummon(Hand[index]));
+        (SummonsAsSpecial(index) || NormalSummonAvailable(ActivePlayer) && !NormalSummonRules.RequiresSpecialSummon(Hand[index]));
 
     /// <summary>The hand monster is summoned by its own Special Summon with Tributes (a Toon while its
     /// controller's Toon World is face-up): the summon and Tribute choice of a Normal Summon, without

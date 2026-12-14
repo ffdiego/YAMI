@@ -18,9 +18,23 @@ public sealed partial class Duel
     internal bool HandPlayAffordable(int side) => HandPlayCost is var cost && (cost == 0 || cost < Life[side]);
 
     private IEnumerable<DuelCommand> HandPlayCostPrelude(DuelCommand command, ActionOrigin origin) =>
-        command is PrepareFusionSummonCommand { Request.FromSet: false } fusion
+        (command is PrepareFusionSummonCommand { Request.FromSet: false } fusion
             ? HandPlayCostFor(fusion.Request.Owner)
-            : HandPlaySource(command) is { Zone: DuelZone.Hand } source ? HandPlayCostFor(source.Side) : [];
+            : HandPlaySource(command) is { Zone: DuelZone.Hand } source ? HandPlayCostFor(source.Side) : [])
+        .Concat(ExtraNormalSummonCostFor(command));
+
+    // Ultimate Offering (FieldRule.ExtraNormalSummonForLifePoints): a Normal Summon or Set after the turn's one costs 500
+    // (native cost table 0057C450 returns 500 for 0x3F9), paid before the placement like the Chain Energy cost.
+    private const int ExtraNormalSummonCost = 500;
+
+    /// <summary><paramref name="side"/> may still Normal Summon or Set this turn: the turn's one is unused, or Ultimate
+    /// Offering lets it pay 500 Life Points for another (only while that is below its Life Points).</summary>
+    internal bool NormalSummonAvailable(int side) => !summoned ||
+        FieldRuleActive(FieldRule.ExtraNormalSummonForLifePoints, side) && ExtraNormalSummonCost + HandPlayCost < Life[side];
+
+    private IEnumerable<DuelCommand> ExtraNormalSummonCostFor(DuelCommand command) =>
+        command is PrepareNormalPlacementCommand { Special: false } placement && summoned && placement.Side == ActivePlayer
+            ? [new DamageCommand(placement.Side, ExtraNormalSummonCost) { Paid = true }] : [];
 
     private IEnumerable<DuelCommand> HandPlayCostFor(int side) =>
         HandPlayCost is > 0 and var cost ? [new DamageCommand(side, cost) { Paid = true }] : [];

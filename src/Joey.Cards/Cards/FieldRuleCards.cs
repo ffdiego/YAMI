@@ -129,3 +129,13 @@ public sealed class CeremonialBell : EffectMonster
 {
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.HandRevealed)];
 }
+
+// "At the cost of 500 Life Points per monster, a player is allowed an extra Normal Summon or Set." Native: the cost table
+// 0057C450 returns 500 for 0x3F9. Modeled for the controller in its own Main Phase: once the turn's Normal Summon is used,
+// each further Normal Summon or Set costs 500 Life Points.
+[CardId(1017)]
+public sealed class UltimateOffering : TrapCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
+        [new(FieldRule.ExtraNormalSummonForLifePoints, RuleScope.Controller)];
+}
