@@ -30,6 +30,7 @@ static partial class Game
         public void OnStarting(QueuedDuelCommand command)
         {
             startedTurn = duel.Turn;
+            SettleLifeDrainUnblocked();
             commandCardEffects.Begin(command.Sequence);
             // Native 0x51 (00404920): the Standby notice opens inside the draw batch and holds it like a phase command.
             if (command.Command is BeginStandbyPhaseCommand && LivePhasePresentation && displayedPhase == DuelPhaseDisplay.Draw)
@@ -39,6 +40,7 @@ static partial class Game
             if (command.Command is ChangePositionCommand positionChange) BeginPositionChangeReaction(positionChange);
             BeginTributeSummonReaction(command.Command);
             if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
+            if (command.Command is DamageCommand { Unlogged: true } unlogged) lifeDrainUnblocked[unlogged.Side] = true;
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
             if (command.Command is AddCounterCommand) BeginCounterAnimation();
             if (command.Command is PauseCommand pause) BeginPause(pause.Updates);
@@ -203,6 +205,12 @@ static partial class Game
                 var zoneCenter = DuelCardLayout.FrameCenter(ToCardBounds(a.Source.Zone == DuelZone.FieldSpell
                     ? FieldZoneBounds(side) : ZoneBounds(side, slot, true)));
                 BeginSpellActivation(zoneCenter.X, zoneCenter.Y, category: 0);
+                break;
+            case ActionPresentationKind.Flip when a.Source.Zone == DuelZone.Hand:
+                // Native 0x72 of a hand card (a drawn Parasite Paracide): the card comes out of the hand to be used.
+                // The detail panel shows it; its 36 updates are held by NativeCommandPacing.HandEffectUseUpdates.
+                // The hand card's own travel is not drawn yet.
+                ShowActivatedDetail(a.Card);
                 break;
             case ActionPresentationKind.Flip:
             {

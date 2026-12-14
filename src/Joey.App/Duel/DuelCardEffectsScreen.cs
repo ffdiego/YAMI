@@ -71,9 +71,21 @@ static partial class Game
     static bool CardMotionBusy => flight is not null || attackCue is not null ||
                                   ActivationBusy || CardEffectsBusy || deferredFlipGlow is not null;
     static bool LifePresentationBusy => presentation.Style.PlayAnimations &&
-        Enumerable.Range(0, lifeDisplays.Length).Any(player =>
-            lifeDisplays[player].CommandBusy ||
-            lifeDisplays[player].Displayed != NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]));
+        Enumerable.Range(0, lifeDisplays.Length).Any(player => !LifeDrainUnblocked(player) &&
+            (lifeDisplays[player].CommandBusy ||
+            lifeDisplays[player].Displayed != NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player])));
+    // Damage the original records no 0x43 for (a drawn Parasite Paracide): its queue goes on while the Life Points count
+    // down, so the App's does too. Cleared when a later command starts once that display has settled.
+    static readonly bool[] lifeDrainUnblocked = new bool[2];
+    static bool LifeDrainUnblocked(int player) => lifeDrainUnblocked[player];
+
+    static void SettleLifeDrainUnblocked()
+    {
+        for (int player = 0; player < lifeDrainUnblocked.Length; player++)
+            if (lifeDrainUnblocked[player] && !lifeDisplays[player].CommandBusy &&
+                lifeDisplays[player].Displayed == NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]))
+                lifeDrainUnblocked[player] = false;
+    }
     // The Joey damage reaction (043 stage 1) waits for the Life Points display, which itself waits for CardMotionBusy.
     static bool MotionBusy => CardMotionBusy || LifePresentationBusy || FieldPoseBusy ||
         pendingDamageReaction is not null || damageReactionRunning || tributeSummonReactionRunning;

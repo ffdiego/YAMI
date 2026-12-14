@@ -18,6 +18,9 @@ public sealed partial class Duel
             Board = Board(), SelfInHand = new ZoneCard(side, CardZone.Hand, index, CardEffects.Info(card)),
         };
         var steps = CardRegistry.For(card.Id).OnDrawn(ctx).GetEnumerator();
+        // Its use is shown from the hand first (native 0x72 of the hand card, jam replay: 36 updates, then 0x4D and 0x79).
+        if (TryCaptureCardTarget(side, DuelZone.Hand, index, out var shown))
+            followups.Enqueue(new ShowCardEffectCommand(side, shown));
         followups.ScheduleContinuation(_ => StartMonsterEffect(card, side, steps));
     }
 }

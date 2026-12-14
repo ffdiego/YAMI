@@ -755,6 +755,20 @@ Agora o brilho só vem com efeito FLIP. Seq 203: +31 → −9. Chainlink +46 →
   o `EndTurnCommand` do Core já sai da Battle Phase (passa pela Main só com trabalho de fim de batalha).
 - Regressão 8/8 (Match). Jam seq 111/302: +15,5 → −1,5. Total −113 → −147: os dois banners compensavam outra falta.
 
+## Parasite Paracide comprado (33.ª rodada, 13/12/2026)
+
+- No original: `0x72` da carta na mão 36, `0x4D` 1, `0x79` 7, sem `0x43`. O `0x72` é 20 em todas as outras 70+
+  amostras; 36 só nos dois Parasites comprados.
+- `00406B20`: com a carta na mão, o estágio 0 chama `0044EF40(7)` e `0041CF60(lado, 0xE, carta)`, e o estágio 1 espera
+  `0041D050`. A carta sai da mão antes do uso.
+- `0x4D` → `00571BF0` → `0056B1C0`: grava dois atributos de carta (`00A55D80`/`00A55DC0`). Não mexe no PV. O dano
+  não segura a fila.
+- **Core:** `OfferDrawnCardEffect` mostra o uso da carta na mão (`ShowCardEffectCommand`, que passa a aceitar a mão).
+- **App:** o uso de carta na mão segura 36 e mostra a carta no painel de detalhe; o voo da mão ainda não é desenhado.
+  O `DamageCommand` sem registro deixa a fila seguir enquanto o PV conta.
+- Jam seq 462: +22 → +4,5. Total −147 → −164: o outro Parasite comprado também perdeu os 54 do dano. Regressão 8/8;
+  chainlink inalterado (+6).
+
 ## Limites do método (o que NÃO está provado)
 
 - Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.

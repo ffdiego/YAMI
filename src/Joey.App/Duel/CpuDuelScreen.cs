@@ -169,6 +169,7 @@ static partial class Game
 
     static void ResetDuelPresentation()
     {
+        Array.Clear(lifeDrainUnblocked);
         ResetLiveOpeningBust();
         ResetLiveResultBust();
         ResetLiveJanken();

@@ -227,4 +227,8 @@ public static class NativeCommandPacing
     /// <summary>0x3C: the battle removal snapshot before the damage; jam BMbYGj 15 of 15 and chainlink oWe014 11 of 16
     /// samples 4.</summary>
     public const int BattleRemovalSnapshotUpdates = 4;
+    /// <summary>0x72 of a card in the hand (00406B20 stage 0 calls 0044EF40(7) and 0041CF60(side, 0xE, card); stage 1
+    /// waits on 0041D050): the card comes out of the hand before the usual 20-update use. Jam BMbYGj, both samples
+    /// 36.</summary>
+    public const int HandEffectUseUpdates = 36;
 }

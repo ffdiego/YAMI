@@ -45,7 +45,7 @@ internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : 
 internal sealed record RunBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 /// <summary>A face-up monster's effect begins: no state change, only its activation is shown
 /// before the effect's own commands run.</summary>
-internal sealed record ShowCardEffectCommand(int Side, CardTarget Source) : DuelCommand(Side);
+public sealed record ShowCardEffectCommand(int Side, CardTarget Source) : DuelCommand(Side);
 public sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.BattleDestruction;
@@ -153,7 +153,7 @@ public sealed record DamageCommand(int Side, int Amount) : DuelCommand(Side)
     /// <summary>Native 043 argument 3 is nonzero: damage, not a payment (the presentation's Joey damage reaction keys on it).</summary>
     public bool IsDamage => !Paid;
     /// <summary>The original records no 043 for this damage (a drawn Parasite Paracide: its 072 is followed by 04D and 079 only).</summary>
-    internal bool Unlogged { get; init; }
+    public bool Unlogged { get; internal init; }
     /// <summary>Battle damage (0xB9), and whether it came from a direct attack.</summary>
     internal bool Battle { get; init; }
     internal bool DirectAttack { get; init; }
@@ -380,7 +380,7 @@ internal static class DuelCommandValidation
                 Target(finishBattleFlip.Defender,finishBattleFlip.Side,DuelZone.Monster);
                 break;
             case ShowCardEffectCommand showEffect:
-                Target(showEffect.Source, showEffect.Side, DuelZone.Monster, DuelZone.Graveyard, DuelZone.SpellTrap, DuelZone.FieldSpell);
+                Target(showEffect.Source, showEffect.Side, DuelZone.Monster, DuelZone.Graveyard, DuelZone.SpellTrap, DuelZone.FieldSpell, DuelZone.Hand);
                 break;
             case SnapshotBattleRemovalCommand snapshot when snapshot.Role is 0 or 1:
                 Target(snapshot.Target,snapshot.Side,DuelZone.Monster);

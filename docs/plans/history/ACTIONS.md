@@ -1078,3 +1078,4 @@ busto (máscara do código 13). Ver
 - **13/12/2026 — Virada sem efeito.** Sem brilho de uso na Invocação-Virada de carta sem efeito FLIP; chainlink +46 → +6. 30.ª rodada.
 - **13/12/2026 — Alvo no campo e `0x80`.** Escolha de carta no campo segura 17 (`0x08`); virada por efeito 12 (`0x80`); jam −134 → −113. 31.ª rodada.
 - **13/12/2026 — Fim de turno da Battle Phase.** `0x55` gravado na Battle Phase vira só "turn end", sem banner da Main 2; jam seq 111/302 +15,5 → −1,5. 32.ª rodada.
+- **13/12/2026 — Parasite comprado.** Uso da mão 36 (`0x72` com 0041CF60) e dano sem `0x43` que não segura a fila; jam seq 462 +22 → +4,5. 33.ª rodada.

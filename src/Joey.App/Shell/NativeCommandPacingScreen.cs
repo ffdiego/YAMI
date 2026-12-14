@@ -14,6 +14,7 @@ static partial class Game
         TurnDrawCommand or DrawCommand => NativeCommandPacing.DrawUpdates,
         DiscardCommand or EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates,
         DestroyCommand => NativeCommandPacing.DestroyUpdates,
+        ShowCardEffectCommand { Source.Zone: DuelZone.Hand } => NativeCommandPacing.HandEffectUseUpdates,
         SnapshotBattleRemovalCommand => NativeCommandPacing.BattleRemovalSnapshotUpdates,
         SetCommand { Destination: DuelZone.Monster } => NativeCommandPacing.MonsterSetUpdates,
         SetCommand => NativeCommandPacing.SpellTrapSetUpdates,
