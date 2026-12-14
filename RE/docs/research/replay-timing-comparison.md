@@ -828,6 +828,10 @@ Chainlink, mesmo código do App (`a7fafab` + comparador):
   as de 2 passadas custavam uma atualização a mais. `AdvanceDuelFrame` agora faz `round(updates/s ÷ 30)` passadas por quadro
   (2 em Fast; fora do online). Resultado: **chainlink +340 → +25, jam +472 → −17**, medianas por âncora entre −2 e
   +1,5. Sobram `0x34` −36 (×2) e `0x43` +29 no chainlink. Regressão de replays 8/8.
+- **Ataque direto:** no original, `0x34` (33) → `0x35`/`0x30` → `0x31` (33, resultado da batalha) → `0x43` (29). O App
+  só segurava o `0x31` (`BattleResultHolding`) com defensor, e o ataque direto não preenchia `PlannedDamage`. Agora o
+  bloco também roda no ataque direto, e `EnqueueDirectBattleDamage` devolve o dano planejado para a rampa de LP. Chainlink
+  seq 248–250: −36/+29/−36 → dentro de ±15; total +65, sem nenhum intervalo acima de 15. Jam inalterado (−17).
 - Medianas por âncora em Speedy: `0x34` −35, `0x7C` +8, `0x61` +4; as demais ficam entre +1 e +3.
 
 ## Limites do método (o que NÃO está provado)

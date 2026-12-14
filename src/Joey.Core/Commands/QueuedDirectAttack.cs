@@ -84,11 +84,11 @@ public sealed partial class Duel
             return new(CommandOutcome.Applied, "Direct attack declared; response window follows.")
                 { DirectAttack = new(attack.Attacker, card.Id, slot, damage) };
         // Declaration owns the gate. Only the subsequent command changes LP.
-        EnqueueDirectBattleDamage(card, attack.Side, damage, queue);
+        var planned = EnqueueDirectBattleDamage(card, attack.Side, damage, queue);
         return new(CommandOutcome.Applied)
         {
             DirectAttack=new(attack.Attacker,card.Id,slot,damage),
-            BattleCalculation=new(CaptureBattleActor(attack.Attacker, slot, card, stats), null, null, damage)
+            BattleCalculation=new(CaptureBattleActor(attack.Attacker, slot, card, stats), null, null, damage) { PlannedDamage = planned }
         };
     }
 }

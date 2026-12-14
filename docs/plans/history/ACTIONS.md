@@ -1102,4 +1102,6 @@ busto (máscara do código 13). Ver
 - Duas passadas do scheduler por atualização em qualquer perfil (`AdvanceDuelFrame`). Antes, Fast tinha uma passada
   por quadro, e cada passagem de 2 passadas custava uma atualização a mais. Chainlink +340 → +25; jam +472 → −17.
   Regressão 8/8. `Joey.Tests` (`V31.11`) e `--check-console-startup` (combate) falham, como antes da mudança.
+- Ataque direto com o bloco `0x31` antes do `0x43` (Core: `PlannedDamage` no ataque direto; App: `BattleResultHolding`
+  também sem defensor). Chainlink +65 sem nenhum intervalo acima de 15; jam −17. Regressão 8/8; as duas falhas antigas continuam.
 

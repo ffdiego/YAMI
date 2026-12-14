@@ -217,8 +217,8 @@ public sealed partial class Duel
                 return new(CommandOutcome.Skipped, "Declared attacker is no longer available.");
             var calculation = new BattleCalculationObservation(duel.CaptureBattleActor(command.Attacker, slot, source, stats),
                 null, null, damage);
-            duel.EnqueueDirectBattleDamage(source, command.Attacker.Side, damage, queue);
-            return new(CommandOutcome.Applied) { BattleCalculation = calculation };
+            var planned = duel.EnqueueDirectBattleDamage(source, command.Attacker.Side, damage, queue);
+            return new(CommandOutcome.Applied) { BattleCalculation = calculation with { PlannedDamage = planned } };
         }
     }
 }

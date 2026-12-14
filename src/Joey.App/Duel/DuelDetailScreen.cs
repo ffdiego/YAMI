@@ -60,7 +60,7 @@ static partial class Game
     static bool BattleResultHolding(QueuedDuelCommand command, CommandResult result)
     {
         if (!presentation.Style.PlayAnimations || result.Outcome != CommandOutcome.Applied ||
-            result.BattleCalculation is not { Defender: not null } calculation) return false;
+            result.BattleCalculation is not { } calculation) return false; // direct attacks too: the original runs 0x31 before 0x43 (chainlink seq 248/250)
         if (battleResultSequence != command.Sequence)
         {
             if (MotionBusy) return true; // the sword (033) first
