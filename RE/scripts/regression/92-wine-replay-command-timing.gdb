@@ -19,6 +19,13 @@ class Dispatch(gdb.Breakpoint):
         key = (read(0x00a550a0), read(0x00a550a4))
         if key != state["last"]:
             state["last"] = key
+            if (key[0] & 0xfff) == 0x14:
+                # 00403700 (Joey's Set reaction) fires only outside the turn window [005EB558, +8) and writes the turn
+                # there; boot leaves -8. The attract demo before the replay leaves its own value, which suppressed the
+                # turn-0 reaction in -speedy runs (chainlink seq 6, 14/12/2026). Restore the boot value at each duel start.
+                previous = read(0x005eb558)
+                gdb.selected_inferior().write_memory(0x005eb558, (0xfffffff8).to_bytes(4, "little"))
+                out.write(json.dumps(dict(k="w", i=state["n"], t=round(time.time(), 3), previous=previous)) + "\n")
             out.write(json.dumps(dict(k="d", i=state["n"], t=round(time.time(), 3), a=key[0], b=key[1], s=read(0x005eb618), f=read(0x005f2fb4))) + "\n")
         return False
 class Enqueue(gdb.Breakpoint):
@@ -28,7 +35,14 @@ class Enqueue(gdb.Breakpoint):
         out.write(json.dumps(dict(k="e", i=state["n"], t=round(time.time(), 3),
                                   args=[read(esp + 4 * j) for j in range(1, 5)])) + "\n")
         return False
-Dispatch(); Enqueue()
+class Rng(gdb.Breakpoint):
+    # 0055C140, the presentation RNG (seeded with GetTickCount): log its caller so that gaps where a Joey reaction
+    # selector drew can be left out of the comparison (they vary between runs of the original).
+    def __init__(self): super().__init__("*0x0055c140", type=gdb.BP_HARDWARE_BREAKPOINT, internal=True)
+    def stop(self):
+        out.write(json.dumps(dict(k="r", i=state["n"], t=round(time.time(), 3), c=read(reg("esp")))) + "\n")
+        return False
+Dispatch(); Enqueue(); Rng()
 end
 continue
 quit

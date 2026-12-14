@@ -26,7 +26,12 @@ ap.add_argument("--json", type=Path)
 ap.add_argument("--threshold", type=float, default=2.0, help="flag gaps whose difference is above this many updates")
 args = ap.parse_args()
 
-heads = [r for r in map(json.loads, args.native.read_text().splitlines()) if r["k"] == "d"]
+records = [json.loads(line) for line in args.native.read_text().splitlines()]
+heads = [r for r in records if r["k"] == "d"]
+# Draws of the presentation RNG 0055C140 by a Joey reaction selector (00402BE0/004030F0/00403310/00403700/...,
+# all in 00402000-00404000), logged by probe 92 since 14/12/2026 as {"k": "r", "c": caller}. The original seeds that
+# RNG with GetTickCount, so these gaps vary between its runs and are left out like the App's own draws.
+native_draws = [r["i"] for r in records if r["k"] == "r" and 0x00402000 <= r["c"] < 0x00404000]
 segments, current = [], []
 for r in heads:
     if (r["a"] & 0xFFF) == 0x14 and current:
@@ -55,7 +60,7 @@ def rows_of(segment):
     exact = all("f" in r for r in segment)
     return [dict(words=(r["a"] & 0xFFFF, r["a"] >> 16, r["b"] & 0xFFFF, r["b"] >> 16),
                  t=(r["f"] - segment[0]["f"]) / r["s"] if exact else r["t"] - segment[0]["t"], op=r["a"] & 0xFFF,
-                 speed=r.get("s")) for r in segment]
+                 speed=r.get("s"), i=r["i"]) for r in segment]
 
 ANCHOR_OPS = {0x61, 0x42, 0x43, 0xCE, 0xCF, 0x33, 0x3C, 0x7C, 0x03}
 MAPPED_IN_APP = {0x03, 0x42, 0x43, 0x61, 0xCE, 0xCF, 0x33, 0x34, 0x3C, 0x7C}
@@ -111,11 +116,12 @@ for (j0, c0, i0), (j1, c1, i1) in zip(pairs, pairs[1:]):
     row = dict(anchor=f"0x{rows[j0]['op']:02X}", native_row=j0, native_updates=round(native_updates, 1),
                       app_updates=round(app_updates, 1), delta=round(app_updates - native_updates, 1),
                       sequence=c0["sequence"], gap_native_ops=dict(gap))
-    if any(c0["startFrame"] <= f < c1["startFrame"] for f in draws):
+    native_drew = any(rows[j0]["i"] <= n < rows[j1]["i"] for n in native_draws)
+    if native_drew or any(c0["startFrame"] <= f < c1["startFrame"] for f in draws):
         random_gaps.append(row)
     else:
         table.append(row)
-print(f"{len(table) + len(random_gaps)} clean gaps ({len(random_gaps)} with a random reaction, left out); {dirty} gaps skipped (anchors not adjacent in the App, or the original ran an anchor-type command between them)")
+print(f"{len(table) + len(random_gaps)} clean gaps ({len(random_gaps)} with a random reaction in the App or the original, left out); {dirty} gaps skipped (anchors not adjacent in the App, or the original ran an anchor-type command between them)")
 
 by_anchor = defaultdict(list)
 for t in table:
