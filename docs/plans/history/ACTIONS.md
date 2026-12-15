@@ -1116,4 +1116,7 @@ busto (máscara do código 13). Ver
   −746 → −326 (18 → 8 intervalos acima de 15), esgota-cartas −1142 → −862 (16 → 10). O FLIP em batalha do Spear Cretin
   já segue o original (`0x3C`, `0xAD`, `0x72`, `0x7C`); o +106 restante é carta diferente no defensor (C20).
   Regressão 8/8, `Joey.Tests` e `--check-console-startup` passam.
+- Morphing Jar #2 mostra cada carta escavada antes de invocar ou descartar (`RevealDeckTopCommand`, como o original:
+  `0x75`/`0x20`/`0xF1`, depois `0x62` ou `0x70`; esgota-cartas 681-712). esgota-cartas −862 → −542 (9 intervalos acima de 15),
+  esgota-cartas-2 −326 → −246 (7); chainlink e jam iguais. Regressão 8/8 e `Joey.Tests` passam.
 

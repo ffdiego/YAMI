@@ -910,6 +910,9 @@ public sealed partial class Duel
                 for (int i = 0, found = 0; i < deck.Length && found < excavate.Monsters; i++)
                 {
                     if (!TryCaptureCardTarget(excavate.Side, DuelZone.Deck, i, out var picked)) continue;
+                    // Each picked-up card is shown first, then summoned or discarded (esgota-cartas 681-712, Morphing Jar #2:
+                    // 0x75/0x20/0xF1, then 0x62 or 0x70); the earlier picks have left, so it is the Deck's top by then.
+                    commands.Add(new RevealDeckTopCommand(excavate.Side));
                     // The picking goes on until that many monsters that can be summoned were found: a monster that cannot (a high Level)
                     // is discarded and does not count (relinquished 878-923: 730, 1049, 1123 shown, two summoned).
                     if (excavate.SummonIf(CardEffects.Info(deck[i])) && free.TryDequeue(out int slot))
