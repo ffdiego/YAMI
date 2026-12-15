@@ -190,3 +190,14 @@ nada, e a zona 0 fica livre (o registro 1062 ativa outra carta nela). O motor n�
 Royal Decree já tinha saído do campo no original. Próximo: conferir `00598D70`/`00598C40` no Ghidra. A âncora de ativação
 `0xCF` (C=1) expôs isso; a regressão aceita o Mismatch nesse registro até a correção.
 
+## C20 — Defensor virado diferente do original no esgota-cartas
+
+<a id="c20"></a>
+
+Status: `Pronto`. Na régua de tempo do esgota-cartas (`native_row` 226), o original revela a Giant Rat (1108, `0x75 0x454`)
+no ataque, sem `0xAD`, e o `0x7C` vem 4 atualizações depois do `0x3C`. No mesmo ponto, o App roda um efeito FLIP
+(`RunBattleFlipCommand`, 104 atualizações), então tem outra carta virada naquela zona. O `ydr-replay` fecha em Match
+porque pula os registros dentro de blocos de batalha/efeito (274 no esgota-cartas) e não compara o ID revelado.
+Hipótese: uma Invocação-Especial virada para baixo anterior (escolha do Cemitério do Spear Cretin, pontuada por ATK)
+escolheu outra carta. Próximo: registrar o ID do defensor no trace do App e conferir o perdi-por-cartas (+106 parecido).
+

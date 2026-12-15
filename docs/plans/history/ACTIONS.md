@@ -1110,4 +1110,10 @@ busto (máscara do código 13). Ver
   nos laços do `--check-console-startup`).
 - Esperas de `0xAE`/`0xC6` (33) no Cyber Jar e de `0x08` por zona bloqueada (15) na Ground Collapse. Chainlink +56,
   jam −31, nenhum intervalo limpo acima de 15. Desenho dos embaralhamentos e do apontador pendente.
+- Outros 6 replays na régua (15/12/2026). Estado 6 da batalha (`004140B0`: +32 atualizações quando o defensor fica
+  em campo e o lado dele não sofre dano): exodia −1129 → −1001, exodia2 −640 → −448, perdi −659 → −499. Custo do
+  Gravekeeper's Servant depois da declaração, como no original (`0x33`, uso `0x1E` 19, moinho `0x62` 13): esgota-cartas-2
+  −746 → −326 (18 → 8 intervalos acima de 15), esgota-cartas −1142 → −862 (16 → 10). O FLIP em batalha do Spear Cretin
+  já segue o original (`0x3C`, `0xAD`, `0x72`, `0x7C`); o +106 restante é carta diferente no defensor (C20).
+  Regressão 8/8, `Joey.Tests` e `--check-console-startup` passam.
 

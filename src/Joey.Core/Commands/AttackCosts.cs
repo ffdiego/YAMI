@@ -84,19 +84,25 @@ public sealed partial class Duel
             }
             int cost = AttackLifeCost(command.Side, slot, attacker);
             if (cost > 0) yield return new LoseLifePoints(command.Side, cost);
-            int mill = AttackDeckCost(command.Side, slot, attacker);
-            if (mill > 0 && DeckCount(command.Side) > 0) yield return new MillDeck(command.Side, Math.Min(mill, DeckCount(command.Side)));
             if (CardRegistry.For(attacker.Id) is MonsterCard declaring)
                 foreach (var step in declaring.OnDeclaringAttack(ActivationContext(attacker, command.Side, command.Attacker)))
                     yield return step;
         }
-        // esgota-cartas-2 seq 105: 0x33, then the Servant's use 0x1E (0040AA40, 19 updates), then the mill 0x62.
-        var millers = new List<CardTarget>();
-        if (AttackDeckCost(command.Side, slot, attacker, millers) > 0 && DeckCount(command.Side) > 0)
-            foreach (var source in millers) followups.Enqueue(new ShowCardEffectCommand(source.Side, source));
         followups.ScheduleContinuation(start => RunSteps(attacker, Cost().GetEnumerator(),
             () => tributed && TryResolveCardTarget(command.Attacker, out _, out _)
                 ? new([command.Declaration]) : new([])));
         return new(CommandOutcome.Applied);
+    }
+
+    // The Deck cost follows the declaration (esgota-cartas-2 seq 105: 0x33, then the Servant's use 0x1E, 0040AA40,
+    // 19 updates, then the mill 0x62), ahead of the response window and the battle.
+    private void EnqueueAttackDeckCost(int side, int slot, Card attacker, IActionCommandSink followups)
+    {
+        var millers = new List<CardTarget>();
+        int mill = Math.Min(AttackDeckCost(side, slot, attacker, millers), DeckCount(side));
+        if (mill <= 0) return;
+        foreach (var source in millers) followups.Enqueue(new ShowCardEffectCommand(source.Side, source));
+        foreach (var target in Captured(side, DuelZone.Deck, Enumerable.Range(0, mill)))
+            followups.Enqueue(new SendToGraveyardCommand(side, target));
     }
 }

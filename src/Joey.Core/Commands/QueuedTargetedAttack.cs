@@ -104,6 +104,7 @@ public sealed partial class Duel
             TryPlanTargetedAttack(command.Attacker,command.Defender,out a,out b,out _,checkCost:false);
 
         RecordBattleAttack(a.Target.Side, a.Slot, a.Card);
+        EnqueueAttackDeckCost(a.Target.Side, a.Slot, a.Card, queue);
         if (TryOpenAttackWindow(command.Side, command.Attacker, command.Defender, queue))
             return new(CommandOutcome.Applied, "Targeted attack declared; response window follows.")
                 { TargetedAttack = new(a.Target, b.Target, a.Slot, b.Slot) };

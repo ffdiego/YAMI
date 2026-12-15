@@ -80,6 +80,7 @@ public sealed partial class Duel
         if (LinkAttackerToHalvingCards(attack.Side, slot))
             TryPlanQueuedDirectAttack(attack.Attacker,out slot,out card,out damage,out _,out stats,checkCost:false);
         RecordBattleAttack(attack.Side, slot, card);
+        EnqueueAttackDeckCost(attack.Side, slot, card, followups);
         if (TryOpenAttackWindow(attack.Side, attack.Attacker, null, followups))
             return new(CommandOutcome.Applied, "Direct attack declared; response window follows.")
                 { DirectAttack = new(attack.Attacker, card.Id, slot, damage) };
