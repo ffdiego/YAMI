@@ -116,6 +116,10 @@ public static class NativeBattleResult
     /// <summary>Against a face-down target, 0x80 (00407E60: flips it face-up through 0040CD70) holds 12 and 0x75
     /// (the detail panel) 1 more before 0x31 (chainlink oWe014: 82 instead of 69).</summary>
     public const int FaceDownTargetUpdates = 12 + 1;
+    /// <summary>004140B0 starts the battle object in state 6 before 7 when there is a defender, the defender's 0x31
+    /// flags lack 0x2 (it stays on the field) and its side takes no damage: one more 0x100 counter. Every such 0x31 in
+    /// the six other -speedy replays holds 65 instead of 33 (15/12/2026).</summary>
+    public const int DefenderUnharmedUpdates = Updates;
 }
 
 /// <summary>Native update counts for the phase notice at 00480B40 / 00480C20 / 00480C60.</summary>

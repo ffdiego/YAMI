@@ -67,7 +67,10 @@ static partial class Game
             battleResultSequence = command.Sequence;
             battleResultUpdates = 0;
             battleResultHold = NativeBattleResult.HoldUpdates +
-                (attackTargetWasFaceDown ? NativeBattleResult.FaceDownTargetUpdates : 0);
+                (attackTargetWasFaceDown ? NativeBattleResult.FaceDownTargetUpdates : 0) +
+                (calculation.Defender is { } defender && !calculation.DefenderRemoved &&
+                 !calculation.PlannedDamage.Any(d => d.Side == defender.Target.Side && d.Amount > 0)
+                    ? NativeBattleResult.DefenderUnharmedUpdates : 0);
             battleResultClock.Reset();
             bool sounded = false;
             foreach (var damage in calculation.PlannedDamage)

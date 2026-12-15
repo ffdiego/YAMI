@@ -21,6 +21,8 @@ public sealed record BattleCalculationObservation(BattleActorObservation Attacke
     /// <summary>The battle damage this resolution queued (a plan: Kuriboh can still cancel it). The presentation starts
     /// the Life Points ramp with the battle result, as the original's 00414110 state 7 does before the 043.</summary>
     public IReadOnlyList<DamageCommand> PlannedDamage { get; init; } = [];
+    /// <summary>The defender leaves the field by this battle (its 0x31 flags carry 0x2).</summary>
+    public bool DefenderRemoved { get; init; }
 }
 
 public sealed record CommandResult(CommandOutcome Outcome, string Detail = "")

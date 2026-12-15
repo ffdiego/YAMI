@@ -173,7 +173,7 @@ public sealed partial class Duel
         {
             // Keep the marked card present until damage and FLIP finish.
             var (observation, delta) = CalculateTargetedBattle(reserved.Attacker, reserved.Defender);
-            calculation = observation;
+            calculation = observation with { DefenderRemoved = delta > 0 };
             reserved.FlipCalculated=true;
             queuedBattleRemoved[1]=delta>0?reserved.Defender:null;
             // Native order for an attacked FLIP monster: 031, 03C (record only), damage, the FLIP, then 07C.
@@ -451,7 +451,7 @@ public sealed partial class Duel
         }
         queuedBattleRemoved[0]=removeA?a:null;
         queuedBattleRemoved[1]=removeB?b:null;
-        return calculation with { PlannedDamage = damage.OfType<DamageCommand>().ToArray() };
+        return calculation with { PlannedDamage = damage.OfType<DamageCommand>().ToArray(), DefenderRemoved = removeB };
     }
 
     // Re-yields an enumerator whose first element has already been read.
