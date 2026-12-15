@@ -53,6 +53,10 @@ static partial class Game
             // BMbYGj sample (B = the zone), 15/24 in chainlink oWe014.
             if (command.Command is ResolveCardChoiceCommand { Target.Zone: DuelZone.Monster or DuelZone.SpellTrap or DuelZone.FieldSpell })
                 BeginPause(NativeFieldPickUpdates - 1);
+            // The zones an effect blocks (Ground Collapse) are pointed at one by one, a 0x08 each: 15 in both chainlink
+            // -speedy (bsooYP) samples. The pointer is not drawn yet.
+            if (command.Command is BlockZonesCommand { Zones.Length: > 0 } blocked)
+                BeginPause(NativeBlockedZoneUpdates * blocked.Zones.Length - 1);
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&
@@ -262,7 +266,7 @@ static partial class Game
     /// field object is busy (0041D050). Observed 33 updates per Swords of Revealing Light count (chainlink oWe014, three
     /// End Phases). The status icon itself is not drawn.</summary>
     /// <summary>Native 0xF1 (0040BA20): measured N + 1 updates for a pause of N (30 → 31 in the chainlink).</summary>
-    const int NativeFieldPickUpdates = 17;
+    const int NativeFieldPickUpdates = 17, NativeBlockedZoneUpdates = 15;
 
     static void BeginPause(int updates)
     {

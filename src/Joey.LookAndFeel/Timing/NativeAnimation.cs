@@ -234,4 +234,8 @@ public static class NativeCommandPacing
     /// <summary>0x03, the turn advance, before the turn flip (0x01, 64) and the Draw notice (0x50, 17): 1 in every
     /// sample (jam BMbYGj 52, chainlink oWe014 28).</summary>
     public const int TurnAdvanceUpdates = 1;
+    /// <summary>0xAE → 0040AFC0: the face-down monsters of one side swap zones (005BDDB0 draws; fewer than two ends at
+    /// once); 0xC6 → 00406060: every hand card gets a card object (0041CEE0, mode 5, 0x200). Both wait on 0041D050 in
+    /// substate 1. Chainlink -speedy (bsooYP, Cyber Jar), every sample 33. The shuffle itself is not drawn yet.</summary>
+    public const int FieldShuffleUpdates = 33, HandShuffleUpdates = 33;
 }

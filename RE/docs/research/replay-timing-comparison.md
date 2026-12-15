@@ -838,6 +838,11 @@ Chainlink, mesmo código do App (`a7fafab` + comparador):
   linha). Isso expôs o C19 (Mirror Force sob Royal Decree, perdi-por-cartas 1062). Chainlink: 0 descartados, 133
   limpos, −72; jam: 3 descartados, 264 limpos, −31. Os novos intervalos visíveis acima de 15: chainlink seq 95 (`0x61`, −90,
   revelação `0x75`/`0x20`/`0xF1` com `0xAE`/`0xC6`) e seq 256 (`0xCF`, −34, `0x72`/`0x08`/`0x86`).
+- **Embaralhamentos e zonas bloqueadas:** no Cyber Jar, `0xAE` (`0040AFC0`, troca os monstros virados para baixo de um lado) e
+  `0xC6` (`00406060`, um objeto de carta por carta da mão) esperam os objetos em `0041D050`: 33 cada. Na Ground
+  Collapse, um `0x08` (15) por zona bloqueada. O App agora segura esses comandos (`NativeCommandPacing.FieldShuffleUpdates`/
+  `HandShuffleUpdates` e uma pausa por zona no `BlockZonesCommand`), mas ainda não desenha os objetos.
+  Chainlink seq 95: −90 → dentro de ±15; seq 256: −34 → dentro de ±15. Total +56, sem nenhum intervalo acima de 15; jam −31.
 - Medianas por âncora em Speedy: `0x34` −35, `0x7C` +8, `0x61` +4; as demais ficam entre +1 e +3.
 
 ## Limites do método (o que NÃO está provado)

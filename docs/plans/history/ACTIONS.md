@@ -1108,4 +1108,6 @@ busto (máscara do código 13). Ver
   vai para uma zona comum, sem alvo). Chainlink 0 descartados (−72), jam 3 (−31). Expôs o C19 (perdi-por-cartas 1062);
   a regressão aceita esse Mismatch. Corrigidas as duas checagens antigas (Mirror Force no `V31.11`; reações do Joey
   nos laços do `--check-console-startup`).
+- Esperas de `0xAE`/`0xC6` (33) no Cyber Jar e de `0x08` por zona bloqueada (15) na Ground Collapse. Chainlink +56,
+  jam −31, nenhum intervalo limpo acima de 15. Desenho dos embaralhamentos e do apontador pendente.
 
