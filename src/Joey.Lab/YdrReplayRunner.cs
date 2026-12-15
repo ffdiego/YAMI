@@ -518,7 +518,8 @@ public static class YdrReplayRunner
                     }
                     if (rec.A is 1539 or 1004 && Lookahead(8).Where(x => x.Op == 0x08 && x.A < 2 && x.B is >= 5 and < 10).Cast<YdrRecord?>().FirstOrDefault() is { } aim)
                         targetArgs = $" {aim.A ^ first} spell {aim.B - 5}";
-                    bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}{targetArgs}");
+                    // Its face-up 0CF is an anchor when the engine maps it: an ordinary Spell & Trap Zone, no target on the line.
+                    bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}{targetArgs}", own: targetArgs.Length == 0 && rec.B >> 8 is >= 5 and <= 9);
                     randomArmed = false;
                     if (!activated) goto done;
                     inEffect = true;

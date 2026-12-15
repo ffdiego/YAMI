@@ -33,7 +33,7 @@ public static class ActionTraceProjection
                     DrawCommand or TurnDrawCommand when result.Detail.Length == 0 || result.Detail.StartsWith("Empty deck", StringComparison.Ordinal) => [(ushort)(side | 0x61), 1, 1, 0],
                     DamageCommand d when !d.Unlogged && d.Amount is > 0 and <= ushort.MaxValue => [(ushort)(side | 0x43), (ushort)d.Amount, 0, (ushort)(d.Paid ? 0 : 1)],
                     HealCommand h when h.Amount is > 0 and <= ushort.MaxValue => [(ushort)(side | 0x42), (ushort)h.Amount, 0, 1],
-                    SummonCommand or SetCommand => PlacementWords(command, result.Placement),
+                    SummonCommand or SetCommand or ActivateCardCommand => PlacementWords(command, result.Placement),
                     DeclareDirectAttackCommand attack => DirectAttackWords(attack, result.DirectAttack),
                     DeclareTargetedAttackCommand attack => TargetedAttackWords(attack,result.TargetedAttack),
                     SnapshotBattleRemovalCommand snapshot => RemovalWords(snapshot.Target,snapshot.Role,result.BattleRemoval,false),
@@ -102,6 +102,9 @@ public static class ActionTraceProjection
                 { opcode = 0xCF; flags = 0; nativeSlot += 5; }
                 else return null;
                 break;
+            case ActivateCardCommand activate when activate.Source == p.Source &&
+                p.Destination == DuelZone.SpellTrap && !p.FaceDown:
+                opcode = 0xCF; flags = 1; nativeSlot += 5; break;
             default: return null;
         }
         return [(ushort)(side | opcode), p.ResourceId, (ushort)((nativeSlot << 8) | p.HandIndex), flags];

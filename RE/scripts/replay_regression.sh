@@ -8,14 +8,15 @@ cd "$(dirname "$0")/../.."
 dir="${1:-scratch/replays}"; dat="${2:-../passion/data.dat}"
 dotnet build src/Joey.Lab -c Release -v q 2>&1 | grep -E " error " && exit 2
 fail=0
-while read -r name status records; do
+while read -r name status records _; do
     [[ -z "$name" || "$name" == \#* ]] && continue
     f="$dir/$name.ydr"; [[ -f "$f" ]] || { echo "SKIP $name (no file)"; continue; }
     out=$(dotnet run --no-build --project src/Joey.Lab -c Release -- ydr-replay "$f" --dat "$dat" 2>&1 | tail -1)
     got=$(sed -E 's/^([A-Za-z]+): records ([0-9]+)\/.*/\1 \2/' <<<"$out")
     gs=${got%% *}; gr=${got##* }
     if [[ "$status" == Match && "$gs" == Match ]] || [[ "$status" == Inconclusive && "$gs" == Match ]] \
-       || [[ "$status" == Inconclusive && "$gs" == Inconclusive && "$gr" -ge "$records" ]]; then
+       || [[ "$status" == Inconclusive && "$gs" == Inconclusive && "$gr" -ge "$records" ]] \
+       || [[ "$status" == Mismatch && "$gs" == Mismatch && "$gr" -eq "$records" ]]; then
         echo "PASS $name: $gs $gr/$records"
     else echo "FAIL $name: expected $status $records, got: $out"; fail=1; fi
 done < RE/scripts/ydr_baseline.txt

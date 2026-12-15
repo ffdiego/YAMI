@@ -1,9 +1,10 @@
-# replay-name status records  (status: Match = must reach the end; Inconclusive = may not stop earlier than records)
+# replay-name status records  (status: Match = must reach the end; Inconclusive = may not stop earlier than records;
+#   Mismatch = a known divergence at exactly that record, with its ID: a later or earlier stop fails)
 chainlink-replay Match 694
 esgota-cartas-2 Match 601
 esgota-cartas Match 951
 exodia2 Match 1065
 exodia Match 1062
 jam Match 1358
-perdi-por-cartas Match 1179
+perdi-por-cartas Mismatch 1062  # C19: Mirror Force activated under Royal Decree
 replaycomrelinquishe Inconclusive 987

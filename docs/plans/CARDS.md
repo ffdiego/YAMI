@@ -178,3 +178,15 @@ Status: `Aguardando evidência`. Dark Necrofear/Prohibition dependem de evidênc
 Status: `Parcial`. Aplicar o cruzamento C01 local na revisão semântica por família.
 
 [Histórico](history/CARDS.md#c18--triagem-de-risco-por-slots-de-callback-e-mecânica)
+
+## C19 — Mirror Force ativada sob a Royal Decree do mesmo jogador
+
+<a id="c19"></a>
+
+Status: `Pronto`. No replay perdi-por-cartas (registro 1026), o Joey ativa a Mirror Force (1056, zona 0) em resposta ao
+ataque da Sword Hunter, com a própria Royal Decree (1033) virada para cima desde o registro 166. O efeito não destrói
+nada, e a zona 0 fica livre (o registro 1062 ativa outra carta nela). O motor não oferece a ativação, porque a Royal Decree tem
+`CannotActivateTraps`. Hipóteses: a trava de `00598D70` não vale para as Armadilhas do dono da Royal Decree, ou a
+Royal Decree já tinha saído do campo no original. Próximo: conferir `00598D70`/`00598C40` no Ghidra. A âncora de ativação
+`0xCF` (C=1) expôs isso; a regressão aceita o Mismatch nesse registro até a correção.
+

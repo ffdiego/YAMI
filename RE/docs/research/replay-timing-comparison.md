@@ -832,6 +832,12 @@ Chainlink, mesmo código do App (`a7fafab` + comparador):
   só segurava o `0x31` (`BattleResultHolding`) com defensor, e o ataque direto não preenchia `PlannedDamage`. Agora o
   bloco também roda no ataque direto, e `EnqueueDirectBattleDamage` devolve o dano planejado para a rampa de LP. Chainlink
   seq 248–250: −36/+29/−36 → dentro de ±15; total +65, sem nenhum intervalo acima de 15. Jam inalterado (−17).
+- **Ativação da mão como âncora:** os intervalos descartados eram todos `0xCF` com C=1 (ativação face-up da mão), que o
+  motor não mapeava. `RevealChainLink` agora grava a observação de posicionamento, e a projeção a mapeia como `0xCF` com
+  C=1. O runner compara essa ativação quando ela é comum e vai para uma zona de Magia/Armadilha (sem Field Spell e sem alvo na
+  linha). Isso expôs o C19 (Mirror Force sob Royal Decree, perdi-por-cartas 1062). Chainlink: 0 descartados, 133
+  limpos, −72; jam: 3 descartados, 264 limpos, −31. Os novos intervalos visíveis acima de 15: chainlink seq 95 (`0x61`, −90,
+  revelação `0x75`/`0x20`/`0xF1` com `0xAE`/`0xC6`) e seq 256 (`0xCF`, −34, `0x72`/`0x08`/`0x86`).
 - Medianas por âncora em Speedy: `0x34` −35, `0x7C` +8, `0x61` +4; as demais ficam entre +1 e +3.
 
 ## Limites do método (o que NÃO está provado)

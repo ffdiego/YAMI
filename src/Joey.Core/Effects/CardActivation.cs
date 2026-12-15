@@ -349,11 +349,12 @@ public sealed partial class Duel
         if (revealed.Outcome != CommandOutcome.Applied || revealedLink is not { } link) return revealed;
         revealedLink = null;
         if (again) reactivatedLinks.Add(link);
+        var placement = revealed.Placement;
         if (command.Source.Zone == DuelZone.Monster) SetModifier(card, new MonsterEffectUsedModifier(Turn));
         queue.ScheduleContinuation(start => new Chain(ChainableCards,
             (linked, at) => CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null)
             .Begin(this, link, card));
-        return new(CommandOutcome.Applied);
+        return new(CommandOutcome.Applied) { Placement = placement };
     }
 
     // An activated Field Spell as link 1 of a chain: it has no steps of its own and stays in the Field Zone.
@@ -1153,7 +1154,7 @@ public sealed partial class Duel
     private CommandResult RevealChainLink(CardTarget source)
     {
         revealedLink = null;
-        if (!TryResolveCardTarget(source, out int index, out _))
+        if (!TryResolveCardTarget(source, out int index, out var picked))
             return new(CommandOutcome.Skipped, "The picked card is gone.");
         if (source.Zone == DuelZone.Hand)
         {
@@ -1164,7 +1165,9 @@ public sealed partial class Duel
                 return new(CommandOutcome.Rejected, "The placed link has no occurrence.");
             chainLinks.Add(placed);
             revealedLink = placed;
-            return new(CommandOutcome.Applied);
+            // The original logs it as a face-up 0CF (C = 1) with the hand index and the zone (A11 anchors).
+            return new(CommandOutcome.Applied)
+                { Placement = new(source, picked.Id, index, DuelZone.SpellTrap, slot, FaceDown: false, Defense: false, PaidTributes: 0) };
         }
         if (source.Zone == DuelZone.Monster)
         {

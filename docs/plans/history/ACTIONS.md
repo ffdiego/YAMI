@@ -1104,4 +1104,8 @@ busto (máscara do código 13). Ver
   Regressão 8/8. `Joey.Tests` (`V31.11`) e `--check-console-startup` (combate) falham, como antes da mudança.
 - Ataque direto com o bloco `0x31` antes do `0x43` (Core: `PlannedDamage` no ataque direto; App: `BattleResultHolding`
   também sem defensor). Chainlink +65 sem nenhum intervalo acima de 15; jam −17. Regressão 8/8; as duas falhas antigas continuam.
+- Ativação da mão (`0xCF` C=1) virou âncora (Core: `Placement` na `ActivateCardCommand` da mão; Lab: comparada quando
+  vai para uma zona comum, sem alvo). Chainlink 0 descartados (−72), jam 3 (−31). Expôs o C19 (perdi-por-cartas 1062);
+  a regressão aceita esse Mismatch. Corrigidas as duas checagens antigas (Mirror Force no `V31.11`; reações do Joey
+  nos laços do `--check-console-startup`).
 
