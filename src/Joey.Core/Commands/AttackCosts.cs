@@ -26,7 +26,9 @@ public sealed partial class Duel
     }
 
     // Cards the attacker's controller sends from the top of the Deck to attack (Gravekeeper's Servant, any face-up owner).
-    private int AttackDeckCost(int side, int slot, Card attacker)
+    private int AttackDeckCost(int side, int slot, Card attacker) => AttackDeckCost(side, slot, attacker, null);
+
+    private int AttackDeckCost(int side, int slot, Card attacker, List<CardTarget>? sources)
     {
         var view = Monster(side, slot, attacker);
         int cost = 0;
@@ -36,7 +38,11 @@ public sealed partial class Duel
                 !CardEffectsNegated(card, owner) &&
                 Overrides(card, nameof(CardBehavior.AttackDeckCost)) &&
                 TryCaptureCardTarget(owner, DuelZone.SpellTrap, zone, out var source))
-                cost += CardRegistry.For(card.Id).AttackDeckCost(ActivationContext(card, owner, source), view);
+            {
+                int paid = CardRegistry.For(card.Id).AttackDeckCost(ActivationContext(card, owner, source), view);
+                if (paid > 0) sources?.Add(source);
+                cost += paid;
+            }
         return cost;
     }
 
@@ -84,6 +90,10 @@ public sealed partial class Duel
                 foreach (var step in declaring.OnDeclaringAttack(ActivationContext(attacker, command.Side, command.Attacker)))
                     yield return step;
         }
+        // esgota-cartas-2 seq 105: 0x33, then the Servant's use 0x1E (0040AA40, 19 updates), then the mill 0x62.
+        var millers = new List<CardTarget>();
+        if (AttackDeckCost(command.Side, slot, attacker, millers) > 0 && DeckCount(command.Side) > 0)
+            foreach (var source in millers) followups.Enqueue(new ShowCardEffectCommand(source.Side, source));
         followups.ScheduleContinuation(start => RunSteps(attacker, Cost().GetEnumerator(),
             () => tributed && TryResolveCardTarget(command.Attacker, out _, out _)
                 ? new([command.Declaration]) : new([])));

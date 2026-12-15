@@ -21,6 +21,7 @@ static partial class Game
         ReturnToDeckCommand => NativeCommandPacing.ReturnToDeckUpdates,
         ShuffleFieldCommand => NativeCommandPacing.FieldShuffleUpdates, // Applied only with two or more face-down monsters
         ShuffleHandCommand shuffle when duel.HandFor(shuffle.Side).Count > 0 => NativeCommandPacing.HandShuffleUpdates,
+        SendToGraveyardCommand { Target.Zone: DuelZone.Deck } => NativeCommandPacing.DeckToGraveyardUpdates,
         SendToGraveyardCommand when resolvedSpellDeparture => NativeCommandPacing.ResolvedSpellToGraveyardUpdates,
         _ => 0,
     };
