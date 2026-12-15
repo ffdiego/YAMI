@@ -47,7 +47,7 @@ internal static class NativeReactionBankChecks
         check(picks.Select(p=>p!.Value.Reaction).SequenceEqual([2,0,2,1,5,10]) &&
             picks[2]!.Value.Sound==0x10000038,"V31.11 00402BE0 Trap table");
         check(NativeReactionSelector.JoeySide(342,22,2,false,()=>0)==new NativeReactionSelector.Request(7,0x10000051) &&
-            NativeReactionSelector.JoeySide(0x420,22,0,false,()=>0) is null &&
+            NativeReactionSelector.JoeySide(0x420,22,0,false,()=>0)==new NativeReactionSelector.Request(5,0x10000037) && // Mirror Force: reaction05 (96a9e18)
             NativeReactionSelector.OtherSide(21,()=>1)==new NativeReactionSelector.Request(4,0x10000053) &&
             NativeReactionSelector.OtherSide(22,()=>0)==new NativeReactionSelector.Request(4,0x10000057),
             "V31.11 Spell subtype, special IDs and 004030F0");

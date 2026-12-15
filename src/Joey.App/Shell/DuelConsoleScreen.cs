@@ -185,6 +185,7 @@ static partial class Game
                     bool advanceEffects = CanPlayCardEffects;
                     if (!AdvanceLiveActivationReaction(elapsed)) AdvanceSpellActivation(elapsed);
                     if (advanceEffects) AdvanceCardEffects(elapsed);
+                    AdvancePendingDamageReaction(); // Joey's damage reaction holds the 043 (00403900)
                     AdvanceQueuedDuel();
                     AdvanceLifePresentation(elapsed);
                     string? stage = playerActivationReaction ? "Reaction" :
@@ -242,8 +243,10 @@ static partial class Game
                 {
                     // Field poses carry the seated flip (V43) that the Flip Summon waits for.
                     AdvanceFieldPoses(elapsed);
-                    AdvanceSpellActivation(elapsed);
+                    if (!AdvanceLiveActivationReaction(elapsed)) AdvanceSpellActivation(elapsed);
                     if (CanPlayCardEffects) AdvanceCardEffects(elapsed);
+                    AdvanceDeferredFlipGlow();
+                    AdvancePendingDamageReaction();
                     AdvanceDuelPhases(elapsed);
                     AdvanceCpuDuel(elapsed);
                     AdvanceQueuedDuel();
@@ -452,6 +455,9 @@ static partial class Game
                     AdvanceCpuDuel(elapsed);
                     AdvanceQueuedDuel();
                     AdvanceLifePresentation(elapsed);
+                    // Joey's damage reaction (00403900) holds the 043 until it ends, as in AdvanceDuelFrame.
+                    AdvanceLiveActivationReaction(elapsed);
+                    AdvancePendingDamageReaction();
                 }
                 if (queue.IsBusy || cpuBlocked || attackCue is not null || duel.Life[side] != 8000 ||
                     duel.Life[enemy] != (targeted ? 7600 : 6600) ||
