@@ -18,6 +18,7 @@ static partial class Game
         SnapshotBattleRemovalCommand => NativeCommandPacing.BattleRemovalSnapshotUpdates,
         SetCommand { Destination: DuelZone.Monster } => NativeCommandPacing.MonsterSetUpdates,
         SetCommand => NativeCommandPacing.SpellTrapSetUpdates,
+        MoveToHandCommand { Source.Zone: DuelZone.Deck } => NativeCommandPacing.DeckToHandUpdates,
         MoveToHandCommand { Source.Zone: DuelZone.Graveyard } => NativeCommandPacing.GraveyardToHandUpdates,
         ReturnToDeckCommand => NativeCommandPacing.ReturnToDeckUpdates,
         ShuffleFieldCommand => NativeCommandPacing.FieldShuffleUpdates, // Applied only with two or more face-down monsters

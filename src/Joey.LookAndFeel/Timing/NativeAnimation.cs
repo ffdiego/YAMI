@@ -227,6 +227,8 @@ public static class NativeCommandPacing
     public const int DeckToGraveyardUpdates = 13;
     // 0x1F (0040AD90): a Graveyard card back to the hand, 34 updates (esgota-cartas 590-591, Sinister Serpent).
     public const int GraveyardToHandUpdates = 34;
+    // A searched Deck card shown (0x75, 1) and added to the hand (0x1F), 50 updates (esgota-cartas 519-521).
+    public const int DeckToHandUpdates = 50;
     /// <summary>A card Set from the hand: the native head lasts 34 (0xCE monster, 0xCF Spell/Trap; jam BMbYGj and
     /// chainlink oWe014, every sample without a reaction or an effect). The App's flight plus the 22-update Set frame is
     /// 31, and the App takes 2 more updates to the next command (FinishNormalPlacement): a monster Set holds 32. A

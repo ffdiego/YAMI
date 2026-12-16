@@ -1122,4 +1122,8 @@ busto (máscara do código 13). Ver
 - Sinister Serpent na Standby: o uso (`0x72`) aparece depois da confirmação opcional, e a volta do Cemitério à mão
   (`0x1F`, `0040AD90`) segura 34 atualizações (esgota-cartas 587-591). esgota-cartas −542 → −310 (7 intervalos acima de 15),
   esgota-cartas-2 −246 → −87 (5); chainlink e jam iguais. Regressão 8/8, `Joey.Tests` e `--check-console-startup` passam.
+- Busca do Deck para a mão segura 50 atualizações (`0x75` + `0x1F`, esgota-cartas 519-521). Régua nos 8 replays
+  (15/12/2026): chainlink +56, jam −31, esgota-cartas-2 −37 (4 intervalos acima de 15), esgota-cartas −160 (6),
+  exodia −1001 (9), exodia2 −398 (9), perdi −349 (11), replaycomrelinquishe −619 (45, pareamento Inconclusive).
+  Regressão 8/8 e `Joey.Tests` passam.
 
