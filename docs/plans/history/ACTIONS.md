@@ -1126,4 +1126,10 @@ busto (máscara do código 13). Ver
   (15/12/2026): chainlink +56, jam −31, esgota-cartas-2 −37 (4 intervalos acima de 15), esgota-cartas −160 (6),
   exodia −1001 (9), exodia2 −398 (9), perdi −349 (11), replaycomrelinquishe −619 (45, pareamento Inconclusive).
   Regressão 8/8 e `Joey.Tests` passam.
+- Aberto (15/12/2026): no exodia (k5fSE9), alguns `0x79` (`00404B40`) seguram 91 atualizações em vez de 7 (linhas 427-428
+  e 800-801/804, sob as cartas 0x150 e 0x14F); outros no mesmo efeito, com o mesmo `b` = 0x30001, seguram 7. O estágio 3
+  chama `00403CB0` → `00403800` (reação do Joey à destruição: lado do Joey ATK ≥ 2000 e Nível ≥ 5 → reaction04/0x58;
+  outro lado ATK ≥ 0x960 → voz 0x36), mas a tentativa no App não disparou no mesmo ponto (só 1 dos 5 alvos do App é
+  monstro, ATK 2100 Nível 4) e foi revertida. Próximo: capturar no Proton os IDs das cartas destruídas nessas linhas
+  (`00A558B0`) para decidir entre reação e estado divergente do App.
 
