@@ -38,6 +38,7 @@ static partial class Game
             positionCommandRunning = command.Command is FlipCommand or ChangePositionCommand or RevealFaceUpAttackCommand;
             if (command.Command is FlipCommand flipSummon) BeginFlipSummonReaction(flipSummon);
             if (command.Command is ChangePositionCommand positionChange) BeginPositionChangeReaction(positionChange);
+            if (command.Command is DestroyCommand destroy) BeginDestroyedMonsterReaction(destroy);
             BeginTributeSummonReaction(command.Command);
             if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
             if (command.Command is DamageCommand { Unlogged: true } unlogged) lifeDrainUnblocked[unlogged.Side] = true;

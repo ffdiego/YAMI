@@ -88,7 +88,7 @@ static partial class Game
     }
     // The Joey damage reaction (043 stage 1) waits for the Life Points display, which itself waits for CardMotionBusy.
     static bool MotionBusy => CardMotionBusy || LifePresentationBusy || FieldPoseBusy ||
-        pendingDamageReaction is not null || damageReactionRunning || tributeSummonReactionRunning;
+        pendingDamageReaction is not null || damageReactionRunning || tributeSummonReactionRunning || destroyedReactionRunning;
 
     static void ResetCardEffects()
     {

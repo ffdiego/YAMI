@@ -153,6 +153,25 @@ static partial class Game
         StartLiveReaction(side != ViewPlayer ? new(5, battle ? 0x1000004Fu : 0x10000050u) : new(4, 0x10000058));
     }
 
+    /// <summary>Native 0x79 (00404B40) stage 3, a monster destroyed by an effect: 00403CB0 -> 00403800(side, card); stage
+    /// 4 waits for it. On the Joey side ((~00A54E5C)&amp;1) a printed ATK &gt;= 2000 and Level &gt;= 5 shows reaction04 with
+    /// voice 0x58; on the other side a printed ATK &gt;= 0x960 plays voice 0x36 alone. Exodia (xuWoBW, 16/12/2026):
+    /// Joey's 1515, 81 and 1242 hold 0x79 for 91 updates, his 1347/1401/1351 for 7.</summary>
+    static void BeginDestroyedMonsterReaction(DestroyCommand destroy)
+    {
+        if (!presentation.Style.PlayAnimations || destroy.Target.Zone != DuelZone.Monster) return;
+        int side = destroy.Target.Side;
+        int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
+            duel.TryCaptureCardTarget(side, DuelZone.Monster, z, out var at) && at == destroy.Target, -1);
+        if (slot < 0 || duel.Monsters[side, slot] is not { IsMonster: true } card) return;
+        if (side != ViewPlayer ? card.Attack >= 2000 && card.Level >= 5 : card.Attack >= 0x960)
+        {
+            StartLiveReaction(side != ViewPlayer ? new(4, 0x10000058) : new(0, 0x10000036));
+            destroyedReactionRunning = true;
+        }
+    }
+    static bool destroyedReactionRunning;
+
     /// <summary>Native 0x7F stage 0 for a manual position change (B high nonzero, B low 0): 00403E10 on the Joey side
     /// plays voice 0x4B (to Attack Position: chainlink #297, 71 updates = Joey_39 + the pose) or 0x4C (to Defense)
     /// and holds before the pose. Voice only, no bust.</summary>
@@ -347,6 +366,7 @@ static partial class Game
         flipSummonReactionPending = false;
         damageReactionRunning = false;
         tributeSummonReactionRunning = false;
+        destroyedReactionRunning = false;
         if (liveActivationVoiceStarted) duelAudio?.StopOpeningVoice();
         liveActivationVoiceStarted = false;
         liveReaction = null;
