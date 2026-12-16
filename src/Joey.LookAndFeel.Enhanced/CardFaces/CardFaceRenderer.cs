@@ -24,6 +24,9 @@ public class CardFaceRenderer : IDisposable
     protected const float Mm = Width / 59f;
 
     readonly HdArtworkStore store;
+    readonly CardTemplate? template;
+    TemplateAssets? templateAssets;
+    bool templateTried;
     readonly Dictionary<ushort, Entry> faces = [];
     readonly Queue<Card> pending = new();
     readonly HashSet<ushort> queued = [], missing = [];
@@ -36,7 +39,31 @@ public class CardFaceRenderer : IDisposable
         public long LastUsed;
     }
 
-    public CardFaceRenderer(HdArtworkStore store) => this.store = store;
+    public CardFaceRenderer(HdArtworkStore store, CardTemplate? template = null)
+    {
+        this.store = store;
+        this.template = template;
+    }
+
+    /// <summary>The printed-card template's resources, or null when its cache is incomplete (procedural frame).</summary>
+    protected TemplateAssets? Template
+    {
+        get
+        {
+            if (!templateTried && template is not null)
+            {
+                templateTried = true;
+                templateAssets = TemplateAssets.Load(template, T);
+                if (templateAssets is null && !template.IsComplete)
+                    Console.Error.WriteLine($"[enhanced] no complete card template in {template.Directory} " +
+                        "(Joey.Tools card-template fetch); keeping the procedural card frame.");
+            }
+            return templateAssets;
+        }
+    }
+
+    /// <summary>Face pixels per template pixel (the template frames are 1394×2031).</summary>
+    protected const float T = Width / (float)CardTemplate.FrameWidth;
 
     /// <summary>Most composed faces kept on the GPU (about 1.7 MB each with mipmaps).</summary>
     public int Capacity { get; init; } = 160;
@@ -89,7 +116,8 @@ public class CardFaceRenderer : IDisposable
         if (!Raylib.IsTextureValid(art)) return null;
         Raylib.GenTextureMipmaps(ref art);
         Raylib.SetTextureFilter(art, TextureFilter.Trilinear);
-        _ = Fonts;
+        var assets = Template;
+        if (assets is null) _ = Fonts;
         var target = Raylib.LoadRenderTexture(Width, Height);
         Raylib.BeginTextureMode(target);
         Raylib.ClearBackground(Color.Blank);
@@ -97,7 +125,8 @@ public class CardFaceRenderer : IDisposable
         Rlgl.SetBlendFactorsSeparate(0x0302, 0x0303, 1, 0x0303, 0x8006, 0x8006);
         Raylib.BeginBlendMode(BlendMode.CustomSeparate);
         Rlgl.DisableBackfaceCulling();
-        DrawFace(CardFaceModel.From(card), art);
+        if (assets is not null) DrawTemplateFace(assets, CardFaceModel.From(card), art);
+        else DrawFace(CardFaceModel.From(card), art);
         Raylib.EndBlendMode();
         Rlgl.EnableBackfaceCulling();
         Raylib.EndTextureMode();
@@ -124,6 +153,9 @@ public class CardFaceRenderer : IDisposable
         faces.Clear();
         fonts?.Dispose();
         fonts = null;
+        templateAssets?.Dispose();
+        templateAssets = null;
+        templateTried = false;
         GC.SuppressFinalize(this);
     }
 
@@ -347,6 +379,85 @@ public class CardFaceRenderer : IDisposable
         }
         var body = card.Frame == CardFrame.Normal ? Fonts.Italic : Fonts.Body;
         Paragraph(body, card.Description, new Rectangle(left, y, width, bottom - y), 2.6f * Mm, 1.25f * Mm, ink);
+    }
+
+    // ------------------------------------------------------------------ printed-card template
+
+    /// <summary>A template-space (1394×2031) point on the face.</summary>
+    protected static Vector2 TP(float x, float y) => new(x * T, y * T);
+
+    protected static void DrawImage(Texture2D texture, float x, float y, float width, float height) =>
+        Raylib.DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, texture.Height),
+            new Rectangle(x * T, y * T, width * T, height * T), Vector2.Zero, 0, Color.White);
+
+    /// <summary>
+    /// The layout of kooriookami/yugioh-card's English cards (packages/src/yugioh-card, en-style): frame, name,
+    /// Attribute, level stars or [Spell Card]/[Trap Card] label, artwork under the frame mask, Type line,
+    /// justified card text and the ATK/DEF line.
+    /// </summary>
+    protected virtual void DrawTemplateFace(TemplateAssets assets, CardFaceModel card, Texture2D art)
+    {
+        DrawImage(assets.Texture(CardTemplate.FrameImage(card.Frame)), 0, 0, CardTemplate.FrameWidth, CardTemplate.FrameHeight);
+        // Artwork 1054² at (170, 375), cover-fit to the top; the mask (1162², at 117, 322) frames it.
+        float side = Math.Min(art.Width, art.Height);
+        Raylib.DrawTexturePro(art, new Rectangle((art.Width - side) / 2, 0, side, side),
+            new Rectangle(170 * T, 375 * T, 1054 * T, 1054 * T), Vector2.Zero, 0, Color.White);
+        DrawImage(assets.Texture("card-mask.png"), 117, 322, 1162, 1162);
+
+        string? attribute = CardTemplate.AttributeImage(card);
+        bool light = card.Frame is CardFrame.Spell or CardFrame.Trap;
+        TemplateText.Fit(assets.Name, card.Name, TP(116, 52), (attribute is null ? 1161 : 1033) * T, 158 * T, 1 * T,
+            light ? Color.White : Color.Black, lineHeight: 1.15f);
+        if (attribute is not null) DrawImage(assets.Texture(attribute), 1163, 96, 128, 128);
+
+        if (card.IsMonster)
+        {
+            int right = card.Level < 13 ? 147 : 101;
+            for (int i = 0; i < Math.Min(card.Level, 12); i++)
+                DrawImage(assets.Texture("level.png"), CardTemplate.FrameWidth - right - i * 92 - 88, 247, 88, 88);
+        }
+        else DrawTemplateSpellTrapLabel(assets, card);
+
+        var ink = Color.Black;
+        float top = 1527, height = 385;
+        if (card.IsMonster)
+        {
+            if (card.TypeLine is string type)
+            {
+                TemplateText.Fit(assets.Race, type, TP(111, 1527), 1172 * T, 56 * T, 1 * T, ink, lineHeight: 1.02f);
+                top = 1584;
+                height -= 56 * 1.02f;
+            }
+            height -= 60;
+            DrawImage(assets.Texture("atk-def.svg"), 109, 1844, 1174, 52);
+            TemplateText.Fit(assets.Stats, card.Attack.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                TP(999, 1839), 400 * T, 62 * T, 2 * T, ink, alignRight: true, lineHeight: 1.4f);
+            TemplateText.Fit(assets.Stats, card.Defense.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                TP(1282, 1839), 400 * T, 62 * T, 2 * T, ink, alignRight: true, lineHeight: 1.4f);
+        }
+        var body = card.Frame == CardFrame.Normal ? assets.Italic : assets.Body;
+        TemplateText.Paragraph(body, card.Description, new Rectangle(111 * T, top * T, 1172 * T, height * T),
+            42 * T, 36 * T, 1.02f, ink);
+    }
+
+    /// <summary>"[Spell Card]" / "[Trap Card]" right-aligned at 145 from the edge, the subtype icon before "]".</summary>
+    protected virtual void DrawTemplateSpellTrapLabel(TemplateAssets assets, CardFaceModel card)
+    {
+        const float Size = 74, Top = 254, Spacing = 1;
+        var font = assets.Race;
+        string? icon = CardTemplate.SubtypeIcon(card.SpellSubtype);
+        float close = TemplateText.Measure(font, "]", Size * T, Spacing * T) / T;
+        float x = CardTemplate.FrameWidth - 145 - close;
+        TemplateText.Draw(font, "]", TP(x, Top), Size * T, 1, Spacing * T, Color.Black, 1.15f);
+        if (icon is not null)
+        {
+            x -= 72;
+            DrawImage(assets.Texture(icon), x, Top + 10, 72, 72);
+            x -= 10;
+        }
+        string label = "[" + (card.Frame == CardFrame.Spell ? "Spell Card" : "Trap Card");
+        x -= TemplateText.Measure(font, label, Size * T, Spacing * T) / T;
+        TemplateText.Draw(font, label, TP(x, Top), Size * T, 1, Spacing * T, Color.Black, 1.15f);
     }
 
     // ------------------------------------------------------------------ helpers

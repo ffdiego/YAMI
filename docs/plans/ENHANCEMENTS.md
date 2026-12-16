@@ -119,3 +119,34 @@ Limitações:
 - O script `.ps1` ainda não foi executado.
 
 Status: `Concluído` (11/12/2026). [Relato](history/ENHANCEMENTS.md#e4)
+
+## E5
+
+<a id="e5"></a>
+
+**Faces com o template de carta impressa (estilo ygoprodeck).**
+
+Pedido do mantenedor (16/12/2026): as faces HD devem parecer cartas reais montadas num card maker como o do ygoprodeck, com os mesmos fundos, ícones e fontes.
+
+- Fonte dos recursos: `kooriookami/yugioh-card` (código MIT), commit fixado `085245a3` (12/07/2025), o último com fontes WOFF 1.0, já com a correção da `ygo-en-race`.
+- `Joey.Tools card-template fetch` baixa 24 imagens e 5 fontes para um cache local nunca versionado (`<LocalApplicationData>/YugiRE/card-template`, ou `--cache DIR`), como o `hd-art fetch`. As imagens incluem os 7 frames, a máscara da arte, a estrela, os 6 ícones de subtipo, os 8 atributos `-en` e a régua `atk-def.svg`. `WoffToSfnt` converte WOFF em OTF/TTF para o raylib (zlib por tabela e diretório refeito).
+- `CardTemplate` e `TemplateAssets` carregam o cache na primeira composição. `DrawTemplateFace` segue o layout inglês do card maker (`yugioh-card/index.ts` e `en-style`, em coordenadas 1394×2031 escaladas para 472×688): frame, nome, atributo, estrelas ou `[Spell Card]`/`[Trap Card]` com o ícone, arte sob a máscara, linha de tipo, texto justificado (itálico na carta Normal) e ATK/DEF.
+- Texto: uma linha longa é comprimida na horizontal (como o `CompressText`); o corpo cai de 42 para 36 e depois é comprimido. `TemplateFont` lê `head`/`hhea` e converte o tamanho em em do canvas para o tamanho por ascent−descent do raylib (sem isso, os dígitos de ATK/DEF saíam 1,17× maiores e o corpo 1,34× menor). `lineHeight` de 1,15 no nome e no rótulo (padrão do `CompressText`), 1,02 no tipo e no corpo e 1,4 em ATK/DEF (o `Text` do Leafer usa 1,5; 1,4 alinha os números à base de "ATK/").
+- `SvgPathRaster` rasteriza a régua de ATK/DEF na CPU (M/L/C/Z, par-ímpar, 4×4 amostras).
+- Sem o cache completo, ou se uma fonte ou imagem falhar ao carregar, a face mantém o frame procedural do E2.
+
+Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e5)
+
+## E6
+
+<a id="e6"></a>
+
+**F4 alterna entre Enhanced e clássico durante o jogo.**
+
+Com `--enhanced`, F4 troca só os recursos: o `ResourceOverlay` é pausado, as faces HD deixam de ser desenhadas e o canvas volta a 800×600 (filtro point, `canvasZoom` 1). O relógio de apresentação não muda: Enhanced e o Fast padrão já usam `Speed` 2 e 60 ups, e `SetStyle` não é chamado, porque ele limparia o cue em andamento.
+
+Cache: uma entrada substituída pelo overlay ganha o sufixo `#classic` enquanto o overlay está pausado (`DatGraphics.Variant`, `ResourceOverlay.Replaces`). As duas variantes ficam em cache, nenhuma textura em uso é descarregada, e a variante clássica não conta como carga tardia de arte no duelo.
+
+Limitação: sem `--enhanced` na partida, o F4 não faz nada, porque o overlay, as faces e o canvas escalado são criados só no início.
+
+Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e6)

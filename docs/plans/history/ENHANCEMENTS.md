@@ -60,6 +60,33 @@ zip é fixado no primeiro uso (o script baixa, mostra o SHA-256 e para até `ESR
 nada foi baixado nesta máquina, a pedido do mantenedor. Não executado: sem PowerShell aqui, o primeiro uso no Windows
 é o teste.
 
+<a id="e5"></a>
+
+### 16/12/2026 — E5 — template de carta impressa
+
+`CardTemplateCli` (`card-template fetch`): 29 arquivos baixados do commit `085245a3`, e as 5 fontes WOFF viraram OTF (CFF).
+`CardTemplate`, `TemplateAssets`, `TemplateFont`, `TemplateText`, `SvgPathRaster` e
+`CardFaceRenderer.DrawTemplateFace`. Revisão `--enhanced --hd-card-review` sob Xvfb: 13 de 13 faces, uma por frame e
+subtipo. Comparadas lado a lado com `images.ygoprodeck.com/images/cards/<passcode>.jpg`, 7 Colored Fish e Chorus of
+Sanctuary batem em frame, nome, atributo, estrelas, rótulo e ícone de Magia, arte, tipo, texto e ATK/DEF. Diferenças
+restantes: o texto vem do DAT (por exemplo, `[Fish]` em vez de `[Fish/Normal]`) e a face tem 472 px de largura, então
+o corpo fica pequeno. Validação: 51551 checks (6 novos: listas de arquivos entre a ferramenta e o renderer, mapa de
+frame, atributo e ícone, fallback sem cache, WOFF→sfnt com métricas, SVG par-ímpar e `Replaces` pausado);
+`--check-console-startup` OK.
+
+<a id="e6"></a>
+
+### 16/12/2026 — E6 — F4 Enhanced/clássico
+
+`Program.enhancedView`, `ActiveCardFaces` e `ToggleEnhancedView`; `DatGraphics.Variant`; `ResourceOverlay.Replaces`;
+`DatResourceManager` não conta `#classic` como carga tardia. Sob Xvfb a 1,5×, o duelo contra a CPU foi iniciado pelo
+pedra-papel-tesoura (cliques XTest). Com F4, a mão passou das faces de template para as imagens DAT; com F4 de novo, a
+captura saiu idêntica, byte a byte, à de antes da troca. O log registrou `F4: classic view` e `F4: enhanced view`, sem
+exceções.
+Overlay: com `--data-overlay` apontando para um `fie_normal.bmp` de vermelho invertido, o tabuleiro passou de alterado
+para o original do DAT e voltou ao alterado (sprite BMP solto; o caminho do PNG ampliado usa a mesma pausa, mas não
+foi exercitado ao vivo). Build Release da solução sem avisos novos; 51551 checks e `--check-console-startup` em Release.
+
 ### 11/12/2026 — Criação da trilha
 
 A pedido do mantenedor, o V49 virou a trilha ENHANCEMENTS, só com o que já estava feito: E1 (assembly e canvas), E2 (cartas HD), E3 (overlay de `data/`) e E4 (sprites ampliados e pipeline). O V49 continua na VISUALS como ponteiro, sem renumeração.

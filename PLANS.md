@@ -189,6 +189,8 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E2 — Cartas em alta definição.** Status: `Concluído`. Frame em código com dados do DAT e arte quadrada do ygoprodeck (`hd-art map/fetch`, 1109/1110, arte mais antiga); faltam efeitos que ainda usam a miniatura DAT. [Detalhes](docs/plans/ENHANCEMENTS.md#e2)
 - [x] **E3 — Sprites de `data/` com precedência sobre o data.dat.** Status: `Concluído`. `ResourceOverlay` no `Archive.Read`, `--data-overlay`. [Detalhes](docs/plans/ENHANCEMENTS.md#e3)
 - [x] **E4 — Sprites ampliados e pipeline reproduzível.** Status: `Concluído`. PNG 2×–4× na geometria nativa; `tools/upscale/` (sh/ps1, Real-ESRGAN fixado); YGA e `AffectTexture` fora; ps1 não executado. [Detalhes](docs/plans/ENHANCEMENTS.md#e4)
+- [x] **E5 — Faces com template de carta impressa.** Status: `Concluído`. `card-template fetch` (kooriookami/yugioh-card fixado, WOFF→OTF, cache local); layout inglês do card maker; frame procedural sem o cache. [Detalhes](docs/plans/ENHANCEMENTS.md#e5)
+- [x] **E6 — F4 alterna Enhanced/clássico.** Status: `Concluído`. Só recursos (overlay pausado, faces, canvas); relógio intacto; cache com variante `#classic`; exige partida com `--enhanced`. [Detalhes](docs/plans/ENHANCEMENTS.md#e6)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 

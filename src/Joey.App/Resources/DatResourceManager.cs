@@ -154,7 +154,8 @@ sealed class DatResourceManager : IDisposable
         }
     }
 
-    static bool IsCardArtwork(string key) =>
+    // A "#classic" variant is the F4 classic view of an Enhanced overlay entry, loaded on demand by design.
+    static bool IsCardArtwork(string key) => !key.EndsWith("#classic", StringComparison.Ordinal) &&
         key.StartsWith(@"card\", StringComparison.OrdinalIgnoreCase) ||
         key.StartsWith(@"mini\", StringComparison.OrdinalIgnoreCase);
 

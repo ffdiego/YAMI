@@ -226,6 +226,12 @@ sealed class DatGraphics : IDisposable
     public string ReadText(string name) => System.Text.Encoding.Latin1.GetString(
         (archive ?? throw new InvalidOperationException("No DAT open")).Read(name));
 
+    /// <summary>
+    /// Cache-key suffix of an entry the Enhanced overlay replaces while the overlay is paused (F4 classic view):
+    /// both variants stay cached under their own keys, so toggling never unloads a texture still in use.
+    /// </summary>
+    string Variant(string name) => archive?.Overlay is { Paused: true } overlay && overlay.Replaces(name) ? "#classic" : "";
+
     // Separate cache entry: the same bitmap can also be drawn opaque.
     public Texture2D CornerKeyedBitmapTexture(string name)
     {
@@ -238,7 +244,7 @@ sealed class DatGraphics : IDisposable
     /// level intensity / 16, RGB565): e.g. the losing hand of the rock-paper-scissors scene (V50).</summary>
     public unsafe Texture2D DimmedCornerKeyedBitmapTexture(string name, int intensity)
     {
-        string cacheKey = $"{name}#corner-key#dim{intensity}";
+        string cacheKey = $"{name}#corner-key#dim{intensity}{Variant(name)}";
         if (cache.TryGet(cacheKey, out var cached)) return cached;
         var image = ReadImage(name, cornerKey: true);
         Texture2D texture;
@@ -277,7 +283,8 @@ sealed class DatGraphics : IDisposable
     /// <summary>Opaque pixels of a corner-keyed bitmap, for hit tests on the drawn shape (e.g. 00440D70).</summary>
     public unsafe (int Width, bool[] Opaque) CornerKeyedMask(string name)
     {
-        if (keyedMasks.TryGetValue(name, out var mask)) return mask;
+        string maskKey = name + Variant(name);
+        if (keyedMasks.TryGetValue(maskKey, out var mask)) return mask;
         var image = ReadImage(name, cornerKey: true);
         try
         {
@@ -287,7 +294,7 @@ sealed class DatGraphics : IDisposable
             mask = (image.Width, opaque);
         }
         finally { Raylib.UnloadImage(image); }
-        keyedMasks[name] = mask;
+        keyedMasks[maskKey] = mask;
         return mask;
     }
 
@@ -303,6 +310,7 @@ sealed class DatGraphics : IDisposable
     {
         string cacheKey = cornerKey ? name + "#corner-key" :
             fieldIntensity == NativeFieldAttributeFrame.ActiveOpacity ? name : name + "#field-160";
+        cacheKey += Variant(name);
         if (cache.TryGet(cacheKey, out var cached)) return cached;
         Texture2D texture;
         if (name.EndsWith(".yga", StringComparison.OrdinalIgnoreCase))
@@ -419,7 +427,7 @@ sealed class DatGraphics : IDisposable
     // Derived assets are owned and disposed with the usual texture cache.
     public unsafe Texture2D AffectTexture(string background,string mask)
     {
-        string key=mask+"#affect-atlas";
+        string key=mask+"#affect-atlas"+Variant(background)+Variant(mask);
         if(cache.TryGet(key,out var cached))return cached;
         byte[] Pixels(string path,int width,int height)
         {

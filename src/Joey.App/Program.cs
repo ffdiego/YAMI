@@ -38,6 +38,7 @@ static partial class Game
             {
                 ArtworkDirectory = Option(args, "--hd-art=") ?? HdArtworkStore.DefaultDirectory,
                 SpriteOverlayDirectory = Option(args, "--data-overlay=") ?? "data",
+                CardTemplateDirectory = Option(args, "--card-template=") ?? CardTemplate.DefaultDirectory,
                 MuteJoey = args.Contains("--mute-joey"),
             };
         }
@@ -52,6 +53,14 @@ static partial class Game
     // HD card faces reach the window. Classic keeps the native 800x600 canvas untouched.
     static EnhancedLookAndFeel? enhanced;
     static CardFaceRenderer? cardFaces;
+    static ResourceOverlay? spriteOverlay;
+    /// <summary>
+    /// F4 under --enhanced: false shows the classic resources (DAT sprites, DAT card images, native 800x600 canvas)
+    /// without touching the presentation clock. Enhanced already runs at the Fast speed of the default profile,
+    /// so the toggle never changes durations, cues or the command sequence.
+    /// </summary>
+    static bool enhancedView = true;
+    static CardFaceRenderer? ActiveCardFaces => enhancedView ? cardFaces : null;
     /// <summary>Canvas pixels per logical pixel; 1 outside --enhanced.</summary>
     static float canvasZoom = 1;
 
@@ -110,6 +119,7 @@ static partial class Game
                 return VisualManifestProbe.Export(inspected);
             }
             var overlay = (presentation.Style as EnhancedLookAndFeel)?.CreateResourceOverlay();
+            spriteOverlay = overlay;
             var archive = graphics.Open(path, overlay);
             if (overlay is not null) ReportResourceOverlay(archive, overlay);
             if (Option(args, "--export-upscale-input=") is string upscaleInput)
@@ -348,8 +358,10 @@ static partial class Game
             mouse = (Raylib.GetMousePosition() - origin) / scale;
             AdvanceClickFeedback();
             debugOverlay.ResetFrame();
-            if (enhanced is not null) ResizeEnhancedCanvas(ref canvas, scale);
-            cardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
+            if (enhanced is not null && Raylib.IsKeyPressed(KeyboardKey.F4) && !ConsoleCapturesInput)
+                ToggleEnhancedView(ref canvas);
+            if (enhanced is not null && enhancedView) ResizeEnhancedCanvas(ref canvas, scale);
+            ActiveCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             Raylib.BeginTextureMode(canvas); Raylib.ClearBackground(Background);
             if (canvasZoom != 1) Raylib.BeginMode2D(new Camera2D { Zoom = canvasZoom });
             if (screen == "break-review")
@@ -593,6 +605,21 @@ static partial class Game
         return failed == 0 ? 0 : 1;
     }
 
+    /// <summary>F4: switches between the Enhanced resources and the classic ones (see <see cref="enhancedView"/>).</summary>
+    static void ToggleEnhancedView(ref RenderTexture2D canvas)
+    {
+        enhancedView = !enhancedView;
+        if (spriteOverlay is not null) spriteOverlay.Paused = !enhancedView;
+        if (!enhancedView)
+        {
+            Raylib.UnloadRenderTexture(canvas);
+            canvas = Raylib.LoadRenderTexture(800, 600);
+            Raylib.SetTextureFilter(canvas.Texture, TextureFilter.Point);
+            canvasZoom = 1;
+        }
+        Console.WriteLine($"[enhanced] F4: {(enhancedView ? "enhanced" : "classic")} view");
+    }
+
     /// <summary>Matches the --enhanced canvas to the window: 800x600 times the fit scale, at most MaxCanvasScale.</summary>
     static void ResizeEnhancedCanvas(ref RenderTexture2D canvas, float windowScale)
     {
@@ -687,7 +714,7 @@ static partial class Game
     /// <summary>--enhanced: the HD face of the card centred in (x, y, w, h); false keeps the DAT image.</summary>
     static bool TryDrawCardFace(Card card, int x, int y, int w, int h, int degrees)
     {
-        if (cardFaces is null) return false;
+        if (ActiveCardFaces is not { } cardFaces) return false;
         // Same aspect fit as the DAT artwork, for the HD face's 59x86 proportions.
         var (width, height) = NativeCardRaster.Project(CardFaceRenderer.Width, CardFaceRenderer.Height, w, h, degrees);
         return cardFaces.TryDraw(card, new Rectangle(x + w / 2f, y + h / 2f, width, height),

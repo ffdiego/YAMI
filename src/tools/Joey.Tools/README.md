@@ -96,3 +96,17 @@ dotnet run --project src/tools/Joey.Tools -- dat extract ../passion/data.dat --n
 ```
 
 Correções de nomes que não casam ficam em `docs/cards/hd-art-overrides.json` (ID de recurso → passcode).
+
+### Template de carta impressa
+
+Para as faces terem o fundo, os ícones e as fontes de uma carta real (como no card maker do ygoprodeck), baixe uma vez o
+template. Ele vem do `kooriookami/yugioh-card`, num commit fixado, e vai para um cache local que nunca é versionado; as
+fontes WOFF são convertidas para OTF:
+
+```sh
+dotnet run --project src/tools/Joey.Tools -- card-template fetch
+# Jogar (F4 alterna entre Enhanced e clássico durante a partida):
+dotnet run --project src/Joey.App -- ../passion/data.dat --enhanced
+```
+
+Sem o template (ou com `--card-template=DIR` vazio), as faces usam o frame desenhado em código.

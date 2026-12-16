@@ -39,6 +39,13 @@ public class EnhancedLookAndFeel : DuelLookAndFeel
 
     public virtual ResourceOverlay CreateResourceOverlay() => new(SpriteOverlayDirectory, OverridesResource);
 
+    /// <summary>
+    /// Printed-card frames, icons and fonts downloaded by <c>Joey.Tools card-template fetch</c> (App flag
+    /// <c>--card-template=DIR</c>). Without a complete template the faces keep their procedural frame.
+    /// </summary>
+    public virtual string CardTemplateDirectory { get; init; } = CardTemplate.DefaultDirectory;
+
     /// <summary>The card face renderer; the App owns and disposes the returned instance.</summary>
-    public virtual CardFaceRenderer CreateCardFaces() => new(new HdArtworkStore(ArtworkDirectory));
+    public virtual CardFaceRenderer CreateCardFaces() =>
+        new(new HdArtworkStore(ArtworkDirectory), new CardTemplate(CardTemplateDirectory));
 }

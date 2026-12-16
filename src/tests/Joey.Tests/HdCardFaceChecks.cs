@@ -78,5 +78,69 @@ static class HdCardFaceChecks
         var equip = CardFaceModel.From(new Card(0, 1, "Equip", "", 22u << 20 | 3u << 17));
         check(equip.Frame == CardFrame.Spell && !equip.IsMonster && equip.SpellSubtype == 3 && equip.TypeLine is null,
             "Card face keeps a Spell's subtype and prints no Type line");
+
+        CardTemplateChecks(check);
+    }
+
+    static void CardTemplateChecks(Action<bool, string> check)
+    {
+        check(CardTemplateCli.Images.SequenceEqual(CardTemplate.Images) && CardTemplateCli.Fonts.SequenceEqual(CardTemplate.Fonts) &&
+              CardTemplateCli.DefaultCache == CardTemplate.DefaultDirectory,
+            "card-template fetch and the Enhanced renderer agree on the template files and cache");
+        check(CardTemplate.FrameImage(CardFrame.Effect) == "card-effect.png" &&
+              CardTemplate.AttributeImage(CardFaceModel.From(new Card(0, 1, "Equip", "", 22u << 20 | 3u << 17))) == "attribute-spell-en.png" &&
+              CardTemplate.SubtypeIcon(5) == "icon-quick-play.png" && CardTemplate.SubtypeIcon(0) is null,
+            "Template frame, Attribute and Spell/Trap icon follow the DAT-decoded face");
+        check(!new CardTemplate(Path.Combine(Path.GetTempPath(), "joey-no-template-" + Guid.NewGuid().ToString("N"))).IsComplete,
+            "Without a fetched template the faces keep the procedural frame");
+
+        // sfnt with one 'head' table (zlib-compressed in the WOFF) and one stored 'hhea' table.
+        byte[] head = new byte[54], hhea = new byte[36];
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(head.AsSpan(18), 1000);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt16BigEndian(hhea.AsSpan(4), 800);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt16BigEndian(hhea.AsSpan(6), -200);
+        var deflated = new MemoryStream();
+        using (var zlib = new System.IO.Compression.ZLibStream(deflated, System.IO.Compression.CompressionLevel.Optimal, true))
+            zlib.Write(head);
+        byte[] headZ = deflated.ToArray();
+        var woff = new MemoryStream();
+        void U32(uint v) { var b = new byte[4]; System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(b, v); woff.Write(b); }
+        void U16(ushort v) { var b = new byte[2]; System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(b, v); woff.Write(b); }
+        U32(0x774F4646); U32(0x4F54544F); U32(0); U16(2); U16(0);
+        for (int i = 0; i < 7; i++) U32(0);
+        int dataStart = 44 + 2 * 20, hheaAt = dataStart + ((headZ.Length + 3) & ~3);
+        U32(0x68656164); U32((uint)dataStart); U32((uint)headZ.Length); U32((uint)head.Length); U32(0x11111111);
+        U32(0x68686561); U32((uint)hheaAt); U32((uint)hhea.Length); U32((uint)hhea.Length); U32(0x22222222);
+        woff.Write(headZ);
+        woff.Write(new byte[hheaAt - dataStart - headZ.Length]);
+        woff.Write(hhea);
+        byte[] sfnt = CardTemplateCli.WoffToSfnt(woff.ToArray());
+        var metrics = TemplateFont.Metrics(sfnt);
+        check(sfnt.AsSpan(0, 4).SequenceEqual("OTTO"u8) && sfnt.Length == 12 + 2 * 16 + 56 + 36 &&
+              metrics == (0.8f, -0.2f),
+            "WOFF fonts unwrap to sfnt (inflated and stored tables, sorted directory) with their em metrics");
+        bool rejected = false;
+        try { CardTemplateCli.WoffToSfnt(new byte[44]); }
+        catch (InvalidDataException) { rejected = true; }
+        check(rejected, "A file that is not WOFF 1.0 is rejected");
+
+        // A 4×4 square with a 2×2 hole (even-odd), rasterized at 1 px per unit.
+        var polygons = SvgPathRaster.Polygons("M0,0 L4,0 L4,4 L0,4 Z M1,1 L3,1 L3,3 L1,3 Z");
+        byte[] coverage = SvgPathRaster.Coverage(polygons, 4, 4, 1);
+        check(coverage[0] == 255 && coverage[5] == 0 && coverage[10] == 0 && coverage[15] == 255 &&
+              SvgPathRaster.Polygons("M0,0 C1,0 1,1 0,1 Z")[0].Count == 13,
+            "ATK/DEF rule SVG: even-odd fill keeps holes, curves are flattened");
+
+        string root = Path.Combine(Path.GetTempPath(), "joey-overlay-replaces-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(root, "j"));
+        try
+        {
+            File.WriteAllBytes(Path.Combine(root, "j", "a.png"), [1]);
+            var overlay = new Joey.LookAndFeel.Enhanced.EnhancedLookAndFeel { SpriteOverlayDirectory = root }.CreateResourceOverlay();
+            overlay.Paused = true;
+            check(overlay.Replaces(@"j\a.bmp") && !overlay.Replaces(@"j\b.bmp") && overlay.HighResolutionPathFor(@"j\a.bmp") is null,
+                "F4 classic view: a paused overlay still reports which entries it replaces, but serves none");
+        }
+        finally { Directory.Delete(root, true); }
     }
 }

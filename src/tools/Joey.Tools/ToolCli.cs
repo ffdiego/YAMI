@@ -17,6 +17,7 @@ public static class ToolCli
                      [--limits joey-banlist.json] [--strict]
           deck find <data.dat> <text>
         {HdArtCli.Usage}
+        {CardTemplateCli.Usage}
 
         deck build reads a text spec ([main]/[fusion]/[side], lines "3 Card Name" or "#ID"),
         writes a .ydc and reads it back. --pad fills [main] to 40 cards (the game's minimum)
@@ -47,6 +48,7 @@ public static class ToolCli
         {
             if (args.Length > 0 && args[0] == "deck") return DeckCli.Run(args[1..], output, error);
             if (args.Length > 0 && args[0] == "hd-art") return HdArtCli.Run(args[1..], output, error);
+            if (args.Length > 0 && args[0] == "card-template") return CardTemplateCli.Run(args[1..], output, error);
             if (args.Length < 3 || args[0] != "dat" || args[1] is not ("list" or "extract"))
                 throw new ArgumentException("Expected dat list or dat extract followed by the DAT path.");
 
