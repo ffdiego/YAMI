@@ -1736,18 +1736,25 @@ public sealed partial class Duel
             var steps = (at.Zone == DuelZone.Graveyard
                 ? behavior.OnStandbyPhaseInGraveyard(context, new(at.Side, CardZone.Graveyard, slot, CardEffects.Info(card)))
                 : endPhase ? behavior.OnEndPhase(context) : behavior.OnStandbyPhase(context)).GetEnumerator();
-            ActionContinuationStep Next() => RunStandbyEffects(pending, endPhase, done);
+            bool ended = false;
+            ActionContinuationStep Next() { ended = true; return RunStandbyEffects(pending, endPhase, done); }
             // A Standby effect that acts is shown being used on its card first (native 0x72 after the 0x51 notice, 20
             // updates; jam replay: 0x72 1441 then its 800 LP, 0x72 1426 then its token). Not seen in the End Phase.
             var run = RunSteps(card, steps, Next);
             // An effect with nothing to do this turn shows nothing (jam: no 0x72 on those turns). Steps only plan
             // commands, so planning them before the activation is shown sees the same duel.
-            if (endPhase || run.Commands.Count == 0 && run.Decision is null ||
-                !TryCaptureCardTarget(at.Side, at.Zone, slot, out var shown))
+            if (endPhase || !TryCaptureCardTarget(at.Side, at.Zone, slot, out var shown))
                 return run;
-            return run.Decision is null
-                ? run with { Commands = [new ShowCardEffectCommand(at.Side, shown), .. run.Commands] }
-                : new([new ShowCardEffectCommand(at.Side, shown)], _ => run);
+            // An optional effect asks first (Sinister Serpent, esgota-cartas 587-591: 0x51, then 0x72, 0x8E, 0x1F):
+            // the use is shown once the answer leads to commands, never on the next card's.
+            ActionContinuationStep Shown(ActionContinuationStep step, bool deferred = false)
+            {
+                if (deferred && ended) return step;
+                if (step.Decision is not null) return new([new ShowCardEffectCommand(at.Side, shown)], _ => step);
+                if (step.Commands.Count > 0) return step with { Commands = [new ShowCardEffectCommand(at.Side, shown), .. step.Commands] };
+                return step.Next is { } next ? step with { Next = start => Shown(next(start), deferred: true) } : step;
+            }
+            return Shown(run);
         }
         return done?.Invoke() ?? new([]);
     }

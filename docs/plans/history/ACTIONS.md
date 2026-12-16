@@ -1119,4 +1119,7 @@ busto (máscara do código 13). Ver
 - Morphing Jar #2 mostra cada carta escavada antes de invocar ou descartar (`RevealDeckTopCommand`, como o original:
   `0x75`/`0x20`/`0xF1`, depois `0x62` ou `0x70`; esgota-cartas 681-712). esgota-cartas −862 → −542 (9 intervalos acima de 15),
   esgota-cartas-2 −326 → −246 (7); chainlink e jam iguais. Regressão 8/8 e `Joey.Tests` passam.
+- Sinister Serpent na Standby: o uso (`0x72`) aparece depois da confirmação opcional, e a volta do Cemitério à mão
+  (`0x1F`, `0040AD90`) segura 34 atualizações (esgota-cartas 587-591). esgota-cartas −542 → −310 (7 intervalos acima de 15),
+  esgota-cartas-2 −246 → −87 (5); chainlink e jam iguais. Regressão 8/8, `Joey.Tests` e `--check-console-startup` passam.
 
