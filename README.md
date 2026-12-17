@@ -50,6 +50,7 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | `--duel` | Abre direto o duelo contra a CPU (`YUGIRE_DUEL_SEED` fixa a seed). |
 | `--fast`, `--instant` | Perfil de apresentação 2× ou sem animação; o padrão é Classic. |
 | `--mute-joey` | Joey sem bustos e sem voz. |
+| `--disable-ai-reactions` | Sem as reações da persona (Joey) durante o duelo: sem busto, fala nem pausa. Mantém o perfil de velocidade e os bustos de abertura e de resultado. |
 | `--no-audio`, `--no-music`, `--voice-dat=PATH` | Sem áudio, sem música, ou outro `Voice.dat`. |
 | `--include-unused` | Card List com os 1114 registros internos, inclusive os sem nome. |
 | `--duel-console`, `--duel-script=ARQ` | Console de laboratório vazio, ou executando um roteiro. |

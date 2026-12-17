@@ -85,6 +85,7 @@ static partial class Game
         graphics = resources;
         includeUnused = args.Contains("--include-unused");
         useLegacySelection = args.Contains("--legacy-selection");
+        aiReactionsDisabled = args.Contains("--disable-ai-reactions");
         presentation.SetStyle(SelectPresentationStyle(args));
         if (Option(args, "--native-cosine=") is string cosinePath)
         {

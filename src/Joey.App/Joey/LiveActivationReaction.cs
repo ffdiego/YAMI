@@ -32,6 +32,10 @@ static partial class Game
     static readonly IDuelPersona offlinePersona = new JoeyPersona(ReactionSample, () => (uint)Random.Shared.Next());
     /// <summary>Online (O07) a <see cref="CuedPersona"/>: the server decided every reaction.</summary>
     static IDuelPersona persona = offlinePersona;
+    /// <summary><c>--disable-ai-reactions</c>: no reaction during the duel (opening and result busts stay).</summary>
+    static bool aiReactionsDisabled;
+    /// <summary>Who answers the reaction questions: the persona, or nobody when reactions are disabled.</summary>
+    static IDuelPersona Reacting => aiReactionsDisabled ? NoReactionsPersona.Instance : persona;
 
     /// <summary>Replay playback: the presentation RNG takes the replay's rules seed (the .ydr header seed), so the same
     /// replay always picks the same reactions. Intentional difference: the original seeds 0055C140 once with
@@ -96,12 +100,12 @@ static partial class Game
             return;
         }
         // 004030F0 also runs for the Joey side after the reveal: card-specific reactions only.
-        if (persona.OwnActivationAfter(action.Card.Id) is { } after)
+        if (Reacting.OwnActivationAfter(action.Card.Id) is { } after)
         {
             joeyAfterReaction = after;
             activationReactionPending = true;
         }
-        if (persona.OwnActivation(action.Card.Id, action.Card.ClassCode, PersonaTriggers.SpellSubtype(action.Card),
+        if (Reacting.OwnActivation(action.Card.Id, action.Card.ClassCode, PersonaTriggers.SpellSubtype(action.Card),
                 PersonaTriggers.OpponentBattlePhase(duel, action.Source.Side)) is { } request)
             StartLiveReaction(request);
     }
@@ -111,7 +115,7 @@ static partial class Game
     static void BeginLiveSetReaction(DuelActionPresentation action)
     {
         if (!presentation.Style.PlayAnimations) return;
-        if (persona.Set(action.Source.Side != ViewPlayer, PersonaTriggers.SetTurn(duel)) is { } request) StartLiveReaction(request);
+        if (Reacting.Set(action.Source.Side != ViewPlayer, PersonaTriggers.SetTurn(duel)) is { } request) StartLiveReaction(request);
     }
 
     // Set by the Flip Summon (0xE6) and position change (0x7F stage 0) voices: the pose waits for the voice.
@@ -125,7 +129,7 @@ static partial class Game
     {
         if (!presentation.Style.PlayAnimations || flip.Target.Side == ViewPlayer ||
             PersonaTriggers.FlipSummoned(duel, flip) is not { } card) return;
-        var routed = persona.Summon(true, card.Id, card.Attack, eventType: 3);
+        var routed = Reacting.Summon(true, card.Id, card.Attack, eventType: 3);
         if (routed.Kind == PersonaSummonKind.Signature)
         {
             QueueSummonCutIn(NativeJoeyBustAssets.SignatureManifest(routed.Signature));
@@ -141,7 +145,7 @@ static partial class Game
     /// the other side 44-45 (jam BMbYGj, chainlink oWe014).</summary>
     static void BeginFlipEffectReaction(int side, bool battle)
     {
-        if (!presentation.Style.PlayAnimations || persona.FlipEffect(side != ViewPlayer, battle) is not { } request) return;
+        if (!presentation.Style.PlayAnimations || Reacting.FlipEffect(side != ViewPlayer, battle) is not { } request) return;
         StartLiveReaction(request);
     }
 
@@ -152,7 +156,7 @@ static partial class Game
     static void BeginDestroyedMonsterReaction(DestroyCommand destroy)
     {
         if (!presentation.Style.PlayAnimations || PersonaTriggers.DestroyedMonster(duel, destroy) is not { } card) return;
-        if (persona.Destroyed(destroy.Target.Side != ViewPlayer, card.Attack, card.Level) is { } request)
+        if (Reacting.Destroyed(destroy.Target.Side != ViewPlayer, card.Attack, card.Level) is { } request)
         {
             StartLiveReaction(request);
             destroyedReactionRunning = true;
@@ -166,7 +170,7 @@ static partial class Game
     static void BeginPositionChangeReaction(ChangePositionCommand change)
     {
         if (!presentation.Style.PlayAnimations ||
-            persona.PositionChange(change.Side != ViewPlayer, change.Defense) is not { } request) return;
+            Reacting.PositionChange(change.Side != ViewPlayer, change.Defense) is not { } request) return;
         StartLiveReaction(request);
         flipSummonReactionPending = true;
     }
@@ -182,7 +186,7 @@ static partial class Game
     {
         if (!presentation.Style.PlayAnimations || !PersonaTriggers.TributeSummon(duel, command, out var card, out int type)) return;
         bool joeySide = command.Side != ViewPlayer;
-        var routed = persona.Summon(joeySide, card.Id, card.Attack, type);
+        var routed = Reacting.Summon(joeySide, card.Id, card.Attack, type);
         if (routed.Kind == PersonaSummonKind.Signature)
         {
             QueueSummonCutIn(NativeJoeyBustAssets.SignatureManifest(routed.Signature));
@@ -210,7 +214,7 @@ static partial class Game
         if (!presentation.Style.PlayAnimations || !damage.IsDamage) return;
         bool own = damage.Side != ViewPlayer;
         // Damage the persona ignores must not cancel its own reaction still waiting for the Life Points to settle.
-        var request = persona.Damage(own, duel.Life[damage.Side], damage.Amount);
+        var request = Reacting.Damage(own, duel.Life[damage.Side], damage.Amount);
         if (own || request is not null) pendingDamageReaction = request;
     }
 
@@ -234,7 +238,7 @@ static partial class Game
             return;
         }
         if (activationCard is not { } card ||
-            persona.OpponentActivation(card.ClassCode) is not { } request)
+            Reacting.OpponentActivation(card.ClassCode) is not { } request)
             return;
         playerActivationReaction = true;
         StartLiveReaction(request);
