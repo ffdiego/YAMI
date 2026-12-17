@@ -566,10 +566,12 @@ mecanismo exato desse primeiro quadro (`+45`). O original parte do submenu Duel 
 
 <a id="v53"></a>
 
-Status: `Pendente`. Visto sob Proton (12/12/2026): Duel Mode troca os botões do menu por Single Duel, Match Duel, uma
+Status: `Parcial` (17/12/2026). Visto sob Proton (12/12/2026): Duel Mode troca os botões do menu por Single Duel, Match Duel, uma
 linha desabilitada, Replay Mode e 2-Player Duel, sobre o mesmo fundo; Single Duel inicia a íris 0x20 para a abertura.
-O App inicia o duelo contra a CPU direto da linha Duel Mode. Próximo: ler a cena do menu (`0048AD46` e vizinhos) para
-a troca de botões e a transição entre os dois menus.
+Feito em 17/12/2026 (com O04): a linha Duel Mode troca a faixa por `menu_?_d_ani*`, na mesma posição do `title.txt`.
+Single Duel abre o duelo contra a CPU e 2-Player Duel a tela `j\lan_duel`. Match, Duelist Lv. e Replay ficam cinza;
+Esc ou o botão direito voltam ao menu principal (inferido). Próximo: ler a cena do menu (`0048AD46` e vizinhos) para a
+animação da troca de botões, a volta ao menu principal e a íris ao sair do submenu.
 
 ## V54 — Cena de invocação do Red-Eyes (`bust_up/summon.txt`)
 
