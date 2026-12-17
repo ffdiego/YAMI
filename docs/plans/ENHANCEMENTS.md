@@ -150,3 +150,14 @@ Cache: uma entrada substituída pelo overlay ganha o sufixo `#classic` enquanto 
 Limitação: sem `--enhanced` na partida, o F4 não faz nada, porque o overlay, as faces e o canvas escalado são criados só no início.
 
 Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e6)
+
+## E7
+
+<a id="e7"></a>
+
+**Reações dinâmicas** (ideia do mantenedor, 17/12/2026, para o futuro). As reações das personas não congelariam o jogo: tocariam em quadros menores, num único lado do campo, enquanto a fila segue. Isso permitiria mostrar os dois personas de uma partida online (ver [O07](ONLINE.md#o07)).
+- Só no Enhanced. No Classic a reação segue segurando o comando, como no original.
+- A decisão continua na persona (Joey.AI) e nos cues do servidor; muda só a apresentação.
+
+Status: `Pronto` (sem trabalho iniciado).
+

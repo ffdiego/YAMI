@@ -175,7 +175,7 @@ Status: `Concluído` (17/12/2026). Protocolo versão 3.
 - **Quando perguntar:** nos mesmos pontos do App. As condições ficam em `PersonaTriggers`, compartilhadas: ao iniciar o comando (virar, troca de posição, destruição, invocação com Tributo, dano) e depois de um comando aplicado, com a ação capturada antes (ativação, Set, efeito de virar).
 - **Mensagem `cues { seq, cues }`:** vai depois de cada `applied`, vazia quando não há reação, e antes do `settled`. Cada cue tem o comando (sequência da fila, igual nos espelhos), o assento, o gatilho e a resposta. Vai para os dois jogadores e entra no histórico dos espectadores.
 - **Cliente:** o `MatchClient` segura a fila depois de um `applied` até chegar o `cues` dele. O App troca a persona local por um `CuedPersona`, que responde só com os cues, sem sortear nada. Num assento sem persona não há busto: nem abertura nem resultado.
-- **Regra provisória de dois personas (aguarda o mantenedor):** o servidor decide as reações de todos os assentos com persona, mas o cliente toca só as do assento de lá, como o Joey único do original. Num Joey × Joey, cada jogador vê o Joey adversário. O espectador sem tela ainda (O08) usaria o lado de lá da vista escolhida.
+- **Regra de dois personas (confirmada pelo mantenedor, 17/12/2026: "por ora permitir apenas um client com reações"):** o servidor decide as reações de todos os assentos com persona, mas cada cliente mostra um único conjunto de reações: as do assento de lá, como o Joey único do original. Num Joey × Joey, cada jogador vê o Joey adversário. O espectador sem tela ainda (O08) usaria o lado de lá da vista escolhida. Reações simultâneas dos dois lados ficam para o [E7](ENHANCEMENTS.md#e7).
 
 [Relato](history/ONLINE.md#o07)
 
