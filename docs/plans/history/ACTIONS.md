@@ -1137,3 +1137,4 @@ busto (máscara do código 13). Ver
 ## A12 — 17/12/2026
 
 Aberto por C20: o `ydr-replay` fechou em Match o esgota-cartas e o perdi-por-cartas, mas os dois tinham +106 na régua do App. Ele não compara a carta revelada nem o FLIP dentro dos blocos que pula. Régua refeita no App (`scratch/t-c20-*`, LCS e `FlipActivates`): chainlink +56, jam −31, esgota-cartas-2 −37, esgota-cartas −172, exodia −611, exodia2 −320, perdi −419, relinquished −547.
+- A12 concluído no mesmo dia. O `ydr-replay` compara a carta revelada pelo ataque (`0x35 0x80 0x75`) e o `0xAD` de batalha com o trace do motor (divergência `battle-block`). A primeira versão usava só `0x80 0x75` e pegava viradas por efeito (`0x80 zona,1,0x100`: Man-Eater Bug, Cyber Jar), gerando 5 falsos Mismatch; foi restrita ao `0x35`. Teste negativo: sem a correção da Magician of Faith, o perdi diverge em #240.

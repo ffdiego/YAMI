@@ -169,6 +169,10 @@ public static class YdrReplayRunner
         var expected = new List<(YdrRecord Record, ushort[] Words)>();
         int traceCursor = 0;
         var actual = new List<ushort[]>();
+        // A12: what happens inside a battle block, which the rows above skip: the card an attack reveals (0x80 then 0x75)
+        // and whether its FLIP effect activates (0xAD in the Battle Phase). The engine's side comes from its trace.
+        var expectedFacts = new List<(YdrRecord Record, string Fact)>();
+        var actualFacts = new List<string>();
         cursor = 4;
 
         // Drains the queue; returns false (with stop set) when it blocks on a question or faults.
@@ -417,6 +421,18 @@ public static class YdrReplayRunner
             traceCursor = trace.Count;
             foreach (var row in rows)
                 if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   engine: {row.Command} {row.Outcome} {row.Mapping} {(row.Args is { } a ? Fmt(a) : "-")} {row.Detail} {(row.BattleCalculation is { } bc ? bc.ToString() : "")}");
+            string? revealing = null;
+            foreach (var row in rows)
+            {
+                if (row.Outcome != "Applied") continue;
+                if (row.Command == "RevealBattleDefenderCommand") revealing = "";
+                else if (revealing == "" && row.BattleCalculation?.Defender is { } shown)
+                {
+                    revealing = shown.ResourceId.ToString();
+                    actualFacts.Add($"reveal {revealing}");
+                }
+                else if (row.Command == "RunBattleFlipCommand") actualFacts.Add($"flip {revealing}");
+            }
             foreach (var row in rows)
                 if (row.Mapping == "mapped" && row.Args is { } drawn && (drawn[0] & 0xFFF) == 0x61 && deckKeys[drawn[0] >> 15].Count > 0)
                 {
@@ -436,6 +452,17 @@ public static class YdrReplayRunner
         // Compares everything the native side recorded since the last decision with what the engine produced.
         bool Settle(int boundary, bool partial = false)
         {
+            int facts = Math.Min(expectedFacts.Count, actualFacts.Count);
+            for (int i = 0; i <= facts; i++)
+            {
+                if (i < facts ? expectedFacts[i].Fact == actualFacts[i] : partial || expectedFacts.Count == actualFacts.Count) continue;
+                var at = i < expectedFacts.Count ? expectedFacts[i].Record : r[Math.Min(boundary, r.Count - 1)];
+                divergence = new(at.Index, "battle-block", i < expectedFacts.Count ? expectedFacts[i].Fact : "(none)",
+                    i < actualFacts.Count ? actualFacts[i] : "(none)");
+                cursor = at.Index;
+                return false;
+            }
+            expectedFacts.Clear(); actualFacts.Clear();
             int n = Math.Min(expected.Count, actual.Count);
             for (int i = 0; i < n; i++)
             {
@@ -481,6 +508,8 @@ public static class YdrReplayRunner
             var rec = r[cursor];
             if (rec.Flags != 0) { stop = $"Record {rec} carries unexplained flag bits."; break; }
             int op = rec.Op;
+            if (op == 0x75 && cursor > 1 && r[cursor - 1].Op == 0x80 && r[cursor - 2].Op == 0x35) expectedFacts.Add((rec, $"reveal {rec.A}"));
+            if (op == 0xAD && duel.Phase == DuelPhase.Battle) expectedFacts.Add((rec, $"flip {rec.A}"));
             if (Ignored.ContainsKey(op) && !(op == 0xE6 && rec.B == 0 && rec.C is 3 or 5 && duel.Phase == DuelPhase.Main)) continue;
             switch (op)
             {

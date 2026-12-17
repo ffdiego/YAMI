@@ -151,7 +151,14 @@ Status: `Em andamento`. `ydr-replay` (Joey.Lab) alimenta só as decisões e comp
 
 <a id="a12"></a>
 
-Status: `Pronto` (aberto em 17/12/2026, por C20). O `ydr-replay` só confere decisões e resultados mapeados. Ele pula os registros dentro dos blocos de batalha e de efeito (274 no esgota-cartas, 44 até o registro 240 do perdi-por-cartas).
-- Uma carta revelada diferente (`0x75`) ou um FLIP que o original não ativou (sem `0xAD`/`0x72`) passa como Match.
-- Os dois +106 de C20 só apareceram na régua de tempo do App.
-- Próximo: comparar, em cada bloco, os `0x75` e `0xAD` do original com o trace do motor (revelação e `RunBattleFlipCommand`), sem tornar a contagem de registros mais frágil.
+Status: `Concluído` (17/12/2026; aberto por C20). Antes, o `ydr-replay` pulava os registros dentro dos blocos de batalha e de efeito. Uma carta revelada diferente, ou um FLIP que o original não ativou, passava como Match.
+- **Agora, em cada segmento entre decisões, compara dois fatos:**
+  - A carta revelada por um ataque. No original é `0x75` logo depois de `0x35 0x80`. As viradas por efeito, `0x80 (zona,1,0x100)`, ficam de fora. No motor, é um `RevealBattleDefenderCommand` seguido do defensor do cálculo da batalha.
+  - O FLIP ativado na batalha. No original é `0xAD` na Battle Phase; no motor, `RunBattleFlipCommand`.
+- A divergência sai como `battle-block` no registro do fato, ou no fim do segmento quando o motor tem um fato a mais.
+- **Validação:**
+  - Os 8 replays estão como na baseline.
+  - Teste negativo: com `FlipActivates` sempre true para a Magician of Faith, o perdi-por-cartas diverge em #240 (`expected (none), got flip 427`).
+- **Limites:**
+  - Só cobre a revelação e o FLIP em batalha.
+  - Viradas por efeito (Man-Eater Bug e outras) e o FLIP da Invocação-Virada seguem sem comparação.
