@@ -126,6 +126,7 @@ static partial class Game
     static void StartDuelPresentation(ActionQueue? onlineQueue = null)
     {
         PreloadDuelGraphics();
+        if (onlineQueue is null) persona = offlinePersona;
         ResetDuelPresentation();
         queuedDuel = onlineQueue ?? duel.ConfigureActionQueue(new AppActionPresentationGate(), allowLabEdits: true);
     }

@@ -1,3 +1,4 @@
+using Joey.AI;
 using Joey.Core;
 using Joey.LookAndFeel;
 using Raylib_cs;
@@ -30,7 +31,8 @@ static partial class Game
     // Duel Start/deal visual steps queued. No duel scheduler runs here.
     static void BeginLiveOpeningBust()
     {
-        if(liveOpeningBank is null || !presentation.Style.PlayAnimations)return;
+        // Online, a far seat without a persona this build plays shows no bust (O07).
+        if(liveOpeningBank is null || !presentation.Style.PlayAnimations || persona is CuedPersona { Plays: false })return;
         int variant=persona.OpeningVariant();
         liveOpeningPlayback=new(variant);
         liveOpeningTexturesReady=false;

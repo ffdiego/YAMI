@@ -169,7 +169,15 @@ Atualização (05/12/2026): os bustos passam a ser por **persona do lado que rea
 
 Atualização (17/12/2026, I06): a decisão saiu do App e de `Joey.LookAndFeel`: está em `Joey.AI` (`IDuelPersona`, `JoeyPersona`), que o servidor já referencia. O servidor pode instanciar a persona de cada lado com a sua RNG e mandar o pedido (`PersonaReaction`/`PersonaResult`) no `cue`.
 
-Status: `Bloqueado por O04`.
+Status: `Concluído` (17/12/2026). Protocolo versão 3.
+- **Servidor:** `MatchSession` usa como portão da fila o `PersonaDirector` (Joey.AI). Ele não segura nada (a mesma execução do portão imediato) e só observa os comandos. Há uma persona por assento que declarou uma persona que esta versão sabe tocar; hoje só `joey` (`PersonaCatalog`). Kaiba e Yugi ficam sem persona, sem valores inventados.
+- **RNG:** a de cada persona vem da semente da partida e do assento, nunca da RNG de regras. Os sorteios de abertura e resultado vão no `matchStarted.cues`, porque a contagem de variantes vem do banco do cliente.
+- **Quando perguntar:** nos mesmos pontos do App. As condições ficam em `PersonaTriggers`, compartilhadas: ao iniciar o comando (virar, troca de posição, destruição, invocação com Tributo, dano) e depois de um comando aplicado, com a ação capturada antes (ativação, Set, efeito de virar).
+- **Mensagem `cues { seq, cues }`:** vai depois de cada `applied`, vazia quando não há reação, e antes do `settled`. Cada cue tem o comando (sequência da fila, igual nos espelhos), o assento, o gatilho e a resposta. Vai para os dois jogadores e entra no histórico dos espectadores.
+- **Cliente:** o `MatchClient` segura a fila depois de um `applied` até chegar o `cues` dele. O App troca a persona local por um `CuedPersona`, que responde só com os cues, sem sortear nada. Num assento sem persona não há busto: nem abertura nem resultado.
+- **Regra provisória de dois personas (aguarda o mantenedor):** o servidor decide as reações de todos os assentos com persona, mas o cliente toca só as do assento de lá, como o Joey único do original. Num Joey × Joey, cada jogador vê o Joey adversário. O espectador sem tela ainda (O08) usaria o lado de lá da vista escolhida.
+
+[Relato](history/ONLINE.md#o07)
 
 ## O08
 

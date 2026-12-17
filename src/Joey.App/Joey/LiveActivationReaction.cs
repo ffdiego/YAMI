@@ -29,7 +29,9 @@ static partial class Game
 
     /// <summary>The character reacting at the table decides which reaction plays (I06); this file only plays it. The
     /// reactions draw from the presentation RNG above, the opening and result busts from Random.Shared.</summary>
-    static readonly IDuelPersona persona = new JoeyPersona(ReactionSample, () => (uint)Random.Shared.Next());
+    static readonly IDuelPersona offlinePersona = new JoeyPersona(ReactionSample, () => (uint)Random.Shared.Next());
+    /// <summary>Online (O07) a <see cref="CuedPersona"/>: the server decided every reaction.</summary>
+    static IDuelPersona persona = offlinePersona;
 
     /// <summary>Replay playback: the presentation RNG takes the replay's rules seed (the .ydr header seed), so the same
     /// replay always picks the same reactions. Intentional difference: the original seeds 0055C140 once with
@@ -86,9 +88,7 @@ static partial class Game
     /// moves or flips; the other side reacts through 004030F0 after it, before the activation glow.</summary>
     static void BeginLiveActivationReaction(DuelActionPresentation action, bool sourceFaceDown)
     {
-        if (!presentation.Style.PlayAnimations || action.Card.ClassCode is not (21 or 22)) return;
-        bool faceDownSet = action.Source.Zone == DuelZone.SpellTrap && sourceFaceDown;
-        if (action.Source.Zone != DuelZone.Hand && !faceDownSet) return;
+        if (!presentation.Style.PlayAnimations || !PersonaTriggers.ActivationReacts(action, sourceFaceDown)) return;
 
         if (action.Source.Side == ViewPlayer)
         {
@@ -101,11 +101,8 @@ static partial class Game
             joeyAfterReaction = after;
             activationReactionPending = true;
         }
-        int subtype = (int)((action.Card.Properties >> 17) & 7);
-        // 00A577FA: bit 0 is the turn player (flipped by 004048C0 with the turn counter 00A577F8), bits 1..3 the
-        // phase (00404920; 3 = Battle Phase). Six picks when Joey answers in the other player's Battle Phase.
-        bool sixWay = action.Source.Side != duel.ActivePlayer && duel.Phase == DuelPhase.Battle;
-        if (persona.OwnActivation(action.Card.Id, action.Card.ClassCode, subtype, sixWay) is { } request)
+        if (persona.OwnActivation(action.Card.Id, action.Card.ClassCode, PersonaTriggers.SpellSubtype(action.Card),
+                PersonaTriggers.OpponentBattlePhase(duel, action.Source.Side)) is { } request)
             StartLiveReaction(request);
     }
 
@@ -114,7 +111,7 @@ static partial class Game
     static void BeginLiveSetReaction(DuelActionPresentation action)
     {
         if (!presentation.Style.PlayAnimations) return;
-        if (persona.Set(action.Source.Side != ViewPlayer, duel.Turn - 1) is { } request) StartLiveReaction(request);
+        if (persona.Set(action.Source.Side != ViewPlayer, PersonaTriggers.SetTurn(duel)) is { } request) StartLiveReaction(request);
     }
 
     // Set by the Flip Summon (0xE6) and position change (0x7F stage 0) voices: the pose waits for the voice.
@@ -126,11 +123,8 @@ static partial class Game
     /// (BMbYGj): Parasite Paracide (762) holds 0xE6 for 31 updates with voice 0x4D, then flips.</summary>
     static void BeginFlipSummonReaction(FlipCommand flip)
     {
-        if (!presentation.Style.PlayAnimations || flip.Target.Side == ViewPlayer) return;
-        int side = flip.Target.Side;
-        int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
-            duel.TryCaptureCardTarget(side, DuelZone.Monster, z, out var at) && at == flip.Target, -1);
-        if (slot < 0 || !duel.MonsterFaceDown[side, slot] || duel.Monsters[side, slot] is not { } card) return;
+        if (!presentation.Style.PlayAnimations || flip.Target.Side == ViewPlayer ||
+            PersonaTriggers.FlipSummoned(duel, flip) is not { } card) return;
         var routed = persona.Summon(true, card.Id, card.Attack, eventType: 3);
         if (routed.Kind == PersonaSummonKind.Signature)
         {
@@ -157,12 +151,8 @@ static partial class Game
     /// Joey's 1515, 81 and 1242 hold 0x79 for 91 updates, his 1347/1401/1351 for 7.</summary>
     static void BeginDestroyedMonsterReaction(DestroyCommand destroy)
     {
-        if (!presentation.Style.PlayAnimations || destroy.Target.Zone != DuelZone.Monster) return;
-        int side = destroy.Target.Side;
-        int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
-            duel.TryCaptureCardTarget(side, DuelZone.Monster, z, out var at) && at == destroy.Target, -1);
-        if (slot < 0 || duel.Monsters[side, slot] is not { IsMonster: true } card) return;
-        if (persona.Destroyed(side != ViewPlayer, card.Attack, card.Level) is { } request)
+        if (!presentation.Style.PlayAnimations || PersonaTriggers.DestroyedMonster(duel, destroy) is not { } card) return;
+        if (persona.Destroyed(destroy.Target.Side != ViewPlayer, card.Attack, card.Level) is { } request)
         {
             StartLiveReaction(request);
             destroyedReactionRunning = true;
@@ -190,9 +180,8 @@ static partial class Game
     /// signature cut-in instead (V54, SummonCutIn).</summary>
     static void BeginTributeSummonReaction(DuelCommand command)
     {
-        if (!presentation.Style.PlayAnimations || !duel.TryDescribeTributeSummon(command, out var card, out int tributes)) return;
+        if (!presentation.Style.PlayAnimations || !PersonaTriggers.TributeSummon(duel, command, out var card, out int type)) return;
         bool joeySide = command.Side != ViewPlayer;
-        int type = Math.Min(tributes, 2);
         var routed = persona.Summon(joeySide, card.Id, card.Attack, type);
         if (routed.Kind == PersonaSummonKind.Signature)
         {

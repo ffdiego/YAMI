@@ -638,3 +638,12 @@ Status: `Concluído` (17/12/2026). Bug relatado pelo mantenedor: a faixa por dif
 - App: `musicLife` só copia `duel.Life` quando os dois mostradores terminaram (sem `CommandBusy` e com o valor exibido igual ao do Core); a música lê `musicLife`.
 - Replay `chainlink-replay` (log temporário): a troca vem 19 a 53 atualizações depois da mudança no Core, no fim da contagem. Captura de áudio do original não feita.
 
+## V57 — Sobra do turno anterior travava o aviso de Draw
+
+<a id="v57"></a>
+
+Status: `Concluído` (17/12/2026). Achado numa partida online no perfil Fast. Uma escolha do oponente na End Phase do App gerou ResolveCardChoice, Destroy, EndTurn, AdvanceTurn e por fim FinishFieldRemoval, que ainda estava pendente na fila. O aviso de Draw espera a fila ociosa, e o portão do App segurava o comando pendente até o aviso aparecer (`WaitingForPhase`): os dois esperavam um pelo outro e o App perdia por tempo.
+- Correção: um comando admitido antes do avanço do turno é sobra do lote do turno anterior. Ele roda e não muda o turno da apresentação; os comandos do turno novo seguem esperando o aviso. Só muda casos que antes travavam.
+- Validação: harness A11 (`chainlink-replay`, `exodia2`) com JSON idêntico ao de antes; duas partidas online App × `online-bot` no Fast até o fim, com hash igual.
+- Sem investigação nativa da ordem: o original pode mostrar o aviso antes da sobra. Fica como hipótese conservadora.
+

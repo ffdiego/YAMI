@@ -22,14 +22,30 @@ static partial class Game
         // queue before the new turn can admit that batch; a continuation left
         // by the old turn's batch (an End Phase discard) still runs, or the
         // phase presentation, which waits for an idle queue, never starts.
+        // A command admitted before the turn advanced (a field removal finished after an End Phase choice) is also
+        // part of the old turn's batch: holding it would deadlock with the Draw notice, which waits for an idle queue
+        // (online Fast run, 17/12/2026: ResolveCardChoice, Destroy, EndTurn, AdvanceTurn, FinishFieldRemoval).
         private bool WaitingForPhase => PhaseBusy && !queuedTurnDraw &&
-            (startedTurn == duel.Turn || active.Sequence is null && queuedDuel?.PendingCount != 0);
+            (startedTurn == duel.Turn || active.Sequence is null && queuedDuel?.PendingCount != 0 && !LeftoverPending);
+        // The last command to start before the turn changed was the turn advance; what was admitted by then is the old
+        // turn's batch.
+        private bool LeftoverPending => startedTurn != duel.Turn && lastStartedSequence < admittedAtLastStart;
+        private long lastStartedSequence, admittedAtLastStart;
 
         public bool CanAdvance => !visualReviewPaused && !MotionBusy && !WaitingForPhase;
 
         public void OnStarting(QueuedDuelCommand command)
         {
-            startedTurn = duel.Turn;
+            // O07: the server's cues are keyed by the command that asked.
+            if (persona is CuedPersona cued) cued.Current = command.Sequence;
+            bool leftover = startedTurn != duel.Turn && command.Sequence <= admittedAtLastStart;
+            lastStartedSequence = command.Sequence;
+            if (!leftover)
+            {
+                startedTurn = duel.Turn;
+                admittedAtLastStart = queuedDuel?.Trace.Where(e => e.Stage == ActionTraceStage.Admitted)
+                    .Select(e => e.Entry.Sequence).DefaultIfEmpty(0).Max() ?? 0;
+            }
             SettleLifeDrainUnblocked();
             commandCardEffects.Begin(command.Sequence);
             // Native 0x51 (00404920): the Standby notice opens inside the draw batch and holds it like a phase command.
@@ -84,13 +100,7 @@ static partial class Game
                 origin = hand.Source.Side == ViewPlayer ? HandBounds(hand.SourceIndex)
                     : CpuHandBounds(hand.SourceIndex, duel.HandFor(hand.Source.Side).Count);
             // Preserve the face before the command mutates or consumes the source.
-            bool sourceFaceDown = description is { Kind: ActionPresentationKind.Activate } a &&
-                (a.Source.Zone switch
-                {
-                    DuelZone.SpellTrap => duel.SpellFaceDown[a.Source.Side,a.SourceIndex],
-                    DuelZone.FieldSpell => duel.FieldSpellFaceDown[a.Source.Side],
-                    _ => false
-                });
+            bool sourceFaceDown = PersonaTriggers.SourceFaceDown(duel, description);
             active.Capture(command.Sequence, description is null ? null :
                 new ActionPreview(description, origin, description.DeclarationOrigin ?? command.Origin, sourceFaceDown,
                     command.Command));
@@ -184,7 +194,7 @@ static partial class Game
                 {
                     handLayouts[side].RemoveAt(a.SourceIndex);
                     BeginFlight(a.Card, side, slot, from, spell, set, field);
-                    if (set && spell) BeginLiveSetReaction(a);
+                    if (PersonaTriggers.SetReacts(a)) BeginLiveSetReaction(a);
                     if (set) QueueSetEffect(side, slot, spell, field);
                     else QueueNormalSummonEffect(a.Card, side, slot);
                 }
@@ -222,12 +232,12 @@ static partial class Game
                 ShowActivatedDetail(a.Card);
                 var center = NativeDuelLayout.MonsterCenter(slot, near);
                 bool flipSummon = preview.Command is FlipCommand;
-                bool flipEffect = (preview.Command is FlipCommand || preview.Command is { } c && Duel.IsBattleFlip(c)) && duel.HasLiveFlipEffect(a.Card);
+                bool flipEffect = PersonaTriggers.FlipEffectReacts(duel, a, preview.Command, out bool battleFlip);
                 void Glow()
                 {
                     // Native 0xAD (00407440 -> 00403C80 -> 00403770) reacts before the FLIP effect's use (0x72);
                     // the glow waits for the reaction (AdvanceLiveActivationReaction) and is hidden meanwhile.
-                    if (flipEffect) BeginFlipEffectReaction(side, battle: preview.Command is { } bc && Duel.IsBattleFlip(bc));
+                    if (flipEffect) BeginFlipEffectReaction(side, battle: battleFlip);
                     BeginSpellActivation(center.X, center.Y, category: 1);
                 }
                 if (flipSummon && presentation.Style.PlayAnimations)

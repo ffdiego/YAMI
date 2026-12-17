@@ -1,3 +1,4 @@
+using Joey.AI;
 using Joey.Core;
 using Joey.LookAndFeel;
 using Raylib_cs;
@@ -37,7 +38,8 @@ static partial class Game
 
     static void BeginLiveResultBust(int code)
     {
-        if (!presentation.Style.PlayAnimations || !liveResultBanks.TryGetValue(code, out var bank))
+        if (!presentation.Style.PlayAnimations || persona is CuedPersona { Plays: false } ||
+            !liveResultBanks.TryGetValue(code, out var bank))
         {
             EndLiveResultBust();
             return;

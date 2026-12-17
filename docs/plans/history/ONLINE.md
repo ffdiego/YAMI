@@ -249,3 +249,36 @@ Limitações:
 - Nesta máquina não há Courier New nem Arial: o texto saiu na fonte padrão do raylib.
 - O aviso de falha de conexão é texto do App, sem equivalente nativo.
 - Não testado: App × App com duas pessoas.
+
+## O07 — bustos decididos pelo servidor (17/12/2026)
+
+<a id="o07"></a>
+
+O mantenedor pediu, depois de I06, a persona instanciada no online.
+- **Joey.AI:**
+  - `PersonaCatalog`: só `joey` tem tabelas.
+  - `PersonaTriggers`: condições compartilhadas com o App, sem mudar a ordem offline.
+  - `PersonaDirector`: portão observador do servidor, um por assento, com RNG da semente da partida.
+  - `PersonaCue` e `CuedPersona`.
+- **Protocolo 3:** `cues { seq, cues }` entre `applied` e `settled`; `matchStarted.cues` com os sorteios de abertura e resultado. O `MatchClient` segura a fila até os cues da jogada.
+- **App:** online usa `CuedPersona` para o assento de lá. Num assento sem persona tocável não há busto, nem abertura nem resultado.
+
+Validação:
+- Suíte com o DAT: 51831 checks. Novos checks O07:
+  - mesma semente, mesmos cues;
+  - sem persona, o mesmo duelo;
+  - `yugi` sem reação e sem falha;
+  - a fila espera os cues;
+  - jogadores e espectador recebem os mesmos cues no servidor real.
+- O check O02 da forma das mensagens foi atualizado para o `cues`.
+- Harness A11 (`chainlink-replay`, `exodia2`): JSON idêntico ao de antes de I06.
+- Xvfb, App × `online-bot` (Joey) no perfil Fast, com log temporário das reações tocadas:
+  - partida 1: as 22 reações tocadas são todas cues do assento de lá, para o comando certo;
+  - essa partida travou num caso anterior ao O07, corrigido como V57;
+  - mais duas partidas até o fim, com hash igual.
+
+Pendente:
+- O mantenedor confirmar a regra de dois personas (o cliente toca só o assento de lá).
+- A tela do espectador (O08).
+- Kaiba e Yugi.
+

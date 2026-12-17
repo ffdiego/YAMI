@@ -213,7 +213,7 @@ O `Joey.Lab online-local --logs DIR` grava o mesmo log para as partidas locais. 
 
 - **Todo duelista é um participante de rede.** Humano, CPU ou bot ocupam um assento da mesma forma: `hello` + `join` e intents. A CPU não tem lado fixo; `CpuDuelController(side)` já joga qualquer lado, e `online-bot` já joga como lado 0 ou 1. Assim, CPU × CPU (Joey × Yugi) é uma partida comum entre dois participantes CPU.
 - **Personagem (persona) é apresentação, não regra.** Joey, Kaiba e Yugi, as CPUs dos outros jogos da série, usam a mesma IA (a do Joey). Mudam só o busto, as reações e a voz. Cada assento declara uma persona opcional em `join` (`persona: "joey"`). Ela vai em `matchStarted.seats` e escolhe o banco de reações daquele lado.
-- **O servidor decide os bustos** (O07): sorteia as reações com a sua RNG pelos seletores nativos, conforme a persona do lado que reage, e envia `cue`. Os clientes e espectadores mostram o mesmo busto, no tempo nativo.
+- **O servidor decide os bustos** (O07): sorteia as reações com a sua RNG pelos seletores nativos, conforme a persona do lado que reage, e envia `cues { seq, cues }` depois de cada `applied`. Os clientes e espectadores mostram o mesmo busto, no tempo nativo. O cliente só apresenta uma jogada depois de receber os cues dela. Implementado em `Joey.AI/Personas` (`PersonaDirector` no servidor, `CuedPersona` no cliente); ver [O07](../plans/ONLINE.md#o07).
 - **Espectadores** (O08, feito no servidor):
   - O espectador manda `watch { matchId | room }` no lugar de `join`.
   - O servidor responde com `matchStarted` (`yourSide = -1`) e com todas as mensagens enviadas aos dois lados desde o início. Depois segue com as mensagens ao vivo. Rejeições não entram, porque são só de quem jogou.

@@ -139,6 +139,13 @@ static partial class Game
         cpuDelay = TimeSpan.Zero;
         fixedViewPlayer = client.Side;
         duelStartError = "";
+        // O07: the far seat's persona reacts, as Joey does offline, with the server's decisions only. A seat without a
+        // persona this build plays (none, kaiba, yugi) gets no cues, so no bust.
+        var cued = new CuedPersona([.. Enumerable.Range(0, 2).Select(side => start.Seats.FirstOrDefault(s => s.Side == side)?.Persona)])
+            { Seat = 1 - client.Side };
+        cued.Add(start.Cues ?? []);
+        client.Cues = cued.Add;
+        persona = cued;
         StartDuelPresentation(client.Queue);
         QueueDuelOpening();
         QueueOpeningDeal();
