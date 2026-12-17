@@ -78,7 +78,10 @@ public sealed partial class Duel
             for (int s = 0; s < 2 && side < 0; s++)
                 for (int z = 0; z < 5; z++)
                     if (ReferenceEquals(Monsters[s, z], entry.Destroyer) && !MonsterFaceDown[s, z]) { side = s; slot = z; break; }
-            int owner = graves[0].Contains(entry.Victim) ? 0 : graves[1].Contains(entry.Victim) ? 1 : -1;
+            // By identity: Card compares by value, and a copy of the victim may lie in the other Graveyard
+            // (perdi-por-cartas turn 39: a Witch of the Black Forest in each).
+            int owner = graves[0].Any(card => ReferenceEquals(card, entry.Victim)) ? 0
+                : graves[1].Any(card => ReferenceEquals(card, entry.Victim)) ? 1 : -1;
             if (side < 0 || owner < 0 || !TryCaptureCardTarget(side, DuelZone.Monster, slot, out var at))
             {
                 battleVictims.Remove(entry);

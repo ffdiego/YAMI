@@ -870,6 +870,9 @@ public sealed partial class Duel
                 continue;
             }
             if (e.Card.Id == EquipmentRules.FairyMeteorCrush) continue;
+            // A monster treated as an Equip Card changes no stat by itself (Sword Hunter's victims: the bonus is the
+            // Sword Hunter's own, Cards/Monsters/SwordHunter.cs).
+            if (e.Card.IsMonster) continue;
             var delta = NativeAiAttributes.EquipmentDelta(e.Card.Id, stats, monster.Id);
             if (!delta.IsSupported) throw new InvalidOperationException("Unsupported equipment in demo link list");
             sum = new(unchecked(sum.Attack + delta.Value.Attack), unchecked(sum.Defense + delta.Value.Defense));

@@ -1718,13 +1718,16 @@ public sealed partial class Duel
                         : CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },
                     MonsterFaceDown[side, slot], DefensePosition[side, slot])
                 {
-                    EquipCount = equipment.Count(e => ReferenceEquals(e.TargetCard, monster) &&
-                        (!e.LinkOnly || Joey.Cards.EquipmentEffects.For(e.Card.Id) is not null) &&
-                        ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone]),
+                    EquipCount = equipment.Count(e => CountsAsEquipOf(e, monster)),
+                    EquippedMonsters = equipment.Count(e => CountsAsEquipOf(e, monster) && e.Card.IsMonster),
                     Counters = Counters(monster),
                 });
         return list;
     }
+
+    private bool CountsAsEquipOf(Equipment e, Card monster) => ReferenceEquals(e.TargetCard, monster) &&
+        (!e.LinkOnly || Joey.Cards.EquipmentEffects.For(e.Card.Id) is not null) &&
+        ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone];
 
     // One card at a time; a card that left the field or turned face-down meanwhile is skipped.
     internal ActionContinuationStep RunStandbyEffects(Queue<(Card Card, CardTarget At)> pending, bool endPhase = false,

@@ -41,6 +41,9 @@ public sealed record StatTarget(int Side, int Slot, CardInfo Card, bool FaceDown
     /// <summary>Face-up Equip Cards currently linked to this monster.</summary>
     public int EquipCount { get; init; }
 
+    /// <summary>The monsters among those Equip Cards (Sword Hunter's victims, Kiseitai).</summary>
+    public int EquippedMonsters { get; init; }
+
     /// <summary>Counters this card has gathered on the field.</summary>
     public int Counters { get; init; }
 }

@@ -218,3 +218,23 @@ Status: `Concluído` (17/12/2026). Eram duas causas diferentes por trás dos doi
   - `duel_smoke.sh 1 60` igual ao anterior.
   - Régua do perdi refeita no App.
 
+
+## C21 — Sword Hunter sem efeito
+
+<a id="c21"></a>
+
+Status: `Concluído` (17/12/2026). Achado na régua de tempo do perdi-por-cartas (`0x7C` −62/−59). No fim da Battle Phase, o original roda `0x72` da Sword Hunter (1327), `0x90` (a vítima vai à zona de Magia/Armadilha), `0xB2` e `0x87`, sem pergunta (registros 1042-1045 e 1166-1169). O motor não tinha classe para a carta.
+- **Texto (DAT):** "A monster destroyed by this card becomes an Equip Spell Card. Equip "Sword Hunter" with the card to increase the ATK of this monster by 200 points." Não há callback nativo catalogado (P001).
+- **Correção:**
+  - `SwordHunter` usa o gancho da Red-Moon Baby (`OnBattleVictimAtBattlePhaseEnd`). Com zona livre, ela equipa a vítima do Cemitério (`EquipFromGraveyard`).
+  - `StatBonus` dá +200 por monstro equipado (`StatTarget.EquippedMonsters`, novo).
+  - Um monstro tratado como Equip Card não muda atributos por si. Antes ele caía na tabela de Equip Spells e o motor falhava ("Unsupported equipment").
+  - `NextBattleVictimClaim` procurava o Cemitério da vítima com `Contains`, mas `Card` compara por valor. Com uma Witch of the Black Forest em cada Cemitério, o pedido apontava o Cemitério errado (índice −1). Agora compara por identidade, o que vale também para a Red-Moon Baby.
+- **Validação:**
+  - perdi-por-cartas em Match, agora com os dois equipamentos.
+  - 8 replays como na baseline; 51832 checks; smoke 60/60 igual.
+  - Régua do perdi: −419 → −357.
+- **Limites:**
+  - Um monstro equipado por outro efeito também conta +200 (ex.: Kiseitai na Sword Hunter).
+  - Sobram cerca de 30 atualizações por equipamento na apresentação (`0xB2`/`0x87`).
+

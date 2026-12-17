@@ -2106,3 +2106,10 @@ Os dois +106 da régua de tempo tinham causas diferentes.
 - **esgota-cartas:** o tabuleiro do App já seguia o original. O `replay_timing_compare.py` pareava com `difflib`, que escolhe o maior bloco contíguo primeiro. Por isso o `0x3C`/`0x7C` adjacente do segundo ataque puxou o primeiro ataque do App. A troca por uma LCS verdadeira sobre as linhas nativas mapeáveis pareia 158/158 âncoras.
 - **perdi-por-cartas:** a Magician of Faith atacada sem Magia no Cemitério não ativa o FLIP. A disponibilidade nativa `00582860` → `00599E30` está documentada no P018. A correção é o gancho `FlipMonster.FlipActivates`, consultado no ataque, na Invocação-Virada, no Stop Defense e na reação `0xAD`.
 - **Validação:** 8 replays iguais à baseline, 51832 checks, smoke 60/60 igual.
+
+## C21 — 17/12/2026
+
+A Sword Hunter (1327) não tinha classe. Foi achada pela régua de tempo do perdi-por-cartas: o original equipa a vítima no fim da Battle Phase, e o App não fazia nada.
+- **Correção:** classe no gancho da Red-Moon Baby, com +200 por monstro equipado (`StatTarget.EquippedMonsters`). Um monstro usado como equipamento não muda atributos por si.
+- **Bug de identidade:** `NextBattleVictimClaim` procurava a vítima por valor e apontava o Cemitério errado quando havia uma cópia no outro.
+- **Validação:** perdi −419 → −357, 8 replays como na baseline, 51832 checks, smoke 60/60 igual.
