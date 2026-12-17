@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../Joey.Core/Joey.Core.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Joey.Core/Joey.Core.csproj" /><ProjectReference Include="../../Joey.AI/Joey.AI.csproj" /></ItemGroup>
+  <ItemGroup><Using Include="Joey.AI" /></ItemGroup>
 </Project>

@@ -1,4 +1,5 @@
-namespace Joey.Core;
+using Joey.Core;
+namespace Joey.AI;
 
 /// <summary>Full supplied hand for the supported plain subset; no native score input.</summary>
 public sealed record NativeAiNormalCandidate(int HandIndex,NativeAiStats Stats,ushort ResourceId,int Level);

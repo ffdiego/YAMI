@@ -10,6 +10,13 @@ Capturar snapshots antes de decisões reais: fingerprint, duelo/turno/fase, joga
 
 Extrair Joey.AI da política CPU existente. Entrada: estado/visão imutável e opções legais. Saída: decisão pela mesma API do jogador. Core valida e executa na fila única; IA não altera zonas, LP ou apresentação e não tem fila própria.
 
+Status: `Concluído` (17/12/2026). Projeto `src/Joey.AI`, organizado por pastas:
+- `Controller/`: `CpuDuelController` em parciais (`MainPhase`, `Battle`, `Choices`, `Responses`, `Heuristics`) e `CpuDecision` (`CpuChoice`, `CpuStep`).
+- `Native/`: busca de candidatos, ranking e sequência da IA nativa.
+- `Personas/` (I06): reações e bustos por persona.
+
+`Decide(duel)` só lê o duelo e devolve escolhas ordenadas (`DuelIntent`); `Step(duel)` as submete por `Duel.Submit(..., ActionOrigin.Cpu)`, passando à seguinte quando a regra recusa. O Core expõe consultas internas por `InternalsVisibleTo Joey.AI`. Ficam no Core os módulos que a própria regra usa (`NativeAiAttributes`, `NativeAiCombat`) e a seleção de decks da CPU. [Relato](history/AI.md#i02)
+
 ## I03
 
 Comparar decisões independentes do mesmo snapshot, incluindo alvo, ordem e RNG/empates conhecidos. Relatar acertos, divergências, inconclusivos, cobertura por tipo e primeira divergência. Separar corpus de ajuste e validação. Métrica AI = decisões equivalentes / comparáveis, reportar denominador e gaps.
@@ -24,3 +31,10 @@ Joey só entra na Battle Phase para atacar (observação do mantenedor no origin
 planejado, encerra o turno da Main Phase 1, sem Battle Phase nem Main Phase 2. `CpuDuelController` usa a
 mesma escolha de ataque (`PlannedAttacks`) na previsão da Main Phase 1 e na Battle Phase. Smoke
 `RE/scripts/duel_smoke.sh`: 60/60 duelos, 957 ataques. Falta confirmar no despachante nativo da CPU.
+
+## I06
+
+Reações e bustos como pedido da IA, por persona (pedido do mantenedor, 17/12/2026). O original tem as personalidades Joey, Kaiba e Yugi; as outras duas estão em outro .dat ainda indisponível, mas o funcionamento é muito parecido. `Joey.AI/Personas/` decide, com a RNG da persona e os eventos do duelo, qual reação de ativação, abertura, resultado, cut-in de invocação e dano tocar; `Joey.LookAndFeel` mantém bancos e playback, e o App só toca o pedido. Migrar a parte de decisão de `NativeReactionSelector` e `NativeJoeyCinematicRouting`. É a base de [O07](ONLINE.md#o07) (servidor decide o busto por persona).
+
+Status: `Pronto`.
+

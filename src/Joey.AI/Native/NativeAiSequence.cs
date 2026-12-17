@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 
-namespace Joey.Core;
+using Joey.Core;
+namespace Joey.AI;
 
 /// <summary>Five monster zones per side, owned by this immutable hypothetical field.</summary>
 public sealed class NativeAiField

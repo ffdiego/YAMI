@@ -1,4 +1,5 @@
-namespace Joey.Core;
+using Joey.Core;
+namespace Joey.AI;
 
 /// <summary>Pure final gate of 005B1360 at VA 005B154B..005B15AF.
 /// Inputs are metrics ALREADY evaluated by the engine, not an AI or legality model.

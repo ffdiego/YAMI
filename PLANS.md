@@ -163,10 +163,11 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 ## Trilha AI
 
 - [ ] **I01 — Corpus de decisões nativas IA vs IA.** Status: `Pronto`. Capturar estado pré-decisão, escolhas, RNG/contexto e resultado. [Detalhes](docs/plans/AI.md#i01)
-- [ ] **I02 — Extrair Joey.AI.** Status: `Pronto`. API legal comum e estado somente leitura, sem fila própria. [Detalhes](docs/plans/AI.md#i02)
+- [x] **I02 — Extrair Joey.AI.** Status: `Concluído`. Projeto `src/Joey.AI` (Controller/, Native/); `Decide` só lê e devolve intents, `Step` submete pela API comum. [Detalhes](docs/plans/AI.md#i02)
 - [ ] **I03 — Comparador de decisões.** Status: `Pronto`. Comparar snapshots independentes; medir equivalência, divergências e inconclusivos. [Detalhes](docs/plans/AI.md#i03)
 - [ ] **I04 — Validação IA vs IA ponta a ponta.** Status: `Pronto`. Duelos equivalentes, corpus separado de ajuste e validação. [Detalhes](docs/plans/AI.md#i04)
 - [ ] **I05 — Battle Phase só para atacar.** Status: `Parcial`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1. Próximo: confirmar no despachante nativo da CPU. [Detalhes](docs/plans/AI.md#i05)
+- [ ] **I06 — Personas e reações pedidas pela IA.** Status: `Pronto`. Joey.AI decide qual busto/reação tocar por persona (Joey agora; Kaiba e Yugi depois, em outro .dat); LookAndFeel/App só tocam o pedido. Base de O07. [Detalhes](docs/plans/AI.md#i06)
 
 ## Trilha ONLINE
 
