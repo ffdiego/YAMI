@@ -74,6 +74,19 @@ public static class PersonaTriggers
         return true;
     }
 
+    /// <summary>0xE6 type 4: the monster a card effect Special Summons face-up (Premature Burial, Monster Reborn...).</summary>
+    public static bool EffectSpecialSummon(Duel duel, DuelCommand command, out Card card) =>
+        duel.TryDescribeEffectSpecialSummon(command, out card);
+
+    /// <summary>The 0xE6 a command raises before it runs: the card and the native summon type (0-2 Tributes, 4 by an
+    /// effect). Flip Summons (type 3) are asked separately (<see cref="FlipSummoned"/>).</summary>
+    public static bool SummonEvent(Duel duel, DuelCommand command, out Card card, out int eventType)
+    {
+        if (TributeSummon(duel, command, out card, out eventType)) return true;
+        eventType = 4;
+        return EffectSpecialSummon(duel, command, out card);
+    }
+
     private static int MonsterSlot(Duel duel, CardTarget target) =>
         Enumerable.Range(0, 5).FirstOrDefault(z =>
             duel.TryCaptureCardTarget(target.Side, DuelZone.Monster, z, out var at) && at == target, -1);

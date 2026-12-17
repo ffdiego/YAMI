@@ -145,6 +145,15 @@ public sealed partial class Duel
         tributes = prepare.FirstTribute is null ? 0 : 1 + (prepare.SecondTribute is null ? 0 : 1) + prepare.MoreTributes.Count;
         return true;
     }
+    /// <summary>Native 0xE6 type 4 (00407BE0 -> 00403310): a monster a card effect Special Summons face-up. A face-down
+    /// one has no 0xE6 (esgota-cartas 197-205: Giant Rat Set by Spear Cretin).</summary>
+    public bool TryDescribeEffectSpecialSummon(DuelCommand command, out Card card)
+    {
+        card = null!;
+        return command is SpecialSummonCommand { ByCardEffect: true, FaceDownDefense: false } summon &&
+            TryResolveCardTarget(summon.Source, out _, out card);
+    }
+
     /// <summary>The FLIP effect of the monster at <paramref name="side"/>/<paramref name="slot"/> activates: not negated
     /// and available (<see cref="Joey.Cards.FlipMonster.FlipActivates"/>).</summary>
     public bool HasLiveFlipEffect(Card card, int side, int slot) => ActivatingFlip(card, side, slot) is not null;

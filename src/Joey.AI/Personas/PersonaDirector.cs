@@ -75,7 +75,7 @@ public sealed class PersonaDirector : ICommandPresentationGate
                     cues.Add(PersonaCue.Of(at, seat, PersonaTrigger.Destroyed, r));
                     break;
             }
-            if (PersonaTriggers.TributeSummon(duel, command.Command, out var summoned, out int type))
+            if (PersonaTriggers.SummonEvent(duel, command.Command, out var summoned, out int type))
                 Add(PersonaCue.Of(at, seat, persona.Summon(command.Command.Side == seat, summoned.Id, summoned.Attack, type)));
             if (command.Command is DamageCommand { IsDamage: true } damage &&
                 persona.Damage(damage.Side == seat, duel.Life[damage.Side], damage.Amount) is { } hurt)

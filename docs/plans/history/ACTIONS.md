@@ -1138,3 +1138,17 @@ busto (máscara do código 13). Ver
 
 Aberto por C20: o `ydr-replay` fechou em Match o esgota-cartas e o perdi-por-cartas, mas os dois tinham +106 na régua do App. Ele não compara a carta revelada nem o FLIP dentro dos blocos que pula. Régua refeita no App (`scratch/t-c20-*`, LCS e `FlipActivates`): chainlink +56, jam −31, esgota-cartas-2 −37, esgota-cartas −172, exodia −611, exodia2 −320, perdi −419, relinquished −547.
 - A12 concluído no mesmo dia. O `ydr-replay` compara a carta revelada pelo ataque (`0x35 0x80 0x75`) e o `0xAD` de batalha com o trace do motor (divergência `battle-block`). A primeira versão usava só `0x80 0x75` e pegava viradas por efeito (`0x80 zona,1,0x100`: Man-Eater Bug, Cyber Jar), gerando 5 falsos Mismatch; foi restrita ao `0x35`. Teste negativo: sem a correção da Magician of Faith, o perdi diverge em #240.
+
+### A11 — 17/12/2026: `0xE6` tipo 4
+
+Exodia, linha 406 da probe. A Premature Burial revive o Red-Eyes (0x51) no lado do Joey, e o original segura o `0xE6` por 207 atualizações antes do `0x70`.
+- **Assembly:** o `00403310` decide pelo lado e pelo ID, com qualquer tipo. O Red-Eyes e o 0x2E8 rodam o cut-in `00414A20`, e os IDs listados têm voz. O outro lado, no tipo 4, só toca a voz 0x58, sem segurar (esgota-cartas: `0x70` na mesma atualização).
+- **Antes:** o App só perguntava à persona na Invocação-Tributo e na Invocação-Virada.
+- **Correção:**
+  - `Duel.TryDescribeEffectSpecialSummon`: Invocação-Especial face-up por efeito. Uma virada para baixo não tem `0xE6` (esgota-cartas 197-205).
+  - `PersonaTriggers.SummonEvent` atende o App e o `PersonaDirector` online.
+- **Resultado:**
+  - exodia `0x43`: de −233 a −26; total de −611 a −404.
+  - Os outros 7 replays ficaram iguais.
+  - 51832 checks; 8 replays como na baseline; smoke 60/60 igual.
+- **Limite:** a voz imediata 0x58 do outro lado (`ImmediateSound`) ainda não toca.

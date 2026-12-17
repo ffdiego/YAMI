@@ -181,10 +181,11 @@ static partial class Game
     /// otherwise the voice alone. Joey side, type 1/2: Printed ATK &gt; 0x739 shows reaction13 (or reaction08 for the alternate IDs) with voice
     /// 0x28/0x2A (one sample of the presentation RNG) then 0x2C (one Tribute) or 0x2B (two), through 00416A00. Jam
     /// BMbYGj: 177 updates = Joey_04 + Joey_08. Red-Eyes (0x51) and 0x2E8 take the summon.txt
-    /// signature cut-in instead (V54, SummonCutIn).</summary>
+    /// signature cut-in instead (V54, SummonCutIn). Also type 4, a face-up Special Summon by a card effect: Red-Eyes
+    /// revived by Premature Burial on the Joey side holds the 0xE6 207 updates with the cut-in (exodia probe row 406).</summary>
     static void BeginTributeSummonReaction(DuelCommand command)
     {
-        if (!presentation.Style.PlayAnimations || !PersonaTriggers.TributeSummon(duel, command, out var card, out int type)) return;
+        if (!presentation.Style.PlayAnimations || !PersonaTriggers.SummonEvent(duel, command, out var card, out int type)) return;
         bool joeySide = command.Side != ViewPlayer;
         var routed = Reacting.Summon(joeySide, card.Id, card.Attack, type);
         if (routed.Kind == PersonaSummonKind.Signature)
