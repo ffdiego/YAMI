@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Joey.AI;
 using Joey.Core;
 
 namespace Joey.Online;
@@ -11,7 +12,7 @@ namespace Joey.Online;
 public static class OnlineProtocol
 {
     /// <summary>Bump on any incompatible change of the messages or intents.</summary>
-    public const int Version = 2;
+    public const int Version = 3;
 
     /// <summary><see cref="MatchStartedMessage.YourSide"/> of a spectator: no side of its own.</summary>
     public const int SpectatorSide = -1;
@@ -49,6 +50,7 @@ public static class OnlineProtocol
 [JsonDerivedType(typeof(ErrorMessage), "error")]
 [JsonDerivedType(typeof(MatchStartedMessage), "matchStarted")]
 [JsonDerivedType(typeof(AppliedMessage), "applied")]
+[JsonDerivedType(typeof(CuesMessage), "cues")]
 [JsonDerivedType(typeof(SettledMessage), "settled")]
 [JsonDerivedType(typeof(RejectedMessage), "rejected")]
 [JsonDerivedType(typeof(MatchEndedMessage), "matchEnded")]
@@ -111,9 +113,15 @@ public sealed record OnlineDeck(IReadOnlyList<ushort> Main, IReadOnlyList<ushort
 public sealed record OnlineSeat(int Side, string Name, OnlineDeck Deck, string? Persona = null);
 
 /// <summary>Everything a client needs to build the same duel: both seats, the seed and the starting snapshot.
-/// <paramref name="YourSide"/> is <see cref="OnlineProtocol.SpectatorSide"/> for a spectator.</summary>
+/// <paramref name="YourSide"/> is <see cref="OnlineProtocol.SpectatorSide"/> for a spectator.
+/// <paramref name="Cues"/> (O07) holds each persona's opening and result bust samples.</summary>
 public sealed record MatchStartedMessage(string MatchId, int YourSide, IReadOnlyList<OnlineSeat> Seats, int Seed,
-    DuelSnapshot Snapshot, string StateHash) : OnlineMessage;
+    DuelSnapshot Snapshot, string StateHash, IReadOnlyList<PersonaCue>? Cues = null) : OnlineMessage;
+
+/// <summary>O07: the personas' reactions to the commands move <paramref name="Seq"/> ran, decided by the server. Sent
+/// after every <see cref="AppliedMessage"/> (empty without reactions) and before its <see cref="SettledMessage"/>; a
+/// client presents the move only once it has them.</summary>
+public sealed record CuesMessage(long Seq, IReadOnlyList<PersonaCue> Cues) : OnlineMessage;
 
 /// <summary>The server admitted <paramref name="Intent"/> from <paramref name="Side"/>; <paramref name="Seq"/> numbers the match.</summary>
 public sealed record AppliedMessage(long Seq, int Side, DuelIntent Intent) : OnlineMessage;

@@ -1,3 +1,4 @@
+using Joey.AI;
 using Joey.Core;
 
 namespace Joey.Online;
@@ -6,7 +7,9 @@ namespace Joey.Online;
 public sealed class HoldingGate(IPresentationGate inner) : ICommandPresentationGate
 {
     public bool Hold { get; set; }
-    public bool CanAdvance => !Hold && inner.CanAdvance;
+    /// <summary>O07: an applied move waits for its <see cref="CuesMessage"/> before it is presented.</summary>
+    public bool HoldForCues { get; set; }
+    public bool CanAdvance => !Hold && !HoldForCues && inner.CanAdvance;
     public bool CanComplete(QueuedDuelCommand command, CommandResult result) => inner.CanComplete(command, result);
     public void OnStarting(QueuedDuelCommand command) => (inner as ICommandPresentationGate)?.OnStarting(command);
 }
@@ -72,6 +75,13 @@ public sealed class MatchClient
     public bool CanAct => State == MatchClientState.Playing && unconfirmed is null && settled && !awaitingCheck &&
         inbox.Count == 0 && Mirror.ExpectedActor == Side;
 
+    /// <summary>O07: the personas' reactions (<see cref="CuesMessage"/>), handed over before the move is presented.</summary>
+    public Action<IReadOnlyList<PersonaCue>>? Cues { get; set; }
+
+    /// <summary>Every persona cue received so far, in order (the opening and result samples are in <see cref="Start"/>).</summary>
+    public IReadOnlyList<PersonaCue> ReceivedCues => receivedCues;
+    private readonly List<PersonaCue> receivedCues = [];
+
     public void Receive(OnlineMessage message) => inbox.Enqueue(message);
 
     public IReadOnlyList<OnlineMessage> TakeOutgoing()
@@ -113,6 +123,7 @@ public sealed class MatchClient
 
     private bool ReadyFor(OnlineMessage message) => message switch
     {
+        CuesMessage => true,
         AppliedMessage applied when applied.Side == Side && unconfirmed is not null => true,
         RejectedMessage or MatchEndedMessage => true,
         _ => settled && unconfirmed is null,
@@ -151,6 +162,13 @@ public sealed class MatchClient
                 }
                 settled = false;
                 awaitingCheck = true;
+                gate.HoldForCues = true;
+                break;
+            case CuesMessage received:
+                if (received.Seq != LastSeq) { Desync($"Cues {received.Seq} do not follow move {LastSeq}."); return; }
+                gate.HoldForCues = false;
+                receivedCues.AddRange(received.Cues);
+                Cues?.Invoke(received.Cues);
                 break;
             case SettledMessage check:
                 awaitingCheck = false;

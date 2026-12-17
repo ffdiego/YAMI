@@ -147,8 +147,8 @@ static partial class Game
     /// the other side 44-45 (jam BMbYGj, chainlink oWe014).</summary>
     static void BeginFlipEffectReaction(int side, bool battle)
     {
-        if (!presentation.Style.PlayAnimations) return;
-        StartLiveReaction(persona.FlipEffect(side != ViewPlayer, battle));
+        if (!presentation.Style.PlayAnimations || persona.FlipEffect(side != ViewPlayer, battle) is not { } request) return;
+        StartLiveReaction(request);
     }
 
     /// <summary>Native 0x79 (00404B40) stage 3, a monster destroyed by an effect: 00403CB0 -> 00403800(side, card); stage

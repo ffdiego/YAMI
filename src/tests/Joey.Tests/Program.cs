@@ -63,6 +63,7 @@ OnlineMatchChecks.Run(Check);
 OnlineServerChecks.Run(Check);
 TwoPlayerSceneChecks.Run(Check);
 AiDecisionChecks.Run(Check);
+OnlinePersonaChecks.Run(Check);
 QueuedDirectAttackChecks.Run(Check);
 QueuedEndTurnChecks.Run(Check);
 QueuedTargetedAttackChecks.Run(Check);

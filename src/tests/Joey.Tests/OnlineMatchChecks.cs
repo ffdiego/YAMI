@@ -93,9 +93,10 @@ internal static class OnlineMatchChecks
         check(session.Receive(0, new SettledMessage(0, "", null, [])) is [{ Message: RejectedMessage }],
             "O02 a server-only message from a client is rejected");
         var accepted = session.Receive(0, new SubmitIntentMessage(3, new TurnDrawIntent()));
-        check(accepted is [{ To: null, Message: AppliedMessage { Seq: 1, Side: 0 } }, { To: null, Message: SettledMessage { Seq: 1 } settled }] &&
+        check(accepted is [{ To: null, Message: AppliedMessage { Seq: 1, Side: 0 } }, { To: null, Message: CuesMessage { Seq: 1 } },
+            { To: null, Message: SettledMessage { Seq: 1 } settled }] &&
             settled.StateHash == DuelStateHash.Compute(session.Duel) && !session.Queue.IsBusy,
-            "O02 an accepted move is applied, settled and reported to both sides");
+            "O02 an accepted move is applied, cued (O07), settled and reported to both sides");
         var direct = Duel.FromDecks(deck, deck, 7);
         check(direct.Submit(new TurnDrawIntent(), out _) && direct.Actions.IsBusy && direct.ExpectedActor is null,
             "O02 nobody may act while the queue runs");
@@ -109,8 +110,12 @@ internal static class OnlineMatchChecks
         var answer = paced.Receive(0, OnlineProtocol.RoundTrip(mover.TakeOutgoing().Single()));
         mover.Receive(OnlineProtocol.RoundTrip(answer[0].Message));
         mover.Pump();
-        bool heldForCheck = !mover.CanAct && !mover.AwaitingConfirmation && !mover.Queue.IsBusy;
+        check(!mover.AwaitingConfirmation && mover.Queue.IsBusy && !mover.CanAct,
+            "O07 an applied move waits for its cues before it is presented");
         mover.Receive(OnlineProtocol.RoundTrip(answer[1].Message));
+        mover.Pump();
+        bool heldForCheck = !mover.CanAct && !mover.AwaitingConfirmation && !mover.Queue.IsBusy;
+        mover.Receive(OnlineProtocol.RoundTrip(answer[2].Message));
         mover.Pump();
         check(heldForCheck && mover.CanAct && mover.State == MatchClientState.Playing,
             "O02 a client acts again only after the settled check of its last move");

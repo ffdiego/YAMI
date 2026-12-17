@@ -134,7 +134,7 @@ public sealed class JoeyPersona(Func<string, uint> reactionSample, Func<uint> bu
 
     /// <summary>Native 0xAD: 00403770(side, card, battle). The Joey side shows reaction05 with voice 0x50, or 0x4F when the
     /// monster was flipped by an attack; the other side shows reaction04 with voice 0x58.</summary>
-    public PersonaReaction FlipEffect(bool own, bool battle) =>
+    public PersonaReaction? FlipEffect(bool own, bool battle) =>
         own ? new(5, battle ? 0x1000004Fu : 0x10000050u) : new(4, 0x10000058);
 
     /// <summary>00403800(side, card): on the Joey side a printed ATK &gt;= 2000 and Level &gt;= 5 shows reaction04 with voice

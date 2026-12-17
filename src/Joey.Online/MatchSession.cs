@@ -1,3 +1,4 @@
+using Joey.AI;
 using Joey.Core;
 
 namespace Joey.Online;
@@ -22,6 +23,7 @@ public sealed class MatchSession
     private long lastReportedCommand;
     private bool ended;
     private readonly MatchLog? log;
+    private readonly PersonaDirector personas;
 
     /// <param name="log">Receives the readable match log (<see cref="MatchLog"/>), one line per call.</param>
     public MatchSession(string matchId, MatchPlayer first, MatchPlayer second, int seed, Action<string>? log = null)
@@ -30,7 +32,10 @@ public sealed class MatchSession
         players = [first, second];
         Seed = seed;
         Duel = Duel.FromDecks(first.Main, second.Main, seed, first.Fusion, second.Fusion);
-        Queue = Duel.ConfigureActionQueue(ImmediatePresentationGate.Instance);
+        // O07: the personas watch the queue (holding nothing) and decide the reactions every client shows.
+        personas = new([first.Persona, second.Persona], seed);
+        personas.Attach(Duel);
+        Queue = Duel.ConfigureActionQueue(personas);
         if (log is not null) this.log = new(Duel, Queue, [first.Name, second.Name], log);
     }
 
@@ -54,7 +59,8 @@ public sealed class MatchSession
         var snapshot = DuelSnapshot.Capture(Duel);
         string hash = DuelStateHash.Compute(Duel);
         var messages = Enumerable.Range(0, 2)
-            .Select(side => new Outbound(side, new MatchStartedMessage(MatchId, side, seats, Seed, snapshot.ProjectFor(side), hash)))
+            .Select(side => new Outbound(side, new MatchStartedMessage(MatchId, side, seats, Seed, snapshot.ProjectFor(side), hash,
+                personas.StartCues)))
             .ToList();
         // A duel can end at the deal (opening Exodia).
         if (Duel.GameOver) messages.Add(End(MatchEndReason.Duel));
@@ -80,6 +86,7 @@ public sealed class MatchSession
         seq++;
         var outbound = new List<Outbound> { new(null, new AppliedMessage(seq, side, submit.Intent)) };
         Settle();
+        outbound.Add(new(null, new CuesMessage(seq, personas.TakeCues())));
         outbound.Add(new(null, new SettledMessage(seq, DuelStateHash.Compute(Duel), Duel.ExpectedActor, TakeExecuted())));
         if (Duel.GameOver) outbound.Add(End(MatchEndReason.Duel));
         return outbound;

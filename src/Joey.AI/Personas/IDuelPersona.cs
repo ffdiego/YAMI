@@ -47,7 +47,7 @@ public interface IDuelPersona
     PersonaSummonReaction Summon(bool own, int resourceId, int printedAttack, int eventType);
 
     /// <summary>A flip effect resolves; battle when the monster was flipped by an attack.</summary>
-    PersonaReaction FlipEffect(bool own, bool battle);
+    PersonaReaction? FlipEffect(bool own, bool battle);
 
     /// <summary>A monster destroyed by an effect, by printed ATK and Level.</summary>
     PersonaReaction? Destroyed(bool own, int printedAttack, int level);

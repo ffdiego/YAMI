@@ -115,6 +115,13 @@ internal static class OnlineServerChecks
         check(watched.Failure is null && seen is { IsSpectator: true } && DuelStateHash.Compute(seen.Mirror) == finalHash &&
             seen.Result?.Winner == players[0].Client?.Result?.Winner && seen.LastSeq == players[0].Client?.LastSeq,
             $"O08 a spectator joining mid-match rebuilds it and ends with the players' state ({watched.Failure ?? "ok"})");
+        // O07: the server decides the reactions; players and the spectator (from the history) receive the same cues.
+        int joeySeat = players[1].Client?.Side ?? -1;
+        var cues = players[0].Client?.ReceivedCues ?? [];
+        check(cues.Count > 0 && cues.All(c => c.Seat == joeySeat) && players[1].Client!.ReceivedCues.SequenceEqual(cues) &&
+            seen!.ReceivedCues.SequenceEqual(cues) && seen.Start.Cues!.All(c => c.Seat == joeySeat) &&
+            seen.Start.Cues!.Count == 2,
+            $"O07 players and spectator receive the same cues, only for the persona this build plays ({cues.Count})");
         for (int i = 0; i < 100 && server.RunningMatches().Count > 0; i++) await Task.Delay(10, timeout.Token);
         check(server.RunningMatches().Count == 0, "O08 a match leaves the running list when it ends");
 
