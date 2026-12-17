@@ -14,6 +14,18 @@ static partial class Game
     static int duelDescriptionScroll;
     static readonly NativeLifePointPresentation[] lifeDisplays = [new(8000), new(8000)];
     static readonly PresentationTickClock lifeClock = new();
+    // The Life Points the duel music follows. 0044C320 reads them through 0044BA00 only in stage 4 of the LP command
+    // 0x43 (00408470), once both LP counters are idle (and after a summon cut-in, 00407BE0); Core's Life changes at once.
+    static readonly int[] musicLife = [8000, 8000];
+
+    static void SettleDuelMusicLife()
+    {
+        for (int player = 0; player < lifeDisplays.Length; player++)
+            if (lifeDisplays[player].CommandBusy ||
+                lifeDisplays[player].Displayed != NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]))
+                return;
+        for (int player = 0; player < musicLife.Length; player++) musicLife[player] = duel.Life[player];
+    }
 
     static void AdvanceLifePresentation(TimeSpan elapsed)
     {
@@ -49,6 +61,7 @@ static partial class Game
         for (int player = 0; player < lifeDisplays.Length; player++)
             for (int update = 0; update < updates && lifeDisplays[player].Animating; update++)
                 lifeDisplays[player].AdvanceNativeUpdate();
+        SettleDuelMusicLife();
     }
 
     // The battle result (031) hold: 00414110 state 7, after the sword.
@@ -93,6 +106,7 @@ static partial class Game
         lifeClock.Reset();
         for (int player = 0; player < lifeDisplays.Length; player++)
             lifeDisplays[player].Reset(duel.Life[player]);
+        for (int player = 0; player < musicLife.Length; player++) musicLife[player] = duel.Life[player];
         detailCard = null;
         detailShowsBack = true; // The sidebar always starts with the DAT back.
         lastHoveredDetail = null;

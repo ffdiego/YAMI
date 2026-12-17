@@ -350,7 +350,7 @@ static partial class Game
             if (screen == "duel" && pendingJanken) BeginLiveJanken();
             const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
-                ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
+                ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1]) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
             CaptureJankenExit();
             CaptureSceneTransition(canvas);

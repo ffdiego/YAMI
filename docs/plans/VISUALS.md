@@ -628,3 +628,13 @@ Status: `Concluído` (14/12/2026). Evidência: coleta 98 (`RE/scripts/completed/
   A caixa de clique [X, X + 2w) × [Y, Y + 2h) foi confirmada em `004420D0`. Decisão `ChooseMonsterType` (opção = índice
   0-19). Não portado: o warp inicial do ponteiro ao abrir (`00442A40`/`004420A0`). Captura visual a 800×600 pendente.
 - Fora deste item: o Atributo efetivo de Scroll of Bewitchment (Core).
+
+## V56 — Música do duelo segue os LP apresentados
+
+<a id="v56"></a>
+
+Status: `Concluído` (17/12/2026). Bug relatado pelo mantenedor: a faixa por diferença de LP (`m_yuri`/`m_furi`, 3000 ou mais) trocava no instante em que o Core aplicava o dano, antes do contador de LP na tela.
+- Assembly: `0044C320` (seletor) só é chamado por `0044BA00`. Este é chamado no estágio 4 do comando de LP 0x43 (`00408470`), depois que os dois contadores de LP (`+0xE68`/`+0xEA8`, vtable +4) ficam ociosos. Também é chamado ao fim do cut-in de invocação (`00407BE0`, V54).
+- App: `musicLife` só copia `duel.Life` quando os dois mostradores terminaram (sem `CommandBusy` e com o valor exibido igual ao do Core); a música lê `musicLife`.
+- Replay `chainlink-replay` (log temporário): a troca vem 19 a 53 atualizações depois da mudança no Core, no fim da contagem. Captura de áudio do original não feita.
+
