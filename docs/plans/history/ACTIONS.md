@@ -1133,3 +1133,7 @@ busto (máscara do código 13). Ver
   exodia −1001 → −611, exodia2 −384 → −320, esgota-cartas −160 → −82, replaycomrelinquishe −619 → −547; chainlink +56
   e jam −31 iguais. Regressão 8/8, `Joey.Tests` e `--check-console-startup` passam.
 
+
+## A12 — 17/12/2026
+
+Aberto por C20: o `ydr-replay` fechou em Match o esgota-cartas e o perdi-por-cartas, mas os dois tinham +106 na régua do App. Ele não compara a carta revelada nem o FLIP dentro dos blocos que pula. Régua refeita no App (`scratch/t-c20-*`, LCS e `FlipActivates`): chainlink +56, jam −31, esgota-cartas-2 −37, esgota-cartas −172, exodia −611, exodia2 −320, perdi −419, relinquished −547.
