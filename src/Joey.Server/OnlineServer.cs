@@ -398,7 +398,7 @@ public sealed class OnlineServer
         public void Unwatch(Connection watcher) => inbox.Writer.TryWrite(new(-1, null, Watcher: watcher, Unwatch: true));
 
         public RunningMatch Describe() => new(session.MatchId, Room.Length == 0 ? null : Room,
-            [.. players.Select((p, side) => new RunningSeat(side, p.Name, p.Persona))], session.Seq,
+            [.. session.Players.Select((p, side) => new RunningSeat(side, p.Name, p.Persona))], session.Seq,
             Volatile.Read(ref spectatorCount));
 
         public void Start()

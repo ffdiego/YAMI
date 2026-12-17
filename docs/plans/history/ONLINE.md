@@ -282,3 +282,5 @@ Pendente:
 - A tela do espectador (O08).
 - Kaiba e Yugi.
 
+Atualização (17/12/2026): o mantenedor esclareceu que só um dos jogadores pode ter reações. `MatchSession.OnePersona` mantém a persona do primeiro assento tocável e tira a do outro. Os checks O06 e O08, que esperavam duas personas na mesma partida, foram ajustados. Suíte: 51832 checks.
+

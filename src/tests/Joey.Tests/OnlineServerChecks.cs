@@ -44,9 +44,10 @@ internal static class OnlineServerChecks
 
         // Two bots in the same room play a whole match.
         var logs = new List<string>();
-        var first = OnlineBot.RunAsync(uri, "Joey", onlineDeck, catalog, "room-a", timeout.Token, m => { lock (logs) logs.Add(m); });
-        var second = OnlineBot.RunAsync(uri, "Mai\u0007 with a very long name indeed", onlineDeck, catalog, "room-a", timeout.Token,
+        var first = OnlineBot.RunAsync(uri, "Joey", onlineDeck, catalog, "room-a", timeout.Token, m => { lock (logs) logs.Add(m); },
             persona: "Yugi");
+        var second = OnlineBot.RunAsync(uri, "Mai\u0007 with a very long name indeed", onlineDeck, catalog, "room-a", timeout.Token,
+            persona: null);
         var results = await Task.WhenAll(first, second);
         var a = results[0].Client;
         var b = results[1].Client;
@@ -56,8 +57,8 @@ internal static class OnlineServerChecks
         if (a is null || b is null) return;
         check(a.Side != b.Side && a.Start.Seats.Select(s => s.Name).SequenceEqual(["Joey", "Mai with a very long nam"]),
             "O03 seats keep join order and cleaned names");
-        check(a.Start.Seats.Select(s => s.Persona).SequenceEqual(["joey", "yugi"]),
-            "O06 each seat carries its persona, in canonical spelling");
+        check(a.Start.Seats.Select(s => s.Persona).SequenceEqual(["yugi", null]),
+            "O06 a seat carries its persona, in canonical spelling");
         var reference = Duel.FromDecks(deck, deck, a.Start.Seed);
         CpuDuelController[] sides = [new(0), new(1)];
         for (int i = 0; i < 5000 && !reference.GameOver; i++)
@@ -69,7 +70,7 @@ internal static class OnlineServerChecks
         check(server.MatchesStarted == 1, "O03 refused connections start no match");
         var logFile = server.MatchLogPath(a.Start.MatchId);
         var logLines = logFile is not null && File.Exists(logFile) ? File.ReadAllLines(logFile) : [];
-        check(logLines.Length > 2 && logLines[0].StartsWith($"Match {a.Start.MatchId}: P0 Joey (joey) vs P1 Mai", StringComparison.Ordinal) &&
+        check(logLines.Length > 2 && logLines[0].StartsWith($"Match {a.Start.MatchId}: P0 Joey (yugi) vs P1 Mai", StringComparison.Ordinal) &&
             logLines[^1].StartsWith("Match over", StringComparison.Ordinal),
             $"O03 the server writes a readable log of each match ({logLines.Length} lines)");
 
@@ -106,8 +107,8 @@ internal static class OnlineServerChecks
         var players = await Task.WhenAll(yugi, joey);
         var watched = await watcher;
         var seen = watched.Client;
-        check(live is { Moves: >= 6 } && live.Seats.Select(s => s.Persona).Order().SequenceEqual(["joey", "yugi"]),
-            $"O08 the status page lists the running match with its personas ({live?.Moves} moves when seen)");
+        check(live is { Moves: >= 6 } && live.Seats.Select(s => s.Persona).Order().SequenceEqual([null, "joey"]),
+            $"O08 the status page lists the running match with its personas, one player with one (O07) ({live?.Moves} moves when seen)");
         check(sawStart && refusedMove, "O08 a spectator gets the match start and cannot move");
         check(players.All(p => p.Failure is null && p.Client?.Result?.Reason == MatchEndReason.Duel),
             "O08 spectators coming and going do not end the match");

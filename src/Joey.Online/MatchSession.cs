@@ -29,15 +29,27 @@ public sealed class MatchSession
     public MatchSession(string matchId, MatchPlayer first, MatchPlayer second, int seed, Action<string>? log = null)
     {
         MatchId = matchId;
-        players = [first, second];
+        players = OnePersona(first, second);
         Seed = seed;
         Duel = Duel.FromDecks(first.Main, second.Main, seed, first.Fusion, second.Fusion);
         // O07: the personas watch the queue (holding nothing) and decide the reactions every client shows.
-        personas = new([first.Persona, second.Persona], seed);
+        personas = new([players[0].Persona, players[1].Persona], seed);
         personas.Attach(Duel);
         Queue = Duel.ConfigureActionQueue(personas);
         if (log is not null) this.log = new(Duel, Queue, [first.Name, second.Name], log);
     }
+
+    /// <summary>O07 (maintainer, 17/12/2026): only one player of a match has a persona. With two, the first seat whose
+    /// persona this build can play keeps it (else the first seat); the other plays without one.</summary>
+    public static MatchPlayer[] OnePersona(MatchPlayer first, MatchPlayer second)
+    {
+        if (first.Persona is null || second.Persona is null) return [first, second];
+        bool Playable(MatchPlayer p) => PersonaCatalog.Create(p.Persona, _ => 0, () => 0) is not null;
+        return !Playable(first) && Playable(second) ? [first with { Persona = null }, second] : [first, second with { Persona = null }];
+    }
+
+    /// <summary>The seats as played: with at most one persona (<see cref="OnePersona"/>).</summary>
+    public IReadOnlyList<MatchPlayer> Players => players;
 
     public string MatchId { get; }
     public int Seed { get; }

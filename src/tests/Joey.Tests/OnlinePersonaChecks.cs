@@ -16,10 +16,11 @@ internal static class OnlinePersonaChecks
         var a = Play("joey", "joey", 1979);
         var b = Play("joey", "joey", 1979);
         var cues = a.Clients[0].ReceivedCues;
-        check(a.Failure is null && cues.Count > 0 && cues.Select(c => c.Seat).Distinct().Count() == 2 &&
+        check(a.Failure is null && cues.Count > 0 && cues.All(c => c.Seat == 0) &&
+            a.Clients[0].Start.Seats.Select(seat => seat.Persona).SequenceEqual(["joey", null]) &&
             a.Clients[1].ReceivedCues.SequenceEqual(cues) && b.Clients[0].ReceivedCues.SequenceEqual(cues) &&
             a.Clients[0].Start.Cues!.SequenceEqual(b.Clients[1].Start.Cues!),
-            $"O07 the same seed gives both sides the same persona cues ({cues.Count} cues)");
+            $"O07 the same seed gives both sides the same persona cues, only one player with a persona ({cues.Count} cues)");
 
         var plain = Play(null, null, 1979);
         check(plain.Failure is null && plain.Clients.All(c => c.ReceivedCues.Count == 0 && c.Start.Cues!.Count == 0) &&
@@ -27,9 +28,13 @@ internal static class OnlinePersonaChecks
             "O07 personas change no rule: the same duel with and without them");
 
         var mixed = Play("yugi", "joey", 1979);
-        check(mixed.Failure is null && mixed.Clients[0].ReceivedCues.All(c => c.Seat == 1) &&
-            mixed.Clients[0].Start.Cues!.All(c => c.Seat == 1),
-            "O07 a persona without tables in this build (yugi) reacts with nothing and fails nothing");
+        check(mixed.Failure is null && mixed.Clients[0].ReceivedCues.Count > 0 && mixed.Clients[0].ReceivedCues.All(c => c.Seat == 1) &&
+            mixed.Clients[0].Start.Seats.Select(seat => seat.Persona).SequenceEqual([null, "joey"]),
+            "O07 with two personas the playable one stays (yugi has no tables in this build)");
+        var lone = Play("yugi", null, 1979);
+        check(lone.Failure is null && lone.Clients.All(c => c.ReceivedCues.Count == 0 && c.Start.Cues!.Count == 0) &&
+            lone.Clients[0].Start.Seats[0].Persona == "yugi",
+            "O07 a persona without tables in this build reacts with nothing and fails nothing");
 
         // The client side: a cued persona answers only for its seat and the command presenting.
         var shown = new CuedPersona(["joey", "joey"]) { Seat = 1 };
