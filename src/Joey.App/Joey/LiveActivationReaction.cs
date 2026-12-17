@@ -219,7 +219,10 @@ static partial class Game
     static void BeginDamageReaction(DamageCommand damage)
     {
         if (!presentation.Style.PlayAnimations || !damage.IsDamage) return;
-        pendingDamageReaction = persona.Damage(damage.Side != ViewPlayer, duel.Life[damage.Side], damage.Amount);
+        bool own = damage.Side != ViewPlayer;
+        // Damage the persona ignores must not cancel its own reaction still waiting for the Life Points to settle.
+        var request = persona.Damage(own, duel.Life[damage.Side], damage.Amount);
+        if (own || request is not null) pendingDamageReaction = request;
     }
 
     static void AdvancePendingDamageReaction()

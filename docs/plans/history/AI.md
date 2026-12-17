@@ -34,4 +34,6 @@ Validação:
 - Harness A11 (`RE/scripts/app_replay_timing.sh`) em `chainlink-replay` e `exodia2`, antes (af7b5d1) e depois: JSON idêntico, inclusive os 5 `reactionDraws` de cada.
 - `dotnet run --project src/tests/Joey.Tests -- ../passion/data.dat`: 51825 checks passaram.
 
+Correção no mesmo dia: a primeira versão zerava a reação de dano do Joey ainda à espera dos LP quando o jogador também tomava dano (o App antigo saía antes). Agora o dano que a persona ignora não apaga o pedido pendente.
+
 Limite: o App ainda usa uma persona Joey fixa para o lado da CPU; escolher persona por lado depende dos assets de Kaiba/Yugi e de O07.

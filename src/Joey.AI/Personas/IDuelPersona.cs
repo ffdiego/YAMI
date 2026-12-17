@@ -20,7 +20,8 @@ public readonly record struct PersonaResult(int Code, int Variant, uint Sound);
 /// The character that reacts at the table (Joey; Kaiba and Yugi come with the other games' DATs). The persona decides
 /// which reaction, opening and result to request; the presentation only plays the request, with its own timing.
 /// "Own" means the event happened on the persona's side. Each method draws from the injected presentation RNG only on
-/// the branch that consumes the sample, never from the rules RNG.
+/// the branch that consumes the sample (Joey's Result always draws, as the App did), never from the rules RNG. Keep the
+/// draw points: moving one shifts every later reaction of a replay.
 /// </summary>
 public interface IDuelPersona
 {
