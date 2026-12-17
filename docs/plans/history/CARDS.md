@@ -2094,3 +2094,8 @@ no histórico V48 de [VISUALS](VISUALS.md).
 - Destruction Punch: só alvo face-up em defesa. A janela nativa vem depois da revelação, e destruir o atacante antes
   dela pularia a revelação e o FLIP.
 - Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60; CI verde até cca5d81.
+
+## C19 — 17/12/2026
+
+Royal Decree deixou de impedir a ativação de Armadilhas. Ela só nega os efeitos, segundo `00598D70`, `00598C40` e `0057EAC0`. No elo da corrente, uma Armadilha negada resolve sem efeito. Com isso o perdi-por-cartas fecha em Match 1179/1179. A primeira divergência depois da correção da ativação (#1036, a batalha que continua após a Mirror Force sem efeito) levou à negação no resolvedor.
+

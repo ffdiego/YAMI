@@ -183,12 +183,19 @@ Status: `Parcial`. Aplicar o cruzamento C01 local na revisão semântica por fam
 
 <a id="c19"></a>
 
-Status: `Pronto`. No replay perdi-por-cartas (registro 1026), o Joey ativa a Mirror Force (1056, zona 0) em resposta ao
-ataque da Sword Hunter, com a própria Royal Decree (1033) virada para cima desde o registro 166. O efeito não destrói
-nada, e a zona 0 fica livre (o registro 1062 ativa outra carta nela). O motor não oferece a ativação, porque a Royal Decree tem
-`CannotActivateTraps`. Hipóteses: a trava de `00598D70` não vale para as Armadilhas do dono da Royal Decree, ou a
-Royal Decree já tinha saído do campo no original. Próximo: conferir `00598D70`/`00598C40` no Ghidra. A âncora de ativação
-`0xCF` (C=1) expôs isso; a regressão aceita o Mismatch nesse registro até a correção.
+Status: `Concluído` (17/12/2026). No replay perdi-por-cartas (registro 1026), o Joey ativa a Mirror Force (1056) em resposta ao ataque da Sword Hunter, com a própria Royal Decree (1033) virada para cima, e ela não destrói nada.
+- **Assembly:**
+  - `00598D70` liga a flag 3 de `00A577EC` (Trap negada) com o Jinzo (0x2EF) ou a Royal Decree (0x409) no campo.
+  - `00598C40` marca negadas as Armadilhas viradas para cima, exceto a própria Royal Decree (sem o Jinzo).
+  - Só `00598C40` lê essa flag. A verificação de ativação `0057EAC0` recusa uma Armadilha (mensagem 0x14) apenas com o Jinzo.
+- **Correção:**
+  - A Royal Decree ficou só com `NegateTrapEffects`; o Jinzo segue com as duas regras.
+  - Um elo de Armadilha que resolve com os efeitos de Armadilha negados para o seu controlador não faz nada e vai ao Cemitério. A carta que nega não se nega.
+- **Validação:**
+  - perdi-por-cartas passou de Mismatch 1062 a Match 1179/1179; a baseline foi atualizada.
+  - Os demais replays continuam iguais.
+  - `duel_smoke.sh 1 60` igual ao anterior.
+  - Suíte: 51832 checks.
 
 ## C20 — Defensor virado diferente do original no esgota-cartas
 

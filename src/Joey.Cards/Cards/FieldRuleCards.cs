@@ -9,16 +9,17 @@ public sealed class Jinzo : EffectMonster
         [new(FieldRule.CannotActivateTraps), new(FieldRule.NegateTrapEffects)];
 }
 
-// "Negate all other Trap effects." The native gate (00598D70) also refuses Trap activations while
-// it is face-up, as the sandbox did before.
+// "Negate all other Trap effects." Only a negation: 00598D70 sets the Trap-negation flag (bit 3 of 00A577EC) and
+// 00598C40 marks face-up Traps negated, except Royal Decree itself. Trap activations stay allowed: the activation
+// check 0057EAC0 refuses a Trap (message 0x14) only for Jinzo (0x2EF). perdi-por-cartas 1026: Joey activates Mirror
+// Force under his own Royal Decree, and it destroys nothing (C19).
 [CardId(1033)]
 public sealed class RoyalDecree : TrapCard
 {
     public override bool CpuWantsToActivate(EffectContext ctx) =>
         ctx.Board.SpellTrapsOf(ctx.Opponent).Count(card => !card.IsFieldSpell) >= 2;
 
-    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
-        [new(FieldRule.CannotActivateTraps), new(FieldRule.NegateTrapEffects)];
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.NegateTrapEffects)];
 }
 
 // "Negates the activation and effects of all Flip Effect monsters."

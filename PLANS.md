@@ -96,7 +96,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **C16 — Seletor de custo de invocação especial por banimento.** Status: `Parcial`. Comparar o seletor do tabuleiro com o original; efeitos pós-invocação restantes depois. Produtores UI/CPU/console já feitos pertencem a C16, não ao C12. [Detalhes](docs/plans/CARDS.md#c16)
 - [ ] **C17 — Controle de Dark Necrofear e Prohibition.** Status: `Aguardando evidência`. Dark Necrofear/Prohibition dependem de evidência; não implementar por aproximação. [Detalhes](docs/plans/CARDS.md#c17)
 
-- [ ] **C19 — Mirror Force sob a Royal Decree do mesmo jogador.** Status: `Pronto`. perdi-por-cartas 1026: o original ativa a armadilha, e o motor bloqueia. Regressão aceita o Mismatch em 1062 até a correção. Próximo: `00598D70` no Ghidra. [Detalhes](docs/plans/CARDS.md#c19)
+- [x] **C19 — Mirror Force sob a Royal Decree do mesmo jogador.** Status: `Concluído`. Royal Decree só nega efeitos de Armadilhas (`00598D70`/`00598C40`); a ativação só é recusada pelo Jinzo (`0057EAC0`). A Armadilha negada resolve sem efeito. perdi-por-cartas em Match 1179/1179. [Detalhes](docs/plans/CARDS.md#c19)
 - [ ] **C20 — Defensor virado diferente do original no esgota-cartas.** Status: `Pronto`. O original revela a Giant Rat; o App roda um FLIP no mesmo ataque (+106 na régua). Próximo: ID do defensor no trace do App. [Detalhes](docs/plans/CARDS.md#c20)
 - [ ] **C18 — Triagem de risco por slots de callback e mecânica.** Status: `Parcial`. Aplicar o cruzamento C01 local na revisão semântica por família. [Detalhes](docs/plans/CARDS.md#c18)
 

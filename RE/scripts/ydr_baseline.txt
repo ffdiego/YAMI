@@ -6,5 +6,5 @@ esgota-cartas Match 951
 exodia2 Match 1065
 exodia Match 1062
 jam Match 1358
-perdi-por-cartas Mismatch 1062  # C19: Mirror Force activated under Royal Decree
+perdi-por-cartas Match 1179
 replaycomrelinquishe Inconclusive 987

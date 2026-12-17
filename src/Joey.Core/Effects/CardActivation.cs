@@ -1586,7 +1586,12 @@ public sealed partial class Duel
             // (relinquished 603-615: Mystical Space Typhoon answers Snatch Steal and no control changes).
             bool equipGone = card.ClassCode == 22 && card.SpellSubtype == 3 && link.Zone != DuelZone.Hand &&
                 !duel.reactivatedLinks.Contains(link) && !duel.TryResolveCardTarget(link, out _, out _);
-            var effect = negated.Contains(index) || equipGone || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ||
+            // A Trap resolving while Trap effects are negated for its controller does nothing (Royal Decree, 00598C40
+            // marks it negated once face-up; perdi-por-cartas 1026: Mirror Force destroys nothing). The negating card is
+            // not negated by itself.
+            bool trapNegated = card.ClassCode == 21 && duel.TrapEffectsNegated(link.Side) &&
+                !NegatesTraps(CardRegistry.For(card.Id));
+            var effect = negated.Contains(index) || equipGone || trapNegated || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ||
                 // A Field or Continuous card negated for the turn (P171) does nothing; an Equip Spell still equips, without its bonus.
                 link.Zone != DuelZone.Monster && card.SpellSubtype != 3 && duel.NegatedThisTurn(card) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
