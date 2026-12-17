@@ -14,7 +14,7 @@ static partial class Game
 
     static NativeResultBank ReadResultBustBank(Archive archive, int code)
     {
-        string manifest = NativeJoeyCinematicRouting.Result(code).Manifest;
+        string manifest = NativeJoeyBustAssets.ResultManifest(code);
         return NativeResultBank.Parse(code, Encoding.Latin1.GetString(archive.Read(manifest)),
             archive.Entries.Select(entry => entry.Name));
     }
@@ -55,9 +55,9 @@ static partial class Game
         }
 
         liveResultBank = bank;
-        liveResultVariant = (int)NativeJoeyCinematicRouting.ResultVariant(
-            (uint)bank.VariantCount, (uint)Random.Shared.Next());
-        liveResultPlayback = new(code, liveResultVariant);
+        var result = persona.Result(code, (uint)bank.VariantCount);
+        liveResultVariant = result.Variant;
+        liveResultPlayback = new(code, result.Variant, result.Sound);
         liveResultClock.Reset();
         screen = "result-bust";
     }

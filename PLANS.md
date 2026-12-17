@@ -167,7 +167,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **I03 — Comparador de decisões.** Status: `Pronto`. Comparar snapshots independentes; medir equivalência, divergências e inconclusivos. [Detalhes](docs/plans/AI.md#i03)
 - [ ] **I04 — Validação IA vs IA ponta a ponta.** Status: `Pronto`. Duelos equivalentes, corpus separado de ajuste e validação. [Detalhes](docs/plans/AI.md#i04)
 - [ ] **I05 — Battle Phase só para atacar.** Status: `Parcial`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1. Próximo: confirmar no despachante nativo da CPU. [Detalhes](docs/plans/AI.md#i05)
-- [ ] **I06 — Personas e reações pedidas pela IA.** Status: `Pronto`. Joey.AI decide qual busto/reação tocar por persona (Joey agora; Kaiba e Yugi depois, em outro .dat); LookAndFeel/App só tocam o pedido. Base de O07. [Detalhes](docs/plans/AI.md#i06)
+- [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Próximo: Kaiba/Yugi quando o .dat chegar; O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
 
 ## Trilha ONLINE
 

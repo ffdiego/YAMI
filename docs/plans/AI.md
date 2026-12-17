@@ -36,5 +36,11 @@ mesma escolha de ataque (`PlannedAttacks`) na previsão da Main Phase 1 e na Bat
 
 Reações e bustos como pedido da IA, por persona (pedido do mantenedor, 17/12/2026). O original tem as personalidades Joey, Kaiba e Yugi; as outras duas estão em outro .dat ainda indisponível, mas o funcionamento é muito parecido. `Joey.AI/Personas/` decide, com a RNG da persona e os eventos do duelo, qual reação de ativação, abertura, resultado, cut-in de invocação e dano tocar; `Joey.LookAndFeel` mantém bancos e playback, e o App só toca o pedido. Migrar a parte de decisão de `NativeReactionSelector` e `NativeJoeyCinematicRouting`. É a base de [O07](ONLINE.md#o07) (servidor decide o busto por persona).
 
-Status: `Pronto`.
+Status: `Concluído` (17/12/2026).
+- `Joey.AI/Personas/IDuelPersona.cs`: pedidos semânticos (`PersonaReaction`, `PersonaSummonReaction`, `PersonaResult`), sem caminhos de asset. A API é relativa à persona (`own`: o evento foi do lado dela); o cut-in de assinatura é um índice (1, 2).
+- `JoeyPersona`: as tabelas nativas de 00402BE0, 004030F0, 00403310, 00403700, 00403770, 00403800, 00403900, 00403E10, 004152D0 e 00415C90, e a memória do Set a cada 8 turnos (`BeginDuel` zera).
+- As RNGs continuam do App, injetadas: reações pela RNG de apresentação (semente do replay, log `reactionDraws` do A11), abertura e resultado por `Random.Shared`. Os sorteios acontecem nos mesmos ramos.
+- `Joey.LookAndFeel/Joey/NativeJoeyBustAssets` guarda só os caminhos de Joey (prefixo, start, resultado, cut-ins); `NativeResultPlayback` recebe a voz da persona.
+
+Kaiba e Yugi: outra classe `IDuelPersona` e outro mapa de assets quando o .dat estiver disponível; nenhum valor foi inventado. Fica de fora: `NativeJoeyReaction.Damage` (só testes, forma diferente) continua em LookAndFeel. [Relato](history/AI.md#i06)
 

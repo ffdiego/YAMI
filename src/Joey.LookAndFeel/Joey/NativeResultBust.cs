@@ -19,11 +19,12 @@ public sealed class NativeResultPlayback
             throw new ArgumentOutOfRangeException(nameof(request));
         return DuelSoundAssets.InternalPrefix+"joey_"+(53+request-0x10000059u).ToString("00",CultureInfo.InvariantCulture)+".wav";
     }
-    public NativeResultPlayback(int nativeResult,int variant)
+    /// <summary>voiceRequest is the persona's choice (Joey.AI PersonaResult.Sound).</summary>
+    public NativeResultPlayback(int nativeResult,int variant,uint voiceRequest)
     {
         if(variant<0 || variant>=(nativeResult==3?1:3))
             throw new ArgumentOutOfRangeException(nameof(variant));
-        VoiceRequest=NativeJoeyCinematicRouting.Result(nativeResult).Sound+(uint)variant;
+        VoiceRequest=voiceRequest;
     }
 
     public uint? AdvanceNativeUpdate(bool audioComplete)
@@ -67,7 +68,7 @@ public sealed class NativeResultBank
     private NativeResultBank(int result,NativeResultResource?[] bank)
     {
         NativeResult=result;
-        Manifest=NativeJoeyCinematicRouting.Result(result).Manifest;
+        Manifest=NativeJoeyBustAssets.ResultManifest(result);
         resources=bank;
     }
     public IEnumerable<NativeResultResource> Resources => resources.OfType<NativeResultResource>();
@@ -120,7 +121,7 @@ public sealed class NativeResultBank
                 || (row.Length==1 && !isNull) || parameter!=parameters[key])
                 throw new InvalidDataException($"Unexpected result parameter {key}.");
             if(isNull)continue;
-            string path=NativeJoeyCinematicRouting.Prefix+@"win\"+paths[key].Replace('?','e').Replace('/','\\');
+            string path=NativeJoeyBustAssets.Prefix+@"win\"+paths[key].Replace('?','e').Replace('/','\\');
             if(!names.Contains(path))throw new InvalidDataException("Missing result resource: "+path);
             bank[key]=new(key,path,parameter,widths[key],heights[key]);
         }

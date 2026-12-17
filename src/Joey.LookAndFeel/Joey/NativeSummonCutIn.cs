@@ -27,8 +27,8 @@ public readonly record struct NativeSummonStep(DuelDimDraw Draw, int Level, int 
 /// </summary>
 public sealed class NativeSummonCutIn
 {
-    public const string RedEyesManifest = NativeJoeyCinematicRouting.Prefix + "summon.txt";
-    public const string SecondManifest = NativeJoeyCinematicRouting.Prefix + "summon2.txt";
+    public const string RedEyesManifest = NativeJoeyBustAssets.Prefix + "summon.txt";
+    public const string SecondManifest = NativeJoeyBustAssets.Prefix + "summon2.txt";
     /// <summary>Stream 0x2000000B of the bank 005F0A30.</summary>
     public const int MusicStream = 11;
     public const string StartSound = DuelSoundAssets.InternalPrefix + "gofuken.wav";
@@ -62,7 +62,7 @@ public sealed class NativeSummonCutIn
             string path = fields[0];
             int position = fields.Length > 1 ? int.Parse(fields[1]) : 0;
             string? resource = path.Equals("null.bmp", StringComparison.OrdinalIgnoreCase) ? null
-                : NativeJoeyCinematicRouting.Prefix + path.Replace('?', language).Replace('/', '\\');
+                : NativeJoeyBustAssets.Prefix + path.Replace('?', language).Replace('/', '\\');
             list.Add((resource, position / 1000, position % 1000));
         }
         if (list.Count < 8) throw new InvalidDataException("Summon manifest has fewer than 8 keys.");
@@ -89,7 +89,7 @@ public sealed class NativeSummonCutIn
     /// <summary>The backgrounds keep their source alpha: the kanji at 204 lets the field show through, and the
     /// silhouette hole is opaque black (alpha 255), as the original shows before the white mask (capture iIfYWW).</summary>
     public static bool UsesSourceAlpha(string name) =>
-        name.StartsWith(NativeJoeyCinematicRouting.Prefix + @"summon", StringComparison.OrdinalIgnoreCase) &&
+        name.StartsWith(NativeJoeyBustAssets.Prefix + @"summon", StringComparison.OrdinalIgnoreCase) &&
         name.EndsWith(".yga", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Slot 2's own content over the field: layer 0 (the background), drawn by the dim at (0,0).</summary>

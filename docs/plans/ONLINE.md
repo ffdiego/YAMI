@@ -167,6 +167,8 @@ Proposta:
 
 Atualização (05/12/2026): os bustos passam a ser por **persona do lado que reage** (Joey, Kaiba, Yugi), não "o lado de lá". O servidor manda o mesmo `cue` a todos: os dois jogadores e os espectadores.
 
+Atualização (17/12/2026, I06): a decisão saiu do App e de `Joey.LookAndFeel`: está em `Joey.AI` (`IDuelPersona`, `JoeyPersona`), que o servidor já referencia. O servidor pode instanciar a persona de cada lado com a sua RNG e mandar o pedido (`PersonaReaction`/`PersonaResult`) no `cue`.
+
 Status: `Bloqueado por O04`.
 
 ## O08

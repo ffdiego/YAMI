@@ -31,7 +31,7 @@ static partial class Game
     static void BeginLiveOpeningBust()
     {
         if(liveOpeningBank is null || !presentation.Style.PlayAnimations)return;
-        int variant=NativeJoeyCinematicRouting.StartVariant((uint)Random.Shared.Next());
+        int variant=persona.OpeningVariant();
         liveOpeningPlayback=new(variant);
         liveOpeningTexturesReady=false;
         liveOpeningVoiceStarted=false;

@@ -18,3 +18,20 @@ Validação:
 - `dotnet run --project src/tests/Joey.Tests -- ../passion/data.dat`: 51820 checks passaram.
 
 Limite: equivalência com o original continua fora de escopo (I01/I03).
+
+## I06
+
+<a id="i06"></a>
+
+**17/12/2026 — Reações pedidas pela persona.** O mantenedor pediu que as reações do Joey sejam um pedido do Joey.AI, porque Kaiba e Yugi (em outro .dat, ainda indisponível) funcionam de forma muito parecida.
+- Novo `Joey.AI/Personas/` com `IDuelPersona` e `JoeyPersona`. Saíram do App e do LookAndFeel todas as decisões: seletores de ativação (`NativeReactionSelector`), roteamento de invocação/dano/resultado/abertura (`NativeJoeyCinematicRouting`), e os valores fixos do App (Set a cada 8 turnos, efeito de virar, monstro destruído, troca de posição).
+- O App guarda só os portões de playback (animações ligadas, LP assentando, flags de espera) e toca o pedido. O LookAndFeel mantém bancos, playback e caminhos (`NativeJoeyBustAssets`).
+- Movimento puro: nenhum valor mudou, por isso a regra de assembly primeiro de VISUALS segue atendida.
+
+Validação:
+- Paridade antes de apagar o código antigo (teste temporário, descartado): 98.304 casos de ativação, mais invocação, dano, abertura e resultado, com 0 divergências e o mesmo número e ordem de sorteios.
+- `JoeyPersonaChecks` (ex-`NativeJoeyCinematicRoutingChecks`) e `NativeReactionBankChecks` com os mesmos valores, mais checks I06 (sorteio único da invocação forte, Set por turno, `BeginDuel`, lados).
+- Harness A11 (`RE/scripts/app_replay_timing.sh`) em `chainlink-replay` e `exodia2`, antes (af7b5d1) e depois: JSON idêntico, inclusive os 5 `reactionDraws` de cada.
+- `dotnet run --project src/tests/Joey.Tests -- ../passion/data.dat`: 51825 checks passaram.
+
+Limite: o App ainda usa uma persona Joey fixa para o lado da CPU; escolher persona por lado depende dos assets de Kaiba/Yugi e de O07.

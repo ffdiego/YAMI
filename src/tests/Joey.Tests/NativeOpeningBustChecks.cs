@@ -37,7 +37,7 @@ internal static class NativeOpeningBustChecks
             "start/stato_?_01.bmp 320022\nstart/stato_?_02.bmp 320022\nstart/stato_?_03.bmp 320022\n";
         string[] names=["statobg_e.bmp","kage.yga","reaction16.bmp","reaction16_kuti1.bmp",
             "reaction16_kuti2.bmp","stato_e_01.bmp","stato_e_02.bmp","stato_e_03.bmp"];
-        var available=names.Select(n=>NativeJoeyCinematicRouting.Prefix+@"start\"+n);
+        var available=names.Select(n=>NativeJoeyBustAssets.Prefix+@"start\"+n);
         var bank=NativeOpeningBank.Parse(manifest,available);
         check(bank.Resources.Count()==8 && NativeOpeningBank.CharacterX(0)==-2016 &&
             NativeOpeningBank.CharacterX(64)==-672 && NativeOpeningBank.CharacterX(80)==-336 &&

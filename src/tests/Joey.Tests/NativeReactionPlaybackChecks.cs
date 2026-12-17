@@ -41,7 +41,7 @@ internal static class NativeReactionPlaybackChecks
             "reaction/mouth1.bmp 122224\nreaction/mouth2.bmp 122224\n- 2\n"+
             "reaction/eyes1.bmp 91179\nreaction/eyes2.bmp 91179\n";
         var names=new[]{"base","mouth1","mouth2","eyes1","eyes2"}.Select(n=>
-            NativeJoeyCinematicRouting.Prefix+"reaction\\"+n+".bmp").ToArray();
+            NativeJoeyBustAssets.Prefix+"reaction\\"+n+".bmp").ToArray();
         var reaction=NativeReaction07.Parse(text,names);
         for(uint state=0;state<32;state++)
         {

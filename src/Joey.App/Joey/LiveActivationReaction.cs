@@ -1,3 +1,4 @@
+using Joey.AI;
 using Joey.Core;
 using Joey.LookAndFeel;
 using Raylib_cs;
@@ -5,9 +6,9 @@ using System.Text;
 
 static partial class Game
 {
-    /// <summary>One Joey reaction in play: the selector's request, its bust (null for reaction 0, the voice-only
+    /// <summary>One Joey reaction in play: the persona's request, its bust (null for reaction 0, the voice-only
     /// object 00403090, and for a manifest whose group codes are not ported), the V31 counter and the voice length.</summary>
-    sealed record LiveReaction(NativeReactionSelector.Request Request, NativeReactionBank? Bank,
+    sealed record LiveReaction(PersonaReaction Request, NativeReactionBank? Bank,
         NativeReactionPlayback Playback, int VoiceUpdates, int VoiceFrames)
     {
         public int Updates;
@@ -25,6 +26,10 @@ static partial class Game
     static JoeyVoiceLengths? joeyVoiceLengths;
     // 0055C140 is the presentation RNG; the rules RNG must not see these draws.
     static Random reactionRandom = new(0x55C140);
+
+    /// <summary>The character reacting at the table decides which reaction plays (I06); this file only plays it. The
+    /// reactions draw from the presentation RNG above, the opening and result busts from Random.Shared.</summary>
+    static readonly IDuelPersona persona = new JoeyPersona(ReactionSample, () => (uint)Random.Shared.Next());
 
     /// <summary>Replay playback: the presentation RNG takes the replay's rules seed (the .ydr header seed), so the same
     /// replay always picks the same reactions. Intentional difference: the original seeds 0055C140 once with
@@ -91,7 +96,7 @@ static partial class Game
             return;
         }
         // 004030F0 also runs for the Joey side after the reveal: card-specific reactions only.
-        if (NativeReactionSelector.JoeyAfter(action.Card.Id) is { } after)
+        if (persona.OwnActivationAfter(action.Card.Id) is { } after)
         {
             joeyAfterReaction = after;
             activationReactionPending = true;
@@ -100,23 +105,16 @@ static partial class Game
         // 00A577FA: bit 0 is the turn player (flipped by 004048C0 with the turn counter 00A577F8), bits 1..3 the
         // phase (00404920; 3 = Battle Phase). Six picks when Joey answers in the other player's Battle Phase.
         bool sixWay = action.Source.Side != duel.ActivePlayer && duel.Phase == DuelPhase.Battle;
-        if (NativeReactionSelector.JoeySide(action.Card.Id, action.Card.ClassCode, subtype, sixWay,
-                () => ReactionSample("00402BE0")) is { } request)
+        if (persona.OwnActivation(action.Card.Id, action.Card.ClassCode, subtype, sixWay) is { } request)
             StartLiveReaction(request);
     }
 
-    // 005EB558: the turn (00A577F8) of the last Set reaction; the PE starts it at -8.
-    static int lastSetReactionTurn = -8;
-
-    /// <summary>CF case 0 of a Set: 00403C50 -> 00403700. On the Joey side, reaction05 with voice 0x41 when the turn
-    /// is at least 8 after the last one (or before it); the card leaves the hand once the reaction ends.</summary>
+    /// <summary>CF case 0 of a Set: 00403C50 -> 00403700 (the persona's Set reaction); the card leaves the hand once
+    /// the reaction ends.</summary>
     static void BeginLiveSetReaction(DuelActionPresentation action)
     {
-        if (!presentation.Style.PlayAnimations || action.Source.Side == ViewPlayer) return;
-        int turn = duel.Turn - 1;
-        if (turn >= lastSetReactionTurn && turn < lastSetReactionTurn + 8) return;
-        lastSetReactionTurn = turn;
-        StartLiveReaction(new(5, 0x10000041));
+        if (!presentation.Style.PlayAnimations) return;
+        if (persona.Set(action.Source.Side != ViewPlayer, duel.Turn - 1) is { } request) StartLiveReaction(request);
     }
 
     // Set by the Flip Summon (0xE6) and position change (0x7F stage 0) voices: the pose waits for the voice.
@@ -133,13 +131,13 @@ static partial class Game
         int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
             duel.TryCaptureCardTarget(side, DuelZone.Monster, z, out var at) && at == flip.Target, -1);
         if (slot < 0 || !duel.MonsterFaceDown[side, slot] || duel.Monsters[side, slot] is not { } card) return;
-        var routed = NativeJoeyCinematicRouting.Summon(true, card.Id, card.Attack, eventType: 3);
-        if (routed.Kind == NativeJoeySummonKind.Signature)
+        var routed = persona.Summon(true, card.Id, card.Attack, eventType: 3);
+        if (routed.Kind == PersonaSummonKind.Signature)
         {
-            QueueSummonCutIn(routed.SignatureManifest);
+            QueueSummonCutIn(NativeJoeyBustAssets.SignatureManifest(routed.Signature));
             return;
         }
-        if (routed.Kind is not (NativeJoeySummonKind.SoundOnly or NativeJoeySummonKind.Reaction)) return;
+        if (routed.Kind is not (PersonaSummonKind.SoundOnly or PersonaSummonKind.Reaction)) return;
         StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
         flipSummonReactionPending = true;
     }
@@ -150,7 +148,7 @@ static partial class Game
     static void BeginFlipEffectReaction(int side, bool battle)
     {
         if (!presentation.Style.PlayAnimations) return;
-        StartLiveReaction(side != ViewPlayer ? new(5, battle ? 0x1000004Fu : 0x10000050u) : new(4, 0x10000058));
+        StartLiveReaction(persona.FlipEffect(side != ViewPlayer, battle));
     }
 
     /// <summary>Native 0x79 (00404B40) stage 3, a monster destroyed by an effect: 00403CB0 -> 00403800(side, card); stage
@@ -164,9 +162,9 @@ static partial class Game
         int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
             duel.TryCaptureCardTarget(side, DuelZone.Monster, z, out var at) && at == destroy.Target, -1);
         if (slot < 0 || duel.Monsters[side, slot] is not { IsMonster: true } card) return;
-        if (side != ViewPlayer ? card.Attack >= 2000 && card.Level >= 5 : card.Attack >= 0x960)
+        if (persona.Destroyed(side != ViewPlayer, card.Attack, card.Level) is { } request)
         {
-            StartLiveReaction(side != ViewPlayer ? new(4, 0x10000058) : new(0, 0x10000036));
+            StartLiveReaction(request);
             destroyedReactionRunning = true;
         }
     }
@@ -177,8 +175,9 @@ static partial class Game
     /// and holds before the pose. Voice only, no bust.</summary>
     static void BeginPositionChangeReaction(ChangePositionCommand change)
     {
-        if (!presentation.Style.PlayAnimations || change.Side == ViewPlayer) return;
-        StartLiveReaction(new(0, change.Defense ? 0x1000004Cu : 0x1000004Bu));
+        if (!presentation.Style.PlayAnimations ||
+            persona.PositionChange(change.Side != ViewPlayer, change.Defense) is not { } request) return;
+        StartLiveReaction(request);
         flipSummonReactionPending = true;
     }
 
@@ -194,20 +193,18 @@ static partial class Game
         if (!presentation.Style.PlayAnimations || !duel.TryDescribeTributeSummon(command, out var card, out int tributes)) return;
         bool joeySide = command.Side != ViewPlayer;
         int type = Math.Min(tributes, 2);
-        // The RNG sample is drawn only on the branch that consumes it (Joey side, type 1/2, printed ATK > 0x739).
-        uint? sample = joeySide && type is 1 or 2 && card.Attack > 0x739 ? ReactionSample("00403310") : null;
-        var routed = NativeJoeyCinematicRouting.Summon(joeySide, card.Id, card.Attack, type, sample);
-        if (routed.Kind == NativeJoeySummonKind.Signature)
+        var routed = persona.Summon(joeySide, card.Id, card.Attack, type);
+        if (routed.Kind == PersonaSummonKind.Signature)
         {
-            QueueSummonCutIn(routed.SignatureManifest);
+            QueueSummonCutIn(NativeJoeyBustAssets.SignatureManifest(routed.Signature));
             return;
         }
-        if (routed.Kind == NativeJoeySummonKind.Reaction && routed.ReactionNumber != 0 && routed.PrimarySound != 0)
+        if (routed.Kind == PersonaSummonKind.Reaction && routed.ReactionNumber != 0 && routed.PrimarySound != 0)
         {
-            StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound), routed.SecondarySound);
+            StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound, routed.SecondarySound));
             tributeSummonReactionRunning = true;
         }
-        else if (routed.Kind is NativeJoeySummonKind.SoundOnly or NativeJoeySummonKind.Reaction && routed.PrimarySound != 0)
+        else if (routed.Kind is PersonaSummonKind.SoundOnly or PersonaSummonKind.Reaction && routed.PrimarySound != 0)
         {
             StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
             tributeSummonReactionRunning = true;
@@ -216,24 +213,24 @@ static partial class Game
     static bool tributeSummonReactionRunning;
 
     // Native 043 stage 1: the reaction starts once the Life Points display settles (00408470).
-    static (int Reaction, uint Sound)? pendingDamageReaction;
+    static PersonaReaction? pendingDamageReaction;
     static bool damageReactionRunning;
 
     static void BeginDamageReaction(DamageCommand damage)
     {
-        if (!presentation.Style.PlayAnimations || !damage.IsDamage || damage.Side == ViewPlayer) return;
-        pendingDamageReaction = NativeJoeyCinematicRouting.Damage(duel.Life[damage.Side], damage.Amount);
+        if (!presentation.Style.PlayAnimations || !damage.IsDamage) return;
+        pendingDamageReaction = persona.Damage(damage.Side != ViewPlayer, duel.Life[damage.Side], damage.Amount);
     }
 
     static void AdvancePendingDamageReaction()
     {
         if (pendingDamageReaction is not { } request || LifePresentationBusy || liveReaction is not null) return;
         pendingDamageReaction = null;
-        StartLiveReaction(new(request.Reaction, request.Sound));
+        StartLiveReaction(request);
         damageReactionRunning = true;
     }
 
-    static NativeReactionSelector.Request? joeyAfterReaction;
+    static PersonaReaction? joeyAfterReaction;
 
     static void BeginPlayerActivationReaction()
     {
@@ -245,7 +242,7 @@ static partial class Game
             return;
         }
         if (activationCard is not { } card ||
-            NativeReactionSelector.OtherSide(card.ClassCode, () => ReactionSample("004030F0")) is not { } request)
+            persona.OpponentActivation(card.ClassCode) is not { } request)
             return;
         playerActivationReaction = true;
         StartLiveReaction(request);
@@ -257,8 +254,9 @@ static partial class Game
     static int VoiceFrameCount(double? milliseconds) => milliseconds is { } length && presentation.Style.PlayAnimations
         ? (int)Math.Ceiling(length * presentation.Style.UpdatesPerSecond / 1000) : 0;
 
-    static void StartLiveReaction(NativeReactionSelector.Request request, uint secondary = 0)
+    static void StartLiveReaction(PersonaReaction request)
     {
+        uint secondary = request.SecondarySound;
         NativeReactionBank? bank = null;
         if (request.Reaction != 0 && liveReactionBanks.TryGetValue(request.Reaction, out var known) && known is not null)
         {

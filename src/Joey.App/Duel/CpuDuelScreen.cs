@@ -187,7 +187,7 @@ static partial class Game
         StopSpellActivation();
         StopLiveActivationReaction();
         liveReactionScene = 0;
-        lastSetReactionTurn = -8;
+        persona.BeginDuel();
         ResetCardEffects();
         foreach (var layout in handLayouts) layout.Clear();
         ResetDuelPhases();

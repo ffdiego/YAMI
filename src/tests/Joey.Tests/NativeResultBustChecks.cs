@@ -6,7 +6,7 @@ internal static class NativeResultBustChecks
     {
         void Count(int poll,int expected)
         {
-            var p=new NativeResultPlayback(2,1);
+            var p=new NativeResultPlayback(2,1,0x1000005a);
             int steps=0,requests=0;
             while(p.Active && steps<1000)
             {
@@ -28,7 +28,7 @@ internal static class NativeResultBustChecks
             "win/reaction14_kuti2.bmp 152117\nwin/reaction14_kuti1.bmp 152117\n"+
             "win/fukidashi/?_make01.bmp 043039\nwin/fukidashi/?_make02.bmp 043039\nwin/fukidashi/?_make03.bmp 043039\n";
         var names=lose.Split('\n',StringSplitOptions.RemoveEmptyEntries).Select(l=>
-            NativeJoeyCinematicRouting.Prefix+l.Split(' ')[0].Replace('?','e').Replace('/','\\'));
+            NativeJoeyBustAssets.Prefix+l.Split(' ')[0].Replace('?','e').Replace('/','\\'));
         var bank=NativeResultBank.Parse(2,lose,names);
         var c=NativeCosineCapture.GenerateTable();
         check(bank.VariantCount==3 && bank.CharacterX(64)==800 &&
@@ -60,8 +60,7 @@ internal static class NativeResultBustChecks
         for(uint request=0x10000059;request<=0x1000005f;request++)
             check(NativeResultPlayback.VoicePath(request)==DuelSoundAssets.InternalPrefix+
                 $"joey_{53+request-0x10000059u:00}.wav","V31 exact result voice descriptor");
-        check(new NativeResultPlayback(1,2).VoiceRequest==0x1000005f &&
-            new NativeResultPlayback(3,0).VoiceRequest==0x1000005c,
-            "V31 win/draw raw request arithmetic");
+        check(new NativeResultPlayback(1,2,0x1000005f).VoiceRequest==0x1000005f,
+            "V31 the playback requests the persona's result voice (arithmetic: JoeyPersonaChecks)");
     }
 }

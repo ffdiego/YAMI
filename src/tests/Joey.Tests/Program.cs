@@ -103,7 +103,7 @@ NativeReactionBankChecks.Run(Check);
 NativeOpeningBustChecks.Run(Check);
 NativeJankenChecks.Run(Check);
 NativeResultBustChecks.Run(Check);
-NativeJoeyCinematicRoutingChecks.Run(Check);
+JoeyPersonaChecks.Run(Check);
 NativeVoiceAudioChecks.Run(Check, Reject);
 NativeDuelAudioCueChecks.Run(Check);
 DuelSoundAssetChecks.Run(Check);

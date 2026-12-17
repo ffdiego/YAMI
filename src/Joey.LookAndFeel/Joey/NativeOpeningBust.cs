@@ -65,7 +65,7 @@ public readonly record struct NativeOpeningLayer(int Key, string Resource, CardP
 /// as a layer plan; the original temporary-surface compositor is not ported.</summary>
 public sealed class NativeOpeningBank
 {
-    public const string Manifest = NativeJoeyCinematicRouting.StartManifest;
+    public const string Manifest = NativeJoeyBustAssets.StartManifest;
     private readonly NativeOpeningResource?[] resources;
     private NativeOpeningBank(NativeOpeningResource?[] resources) => this.resources = resources;
     public IEnumerable<NativeOpeningResource> Resources => resources.OfType<NativeOpeningResource>();
@@ -93,7 +93,7 @@ public sealed class NativeOpeningBank
                     value != packed[key])))
                 throw new InvalidDataException($"Unexpected opening manifest row {key}.");
             if (key is 3 or 4) continue; // native null eyes, not substitute artwork
-            string path = NativeJoeyCinematicRouting.Prefix + row[0].Replace('?','e').Replace('/','\\');
+            string path = NativeJoeyBustAssets.Prefix + row[0].Replace('?','e').Replace('/','\\');
             if (!names.Contains(path)) throw new InvalidDataException("Missing opening resource: "+path);
             bank[key] = new NativeOpeningResource(key,path,new(packed[key]/1000,packed[key]%1000),
                 widths[key],heights[key]);

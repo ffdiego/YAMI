@@ -1,3 +1,4 @@
+using Joey.AI;
 using Joey.Core;
 using Joey.LookAndFeel;
 using Raylib_cs;
@@ -26,7 +27,8 @@ static partial class Game
     {
         duelAudio?.StopOpeningVoice();
         resultBustVoiceStarted=false;
-        resultBustPlayback=new(resultBustReview!.NativeResult,resultBustVariant);
+        resultBustPlayback=new(resultBustReview!.NativeResult,resultBustVariant,
+            JoeyPersona.ResultSound(resultBustReview.NativeResult)+(uint)resultBustVariant);
         resultBustAudioComplete=!resultBustWaitAudio;
         resultBustSound=null;
     }

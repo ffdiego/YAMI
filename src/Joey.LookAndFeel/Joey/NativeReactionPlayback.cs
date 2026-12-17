@@ -60,7 +60,7 @@ public readonly record struct NativeReactionLayer(int Key, string Resource, Card
 /// and header-1/header-2 groups. Do not generalize to other manifests.</summary>
 public sealed class NativeReaction07
 {
-    public const string Manifest = NativeJoeyCinematicRouting.Prefix + "reaction07.txt";
+    public const string Manifest = NativeJoeyBustAssets.Prefix + "reaction07.txt";
     public const uint ObservedPrimarySound = 0x1000003a;
     // Internal descriptor 005F00E8 points at 005F069C.
     public const string ActivationVoice = DuelSoundAssets.InternalPrefix + "joey_22.wav";
@@ -102,7 +102,7 @@ public sealed class NativeReaction07
         string Resource(int key)
         {
             _ = Packed(key);
-            string path = NativeJoeyCinematicRouting.Prefix + rows[key][0].Replace('/', '\\');
+            string path = NativeJoeyBustAssets.Prefix + rows[key][0].Replace('/', '\\');
             if (!path.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase) || !names.Contains(path))
                 throw new InvalidDataException($"Missing reaction07 bitmap at row {key}: {path}");
             return path;
