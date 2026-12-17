@@ -7,24 +7,36 @@ namespace Joey.Online;
 /// A headless CPU client over WebSocket (O03): hello, join, then the CPU plays its side on a
 /// <see cref="MatchClient"/> mirror until the match ends. Used by tests and by <c>Joey.Lab online-bot</c>.
 /// </summary>
+/// <summary>How a client enters the lobby: a room join, a hosted 2-Player game, or a guest of one.</summary>
+public enum OnlineLobbyEntry { Room, Host, Guest }
+
 public static class OnlineBot
 {
     public sealed record Outcome(MatchClient? Client, int Moves, string? Failure, ErrorMessage? ServerError);
 
     /// <param name="persona">The character this CPU seat reacts as (O06); the AI is the same for every persona.</param>
     /// <param name="moveDelay">A pause before each own move, so that people can follow the match.</param>
+    /// <param name="lobby">How to enter: <see cref="OnlineLobbyEntry.Room"/> (a <see cref="JoinMessage"/> with
+    /// <paramref name="room"/>), <see cref="OnlineLobbyEntry.Host"/> (open a 2-Player game) or
+    /// <see cref="OnlineLobbyEntry.Guest"/> (browse and join the oldest hosted game).</param>
     public static async Task<Outcome> RunAsync(Uri server, string name, OnlineDeck deck, IEnumerable<Card> catalog,
         string? room = null, CancellationToken cancellation = default, Action<string>? log = null,
-        string? persona = "joey", TimeSpan? moveDelay = null)
+        string? persona = "joey", TimeSpan? moveDelay = null, OnlineLobbyEntry lobby = OnlineLobbyEntry.Room)
     {
         var cards = catalog.ToArray();
         var byId = cards.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
         using var socket = new ClientWebSocket();
         await socket.ConnectAsync(server, cancellation);
         await OnlineSocket.SendAsync(socket, OnlineIdentity.Hello(cards), cancellation);
-        await OnlineSocket.SendAsync(socket, new JoinMessage(name, deck, room, persona), cancellation);
+        await OnlineSocket.SendAsync(socket, lobby switch
+        {
+            OnlineLobbyEntry.Host => new HostMessage(name, deck, persona),
+            OnlineLobbyEntry.Guest => new BrowseMessage(),
+            _ => new JoinMessage(name, deck, room, persona),
+        }, cancellation);
 
         MatchClient? client = null;
+        string? requestedGame = null;
         CpuParticipant? cpu = null;
         int moves = 0;
         async Task<Outcome> Finish(string? failure, ErrorMessage? error = null)
@@ -46,8 +58,21 @@ public static class OnlineBot
                     return await Finish(client?.State == MatchClientState.Ended ? null : "The server closed the connection.");
                 case ErrorMessage error:
                     return await Finish("Server error: " + error.Reason, error);
-                case WaitingMessage:
-                    log?.Invoke($"{name}: waiting for an opponent");
+                case WaitingMessage waiting:
+                    log?.Invoke($"{name}: waiting for an opponent" + (waiting.Room is { } id ? $" ({id})" : ""));
+                    continue;
+                case GamesMessage games when client is null:
+                    if (requestedGame is null && games.Games.Count > 0)
+                    {
+                        requestedGame = games.Games[0].Id;
+                        log?.Invoke($"{name}: joining {games.Games[0].HostName}'s game {requestedGame}");
+                        await OnlineSocket.SendAsync(socket, new JoinGameMessage(requestedGame, name, deck, persona), cancellation);
+                    }
+                    continue;
+                case JoinRefusedMessage refused:
+                    log?.Invoke($"{name}: {refused.Game}: {refused.Reason}");
+                    requestedGame = null;
+                    await OnlineSocket.SendAsync(socket, new BrowseMessage(), cancellation);
                     continue;
                 case MatchStartedMessage start:
                     client = new MatchClient(start, id => byId[id]);

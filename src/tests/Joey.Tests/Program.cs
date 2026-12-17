@@ -61,6 +61,7 @@ ActionTraceProjectionChecks.Run(Check);
 OnlineSnapshotChecks.Run(Check);
 OnlineMatchChecks.Run(Check);
 OnlineServerChecks.Run(Check);
+TwoPlayerSceneChecks.Run(Check);
 QueuedDirectAttackChecks.Run(Check);
 QueuedEndTurnChecks.Run(Check);
 QueuedTargetedAttackChecks.Run(Check);

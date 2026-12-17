@@ -131,6 +131,48 @@ internal static class OnlineServerChecks
             check(stayed.Failure is null && stayed.Client?.Result is { Reason: MatchEndReason.Disconnect } result &&
                 result.Winner == stayed.Client.Side, "O03 a disconnect ends the match for the opponent, who wins");
         }
+        // 2-Player Duel: a host opens a listed game, a browsing guest sees it and joins it; gone games are refused.
+        using (var browser = new ClientWebSocket())
+        {
+            await browser.ConnectAsync(uri, timeout.Token);
+            await OnlineSocket.SendAsync(browser, OnlineIdentity.Hello(catalog), timeout.Token);
+            await OnlineSocket.SendAsync(browser, new BrowseMessage(), timeout.Token);
+            bool emptyFirst = await OnlineSocket.ReceiveAsync(browser, timeout.Token) is GamesMessage { Games.Count: 0 };
+            await OnlineSocket.SendAsync(browser, new JoinGameMessage("g999-none", "Late", onlineDeck), timeout.Token);
+            bool refused = await OnlineSocket.ReceiveAsync(browser, timeout.Token) is JoinRefusedMessage { Game: "g999-none" };
+            var hostLog = new List<string>();
+            var hosted = OnlineBot.RunAsync(uri, "Host", onlineDeck, catalog, cancellation: timeout.Token,
+                log: m => { lock (hostLog) hostLog.Add(m); }, lobby: OnlineLobbyEntry.Host);
+            var listed = await OnlineSocket.ReceiveAsync(browser, timeout.Token) as GamesMessage;
+            check(emptyFirst && refused && listed?.Games is [{ HostName: "Host" } game] && game.Id.StartsWith('g'),
+                "2P a browsing guest sees no game, is refused a gone one, then sees the hosted game appear");
+            browser.Abort();
+            var guest = await OnlineBot.RunAsync(uri, "Guest", onlineDeck, catalog, cancellation: timeout.Token, lobby: OnlineLobbyEntry.Guest);
+            var host = await hosted;
+            check(guest.Failure is null && host.Failure is null && host.Client?.Side == 0 && guest.Client?.Side == 1 &&
+                host.Client.Start.MatchId == guest.Client.Start.MatchId && host.Client.Result?.Reason == MatchEndReason.Duel &&
+                DuelStateHash.Compute(host.Client.Mirror) == DuelStateHash.Compute(guest.Client.Mirror),
+                $"2P the guest joins the hosted game and both finish the match, host on side 0 ({host.Failure ?? guest.Failure ?? "ok"})");
+            check(hostLog.Any(l => l.Contains("waiting for an opponent (g", StringComparison.Ordinal)),
+                "2P the host waits under its game id");
+        }
+        using (var leavingHost = new ClientWebSocket())
+        using (var watcher2 = new ClientWebSocket())
+        {
+            await leavingHost.ConnectAsync(uri, timeout.Token);
+            await OnlineSocket.SendAsync(leavingHost, OnlineIdentity.Hello(catalog), timeout.Token);
+            await OnlineSocket.SendAsync(leavingHost, new HostMessage("Gone", onlineDeck), timeout.Token);
+            bool hostWaits = await OnlineSocket.ReceiveAsync(leavingHost, timeout.Token) is WaitingMessage { Room: not null };
+            await watcher2.ConnectAsync(uri, timeout.Token);
+            await OnlineSocket.SendAsync(watcher2, OnlineIdentity.Hello(catalog), timeout.Token);
+            await OnlineSocket.SendAsync(watcher2, new BrowseMessage(), timeout.Token);
+            bool seesIt = await OnlineSocket.ReceiveAsync(watcher2, timeout.Token) is GamesMessage { Games: [{ HostName: "Gone" }] };
+            leavingHost.Abort();
+            bool gone = await OnlineSocket.ReceiveAsync(watcher2, timeout.Token) is GamesMessage { Games.Count: 0 };
+            check(hostWaits && seesIt && gone, "2P a host who leaves disappears from the guests' list");
+            watcher2.Abort();
+        }
+
         await app.StopAsync();
         try { Directory.Delete(matchLogs, true); } catch (IOException) { }
 

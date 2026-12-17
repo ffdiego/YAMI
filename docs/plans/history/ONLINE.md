@@ -191,3 +191,61 @@ Validação:
 
 Não validado: cliques humanos online (diálogos, alvos, fusão), que ficam com o mantenedor. O aviso de fim é texto do App, sem equivalente nativo.
 
+
+## O04 — menu e tela do 2-Player Duel (17/12/2026)
+
+<a id="o04-menu"></a>
+
+Pedido do mantenedor: entrar no online como no original, em Duelo > 2 players, com tela de nome e os botões Host e Join. Como o servidor é central, o host só cria um duelo em que se pode entrar, e outro cliente entra.
+
+Evidência nativa (SQLite `joey-knowledge.sqlite` mais decompilação Ghidra headless, só leitura, do projeto local):
+- **Init 00420310** (vtable 005DBC9C):
+  - carrega `lan_duel/connect.txt`;
+  - lê PlayerName, HostName e PortNo do registro em 0041FF50; o nome cai para `GetUserNameA` e depois para "Nameless";
+  - pede a música 0x20000003 (`m_kaban.wav`).
+- **Update 004207D0**, estados 1 a 7 em +0x9C:
+  - persiana `y = ((0x10000 − C[i·8]) · Δ >> 17) − início` em 32 updates, com a tabela 00A52EE8;
+  - hit boxes pelos sprites;
+  - cancelamento pelo grupo 0x14 e pelo botão direito;
+  - sons 0x10000000/1/2, que são `cursor`, `decide` e `return.wav` (tabela 005EFD48).
+- **Draw 00421630:**
+  - fundo, persiana e nome;
+  - alavanca com recorte da tabela 005DABB8 (`0,36,64,88,108,149`);
+  - ícone aceso, lista ou mensagem;
+  - título do estado.
+- **Texto GDI (00545200):**
+  - cor COLORREF 0xFF (vermelho), sem sombra;
+  - nome em Courier New 14 (0044E420);
+  - lista em Arial 18/700.
+- **Navegação por teclado:** a warp do mouse é 00420590.
+
+Entregue:
+- Protocolo 2 (`host`, `browse`/`games`, `joinGame`/`joinRefused`) e lobby listado no `Joey.Server`; `online-bot --host/--guest`.
+- `Joey.LookAndFeel/Lobby/NativeTwoPlayerScene.cs`: a cena pura, com layout, estados, cues e draws.
+- `Joey.App/Shell/TwoPlayerScreen.cs`: o submenu de Duelo e a tela, com a conexão assíncrona.
+- Entrada no `OnlineDuelScreen` ao receber `matchStarted`.
+- `DuelSoundCue.Return`.
+
+Validação:
+- build;
+- suíte C# (51819 checks com o DAT), com os novos checks `2P` do servidor e da cena;
+- Xvfb com `RE/scripts/proton_drive.py`:
+  - submenu;
+  - nome e alavanca;
+  - persiana;
+  - host à espera;
+  - bot guest entrando (o duelo começa, lado 0);
+  - lista do guest atualizada ao vivo com o bot host;
+  - clique na linha (duelo no lado 1);
+  - Esc na lista e na seleção;
+  - servidor fora do ar (a persiana sobe com aviso).
+
+Limitações:
+- Inferido, sem comparação de pixel com o original: o blend dos slots +8 (keyed, com recorte) e +0xC (opaco).
+- Não portados:
+  - o fade de saída (+0xD8);
+  - o cursor de texto e o clique de posicionamento na caixa de nome (0044ECD0);
+  - o cursor piscante (DAT_005F2FB4) da linha escolhida no estado 7.
+- Nesta máquina não há Courier New nem Arial: o texto saiu na fonte padrão do raylib.
+- O aviso de falha de conexão é texto do App, sem equivalente nativo.
+- Não testado: App × App com duas pessoas.

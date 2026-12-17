@@ -59,7 +59,7 @@ Uma mensagem JSON por quadro, com propriedades em camelCase, enums por nome e o 
 ```
 
 - `seq` numera a partida (um por intent aceito); `clientSeq` numera os envios de um cliente e volta no `rejected`.
-- `OnlineProtocol.Version` (hoje 1) é trocado no handshake (O03).
+- `OnlineProtocol.Version` (hoje 2: lobby do 2-Player Duel, 17/12/2026) é trocado no handshake (O03).
 
 ## Entrada: intents tipados, nunca `DuelCommand`
 
@@ -162,6 +162,10 @@ O01 cria `DuelSnapshot`, um record imutável com:
    - O servidor valida contra o catálogo: IDs existentes, 40–80 no deck principal, no máximo 3 cópias de cada carta (principal + fusão), até 15 Monstros de Fusão no Fusion Deck.
    - O nome é aparado e limitado em tamanho.
 3. Lobby da fase 1: o servidor responde `waiting` e forma a partida com o próximo `join` da mesma sala (`room`; sem sala, a fila pública). Quem entrou primeiro é o lado 0 e começa. Sem contas nem autenticação. Erros de handshake ou deck recebem `error { reason }` e a conexão é fechada.
+4. 2-Player Duel (17/12/2026). O original deixava o host rodar o duelo por DirectPlay. Aqui o servidor continua autoritativo, e o lobby ganha três mensagens:
+   - `host { name, deck, persona? }` abre um jogo listado, com id próprio (`g<n>-<hex>`). O servidor responde `waiting { room: id }`.
+   - `browse` recebe `games { games: [{ id, hostName }] }` na hora e de novo a cada mudança da lista, até a conexão entrar num jogo.
+   - `joinGame { game, name, deck, persona? }` entra no jogo, e o host fica no lado 0. Um jogo que sumiu (já ocupado ou com o host fora) recebe `joinRefused { game, reason }`, sem fechar a conexão, que continua na lista. O `join` por sala segue como antes.
 4. `matchStarted { matchId, you: side, players: [{name, side}], decks, seed, firstPlayer, snapshot }`.
 5. Durante o duelo: `intent` ↑; `applied`, `settled`, `rejected` ↓.
 6. `matchEnded { winner | draw, reason }`. As razões são LP, deck-out, Exodia, Destiny Board, desistência e desconexão.

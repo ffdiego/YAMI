@@ -165,7 +165,8 @@ static partial class Game
             Console.WriteLine($"Read {archive.Entries.Count} archive entries and {cards.Count} card records from {path}");
             Console.WriteLine($"Card List: {orderedCards.Count} entries (include unused: {includeUnused})");
             InitializeDeck(args, path);
-            duelDeckChooser = DuelDeckChooser.FromArgs(archive, cards, Option(args, "--user-dir=") ?? "user", args);
+            duelUserDir = Option(args, "--user-dir=") ?? "user";
+            duelDeckChooser = DuelDeckChooser.FromArgs(archive, cards, duelUserDir, args);
             dataArchivePath = path;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
@@ -191,6 +192,7 @@ static partial class Game
         { Console.Error.WriteLine("No graphical session available. Run from a desktop terminal; use --check-data or --check-graphics for validation."); return 2; }
         duel = new(cards);
         onlineOptions = ParseOnlineOptions(args);
+        twoPlayerServerArg = Option(args, "--server=");
         if (onlineOptions is not null && error.Length > 0) return 1;
         string? labScriptPath = Option(args, "--duel-script=");
         if (args.Contains("--duel-console") || labScriptPath is not null)
@@ -466,7 +468,8 @@ static partial class Game
                     if (duelStartError.Length > 0) Wrap(duelStartError, 535, 475, 240, 13);
                     if (!debugMenuClicked && screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
                     {
-                        if (hover == 0) { duelFromMenu = true; StartCpuDuel(); duelFromMenu = false; }
+                        // DUEL swaps the strip for the duel menu (menu_?_d_ani*, same position in title.txt).
+                        if (hover == 0) { PlayDuelSound(DuelSoundCue.Decide); duelStartError = ""; screen = "duel-menu"; }
                         if (hover == 1) screen = "deck";
                         if (hover == 2) screen = "cards";
                         if (hover == 4) quit = true;
@@ -478,6 +481,8 @@ static partial class Game
                     if (Button("Quit", 30, 500, 150, 50)) quit = true;
                 }
             }
+            else if (screen == "duel-menu") DrawDuelMenu();
+            else if (screen == "two-player") DrawTwoPlayer();
             else
             {
                 // Online the console stays closed: it would change the mirror behind the server's back.

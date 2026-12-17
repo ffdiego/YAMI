@@ -16,7 +16,12 @@ public sealed class OnlineServer
     private readonly string catalogHash;
     private readonly Action<string> log;
     private readonly object lobbyLock = new();
-    private readonly Dictionary<string, (Connection Connection, MatchPlayer Player)> waiting = [];
+    // A player waiting for an opponent, by room. A hosted game (2-Player Duel) is Listed: guests see it in GamesMessage.
+    private readonly Dictionary<string, (Connection Connection, MatchPlayer Player, bool Listed, long Order)> waiting = [];
+    // Guests looking at the list of hosted games; each gets a new GamesMessage when the list changes.
+    private readonly HashSet<Connection> browsers = [];
+    private long waitingOrder;
+    private int hostedCount;
     // Matches in progress, for spectators (O08) and the status page; a match leaves when it ends.
     private readonly Dictionary<string, MatchHost> running = [];
     private int matchCount;
@@ -88,13 +93,32 @@ public sealed class OnlineServer
                 await WatchAsync(connection, watch);
                 return;
             }
-            if (entry is not JoinMessage join)
-            { connection.Fail("Expected join or watch."); return; }
-            if (!OnlineIdentity.TryResolveDeck(join.Deck, catalog, out var main, out var fusion, out string deckError))
-            { connection.Fail(deckError); return; }
-            if (!OnlinePersonas.TryNormalize(join.Persona, out string? persona))
-            { connection.Fail($"Unknown persona {join.Persona} (known: {string.Join(", ", OnlinePersonas.Known)})."); return; }
-            Enter(connection, new(OnlineIdentity.CleanName(join.Name), main, fusion, persona), join.Room);
+            if (entry is BrowseMessage)
+            {
+                // A guest: it sees the hosted games until it joins one that is still there.
+                Browse(connection);
+                while (true)
+                {
+                    var request = await connection.ReceiveAsync();
+                    if (request is null) return;
+                    if (request is BrowseMessage) { connection.Send(Games()); continue; }
+                    if (request is not JoinGameMessage joinGame) { connection.Fail("Expected joinGame."); return; }
+                    if (Resolve(connection, joinGame.Name, joinGame.Deck, joinGame.Persona) is not { } guest) return;
+                    if (EnterGame(connection, guest, joinGame.Game)) break;
+                    connection.Send(new JoinRefusedMessage(joinGame.Game, "The game is no longer available."));
+                }
+            }
+            else if (entry is HostMessage host)
+            {
+                if (Resolve(connection, host.Name, host.Deck, host.Persona) is not { } player) return;
+                Host(connection, player);
+            }
+            else if (entry is JoinMessage join)
+            {
+                if (Resolve(connection, join.Name, join.Deck, join.Persona) is not { } player) return;
+                Enter(connection, player, join.Room);
+            }
+            else { connection.Fail("Expected join, host, browse or watch."); return; }
 
             while (await connection.ReceiveAsync() is { } message)
             {
@@ -141,30 +165,104 @@ public sealed class OnlineServer
             return [.. running.Values.OrderBy(m => m.Number).Select(m => m.Describe())];
     }
 
+    /// <summary>The player of a join/host/joinGame request, or null after failing the connection (bad deck or persona).</summary>
+    private MatchPlayer? Resolve(Connection connection, string name, OnlineDeck deck, string? requestedPersona)
+    {
+        if (!OnlineIdentity.TryResolveDeck(deck, catalog, out var main, out var fusion, out string deckError))
+        { connection.Fail(deckError); return null; }
+        if (!OnlinePersonas.TryNormalize(requestedPersona, out string? persona))
+        { connection.Fail($"Unknown persona {requestedPersona} (known: {string.Join(", ", OnlinePersonas.Known)})."); return null; }
+        return new(OnlineIdentity.CleanName(name), main, fusion, persona);
+    }
+
+    /// <summary>A room join: the first player in a room waits, the second starts the match.</summary>
     private void Enter(Connection connection, MatchPlayer player, string? room)
     {
         string key = (room ?? "").Trim();
         MatchHost? host = null;
+        bool listChanged;
         lock (lobbyLock)
         {
             if (waiting.Remove(key, out var opponent))
             {
-                int id = Interlocked.Increment(ref matchCount);
-                string matchId = $"m{id}-{RandomNumberGenerator.GetHexString(6, lowercase: true)}";
-                var file = OpenMatchLog(matchId);
-                var session = new MatchSession(matchId, opponent.Player, player, RandomNumberGenerator.GetInt32(1, int.MaxValue),
-                    file is null ? null : file.WriteLine);
-                host = new MatchHost(session, [opponent.Connection, connection], log, MoveTimeout, file, id, key,
-                    [opponent.Player, player], ended => { lock (lobbyLock) running.Remove(ended.Session.MatchId); });
-                running[matchId] = host;
+                listChanged = opponent.Listed;
+                host = StartMatch(key, opponent.Connection, opponent.Player, connection, player);
             }
             else
             {
-                waiting[key] = (connection, player);
+                listChanged = false;
+                waiting[key] = (connection, player, false, ++waitingOrder);
             }
         }
+        if (listChanged) NotifyBrowsers();
         if (host is null) connection.Send(new WaitingMessage(key.Length == 0 ? null : key));
         else host.Start();
+    }
+
+    /// <summary>A hosted game (2-Player Duel): a room of its own, listed for guests until one joins it.</summary>
+    private void Host(Connection connection, MatchPlayer player)
+    {
+        string id;
+        lock (lobbyLock)
+        {
+            id = $"g{++hostedCount}-{RandomNumberGenerator.GetHexString(4, lowercase: true)}";
+            waiting[id] = (connection, player, true, ++waitingOrder);
+        }
+        connection.Send(new WaitingMessage(id));
+        NotifyBrowsers();
+    }
+
+    /// <summary>A guest joins a hosted game; false when the game is gone (taken, or its host left).</summary>
+    private bool EnterGame(Connection connection, MatchPlayer player, string game)
+    {
+        MatchHost? host = null;
+        lock (lobbyLock)
+        {
+            if (!waiting.TryGetValue(game, out var opponent) || !opponent.Listed) return false;
+            waiting.Remove(game);
+            browsers.Remove(connection);
+            host = StartMatch(game, opponent.Connection, opponent.Player, connection, player);
+        }
+        NotifyBrowsers();
+        host.Start();
+        return true;
+    }
+
+    private void Browse(Connection connection)
+    {
+        lock (lobbyLock) browsers.Add(connection);
+        connection.Send(Games());
+    }
+
+    /// <summary>The hosted games waiting for a guest, oldest first.</summary>
+    private GamesMessage Games()
+    {
+        lock (lobbyLock)
+            return new([.. waiting.Where(w => w.Value.Listed).OrderBy(w => w.Value.Order)
+                .Select(w => new OpenGame(w.Key, w.Value.Player.Name))]);
+    }
+
+    private void NotifyBrowsers()
+    {
+        Connection[] targets;
+        lock (lobbyLock) targets = [.. browsers];
+        if (targets.Length == 0) return;
+        var games = Games();
+        foreach (var target in targets) target.Send(games);
+    }
+
+    /// <summary>Under <see cref="lobbyLock"/>: the match of two waiting players, first one on side 0.</summary>
+    private MatchHost StartMatch(string key, Connection first, MatchPlayer firstPlayer, Connection second, MatchPlayer secondPlayer)
+    {
+        int id = Interlocked.Increment(ref matchCount);
+        string matchId = $"m{id}-{RandomNumberGenerator.GetHexString(6, lowercase: true)}";
+        var file = OpenMatchLog(matchId);
+        var session = new MatchSession(matchId, firstPlayer, secondPlayer, RandomNumberGenerator.GetInt32(1, int.MaxValue),
+            file is null ? null : file.WriteLine);
+        var host = new MatchHost(session, [first, second], log, MoveTimeout, file, id, key,
+            [firstPlayer, secondPlayer], ended => { lock (lobbyLock) running.Remove(ended.Session.MatchId); });
+        running[matchId] = host;
+        return host;
     }
 
     private StreamWriter? OpenMatchLog(string matchId)
@@ -188,9 +286,17 @@ public sealed class OnlineServer
 
     private void Leave(Connection connection)
     {
+        bool listChanged = false;
         lock (lobbyLock)
+        {
+            browsers.Remove(connection);
             foreach (var entry in waiting.Where(e => e.Value.Connection == connection).ToArray())
+            {
                 waiting.Remove(entry.Key);
+                listChanged |= entry.Value.Listed;
+            }
+        }
+        if (listChanged) NotifyBrowsers();
     }
 
     /// <summary>One client socket: a single writer task sends queued messages in order.</summary>

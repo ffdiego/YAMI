@@ -3,7 +3,7 @@ namespace Joey.LookAndFeel;
 public enum DuelSoundCue
 {
     Start, TurnChange, BattlePhase, CardMove, Activation, Attack,
-    Destruction, Tribute, SpecialSummon, Damage, Heal, FusionStart, FusionResult, DiceBounce, CardOpen, Exclusion, Break, Decide, Cursor
+    Destruction, Tribute, SpecialSummon, Damage, Heal, FusionStart, FusionResult, DiceBounce, CardOpen, Exclusion, Break, Decide, Cursor, Return
 }
 
 /// <summary>Original DAT filenames with provisional semantic associations,
@@ -35,6 +35,7 @@ public static class DuelSoundAssets
         DuelSoundCue.Exclusion=>"ignore.wav",
         DuelSoundCue.Decide=>"decide.wav", // 0044EF40(1) after a window choice (00440820); entry 1 of the table at 005EFD48
         DuelSoundCue.Cursor=>"cursor.wav", // entry 0 of the table at 005EFD48 (0x10000000)
+        DuelSoundCue.Return=>"return.wav", // entry 2 (0x10000002): cancel/back, e.g. leaving the 2-Player screen (004207D0)
         _=>throw new ArgumentOutOfRangeException(nameof(cue))
     });
 
@@ -64,6 +65,9 @@ public static class DuelSoundAssets
         "duel"=>StreamFile(4),
         // 0045E670 requests 0x20000002: stream 2 of the bank 005F0A30.
         "janken"=>StreamFile(2),
+        "duel-menu"=>StreamPrefix+"m_menu.wav",
+        // 00420310 requests 0x20000003 for the 2-Player Duel screen: stream 3 of the bank.
+        "two-player"=>StreamFile(3),
         _=>null
     };
 }

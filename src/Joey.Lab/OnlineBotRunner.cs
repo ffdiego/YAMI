@@ -29,10 +29,12 @@ internal static class OnlineBotRunner
                 case "--match": watch = args[++i]; break;
             }
         }
+        var lobby = args.Contains("--host") ? OnlineLobbyEntry.Host : args.Contains("--guest") ? OnlineLobbyEntry.Guest : OnlineLobbyEntry.Room;
         if (dat is null)
         {
             error.WriteLine("Usage: online-bot --dat data.dat [--url ws://127.0.0.1:5180/ws] [--name NAME] [--room ROOM] [--matches N]");
             error.WriteLine("                  [--persona joey|kaiba|yugi|none] [--delay MS]");
+            error.WriteLine("                  [--host | --guest]  (2-Player Duel: open a listed game, or join the oldest one)");
             error.WriteLine("       online-watch --dat data.dat [--url ...] (--room ROOM | --match ID)");
             return 2;
         }
@@ -54,7 +56,7 @@ internal static class OnlineBotRunner
         for (int match = 1; match <= matches; match++)
         {
             var outcome = OnlineBot.RunAsync(new Uri(url), name, deck, catalog, room, log: output.WriteLine,
-                persona: persona, moveDelay: delayMs > 0 ? TimeSpan.FromMilliseconds(delayMs) : null).GetAwaiter().GetResult();
+                persona: persona, moveDelay: delayMs > 0 ? TimeSpan.FromMilliseconds(delayMs) : null, lobby: lobby).GetAwaiter().GetResult();
             var client = outcome.Client;
             if (outcome.Failure is not null) failed++;
             output.WriteLine($"{name} match {match}: {outcome.Failure ?? "finished"} | side {client?.Side.ToString() ?? "-"} | " +

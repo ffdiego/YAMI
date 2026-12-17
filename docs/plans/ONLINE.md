@@ -88,12 +88,34 @@ Status: `Parcial` (10/12/2026). O App joga online por argumentos (decisão do ma
 
 Validado em Xvfb: 16 partidas App × bot (14 `--instant`, 2 Classic) e 4 App × App com espectador, sem divergência e com o mesmo hash final; capturas do lobby e dos lados 0 e 1.
 
-Falta:
-- o mantenedor jogar com cliques humanos (os testes usam a CPU no assento);
-- item de menu;
-- console e Reset desligados online, sem alternativa.
+Entrada pelo menu (17/12/2026), como no original: DUEL MODE abre o submenu de Duelo (`menu_?_d_ani*`). Nele, SINGLE DUEL é o duelo contra a CPU e 2-PLAYER DUEL abre a tela do 2-Player Duel. MATCH, DUELIST Lv. e REPLAY ficam cinza.
+- A tela segue Update 004207D0 e Draw 00421630:
+  - nome, com OK na alavanca;
+  - persiana em 32 updates;
+  - HOST/GUEST;
+  - persiana aberta;
+  - host à espera ou lista de jogos do guest.
+- HOST abre um jogo listado no servidor. GUEST vê os jogos ao vivo e entra num deles. Depois segue o cliente online acima.
+- O nome fica em `user/online.json`; sem ele, vale o usuário do sistema, senão "Nameless". O servidor vem de `--server=`, senão do mesmo arquivo, senão `ws://127.0.0.1:5180/ws`. O original guardava HostName/PortNo no registro, sem campo na tela.
+- O deck é o do Single Duel.
 
-[Relato](history/ONLINE.md#o04-cliente)
+Validado em Xvfb com entrada X falsa:
+- App host × `online-bot --guest`;
+- `online-bot --host` × App guest;
+- Esc na lista e na seleção;
+- servidor fora do ar.
+
+Falta:
+- o mantenedor jogar com cliques humanos, App × App;
+- console e Reset desligados online, sem alternativa;
+- na tela 2-Player:
+  - fade de saída;
+  - cursor de texto da caixa de nome;
+  - cursor piscante da linha escolhida no estado 7;
+  - blend exato dos sprites (keyed/opaco por inferência dos slots +8/+0xC).
+
+
+[Relato](history/ONLINE.md#o04-cliente), [menu 2-Player](history/ONLINE.md#o04-menu)
 
 ## O05
 

@@ -11,7 +11,7 @@ namespace Joey.Online;
 public static class OnlineProtocol
 {
     /// <summary>Bump on any incompatible change of the messages or intents.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary><see cref="MatchStartedMessage.YourSide"/> of a spectator: no side of its own.</summary>
     public const int SpectatorSide = -1;
@@ -39,6 +39,11 @@ public static class OnlineProtocol
 [JsonDerivedType(typeof(HelloMessage), "hello")]
 [JsonDerivedType(typeof(JoinMessage), "join")]
 [JsonDerivedType(typeof(WatchMessage), "watch")]
+[JsonDerivedType(typeof(HostMessage), "host")]
+[JsonDerivedType(typeof(BrowseMessage), "browse")]
+[JsonDerivedType(typeof(JoinGameMessage), "joinGame")]
+[JsonDerivedType(typeof(GamesMessage), "games")]
+[JsonDerivedType(typeof(JoinRefusedMessage), "joinRefused")]
 [JsonDerivedType(typeof(SubmitIntentMessage), "intent")]
 [JsonDerivedType(typeof(WaitingMessage), "waiting")]
 [JsonDerivedType(typeof(ErrorMessage), "error")]
@@ -67,6 +72,19 @@ public sealed record JoinMessage(string Name, OnlineDeck Deck, string? Room = nu
 /// spectator's own choice and never reaches the server.</summary>
 public sealed record WatchMessage(string? MatchId = null, string? Room = null) : OnlineMessage;
 
+/// <summary>2-Player Duel, host side: open a game that guests see in <see cref="GamesMessage"/>. The server gives the
+/// game its own id and answers <see cref="WaitingMessage"/> with that id as the room; the first guest to join it plays.</summary>
+public sealed record HostMessage(string Name, OnlineDeck Deck, string? Persona = null) : OnlineMessage;
+
+/// <summary>2-Player Duel, guest side: list the hosted games. The server answers <see cref="GamesMessage"/> now and
+/// again whenever the list changes, until this connection joins one with <see cref="JoinGameMessage"/>.</summary>
+public sealed record BrowseMessage : OnlineMessage;
+
+/// <summary>Join the hosted game <paramref name="Game"/> (an id of <see cref="GamesMessage"/>). Unlike a room
+/// <see cref="JoinMessage"/>, a game that is gone is not opened again: the server answers <see cref="JoinRefusedMessage"/>
+/// and the connection keeps browsing.</summary>
+public sealed record JoinGameMessage(string Game, string Name, OnlineDeck Deck, string? Persona = null) : OnlineMessage;
+
 /// <summary>A move. <paramref name="ClientSeq"/> numbers the client's own submissions; a rejection echoes it.</summary>
 public sealed record SubmitIntentMessage(long ClientSeq, DuelIntent Intent) : OnlineMessage;
 
@@ -74,6 +92,15 @@ public sealed record SubmitIntentMessage(long ClientSeq, DuelIntent Intent) : On
 
 /// <summary>The join was accepted; waiting for an opponent.</summary>
 public sealed record WaitingMessage(string? Room) : OnlineMessage;
+
+/// <summary>A game waiting for a guest: its id and the host's name.</summary>
+public sealed record OpenGame(string Id, string HostName);
+
+/// <summary>The hosted games waiting for a guest, oldest first (answer to <see cref="BrowseMessage"/>).</summary>
+public sealed record GamesMessage(IReadOnlyList<OpenGame> Games) : OnlineMessage;
+
+/// <summary>Not fatal: the game of a <see cref="JoinGameMessage"/> is gone (taken or left). The connection keeps browsing.</summary>
+public sealed record JoinRefusedMessage(string Game, string Reason) : OnlineMessage;
 
 /// <summary>Fatal: the server closes the connection after it.</summary>
 public sealed record ErrorMessage(string Reason) : OnlineMessage;
