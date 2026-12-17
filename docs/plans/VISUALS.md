@@ -637,6 +637,7 @@ Status: `Concluído` (17/12/2026). Bug relatado pelo mantenedor: a faixa por dif
 - Assembly: `0044C320` (seletor) só é chamado por `0044BA00`. Este é chamado no estágio 4 do comando de LP 0x43 (`00408470`), depois que os dois contadores de LP (`+0xE68`/`+0xEA8`, vtable +4) ficam ociosos. Também é chamado ao fim do cut-in de invocação (`00407BE0`, V54).
 - App: `musicLife` só copia `duel.Life` quando os dois mostradores terminaram (sem `CommandBusy` e com o valor exibido igual ao do Core); a música lê `musicLife`.
 - Replay `chainlink-replay` (log temporário): a troca vem 19 a 53 atualizações depois da mudança no Core, no fim da contagem. Captura de áudio do original não feita.
+- Limite: dano sem 0x43 (a sangria `Unlogged`, Parasite Paracide) nunca chega a `0044BA00` no original, que mantém a faixa até o próximo comando de LP. O App troca quando essa sangria assenta.
 
 ## V57 — Sobra do turno anterior travava o aviso de Draw
 
