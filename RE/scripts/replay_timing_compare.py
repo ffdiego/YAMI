@@ -68,7 +68,6 @@ MAPPED_IN_APP = {0x03, 0x42, 0x43, 0x61, 0xCE, 0xCF, 0x33, 0x34, 0x3C, 0x7C}
 def pair(rows):
     # Align the App's mapped commands with the native rows by their four words as a whole sequence (longest common
     # subsequence), so that the ambiguous draw anchors (identical words) cannot be matched greedily into the wrong place.
-    import difflib
     # Key each anchor by its turn (turn advances, 0x03, seen before it) as well as its words: a repetitive stretch
     # (jam turns 33-45) otherwise lets the matching blocks slide whole turns, pairing one turn with another.
     def keyed(words_list):
@@ -77,11 +76,24 @@ def pair(rows):
             out.append((turn, tuple(words)))
             if (words[0] & 0xFFF) == 0x03: turn += 1
         return out
-    matcher = difflib.SequenceMatcher(None, keyed(c["words"] for c in cmds), keyed(r["words"] for r in rows), autojunk=False)
-    out = []
-    for block in matcher.get_matching_blocks():
-        for k in range(block.size):
-            out.append((block.b + k, cmds[block.a + k], block.a + k))
+    # A true LCS over the native rows the App can map (difflib grabs the longest contiguous block first: a battle whose
+    # 0x3C/0x7C sit in adjacent native rows pulled the App's previous battle onto it, esgota-cartas row 226, C20).
+    native = [j for j, r in enumerate(rows) if r["op"] in MAPPED_IN_APP]
+    a = keyed(c["words"] for c in cmds)
+    b_all = keyed(r["words"] for r in rows)
+    b = [b_all[j] for j in native]
+    n, m = len(a), len(b)
+    lengths = [[0] * (m + 1) for _ in range(n + 1)]
+    for x in range(n - 1, -1, -1):
+        row, below = lengths[x], lengths[x + 1]
+        for y in range(m - 1, -1, -1):
+            row[y] = below[y + 1] + 1 if a[x] == b[y] else max(below[y], row[y + 1])
+    out, x, y = [], 0, 0
+    while x < n and y < m:
+        if a[x] == b[y]:
+            out.append((native[y], cmds[x], x)); x += 1; y += 1
+        elif lengths[x + 1][y] >= lengths[x][y + 1]: x += 1
+        else: y += 1
     return out
 
 # The probe also sees the idle demo and any later duel (a new 0x14 starts a segment): keep the segment the replay's anchors fit best.

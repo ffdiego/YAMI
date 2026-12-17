@@ -31,6 +31,12 @@ public sealed partial class Duel
 
     private static bool IsBattleFlipPilot(Card card) => card.IsMonster && CardRegistry.For(card.Id) is FlipMonster;
 
+    // An attacked FLIP monster whose effect cannot activate battles like any other (perdi-por-cartas record 233).
+    private bool IsActivatingBattleFlip(BattleReservation defender) =>
+        IsBattleFlipPilot(defender.Card) && (FlipEffectsNegated ||
+            CardRegistry.For(defender.Card.Id) is FlipMonster flipper &&
+            flipper.FlipActivates(FieldContext(defender.Card, defender.Target.Side, defender.Slot)));
+
 
     internal bool HasDeclaredAttack(int side, int slot) => attackDeclarations[side, slot] != 0;
 
@@ -170,7 +176,7 @@ public sealed partial class Duel
         if (!ValidateBattleReveal(reserved,faceDown:false))
             throw new InvalidOperationException("Reserved revealed combatant changed.");
         BattleCalculationObservation calculation;
-        if (IsBattleFlipPilot(reserved.Defender.Card))
+        if (IsActivatingBattleFlip(reserved.Defender))
         {
             // Keep the marked card present until damage and FLIP finish.
             var (observation, delta) = CalculateTargetedBattle(reserved.Attacker, reserved.Defender);

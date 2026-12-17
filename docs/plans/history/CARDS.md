@@ -2099,3 +2099,10 @@ no histórico V48 de [VISUALS](VISUALS.md).
 
 Royal Decree deixou de impedir a ativação de Armadilhas. Ela só nega os efeitos, segundo `00598D70`, `00598C40` e `0057EAC0`. No elo da corrente, uma Armadilha negada resolve sem efeito. Com isso o perdi-por-cartas fecha em Match 1179/1179. A primeira divergência depois da correção da ativação (#1036, a batalha que continua após a Mirror Force sem efeito) levou à negação no resolvedor.
 
+
+## C20 — 17/12/2026
+
+Os dois +106 da régua de tempo tinham causas diferentes.
+- **esgota-cartas:** o tabuleiro do App já seguia o original. O `replay_timing_compare.py` pareava com `difflib`, que escolhe o maior bloco contíguo primeiro. Por isso o `0x3C`/`0x7C` adjacente do segundo ataque puxou o primeiro ataque do App. A troca por uma LCS verdadeira sobre as linhas nativas mapeáveis pareia 158/158 âncoras.
+- **perdi-por-cartas:** a Magician of Faith atacada sem Magia no Cemitério não ativa o FLIP. A disponibilidade nativa `00582860` → `00599E30` está documentada no P018. A correção é o gancho `FlipMonster.FlipActivates`, consultado no ataque, na Invocação-Virada, no Stop Defense e na reação `0xAD`.
+- **Validação:** 8 replays iguais à baseline, 51832 checks, smoke 60/60 igual.

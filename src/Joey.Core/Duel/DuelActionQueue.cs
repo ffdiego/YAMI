@@ -1435,7 +1435,7 @@ public sealed partial class Duel
                 followups.Enqueue(new DestroyCommand(side, position.Target));
                 return new(CommandOutcome.Applied, "Flip Summon: destroyed at once.");
             }
-            if (!change.FlipSummoned || duel.FlipEffectsNegated || CardRegistry.For(card.Id) is not FlipMonster flipper)
+            if (!change.FlipSummoned || duel.ActivatingFlip(card, side, slot) is not { } flipper)
             {
                 duel.FinishManualPosition(change, out var message);
                 return new(CommandOutcome.Applied, message);

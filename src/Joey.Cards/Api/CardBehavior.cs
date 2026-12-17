@@ -299,6 +299,10 @@ public abstract class FlipMonster : EffectMonster
 {
     public abstract IEnumerable<EffectStep> OnFlip(EffectContext ctx);
 
+    /// <summary>Whether the FLIP effect activates now (the native availability callback, e.g. <c>00582860</c>: false
+    /// means no activation at all, no <c>0xAD</c>/<c>0x72</c>, and an attacked monster battles like any other).</summary>
+    public virtual bool FlipActivates(EffectContext ctx) => true;
+
     /// <summary>CPU hint: is flipping this card worth it now? (ctx.Self is in hand or Set.)</summary>
     public virtual bool CpuWantsToFlip(EffectContext ctx) => true;
 }

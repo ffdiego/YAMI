@@ -145,8 +145,13 @@ public sealed partial class Duel
         tributes = prepare.FirstTribute is null ? 0 : 1 + (prepare.SecondTribute is null ? 0 : 1) + prepare.MoreTributes.Count;
         return true;
     }
-    public bool HasLiveFlipEffect(Card card) =>
-        !FlipEffectsNegated && card.IsMonster && Joey.Cards.CardRegistry.For(card.Id) is Joey.Cards.FlipMonster;
+    /// <summary>The FLIP effect of the monster at <paramref name="side"/>/<paramref name="slot"/> activates: not negated
+    /// and available (<see cref="Joey.Cards.FlipMonster.FlipActivates"/>).</summary>
+    public bool HasLiveFlipEffect(Card card, int side, int slot) => ActivatingFlip(card, side, slot) is not null;
+
+    internal Joey.Cards.FlipMonster? ActivatingFlip(Card card, int side, int slot) =>
+        !FlipEffectsNegated && card.IsMonster && Joey.Cards.CardRegistry.For(card.Id) is Joey.Cards.FlipMonster flipper &&
+        flipper.FlipActivates(FieldContext(card, side, slot)) ? flipper : null;
 
     /// <summary>
     /// Determined destroyed at damage calculation, but still present during FLIP resolution.

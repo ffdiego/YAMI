@@ -46,7 +46,7 @@ public static class PersonaTriggers
         battle = command is { } c && Duel.IsBattleFlip(c);
         return action.Kind == ActionPresentationKind.Flip &&
             action.Source.Zone is not (DuelZone.Graveyard or DuelZone.SpellTrap or DuelZone.FieldSpell or DuelZone.Hand) &&
-            (command is FlipCommand || battle) && duel.HasLiveFlipEffect(action.Card);
+            (command is FlipCommand || battle) && duel.HasLiveFlipEffect(action.Card, action.Source.Side, action.SourceIndex);
     }
 
     /// <summary>0xE6 type 3: the face-down monster a Flip Summon turns over.</summary>

@@ -201,10 +201,20 @@ Status: `Concluído` (17/12/2026). No replay perdi-por-cartas (registro 1026), o
 
 <a id="c20"></a>
 
-Status: `Pronto`. Na régua de tempo do esgota-cartas (`native_row` 226), o original revela a Giant Rat (1108, `0x75 0x454`)
-no ataque, sem `0xAD`, e o `0x7C` vem 4 atualizações depois do `0x3C`. No mesmo ponto, o App roda um efeito FLIP
-(`RunBattleFlipCommand`, 104 atualizações), então tem outra carta virada naquela zona. O `ydr-replay` fecha em Match
-porque pula os registros dentro de blocos de batalha/efeito (274 no esgota-cartas) e não compara o ID revelado.
-Hipótese: uma Invocação-Especial virada para baixo anterior (escolha do Cemitério do Spear Cretin, pontuada por ATK)
-escolheu outra carta. Próximo: registrar o ID do defensor no trace do App e conferir o perdi-por-cartas (+106 parecido).
+Status: `Concluído` (17/12/2026). Eram duas causas diferentes por trás dos dois +106.
+- **esgota-cartas: erro da régua, não do jogo.**
+  - O App e o `ydr-replay` têm o mesmo tabuleiro que o original. A Giant Rat volta virada para baixo pelo Spear Cretin (`0xDF 1108,7` / `0x70 …,7,0x100`) e é revelada sem FLIP.
+  - O `replay_timing_compare.py` pareava com `difflib`, que pega primeiro o maior bloco contíguo. No segundo ataque do turno 9, o `0x3C`/`0x7C` do original fica em linhas vizinhas (226/227). No primeiro, o efeito FLIP fica entre eles. Por isso o primeiro ataque do App (Spear Cretin, FLIP) foi pareado com o segundo do original.
+  - Correção: LCS verdadeira só sobre as linhas nativas que o App mapeia. Agora 158/158 âncoras pareadas, em vez de 155. O total ficou −172 sem o +106 falso, contra −82 antes. Os outros 7 replays não mudaram.
+- **perdi-por-cartas: Magician of Faith sem Magia no Cemitério.**
+  - Registro 233: o original vira a Magician of Faith (427) no ataque e não ativa o FLIP (sem `0xAD`/`0x72`; o `0x7C` vem 4 atualizações depois do `0x3C`). O Cemitério do dono só tinha 1201, 1201.
+  - Assembly (P018): o callback de disponibilidade `00582860` consulta `00599E30` e devolve se há candidato.
+  - Correção: novo gancho `FlipMonster.FlipActivates(ctx)` (padrão true). `GraveyardRecoverer` (Magician of Faith e Mask of Darkness, ambas em `00582860`) exige candidato no Cemitério.
+  - O Core consulta esse gancho no ataque: sem ativação, a batalha é comum. Também consulta na Invocação-Virada, no Stop Defense e na reação `0xAD` (`HasLiveFlipEffect` com a posição).
+  - perdi: 226/226 âncoras pareadas (antes 204/205); o +106 sumiu.
+- **Validação:**
+  - 8 replays como na baseline.
+  - Suíte: 51832 checks.
+  - `duel_smoke.sh 1 60` igual ao anterior.
+  - Régua do perdi refeita no App.
 

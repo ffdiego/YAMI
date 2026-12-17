@@ -77,6 +77,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | Gancho | Passos suportados | Cartas |
 | --- | --- | --- |
 | `OnFlip` (`FlipMonster`) | todos os passos; escolhas `ChooseMonster`/`ChooseSpellTrap` (com `Optional`), `Confirm`, `ReturnToHand`, `MillDeck`, `DiscardHand`, `BanishTopOfDeck`, `BanishRandomFromHand`, `DrawAndDiscard`, `ReturnToDeck`, `ExcavateUntilMonsters`, `PreventAttack` | Os 21 FLIPs de `Cards/Monsters/Flip/` (Man-Eater Bug, Penguin Soldier, Morphing Jar #2, Greenkappa…) |
+| `FlipActivates` (`FlipMonster`) | predicado (padrão true): disponibilidade nativa do FLIP; false = sem ativação, sem `0xAD`/`0x72`, e o monstro atacado batalha como qualquer outro | `GraveyardRecoverer` (Magician of Faith, Mask of Darkness: `00582860`) |
 | `OnChangedToDefense` (`EffectMonster`) | `ChooseMonster`, `Destroy` | Dream Clown |
 | `OnAttacked` (`EffectMonster`) | `ReturnToHand` do `ctx.BattleAttacker`; roda depois do dano da batalha e antes da retirada (não roda se o atacante é destruído na mesma batalha) | Wall of Illusion |
 | `AttackDeckCost` (`CardBehavior`) | custo de ataque: cartas do topo do deck do atacante vão ao cemitério, pago antes da declaração (como `AttackLifePointCost`) | Gravekeeper's Servant |

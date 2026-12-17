@@ -1890,7 +1890,7 @@ public sealed partial class Duel
             CommitManualPosition(command.Side, slot, countsAsManualChange: false);
             if (command.LocksForTurn) changedPosition[command.Side, slot] = true;
             // Stop Defense: the flipped monster's FLIP effect is activated immediately.
-            if (command.ActivateFlip && !FlipEffectsNegated && CardRegistry.For(monster.Id) is FlipMonster flipper)
+            if (command.ActivateFlip && ActivatingFlip(monster, command.Side, slot) is { } flipper)
             {
                 var steps = flipper.OnFlip(FieldContext(monster, command.Side, slot)).GetEnumerator();
                 followups.ScheduleContinuation(_ => RunSteps(monster, steps));
@@ -1902,7 +1902,7 @@ public sealed partial class Duel
         MonsterFaceDown[command.Side, slot] = false;
         MonsterWasFlipped[command.Side, slot] = true;
         MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, true, defense, false, defense));
-        if (command.ActivateFlip && !FlipEffectsNegated && CardRegistry.For(monster.Id) is FlipMonster inPlaceFlipper)
+        if (command.ActivateFlip && ActivatingFlip(monster, command.Side, slot) is { } inPlaceFlipper)
         {
             var flipSteps = inPlaceFlipper.OnFlip(FieldContext(monster, command.Side, slot)).GetEnumerator();
             followups.ScheduleContinuation(_ => RunSteps(monster, flipSteps));
