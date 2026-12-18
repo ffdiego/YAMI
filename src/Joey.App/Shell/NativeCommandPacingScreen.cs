@@ -26,6 +26,7 @@ static partial class Game
         BanishCommand { Target.Zone: DuelZone.Graveyard or DuelZone.Hand } => NativeCommandPacing.BanishUpdates,
         ReturnSetAsideCommand => NativeCommandPacing.SetAsideReturnUpdates,
         ReturnToDeckCommand => NativeCommandPacing.ReturnToDeckUpdates,
+        ReturnToHandCommand { Target.Zone: DuelZone.Monster or DuelZone.SpellTrap } => NativeCommandPacing.FieldToHandUpdates,
         ShuffleFieldCommand => NativeCommandPacing.FieldShuffleUpdates, // Applied only with two or more face-down monsters
         ShuffleHandCommand shuffle when duel.HandFor(shuffle.Side).Count > 0 => NativeCommandPacing.HandShuffleUpdates,
         SendToGraveyardCommand { Target.Zone: DuelZone.Deck } => NativeCommandPacing.DeckToGraveyardUpdates,

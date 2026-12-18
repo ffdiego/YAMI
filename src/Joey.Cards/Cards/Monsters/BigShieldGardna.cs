@@ -10,6 +10,8 @@ public sealed class BigShieldGardna : EffectMonster
 {
     public override bool CancelsDesignatingSpells => true;
 
+    // Destroyed by the attack (in Attack Position), it does nothing: perdi-por-cartas native rows 144 and 209 have only
+    // the explosion (07C), with no 072 and no position change.
     public override IEnumerable<EffectStep> OnAttacked(EffectContext ctx) =>
-        ctx.SelfOnField is { } self ? [ctx.ChangePosition(self)] : [];
+        ctx.SelfOnField is { } self && !ctx.DestroyedByBattle ? [ctx.ChangePosition(self)] : [];
 }

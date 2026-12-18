@@ -23,7 +23,10 @@ public sealed class NoblemanOfCrossout : SpellCard
         var shield = ctx.SpellShield(chosen); // 0058C080 state 0x80 → 00583510 (Big Shield Gardna)
         yield return shield;
         if (shield.Cancelled) yield break;
-        yield return ctx.DestroyAndBanish(chosen);
+        // Exodia k5fSE9 and esgota-cartas: 0x08, then the monster is turned face-up (0x80, 12, no FLIP effect) and shown
+        // (0x75) before it is removed.
+        yield return ctx.RevealFaceUp(chosen);
+        yield return ctx.DestroyAndBanish(chosen with { FaceDown = false });
         if (chosen.Card.HasFlipEffect)
             yield return ctx.BanishFromDecks(card => card.IsMonster && card.Name == chosen.Card.Name);
     }

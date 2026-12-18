@@ -379,10 +379,14 @@ public sealed partial class Duel
         // The defender's "attacked" effect (Wall of Illusion) runs after the damage and before any removal; it is
         // skipped when the attacker itself is destroyed, because its planned removal would be stale.
         System.Collections.Generic.IEnumerator<EffectStep>? attacked = null;
+        bool showsAttacked = false;
         if (!removeA && effect.Length == 0 && CardRegistry.For(b.Card.Id) is EffectMonster reactor &&
-            !FlipEffectsNegated && reactor.OnAttacked(FieldContext(b.Card, e, b.Slot) with { BattleAttacker = Monster(p, a.Slot, a.Card) }) is { } found &&
+            !FlipEffectsNegated && reactor.OnAttacked(FieldContext(b.Card, e, b.Slot) with { BattleAttacker = Monster(p, a.Slot, a.Card), DestroyedByBattle = removeB }) is { } found &&
             found.GetEnumerator() is { } steps && steps.MoveNext())
+        {
             attacked = Prepend(steps);
+            showsAttacked = reactor.ShowsAttackedEffect;
+        }
         var removals = new List<DuelCommand>();
         // The 03C only records the removal: the monster stays on the field through the damage (043) and its response
         // window, and leaves with the battle explosion (07C), as in the original (chainlink and jam captures).
@@ -435,7 +439,9 @@ public sealed partial class Duel
         else if (attacked is not null)
         {
             // Snapshot (03C) first, then the damage (043), then the defender's effect and the removal (07C): perdi-por-cartas 199-202.
-            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage]);
+            // The effect is announced (0x72, 20) after the damage: exodia k5fSE9 and replaycomrelinquishe (Wall of Illusion).
+            DuelCommand[] shown = showsAttacked ? [new ShowCardEffectCommand(e, b.Target)] : [];
+            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. shown]);
             var afterEffect = removals.Skip(snapshots).ToList();
             queue.ScheduleContinuation(_ => RunSteps(b.Card, attacked, () => new(afterEffect)));
         }

@@ -1204,3 +1204,14 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - **Visto e não feito** (Dark Hole no exodia, −44):
   - Três destruições duram 85 no App e 91 no original.
   - A Beast of Gilfer mostra `0x72` (27) sem monstro para equipar. Há uma única amostra, e a regra do `005965E0` não foi esclarecida.
+
+### A11 — 18/12/2026: olhadas antes de destruir e efeito "ao ser atacado"
+
+- **Reaper of the Cards** (e Trap Master/Armed Ninja, perfil P017): com alvo Setado, o original vira, mostra e espera (`0x80` 12, `0x75` 1, `0xF1` 16) antes de destruir (`0x79`) ou desvirar (`0x80`). Agora usa o `RevealSetCard` da Bait Doll. Exodia −27 → +2; exodia2 −39/−29 → +2.
+- **Nobleman of Crossout:** depois do `0x08`, o monstro vira (`0x80` 12, sem efeito FLIP) e é mostrado antes de ser banido. `RevealFaceUp` antes do `DestroyAndBanish`: exodia −19 → −6.
+- **Efeito "ao ser atacado":** Wall of Illusion e Big Shield Gardna mostram `0x72` (20) depois do dano. Novo `ShowCardEffectCommand` no ramo `attacked` do `QueuedTargetedAttack`, desligado por `ShowsAttackedEffect` em Electric Lizard e Steel Scorpion (regra sem callback nativo). Exodia −31 → 0.
+- **Field → mão:** o `0x8F` leva 11 updates em todas as 8 amostras (`FieldToHandUpdates`, pacing do `ReturnToHandCommand` do campo).
+- **Big Shield Gardna:** destruída pelo ataque, não faz nada; nas linhas 144 e 209 do perdi, o original só mostra o `7C`. O `OnAttacked` agora recebe `DestroyedByBattle`, já existente no contexto. A Wall of Illusion devolve o atacante mesmo destruída (exodia2: `3C/3`, `72/419`, `8F`, `7C/3`). Perdi +30/+28 → 0/−1.
+- Réguas `scratch/t-a22-*` e `t-a23-perdi`: chainlink +56, jam −31, esgota-cartas-2 −1, esgota-cartas −20, exodia −275 → −202, exodia2 −309 → −164, perdi −147 (as duas sobras da Gardna corrigidas), relinquished −519 → −457.
+- Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.
+- **Visto e não feito:** a segunda Nobleman do esgota-cartas fica fora do trecho pareado; a primeira foi negada antes da virada.

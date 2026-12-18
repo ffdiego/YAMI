@@ -10,6 +10,8 @@ public sealed class ElectricLizard : EffectMonster
 {
     private const int Zombie = 2;
 
+    public override bool ShowsAttackedEffect => false;
+
     public override IEnumerable<EffectStep> OnAttacked(EffectContext ctx) =>
         ctx.BattleAttacker is { } attacker && attacker.Card.MonsterType != Zombie ? [ctx.BarAttackNextTurn(attacker)] : [];
 }
@@ -21,6 +23,8 @@ public sealed class ElectricLizard : EffectMonster
 public sealed class SteelScorpion : EffectMonster
 {
     private const int Machine = 7;
+
+    public override bool ShowsAttackedEffect => false;
 
     public override IEnumerable<EffectStep> OnAttacked(EffectContext ctx) =>
         ctx.BattleAttacker is { } attacker && attacker.Card.MonsterType != Machine

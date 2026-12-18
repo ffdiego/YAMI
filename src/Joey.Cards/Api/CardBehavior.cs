@@ -278,6 +278,11 @@ public abstract class EffectMonster : MonsterCard
     /// itself is destroyed by the battle.</summary>
     public virtual IEnumerable<EffectStep> OnAttacked(EffectContext ctx) => [];
 
+    /// <summary>Whether <see cref="OnAttacked"/> is announced as this card's effect (0x72) before its steps run: Wall of
+    /// Illusion (exodia, exodia2, replaycomrelinquishe) and Big Shield Gardna (perdi-por-cartas) are. A rule kept in the
+    /// battle code, with no native callback, is not.</summary>
+    public virtual bool ShowsAttackedEffect => true;
+
     /// <summary>This face-down Defense Position monster is being attacked by <see cref="EffectContext.BattleAttacker"/>,
     /// before it is revealed. Returned steps replace the battle: no reveal and no damage calculation (native P190
     /// availability 00582140, Kiseitai and Blast Sphere). With none, the battle goes on.</summary>

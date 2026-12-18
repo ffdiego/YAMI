@@ -16,7 +16,10 @@ public abstract class SetCardBreakerFlip(bool trap) : FlipMonster
     {
         var target = ctx.ChooseSpellTrap(Eligible, card => card.Side == ctx.Owner ? -1 : card.FaceDown ? 2 : 1);
         yield return target;
-        if (target.Chosen is { } chosen && OfKind(chosen.Card)) yield return ctx.Destroy(chosen);
+        if (target.Chosen is not { } chosen) yield break;
+        // A Set target is turned face-up and shown (0x80, 0x75, 0xF1 15), then destroyed (0x79) or turned back (0x80).
+        if (chosen.FaceDown) yield return ctx.RevealSetCard(chosen, turnBack: !OfKind(chosen.Card));
+        if (OfKind(chosen.Card)) yield return ctx.Destroy(chosen);
     }
 }
 
