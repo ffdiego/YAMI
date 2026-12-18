@@ -225,10 +225,21 @@ public static class NativeCommandPacing
     public const int ReturnToDeckUpdates = 11;
     // 0x62 (00571FC0) sends the top card of the Deck to the Graveyard: 13 updates (esgota-cartas-2 seq 105).
     public const int DeckToGraveyardUpdates = 13;
-    // 0x1F (0040AD90): a Graveyard card back to the hand, 34 updates (esgota-cartas 590-591, Sinister Serpent).
-    public const int GraveyardToHandUpdates = 34;
-    // A searched Deck card shown (0x75, 1) and added to the hand (0x1F), 50 updates (esgota-cartas 519-521).
-    public const int DeckToHandUpdates = 50;
+    /// <summary>0x8E (00408EE0) moving a card from the Deck (region 0x0D) or a Graveyard (0x0E) to the hand (0x0B), before
+    /// it is shown: 11 updates in all 21 samples of the eight probes (13 from the Deck, 8 from a Graveyard).</summary>
+    public const int ZoneToHandMoveUpdates = 11;
+    /// <summary>0x1F (0040AD90) turns the card in the hand and waits until no field object is busy (0041D050); the hand's
+    /// own animation sets the length. Near hand (native side 1, the App's view): 34 in all 13 samples of the probes (6
+    /// after a Deck search, after 0x75's 1; 7 from a Graveyard, Sinister Serpent). Far hand: 49 in all 9 samples (Deck
+    /// searches, after 0x75's 1).</summary>
+    public const int NearHandTurnUpdates = 34, FarHandTurnUpdates = 49;
+    // 0x8E, then 0x1F: a Graveyard card back to the hand. The far hand has no sample; the same 0x1F is assumed.
+    public static int GraveyardToHandUpdates(bool nearHand) =>
+        ZoneToHandMoveUpdates + (nearHand ? NearHandTurnUpdates : FarHandTurnUpdates);
+    // 0x8E, then the searched Deck card shown (0x75, 1) and turned in the hand (0x1F): esgota-cartas 519-521 (far, 50),
+    // esgota-cartas-2 (near, 35).
+    public static int DeckToHandUpdates(bool nearHand) =>
+        ZoneToHandMoveUpdates + 1 + (nearHand ? NearHandTurnUpdates : FarHandTurnUpdates);
     /// <summary>A card Set from the hand: the native head lasts 34 (0xCE monster, 0xCF Spell/Trap; jam BMbYGj and
     /// chainlink oWe014, every sample without a reaction or an effect). The App's flight plus the 22-update Set frame is
     /// 31, and the App takes 2 more updates to the next command (FinishNormalPlacement): a monster Set holds 32. A
