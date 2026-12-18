@@ -541,12 +541,13 @@ static partial class Game
         var visible = VisibleHand(opponent);
         SynchronizeHand(opponent, visible);
         int count = visible.Count;
+        var shown = HandShuffleOrder(opponent, visible);
         for (int i = 0; i < count; i++)
         {
             if (i == hoverCpuHand || IncomingTransferInFlight(opponent, i, visible[i]))
                 continue;
-            var rect = CpuHandBounds(i, count);
-            DrawCpuHandCard(visible[i], rect);
+            var rect = HandShuffleDisplaced(opponent, CpuHandBounds(i, count));
+            DrawCpuHandCard(shown[i], rect);
         }
         if (duelDebug) Label($"CPU hand {count}", 266, 76, 13, Gold);
     }

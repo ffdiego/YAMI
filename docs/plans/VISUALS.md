@@ -648,3 +648,11 @@ Status: `Concluído` (17/12/2026). Achado numa partida online no perfil Fast. Um
 - Validação: harness A11 (`chainlink-replay`, `exodia2`) com JSON idêntico ao de antes; duas partidas online App × `online-bot` no Fast até o fim, com hash igual.
 - Sem investigação nativa da ordem: o original pode mostrar o aviso antes da sobra. Fica como hipótese conservadora.
 
+## V58 — Embaralhamento da mão (0xC6)
+
+<a id="v58"></a>
+
+Status: `Parcial` (18/12/2026). O handler `00406060` põe todos os objetos de carta da mão no modo 5, com contador 0x200, e espera nenhum estar ocupado. O Update `00418B60` desconta 0x10 por update (32 updates; a pacing de 33 já existia). No Draw `00418EF0`, o modo 5 de uma carta da mão (região 0x0B) usa c = cos[(contador/2 − 0x80) & 0x1FF] da tabela `00A52EE8`. A carta é desenhada centrada em x + ((`DAT_005DB570`=525 − x)·c·2 >> 16) e y ± c·h >> 16 (+ perto, − longe). No contador 0x100, o objeto recebe a carta nova (virtual +0x10).
+- App: `NativeHandShuffle` (LookAndFeel) e `DuelHandShufflePresentation` (estado capturado antes do comando, relógio de apresentação). A ordem antiga é mantida até a troca, nas duas mãos.
+- Conferido: `chainlink-replay` sob Xvfb. A mão perto sai pela base e volta com a nova ordem; o total de frames do replay não mudou (12529).
+- Falta: comparação de pixels com o original.

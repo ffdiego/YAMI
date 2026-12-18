@@ -105,6 +105,7 @@ static partial class Game
         liveExclusions.Clear();
         exclusionClock.Reset();
         ResetFieldPoses();
+        ResetHandShuffle();
         duel.MonsterPositionChanged += BeginFieldPoseTransition;
         lastSignatureCandidate = null;
         lastDestinyBoardCandidate = null;

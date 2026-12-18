@@ -60,6 +60,7 @@ static partial class Game
             if (command.Command is DamageCommand { Unlogged: true } unlogged) lifeDrainUnblocked[unlogged.Side] = true;
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
             if (command.Command is RevealSetCardCommand setReveal) BeginSetCardReveal(setReveal);
+            if (command.Command is ShuffleHandCommand handShuffled) BeginHandShuffle(handShuffled);
             if (command.Command is AddCounterCommand) BeginCounterAnimation();
             if (command.Command is PauseCommand pause) BeginPause(pause.Updates);
             // A card picked from a Graveyard in the selection window (Spear Cretin, Monster Reborn, The Shallow Grave);

@@ -1901,3 +1901,9 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
   - O 0x100 que as duas últimas passagens mantêm no argumento continua sem interpretação.
 - **Invocação-Especial em defesa:** o overlay da carta (`DrawSpecialSummon`) usava os limites já deitados (72×50) e ainda girava 90°. A carta aparecia em pé e achatada até o tabuleiro assumir. Agora desenha no tamanho retrato e deixa a rotação deitá-la, como `DrawCardBack`.
   - Não conferido em duelo ao vivo.
+
+### 18/12/2026 — V58 embaralhamento da mão desenhado
+
+- O modo 5 do Draw `00418EF0` foi portado em `NativeHandShuffle`, com cosseno, espelho em 525, deslocamento de uma altura e troca de ordem no contador 0x100. O App desenha as duas mãos durante o `ShuffleHandCommand`.
+- **Conferido** em capturas do `chainlink-replay` sob Xvfb (`import` a cada ~120 ms): a mão perto desce para fora da tela e volta reordenada; o JSON de tempo fecha nos mesmos 12529 frames. Suíte com 51832 verificações.
+- A mão longe sobe para fora da tela pelo mesmo sinal; não há comparação lado a lado com o original.

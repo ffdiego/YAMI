@@ -784,13 +784,15 @@ static partial class Game
     {
         var visible = VisibleHand(ViewPlayer);
         SynchronizeHand(ViewPlayer, visible);
+        var shown = HandShuffleOrder(ViewPlayer, visible);
         int focused = (choosingTributes || choosingEquip) && hand >= 0 ? hand : hoverHand;
         var drawOrder = Enumerable.Range(0, visible.Count).OrderBy(index => index == focused ? 1 : 0);
         foreach (int index in drawOrder)
         {
             if (IncomingTransferInFlight(ViewPlayer, index, visible[index]) || IsQueuedPreviewCard(ViewPlayer, index)) continue;
-            var rect = ToRectangle(handLayouts[ViewPlayer].Bounds(index, visible.Count, HandLiftAt(index)));
-            DrawArtwork(visible[index], (int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height);
+            var rect = HandShuffleDisplaced(ViewPlayer,
+                ToRectangle(handLayouts[ViewPlayer].Bounds(index, visible.Count, HandLiftAt(index))));
+            DrawArtwork(shown[index], (int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height);
             bool selected = ritualBoardChoice is { } ritual
                 ? IsRitualPick(DuelZone.Hand, index) || index == focused && ritual.At(DuelZone.Hand, index) is not null
                 : index == focused;
@@ -812,6 +814,7 @@ static partial class Game
         int hoverUpdates = hoverClock.Advance(frameElapsed, presentation.Style);
         AdvanceBreakTails(frameElapsed);
         AdvanceFieldPoses(frameElapsed);
+        AdvanceHandShuffle(frameElapsed);
         AdvanceChainIndicators(frameElapsed);
         AdvanceLiveExclusions(frameElapsed);
         bool effectsCouldAdvance = CanPlayCardEffects;
