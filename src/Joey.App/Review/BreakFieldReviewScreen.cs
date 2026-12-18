@@ -78,11 +78,15 @@ static partial class Game
     static void DrawBreakFrame(NativeBreakFieldFrame frame,string cardPath,string shinePath)
     {
         var shine=graphics.Texture(shinePath);
+        // The particles go through the target's virtual +0xAC (0045107F..004510C7). 00418EF0 uses the same method to
+        // draw a highlighted field card over its own normal blit at 0x40, which only shows if +0xAC adds the sprite
+        // scaled by the argument's low byte: an additive blit. shine.bmp is a grey glow on black (black adds nothing).
+        // The 0x100 the last two passes keep in the argument is not interpreted.
+        Raylib.BeginBlendMode(BlendMode.Additive);
         foreach(var particle in frame.Particles)
-            // Diagnostic low-byte tint only. The native +AC argument
-            // retains high bits and its actual blending is unresolved.
             Raylib.DrawTexture(shine,particle.Bounds.X,particle.Bounds.Y,
                 new Color(255,255,255,particle.Intensity));
+        Raylib.EndBlendMode();
         var card=graphics.Texture(cardPath);
         foreach(var fragment in frame.Fragments)
         {

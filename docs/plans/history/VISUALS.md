@@ -1891,3 +1891,13 @@ abertura → janken. Validação: checks C# sem falhas (2 novos), capturas Xvfb 
 Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0x4B da abertura para o janken iguais
 às do App; o primeiro quadro do janken na transição já tem as caixas. Novo achado: submenu Duel Mode (V53).
 - **13/12/2026 — V54 implementado.** Corte de invocação do Red-Eyes portado do Update/Draw `00414CF0`/`00414DC0` e do dim modo 6, com música, sons e alfa de origem do fundo. Conferido quadro a quadro contra `iIfYWW`; chainlink −308 → −171.
+
+### 18/12/2026 — Brilho do Break e Invocação-Especial em defesa (relato do mantenedor)
+
+- **Brilho dos estilhaços (Break, destruição por efeito):** o `shine.bmp` é um brilho cinza sobre preto (74×73, fundo (0,0,0)). Ele era desenhado com alpha pelo byte baixo e só recebia a chave verde diagnóstica, então cada partícula deixava um quadrado escuro sobre o tabuleiro.
+  - **Assembly:** as partículas passam pelo virtual `+0xAC` do alvo (0045107F..004510C7). O `00418EF0` usa o mesmo método para redesenhar uma carta de campo destacada sobre seu próprio blit normal, com 0x40. Isso só tem efeito se o `+0xAC` somar o sprite escalado pelo byte baixo, ou seja, um blit aditivo.
+  - **Correção:** as partículas passam a ser desenhadas com `BlendMode.Additive`, e a chave verde do `shine.bmp` foi retirada.
+  - **Conferido** no review `--review-break=1116,8080` sob Xvfb, no contador 5, antes (quadrado preto) e depois.
+  - O 0x100 que as duas últimas passagens mantêm no argumento continua sem interpretação.
+- **Invocação-Especial em defesa:** o overlay da carta (`DrawSpecialSummon`) usava os limites já deitados (72×50) e ainda girava 90°. A carta aparecia em pé e achatada até o tabuleiro assumir. Agora desenha no tamanho retrato e deixa a rotação deitá-la, como `DrawCardBack`.
+  - Não conferido em duelo ao vivo.

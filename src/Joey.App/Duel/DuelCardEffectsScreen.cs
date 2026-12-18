@@ -794,7 +794,11 @@ static partial class Game
         var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster,
             summon.Player == ViewPlayer, summon.Zone, summon.InDefense, summon.FaceDownDefense);
         float scale = frame.OverlayScaleFixed8 / 256f;
-        float width = geometry.Bounds.Width * scale, height = geometry.Bounds.Height * scale;
+        // A Defense Position card has landscape bounds and is also rotated: draw the portrait texture at portrait size
+        // and let the rotation turn it (as DrawCardBack does), or it shows squashed upright until the board takes over.
+        bool sideways = geometry.Degrees % 180 != 0;
+        float width = (sideways ? geometry.Bounds.Height : geometry.Bounds.Width) * scale;
+        float height = (sideways ? geometry.Bounds.Width : geometry.Bounds.Height) * scale;
         Raylib.DrawTexturePro(texture,
             new Rectangle(0, 0, texture.Width, texture.Height),
             new Rectangle(center.X, center.Y, width, height),
