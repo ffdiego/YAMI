@@ -59,6 +59,7 @@ static partial class Game
             if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
             if (command.Command is DamageCommand { Unlogged: true } unlogged) lifeDrainUnblocked[unlogged.Side] = true;
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
+            if (command.Command is RevealSetCardCommand setReveal) BeginSetCardReveal(setReveal);
             if (command.Command is AddCounterCommand) BeginCounterAnimation();
             if (command.Command is PauseCommand pause) BeginPause(pause.Updates);
             // A card picked from a Graveyard in the selection window (Spear Cretin, Monster Reborn, The Shallow Grave);
@@ -271,6 +272,17 @@ static partial class Game
         PlayDuelSound(DuelSoundCue.CardOpen);
         if (!FieldPoseBusy) fieldPoseClock.Reset();
         fieldShowHold = turnBack ? 9 + 16 + 9 : 9 + 31;
+    }
+
+    /// <summary>Bait Doll's look at a Set card: 0x80 (00407E60 turns it face-up through 0040CD70, card_open.wav; 12),
+    /// 0x75 (1) and 0xF1 15 (16), then 0x80 again (12) when it is turned back (perdi-por-cartas RznMX1, 4 samples).
+    /// The card's turn in its zone is not drawn, and the second card_open is not played.</summary>
+    static void BeginSetCardReveal(RevealSetCardCommand reveal)
+    {
+        if (!presentation.Style.PlayAnimations || duel.CardOfOccurrence(reveal.Target.Occurrence) is not { } card) return;
+        ShowPlayedCardDetail(card);
+        PlayDuelSound(DuelSoundCue.CardOpen);
+        BeginPause(NativePositionCommandUpdates + 1 + NativeShowWaitUpdates + 1 + (reveal.TurnBack ? NativePositionCommandUpdates : 0) - 1);
     }
 
     /// <summary>Native 0x8B (0040B270): the card's status object enters state 3 at 0x200 and the opcode waits until no

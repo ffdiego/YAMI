@@ -120,6 +120,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>Before a Spell acts on the one monster it designated (see <see cref="Joey.Cards.SpellShield"/>).</summary>
     public SpellShield SpellShield(FieldMonster monster) => new(monster);
     public EffectStep ShowMonster(FieldMonster monster) => new ShowMonster(monster);
+    public EffectStep RevealSetCard(FieldSpellTrap card, bool turnBack) => new RevealSetCard(card, turnBack);
     public EffectStep TurnFaceDown(FieldMonster monster) => new TurnFaceDown(monster);
     public EffectStep DestroyInHandAndDeck(int side, Func<CardInfo, bool> filter) => new DestroyInHandAndDeck(side, filter);
 

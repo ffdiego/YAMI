@@ -668,6 +668,9 @@ internal static class DuelCommandValidation
             case ShowMonsterCommand show:
                 Target(show.Target, show.Side, DuelZone.Monster);
                 break;
+            case RevealSetCardCommand reveal:
+                Target(reveal.Target, reveal.Side, DuelZone.SpellTrap, DuelZone.FieldSpell);
+                break;
             case TurnFaceDownCommand hide:
                 Target(hide.Target, hide.Side, DuelZone.Monster);
                 break;

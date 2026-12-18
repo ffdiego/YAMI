@@ -1174,3 +1174,21 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
   - A reordenação da pilha não foi modelada. Foi testada no Core, mas os efeitos guardam o índice do Cemitério (`ZoneCard`) durante o uso, e o esgota-cartas e o esgota-cartas-2 divergiram no Sinister Serpent.
   - O som 7 e a animação do novo topo não aparecem.
   - O aviso `0x8E` (11 atualizações antes de cada busca) continua sem equivalente; é o resto do −19.
+
+### A11 — 17/12/2026: `0x8E`, virada na mão e Bait Doll
+
+- **`0x8E` (`00408EE0`):** move uma carta entre zonas (origem e destino na palavra). Antes de toda volta à mão, vinda do Deck (região 0x0D) ou do Cemitério (0x0E), ele dura 11 atualizações nas 21 amostras das 8 probes. O App não o contava.
+- **Virada `0x1F` (`0040AD90`):** vira a carta na mão e espera o campo parar (`0041D050`). Sem desvio por lado no código, mas na mão perto (lado nativo 1, a visão do App) dura 34 (13 amostras) e na longe 49 (9 amostras).
+  - Primeira tentativa (a17) com os rótulos trocados: esgota-cartas-2 piorou para +59. Corrigida em a18.
+  - A mão longe vinda do Cemitério não tem amostra; assume o mesmo `0x1F`.
+- **Bait Doll (perdi-por-cartas, 4 lacunas `0xCF` de −43):** o original vira a carta escolhida (`0x80`, 12), mostra (`0x75` + `0xF1` 15, 16) e a desvira (`0x80`, 12), ou destrói uma Armadilha (`0x79`).
+  - Novo passo genérico `RevealSetCard` → `RevealSetCardCommand`, sem mudança de estado. O App mostra a carta no painel, toca `card_open` e segura a fila.
+  - A virada na zona não é desenhada, e o segundo `card_open` não toca.
+- **Resultado (`scratch/t-a18-*`):**
+  - esgota-cartas: −82 → −20.
+  - esgota-cartas-2: −30 → −1.
+  - perdi: −343 → −147; as lacunas da Bait Doll foram de −43 a −2.
+  - relinquished: −533 → −519.
+  - exodia2: −320 → −309.
+  - chainlink, jam e exodia ficaram iguais.
+  - 51832 checks; 8 replays como na baseline; smoke 60/60 igual.

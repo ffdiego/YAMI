@@ -728,6 +728,9 @@ public sealed partial class Duel
                     return duel.DeckCount(reveal.Side) > 0 ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "Empty Deck.");
                 case RevealFaceUpAttackCommand reveal:
                     return duel.RevealFaceUpAttack(reveal, followups);
+                case RevealSetCardCommand reveal:
+                    return duel.TryResolveCardTarget(reveal.Target, out _, out _)
+                        ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The card left the field.");
                 case ShowMonsterCommand show:
                     return duel.TryResolveCardTarget(show.Target, out _, out _)
                         ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The monster left the field.");

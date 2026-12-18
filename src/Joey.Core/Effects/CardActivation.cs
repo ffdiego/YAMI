@@ -60,6 +60,9 @@ public sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool
 /// <summary>No state change: the presentation holds while the monster is shown.</summary>
 internal sealed record ShowMonsterCommand(int Side, CardTarget Target) : DuelCommand(Side);
 
+/// <summary>No state change: a face-down Spell/Trap is shown face-up, then turned back with <see cref="TurnBack"/>.</summary>
+public sealed record RevealSetCardCommand(int Side, CardTarget Target, bool TurnBack) : DuelCommand(Side);
+
 /// <summary>Turn a face-up monster face-down in its current position.</summary>
 internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record TurnSpellTrapCommand(int Side, CardTarget Target, bool FaceDown) : DuelCommand(Side);
@@ -1038,6 +1041,8 @@ public sealed partial class Duel
             case ShowMonster show:
                 return TryCaptureCardTarget(show.Monster.Side, DuelZone.Monster, show.Monster.Slot, out var shown)
                     ? [new ShowMonsterCommand(show.Monster.Side, shown)] : [];
+            case RevealSetCard reveal:
+                return SpellTrapTarget(reveal.Card) is { } shownCard ? [new RevealSetCardCommand(reveal.Card.Side, shownCard, reveal.TurnBack)] : [];
             case TurnFaceDown hide:
                 return TryCaptureCardTarget(hide.Monster.Side, DuelZone.Monster, hide.Monster.Slot, out var faceUp)
                     ? [new TurnFaceDownCommand(hide.Monster.Side, faceUp)] : [];

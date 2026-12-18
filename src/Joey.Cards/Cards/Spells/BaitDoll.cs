@@ -18,7 +18,11 @@ public sealed class BaitDoll : SpellCard
     {
         var target = ctx.ChooseSpellTrap(card => Aimable(ctx, card), card => 1).OnActivation();
         yield return target;
-        if (target.Chosen is { Card.IsTrap: true } trap) yield return ctx.Destroy(trap);
+        if (target.Chosen is not { } chosen) yield break;
+        // Perdi-por-cartas: the chosen card is turned face-up and shown (0x80, 0x75, 0xF1 15); a Trap is destroyed (0x79),
+        // anything else is turned back (0x80).
+        yield return ctx.RevealSetCard(chosen, turnBack: !chosen.Card.IsTrap);
+        if (chosen.Card.IsTrap) yield return ctx.Destroy(chosen);
     }
 
     private static bool Aimable(EffectContext ctx, FieldSpellTrap card) => card.Side == ctx.Opponent && card.FaceDown && !card.IsFieldSpell;
