@@ -1913,3 +1913,9 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
 - O `00404460` foi lido no SQLite: o modo 1 do objeto da carta, com contador 0x100, explica os 17 updates do `0x08`. O Draw `00418EF0` acende a carta em `(contador >> 5) & 1` com o mesmo destaque do cursor (blit aditivo a 0x40 e moldura). Portado em `NativeFieldPointer`.
 - **Conferido** em capturas do `jam` sob Xvfb (Tribute to the Doomed). Suíte com 51832 verificações.
 - O caminho de zonas bloqueadas (0x10000 → `00449780`) não foi desenhado.
+
+### 18/12/2026 — V43 virada da carta Setada pela Bait Doll
+
+- A olhada da Bait Doll desenha a carta virando na zona de Magia/Armadilha (`0x80`, 8 updates). Quando a carta continua Setada, ela desvira após o `0xF1` 15, com o segundo `card_open.wav`, que antes faltava.
+- **Conferido** em capturas do `perdi-por-cartas` sob Xvfb; o JSON de tempo fecha nos mesmos 20939 frames (−147). Suíte com 51832 verificações.
+- O sprite durante a virada segue a mesma inferência da V43 (verso depois de 0x80).

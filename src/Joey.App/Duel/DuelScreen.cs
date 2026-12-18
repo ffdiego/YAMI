@@ -659,7 +659,7 @@ static partial class Game
                 {
                     var geometry = DuelCardLayout.OnBoard(
                         DuelCardZone.Spell, own, zone, false, duel.SpellFaceDown[player, zone]);
-                    DrawDuelCard(spell, geometry);
+                    if (!TryDrawSetCardReveal(player, zone, spell)) DrawDuelCard(spell, geometry);
                     if (Hit(spellRect) && CanHighlightSpell(player, zone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
                 }
@@ -816,6 +816,7 @@ static partial class Game
         AdvanceFieldPoses(frameElapsed);
         AdvanceHandShuffle(frameElapsed);
         AdvanceFieldPointer(frameElapsed);
+        AdvanceSetCardReveal(frameElapsed);
         AdvanceChainIndicators(frameElapsed);
         AdvanceLiveExclusions(frameElapsed);
         bool effectsCouldAdvance = CanPlayCardEffects;

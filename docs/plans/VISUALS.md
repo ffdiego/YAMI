@@ -286,6 +286,8 @@ Status: `Parcial`. Porta do Update `00418B60` do objeto de carta (opcode 0x80 �
 
 [Histórico](history/VISUALS.md#v43--giro-e-virada-de-carta-assentada-no-campo)
 
+Bait Doll (18/12/2026): a olhada (`0x80` → `0040CD70`, `0x75`, `0xF1` 15 e, se a carta continua Setada, um segundo `0x80`) agora vira a carta na zona de Magia/Armadilha com o mesmo movimento de 8 updates. A Magia volta para baixo 29 updates depois do início, com o segundo `card_open`. A Armadilha fica para cima até ser destruída. O Core não muda a face (`RevealSetCardCommand`); só a apresentação (`DuelSetCardRevealPresentation`). Conferido no `perdi-por-cartas` sob Xvfb (Monster Reborn virada e desvirada), com o mesmo total de frames (20939).
+
 ## V44 — Janela nativa de cara ou coroa (tipo 7)
 
 <a id="v44"></a>

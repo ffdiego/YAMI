@@ -286,6 +286,7 @@ static partial class Game
         if (!presentation.Style.PlayAnimations || duel.CardOfOccurrence(reveal.Target.Occurrence) is not { } card) return;
         ShowPlayedCardDetail(card);
         PlayDuelSound(DuelSoundCue.CardOpen);
+        BeginSetCardTurn(reveal, card);
         BeginPause(NativePositionCommandUpdates + 1 + NativeShowWaitUpdates + 1 + (reveal.TurnBack ? NativePositionCommandUpdates : 0) - 1);
     }
 
