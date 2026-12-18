@@ -1919,3 +1919,9 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
 - A olhada da Bait Doll desenha a carta virando na zona de Magia/Armadilha (`0x80`, 8 updates). Quando a carta continua Setada, ela desvira após o `0xF1` 15, com o segundo `card_open.wav`, que antes faltava.
 - **Conferido** em capturas do `perdi-por-cartas` sob Xvfb; o JSON de tempo fecha nos mesmos 20939 frames (−147). Suíte com 51832 verificações.
 - O sprite durante a virada segue a mesma inferência da V43 (verso depois de 0x80).
+
+### 18/12/2026 — V60 Ground Collapse no tabuleiro
+
+- O mantenedor sugeriu que o apontador das zonas bloqueadas seria um sprite sobre o slot. O ECX do `00449780` é `DAT_005F3244`, o objeto do campo. O Draw `00449850`, achado pela vtable lida no EXE (`005DB060`) e decompilado no bundle `ghidra-visual-20261121T162418Z`, desenha o desabamento persistente (chinka1..4) e o apontador (chinka_mark2/1 girando).
+- **Conferido** em capturas do `chainlink-replay` sob Xvfb; o JSON de tempo fecha nos mesmos 12529 frames. Suíte com 51832 verificações.
+- Pendentes: o índice dos marks depende do carregador pular a linha vazia do `chinka.txt`; o momento da máscara no original.

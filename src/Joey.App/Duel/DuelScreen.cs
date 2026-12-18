@@ -565,6 +565,7 @@ static partial class Game
 
     static void DrawDuelField(bool blockInput, int attributeUpdates)
     {
+        DrawZoneCollapse(attributeUpdates);
         bool CanHighlightSpell(int player, int zone) =>
             queuedEquipChoice is not null || ritualBoardChoice is not null ? false :
             duel.PendingCardChoice is { PicksSpellTrap: true } spellChoice ? HumanChoice && IsSpellTrapOption(spellChoice, player, zone) :
@@ -817,6 +818,7 @@ static partial class Game
         AdvanceHandShuffle(frameElapsed);
         AdvanceFieldPointer(frameElapsed);
         AdvanceSetCardReveal(frameElapsed);
+        AdvanceZoneCollapsePointer(frameElapsed);
         AdvanceChainIndicators(frameElapsed);
         AdvanceLiveExclusions(frameElapsed);
         bool effectsCouldAdvance = CanPlayCardEffects;

@@ -666,4 +666,19 @@ Status: `Parcial` (18/12/2026). O handler `00406060` põe todos os objetos de ca
 Status: `Parcial` (18/12/2026). Sem o bit 0x10000, o handler `00404460` pega o objeto da carta (lado, região `B & 0xFF`, slot `B >> 8`, via `0041CEE0`). Põe o objeto no modo 1 com contador 0x100 e espera o Update (`00418B60`) zerar o modo: 0x10 por update, 16 updates, 17 com o do handler (a pausa `NativeFieldPickUpdates` já existia). No Draw `00418EF0`, o modo 1 acende a carta quando `(contador >> 5) & 1`. O caminho é o mesmo da carta sob o cursor: segundo blit da carta sobre si pelo virtual +0xAC a 0x40 (aditivo) e a moldura de seleção de `005F2FD8`, girada para a carta em defesa.
 - App: `NativeFieldPointer` (LookAndFeel) e `DuelFieldPointerPresentation`, que começa no `ResolveCardChoiceCommand` com alvo em Monstro, Magia/Armadilha ou Campo. `DrawDuelCard` aceita uma cor de tinta para o blit aditivo.
 - Conferido: `jam` sob Xvfb; a carta de defesa escolhida pela Tribute to the Doomed acende com a moldura e apaga antes da destruição.
-- Falta: com 0x10000 (zonas bloqueadas da Ground Collapse), o handler chama `00449780` nos updates com o bit 2 do contador. Esse caminho grava (lado, zona) em +0x20 de um objeto ainda não identificado, então continua só como pausa (15 por zona). Também falta a comparação de pixels.
+- Falta: com 0x10000 (zonas bloqueadas da Ground Collapse), o handler chama `00449780` nos updates com o bit 2 do contador. Esse caminho grava (lado, zona) em +0x20 de um objeto ainda não identificado, então continua só como pausa (15 por zona). Desenhado na V60.
+
+## V60 — Ground Collapse no tabuleiro (chinka)
+
+<a id="v60"></a>
+
+Status: `Parcial` (18/12/2026). Hipótese do mantenedor ("um sprite posicionado sobre o slot"), confirmada no assembly. O `00449780` grava (lado, zona) em +0x20 do objeto do campo `DAT_005F3244` (ctor `00449330`, vtable `005DB060`, recursos `duel/field/field.txt` e `duel/effect/chinka.txt`). O Draw `00449850` (vtable +0x0C; Update `00449830`) faz duas coisas:
+- **Zonas bloqueadas:** para cada uma das 2×5 Zonas de Monstro com contador de 3 bits em +0x24, blita o quadro `contador/2` de chinka1..4, centrado na zona (`0045C3B0`, virtual +0x50 a 0x100), e sobe o contador até 7. A máscara vem de `00569FC0`: `00569E10` vê o recurso 0x528 (Ground Collapse) face-up mirando a zona, ou um monstro retido. `004497D0` liga o contador em 1 e o zera quando a zona se libera.
+- **Apontador:** se +0x20 ≥ 0, blita chinka_mark2 girado −4·`005F2FB4` e chinka_mark1 girado −8·`005F2FB4` (`00422840`, escala 0x10000) no centro da zona, depois zera +0x20. O `00404460` só grava a zona nos updates com `c & 2` (c de 1 a 14), 15 updates por zona.
+
+App: `NativeZoneCollapse` e `DuelZoneCollapsePresentation`, a partir de `Duel.BlockedMonsterZones` e do `BlockZonesCommand`, com `liveReactionScene` no papel de `005F2FB4`. Conferido no `chainlink-replay` sob Xvfb: o estilhaço e o entulho ficam nas duas zonas, e a marca giratória passa por uma e depois pela outra. O total de frames não mudou (12529).
+
+Limitações:
+- `chinka.txt` tem uma linha vazia entre chinka4 e chinka_mark1; os índices 4 e 5 = mark1 e mark2 supõem que o carregador a pula, como os demais manifestos portados.
+- No App, as marcas aparecem quando o comando começa, porque o Core bloqueia as zonas nesse momento; não se sabe quando o original chama `00569FC0`.
+- Falta a comparação de pixels.

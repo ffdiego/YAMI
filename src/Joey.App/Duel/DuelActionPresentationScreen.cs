@@ -76,9 +76,12 @@ static partial class Game
                 BeginFieldPointer(pointed);
             }
             // The zones an effect blocks (Ground Collapse) are pointed at one by one, a 0x08 each: 15 in both chainlink
-            // -speedy (bsooYP) samples. The pointer is not drawn yet.
+            // -speedy (bsooYP) samples; the pointer is drawn by DuelZoneCollapsePresentation.
             if (command.Command is BlockZonesCommand { Zones.Length: > 0 } blocked)
+            {
                 BeginPause(NativeBlockedZoneUpdates * blocked.Zones.Length - 1);
+                BeginZoneCollapsePointer(blocked);
+            }
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&

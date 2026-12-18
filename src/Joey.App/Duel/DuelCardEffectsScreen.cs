@@ -108,6 +108,7 @@ static partial class Game
         ResetHandShuffle();
         ResetFieldPointer();
         ResetSetCardReveal();
+        ResetZoneCollapse();
         duel.MonsterPositionChanged += BeginFieldPoseTransition;
         lastSignatureCandidate = null;
         lastDestinyBoardCandidate = null;
