@@ -225,6 +225,14 @@ public static class NativeCommandPacing
     public const int ReturnToDeckUpdates = 11;
     // 0x62 (00571FC0) sends the top card of the Deck to the Graveyard: 13 updates (esgota-cartas-2 seq 105).
     public const int DeckToGraveyardUpdates = 13;
+    /// <summary>0x8E (00408EE0) moving a card from the hand (region 0x0B) or a Graveyard (0x0E) to the banished zone (0x0F):
+    /// 42 updates in exodia k5fSE9 (hand once, Graveyard twice). The first Graveyard banish, right after the Main Phase
+    /// notice (0x52), lasted 58; those 16 are not explained.</summary>
+    public const int BanishUpdates = 42;
+    /// <summary>0x73 (a face-up card's automatic effect starts; 35 updates in all 9 samples of the probes), then 0x8E from
+    /// the banished zone to the hand (11): Lightforce Sword's card returning in the Standby Phase (exodia k5fSE9, 46).</summary>
+    public const int AutomaticEffectNoticeUpdates = 35;
+    public const int SetAsideReturnUpdates = AutomaticEffectNoticeUpdates + 11;
     /// <summary>0x8E (00408EE0) moving a card from the Deck (region 0x0D) or a Graveyard (0x0E) to the hand (0x0B), before
     /// it is shown: 11 updates in all 21 samples of the eight probes (13 from the Deck, 8 from a Graveyard).</summary>
     public const int ZoneToHandMoveUpdates = 11;

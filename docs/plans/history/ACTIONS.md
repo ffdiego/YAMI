@@ -1192,3 +1192,15 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
   - exodia2: −320 → −309.
   - chainlink, jam e exodia ficaram iguais.
   - 51832 checks; 8 replays como na baseline; smoke 60/60 igual.
+
+### A11 — 18/12/2026: banimentos e Lightforce Sword
+
+- **Banimento (`0x8E` para a região 0x0F):** no exodia (k5fSE9) dura 42 da mão (1 amostra) e do Cemitério (2 amostras). O primeiro do Cemitério, logo após o aviso da Main Phase (`0x52`), durou 58; os 16 a mais não têm explicação. O App desenha a exclusão sem segurar a fila (o objeto nativo não bloqueia) e o `BanishCommand` passava em 0. Agora segura 42 (`NativeCommandPacing.BanishUpdates`). Invocação tipo 5 do exodia: `0x61` de −100 a −17.
+- **Volta da carta da Lightforce Sword:** `0x73` (aviso de efeito automático, 35 nas 9 amostras) e `0x8E` dos banidos para a mão (11). O `ReturnSetAsideCommand` (agora público) segura 46; o intervalo de −46 fechou.
+- **Resultado (`scratch/t-a20-*`):**
+  - exodia: −404 → −275.
+  - Os outros 7 replays ficaram iguais.
+  - 51832 checks; 8 replays como na baseline; smoke 60/60 igual.
+- **Visto e não feito** (Dark Hole no exodia, −44):
+  - Três destruições duram 85 no App e 91 no original.
+  - A Beast of Gilfer mostra `0x72` (27) sem monstro para equipar. Há uma única amostra, e a regra do `005965E0` não foi esclarecida.

@@ -23,6 +23,8 @@ static partial class Game
         MoveToHandCommand { Source.Zone: DuelZone.Deck } toHand => NativeCommandPacing.DeckToHandUpdates(toHand.Side == ViewPlayer),
         MoveToHandCommand { Source.Zone: DuelZone.Graveyard } toHand =>
             NativeCommandPacing.GraveyardToHandUpdates(toHand.Side == ViewPlayer),
+        BanishCommand { Target.Zone: DuelZone.Graveyard or DuelZone.Hand } => NativeCommandPacing.BanishUpdates,
+        ReturnSetAsideCommand => NativeCommandPacing.SetAsideReturnUpdates,
         ReturnToDeckCommand => NativeCommandPacing.ReturnToDeckUpdates,
         ShuffleFieldCommand => NativeCommandPacing.FieldShuffleUpdates, // Applied only with two or more face-down monsters
         ShuffleHandCommand shuffle when duel.HandFor(shuffle.Side).Count > 0 => NativeCommandPacing.HandShuffleUpdates,
