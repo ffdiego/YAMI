@@ -1907,3 +1907,9 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
 - O modo 5 do Draw `00418EF0` foi portado em `NativeHandShuffle`, com cosseno, espelho em 525, deslocamento de uma altura e troca de ordem no contador 0x100. O App desenha as duas mãos durante o `ShuffleHandCommand`.
 - **Conferido** em capturas do `chainlink-replay` sob Xvfb (`import` a cada ~120 ms): a mão perto desce para fora da tela e volta reordenada; o JSON de tempo fecha nos mesmos 12529 frames. Suíte com 51832 verificações.
 - A mão longe sobe para fora da tela pelo mesmo sinal; não há comparação lado a lado com o original.
+
+### 18/12/2026 — V59 apontador da carta escolhida no campo
+
+- O `00404460` foi lido no SQLite: o modo 1 do objeto da carta, com contador 0x100, explica os 17 updates do `0x08`. O Draw `00418EF0` acende a carta em `(contador >> 5) & 1` com o mesmo destaque do cursor (blit aditivo a 0x40 e moldura). Portado em `NativeFieldPointer`.
+- **Conferido** em capturas do `jam` sob Xvfb (Tribute to the Doomed). Suíte com 51832 verificações.
+- O caminho de zonas bloqueadas (0x10000 → `00449780`) não foi desenhado.

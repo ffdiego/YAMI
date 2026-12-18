@@ -70,8 +70,11 @@ static partial class Game
                     QueueCardEffect(new GraveyardPick(target.Side), GraveyardPick.Updates);
             // Native 0x08 (00404460) after an effect's use: the picked field card is pointed at; 17 updates in every jam
             // BMbYGj sample (B = the zone), 15/24 in chainlink oWe014.
-            if (command.Command is ResolveCardChoiceCommand { Target.Zone: DuelZone.Monster or DuelZone.SpellTrap or DuelZone.FieldSpell })
+            if (command.Command is ResolveCardChoiceCommand { Target: { Zone: DuelZone.Monster or DuelZone.SpellTrap or DuelZone.FieldSpell } pointed })
+            {
                 BeginPause(NativeFieldPickUpdates - 1);
+                BeginFieldPointer(pointed);
+            }
             // The zones an effect blocks (Ground Collapse) are pointed at one by one, a 0x08 each: 15 in both chainlink
             // -speedy (bsooYP) samples. The pointer is not drawn yet.
             if (command.Command is BlockZonesCommand { Zones.Length: > 0 } blocked)

@@ -692,12 +692,12 @@ static partial class Game
              NativePlacementAssets.TributeStar(0),NativePlacementAssets.TributeStar(1)]);
     }
 
-    static void DrawArtwork(Card card, int x, int y, int w, int h, int degrees = 0)
+    static void DrawArtwork(Card card, int x, int y, int w, int h, int degrees = 0, Color? tint = null)
     {
         // Native 0041A800 loads independent card/ and mini/ catalogs. Do
         // not downscale a 200x290 texture to 50x72 for the field: the
         // original game ships precomputed 50x72 card miniatures.
-        if (TryDrawCardFace(card, x, y, w, h, degrees)) return;
+        if (TryDrawCardFace(card, x, y, w, h, degrees, tint ?? Color.White)) return;
         bool miniature = NativeCardRaster.IsNativeMiniDestination(w, h);
         string? name = miniature ? graphics.Artwork.MiniFor(card) : graphics.Artwork.For(card);
         if (name is null && DuelArtworkPolicy.AllowInspectionFallback(includeUnused, screen == "duel",
@@ -715,16 +715,16 @@ static partial class Game
             texture.Width, texture.Height, w, h, degrees);
         Raylib.DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, texture.Height),
             new Rectangle(x + w / 2f, y + h / 2f, width, height),
-            new Vector2(width / 2f, height / 2f), degrees, Color.White);
+            new Vector2(width / 2f, height / 2f), degrees, tint ?? Color.White);
     }
     /// <summary>--enhanced: the HD face of the card centred in (x, y, w, h); false keeps the DAT image.</summary>
-    static bool TryDrawCardFace(Card card, int x, int y, int w, int h, int degrees)
+    static bool TryDrawCardFace(Card card, int x, int y, int w, int h, int degrees, Color tint)
     {
         if (ActiveCardFaces is not { } cardFaces) return false;
         // Same aspect fit as the DAT artwork, for the HD face's 59x86 proportions.
         var (width, height) = NativeCardRaster.Project(CardFaceRenderer.Width, CardFaceRenderer.Height, w, h, degrees);
         return cardFaces.TryDraw(card, new Rectangle(x + w / 2f, y + h / 2f, width, height),
-            new Vector2(width / 2f, height / 2f), degrees, Color.White);
+            new Vector2(width / 2f, height / 2f), degrees, tint);
     }
     static void DrawCards()
     {

@@ -487,7 +487,7 @@ static partial class Game
         }
         return true;
     }
-    static void DrawCardBack(int x, int y, int width, int height, int degrees = 0)
+    static void DrawCardBack(int x, int y, int width, int height, int degrees = 0, Color? tint = null)
     {
         bool sideways = degrees % 180 != 0;
         // The original ships a separate mini/card_ura.bmp. Preserve any
@@ -503,7 +503,7 @@ static partial class Game
                 new Rectangle(0, 0, texture.Width, texture.Height),
                 new Rectangle(x + width / 2f, y + height / 2f, sideways ? height : width, sideways ? width : height),
                 new Vector2(sideways ? height / 2f : width / 2f, sideways ? width / 2f : height / 2f),
-                degrees, Color.White);
+                degrees, tint ?? Color.White);
             return;
         }
         // Never invent a card back in the faithful duel. The explicit
@@ -513,11 +513,11 @@ static partial class Game
     static void DrawFieldCard(Card card, Rectangle frame, bool faceDown, bool defense = false, bool upsideDown = false) =>
         DrawDuelCard(card, DuelCardLayout.InTransit(ToCardBounds(frame), !upsideDown, defense, faceDown));
 
-    static void DrawDuelCard(Card card, CardRenderGeometry geometry)
+    static void DrawDuelCard(Card card, CardRenderGeometry geometry, Color? tint = null)
     {
         var (x, y, width, height) = geometry.Bounds;
-        if (geometry.FaceDown) DrawCardBack(x, y, width, height, degrees: geometry.Degrees);
-        else DrawArtwork(card, x, y, width, height, degrees: geometry.Degrees);
+        if (geometry.FaceDown) DrawCardBack(x, y, width, height, degrees: geometry.Degrees, tint: tint);
+        else DrawArtwork(card, x, y, width, height, degrees: geometry.Degrees, tint: tint);
     }
 
     // 004194D0 draws DEF, its slash, then ATK using original DAT bitmaps.
@@ -815,6 +815,7 @@ static partial class Game
         AdvanceBreakTails(frameElapsed);
         AdvanceFieldPoses(frameElapsed);
         AdvanceHandShuffle(frameElapsed);
+        AdvanceFieldPointer(frameElapsed);
         AdvanceChainIndicators(frameElapsed);
         AdvanceLiveExclusions(frameElapsed);
         bool effectsCouldAdvance = CanPlayCardEffects;
@@ -923,6 +924,7 @@ static partial class Game
             selectingQueuedEquip || queuedEquipChoice is not null || banishSummonChoice is not null ||
             shownRitualChoice is not null || ritualBoardChoice is not null,
             hoverUpdates);
+        DrawFieldPointer();
         // A travelling card or the CPU's turn must not freeze the sidebar.
         // Only an actual Joey speech cue may suppress inspection.
         if (!joeySpeaking && !GraveyardBrowseOpen) UpdateDuelDetail();

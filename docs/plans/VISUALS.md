@@ -656,3 +656,12 @@ Status: `Parcial` (18/12/2026). O handler `00406060` põe todos os objetos de ca
 - App: `NativeHandShuffle` (LookAndFeel) e `DuelHandShufflePresentation` (estado capturado antes do comando, relógio de apresentação). A ordem antiga é mantida até a troca, nas duas mãos.
 - Conferido: `chainlink-replay` sob Xvfb. A mão perto sai pela base e volta com a nova ordem; o total de frames do replay não mudou (12529).
 - Falta: comparação de pixels com o original.
+
+## V59 — Apontador da carta escolhida no campo (0x08)
+
+<a id="v59"></a>
+
+Status: `Parcial` (18/12/2026). Sem o bit 0x10000, o handler `00404460` pega o objeto da carta (lado, região `B & 0xFF`, slot `B >> 8`, via `0041CEE0`). Põe o objeto no modo 1 com contador 0x100 e espera o Update (`00418B60`) zerar o modo: 0x10 por update, 16 updates, 17 com o do handler (a pausa `NativeFieldPickUpdates` já existia). No Draw `00418EF0`, o modo 1 acende a carta quando `(contador >> 5) & 1`. O caminho é o mesmo da carta sob o cursor: segundo blit da carta sobre si pelo virtual +0xAC a 0x40 (aditivo) e a moldura de seleção de `005F2FD8`, girada para a carta em defesa.
+- App: `NativeFieldPointer` (LookAndFeel) e `DuelFieldPointerPresentation`, que começa no `ResolveCardChoiceCommand` com alvo em Monstro, Magia/Armadilha ou Campo. `DrawDuelCard` aceita uma cor de tinta para o blit aditivo.
+- Conferido: `jam` sob Xvfb; a carta de defesa escolhida pela Tribute to the Doomed acende com a moldura e apaga antes da destruição.
+- Falta: com 0x10000 (zonas bloqueadas da Ground Collapse), o handler chama `00449780` nos updates com o bit 2 do contador. Esse caminho grava (lado, zona) em +0x20 de um objeto ainda não identificado, então continua só como pausa (15 por zona). Também falta a comparação de pixels.
