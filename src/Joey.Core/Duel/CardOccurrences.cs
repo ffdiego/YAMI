@@ -100,6 +100,15 @@ public sealed partial class Duel
         return false;
     }
 
+    /// <summary>
+    /// Whether this Graveyard card is below the top of its pile. Its use (0x72, 00406B20 stage 0) first moves it to the
+    /// top (0056C910/0056C9E0) and lasts longer; that reordering is not modelled, since card effects hold Graveyard
+    /// indices (<see cref="Joey.Cards.ZoneCard"/>) across their use (Sinister Serpent).
+    /// </summary>
+    public bool BelowGraveyardTop(CardTarget target) =>
+        target.Zone == DuelZone.Graveyard && TryResolveCardTarget(target, out int index, out _) &&
+        index < graves[target.Side].Count - 1;
+
     private bool IsUniqueOccurrence(Card card)
     {
         int count = 0;

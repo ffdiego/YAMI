@@ -1152,3 +1152,25 @@ Exodia, linha 406 da probe. A Premature Burial revive o Red-Eyes (0x51) no lado 
   - Os outros 7 replays ficaram iguais.
   - 51832 checks; 8 replays como na baseline; smoke 60/60 igual.
 - **Limite:** a voz imediata 0x58 do outro lado (`ImmediateSound`) ainda não toca.
+
+### A11 — 17/12/2026: corrente de gatilhos no Cemitério
+
+Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original mostra o `0x72` da Witch of the Black Forest e o do Sangan (27 cada), abre `0A 14 1` e `0A 14 2` e resolve `0B 14 2` (busca do Sangan, +44) antes de `0B 14 1` (busca da Witch, +17). O App já resolvia na ordem LIFO, mas mostrava um `ShowCardEffect` por gatilho e nenhuma corrente.
+- **Assembly:**
+  - A região 0x0E no `0045C280` lê a tabela 005DB5C0: (760,366) perto e (290,234) longe. É o mesmo centro do `GraveBounds`, e o slot não altera a posição.
+  - O `00406B20` estágio 0, para carta do Cemitério fora do topo, leva a carta ao topo (`0056C910`/`0056C9E0`), toca o som 7 e espera o `0041D050`. Nas 8 probes, todo `0x72` de Cemitério dura 20 ou 27.
+- **Correção:**
+  - `Duel.RunOwnTriggerChain`: com 2 ou mais gatilhos próprios do mesmo evento, mostra os usos em ordem de elo, depois `ShowChainLinksCommand` e um `ReleaseChainLinkCommand` antes de cada elo. Um gatilho sem passos não é elo, e com menos de 2 elos os gatilhos seguem um a um.
+  - `BeginChainLinks` desenha elos do Cemitério sobre a pilha.
+  - `NativeCommandPacing.GraveyardEffectUseUpdates` = 27 quando a carta não está no topo (`Duel.BelowGraveyardTop`).
+- **Resultado (`scratch/t-a15-*`):**
+  - esgota-cartas: −172 → −82; o `0xCF` foi de −102 a −19.
+  - esgota-cartas-2: −37 → −30.
+  - perdi: −357 → −343.
+  - relinquished: −547 → −533.
+  - Os demais ficaram iguais.
+  - 51832 checks; 8 replays como na baseline; smoke 60/60 igual.
+- **Limites:**
+  - A reordenação da pilha não foi modelada. Foi testada no Core, mas os efeitos guardam o índice do Cemitério (`ZoneCard`) durante o uso, e o esgota-cartas e o esgota-cartas-2 divergiram no Sinister Serpent.
+  - O som 7 e a animação do novo topo não aparecem.
+  - O aviso `0x8E` (11 atualizações antes de cada busca) continua sem equivalente; é o resto do −19.

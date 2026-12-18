@@ -241,6 +241,11 @@ public static class NativeCommandPacing
     /// waits on 0041D050): the card comes out of the hand before the usual 20-update use. Jam BMbYGj, both samples
     /// 36.</summary>
     public const int HandEffectUseUpdates = 36;
+    /// <summary>0x72 of a Graveyard card below the top of its pile (00406B20 stage 0 moves it to the top with
+    /// 0056C910/0056C9E0, calls 0044EF40(7) and 0041CF60(side, 0xE, card); stage 1 waits on 0041D050): 27 updates
+    /// instead of 20. In the eight probes every Graveyard 0x72 lasts 20 or 27 (esgota-cartas qgIioY 4 of 14 at 27:
+    /// Witch of the Black Forest and Sangan after Raigeki).</summary>
+    public const int GraveyardEffectUseUpdates = 27;
     /// <summary>0x03, the turn advance, before the turn flip (0x01, 64) and the Draw notice (0x50, 17): 1 in every
     /// sample (jam BMbYGj 52, chainlink oWe014 28).</summary>
     public const int TurnAdvanceUpdates = 1;

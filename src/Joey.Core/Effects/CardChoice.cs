@@ -39,8 +39,9 @@ public sealed partial class Duel
     }
 
     private ActionContinuationStep RunOwnTriggers(Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)> pending,
-        Func<ActionContinuationStep>? after = null)
+        Func<ActionContinuationStep>? after = null, bool chain = false)
     {
+        if (chain) return RunOwnTriggerChain(pending, after);
         while (pending.Count > 0 && !GameOver)
         {
             var (card, side, steps) = pending.Dequeue();
@@ -51,6 +52,37 @@ public sealed partial class Duel
                 : RunSteps(card, started, () => RunOwnTriggers(pending, after));
         }
         return after?.Invoke() ?? new([]);
+    }
+
+    /// <summary>
+    /// Own triggers from one event that form a chain (<paramref name="pending"/> in resolution order, the last link
+    /// first). Each card's activation is shown in link order, then the link numbers (0A), and each link is released
+    /// (0B) before it resolves, without showing its activation again (esgota-cartas: after Raigeki, 0x72 for Witch of
+    /// the Black Forest and Sangan, <c>0A 14 1</c>, <c>0A 14 2</c>, <c>0B 14 2</c> and Sangan's search, <c>0B 14 1</c>
+    /// and the Witch's). A trigger with nothing to do is no link; with fewer than two links they run one by one.
+    /// </summary>
+    private ActionContinuationStep RunOwnTriggerChain(Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)> pending,
+        Func<ActionContinuationStep>? after)
+    {
+        var links = new List<(Card Card, int Side, IEnumerator<EffectStep> Steps, ShowCardEffectCommand? Show)>();
+        while (pending.Count > 0)
+        {
+            var (card, side, steps) = pending.Dequeue();
+            if (steps.MoveNext()) links.Add((card, side, Prepend(steps.Current, steps), CardEffectShown(card, side)));
+        }
+        foreach (var (card, side, steps, _) in links) pending.Enqueue((card, side, steps));
+        if (links.Count < 2 || links.Any(link => link.Show is null) || GameOver) return RunOwnTriggers(pending, after);
+        pending.Clear();
+        int count = links.Count;
+        ActionContinuationStep Resolve(int index)
+        {
+            if (index >= count || GameOver) return after?.Invoke() ?? new([]);
+            var (card, _, steps, show) = links[index];
+            return new([new ReleaseChainLinkCommand(show!.Side, show.Source, count - index)],
+                released => RunSteps(card, steps, () => Resolve(index + 1)));
+        }
+        var shown = links.AsEnumerable().Reverse().Select(link => link.Show!).ToList();
+        return new([.. shown, new ShowChainLinksCommand(shown[0].Side, [.. shown.Select(show => show.Source)])], _ => Resolve(0));
     }
 
     internal void RestoreRaisedEvents((DuelEventView View, Card? Card)[] held) => raisedEvents.InsertRange(0, held);
@@ -96,9 +128,9 @@ public sealed partial class Duel
         var ownTriggers = new Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)>();
         // Several monsters' own triggers from one destruction form a chain, so the last one resolves first (esgota-cartas 513-528:
         // Witch of the Black Forest is link 1 and Sangan, link 2, picks first).
-        if (events.Count(e => e.Card is not null && e.View.Kind == DuelEventKind.MonsterSentToGraveyard && CardRegistry.For(e.Card.Id) is EffectMonster &&
-                Overrides(e.Card, nameof(CardBehavior.OnSentToGraveyard))) >= 2)
-            Array.Reverse(events);
+        bool chained = events.Count(e => e.Card is not null && e.View.Kind == DuelEventKind.MonsterSentToGraveyard &&
+            CardRegistry.For(e.Card.Id) is EffectMonster && Overrides(e.Card, nameof(CardBehavior.OnSentToGraveyard))) >= 2;
+        if (chained) Array.Reverse(events);
         foreach (var (e, card) in events)
         {
             // The monster whose battle damaged its opponent (Kycoo the Ghost Destroyer), while it is still face-up there.
@@ -109,7 +141,7 @@ public sealed partial class Duel
                 int controller = 1 - e.Side;
                 var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), controller, CardZone.Field, true)
                     { Board = Board(), SelfOnField = Monster(controller, zone, card) };
-                if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
+                if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers, chain: chained));
                 ownTriggers.Enqueue((card, controller, inflictor.OnBattleDamageInflicted(ctx, e).GetEnumerator()));
             }
             // The card's own trigger first (e.g. Sangan), then the Trap response window.
@@ -131,7 +163,7 @@ public sealed partial class Duel
                 }).GetEnumerator();
                 int side = e.Side;
                 // One trigger finishes (its picks included) before the next starts: a pick is a legacy choice that does not hold the queue.
-                if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
+                if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers, chain: chained));
                 ownTriggers.Enqueue((card, side, steps));
             }
             // A card's own trigger on reaching its Graveyard from anywhere (Cockroach Knight).
@@ -144,7 +176,7 @@ public sealed partial class Duel
                 if (TriggersWait) deferredArrivals.Enqueue(arrival);
                 else
                 {
-                    if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
+                    if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers, chain: chained));
                     ownTriggers.Enqueue(arrival);
                 }
             }

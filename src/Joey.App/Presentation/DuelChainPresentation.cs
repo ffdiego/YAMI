@@ -45,6 +45,13 @@ static partial class Game
         for (int i = 0; i < show.Links.Count; i++)
         {
             var link = show.Links[i];
+            // A Graveyard trigger (region 0x0E, esgota-cartas 0A 14 n): 0045C280 centres it on table 005DB5C0, the pile.
+            if (link.Zone == DuelZone.Graveyard)
+            {
+                var pile = DuelCardLayout.FrameCenter(NativeDuelLayout.GraveBounds(link.Side == ViewPlayer));
+                chainIndicators.Add(new(new(i + 1), pile, ChainShowUpdates * i));
+                continue;
+            }
             // A monster's effect (region 0) or a Spell/Trap (region 5) of 00408730.
             bool monster = link.Zone == DuelZone.Monster;
             int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>

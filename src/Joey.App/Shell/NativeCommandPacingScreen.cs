@@ -15,6 +15,8 @@ static partial class Game
         DiscardCommand or EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates,
         DestroyCommand => NativeCommandPacing.DestroyUpdates,
         ShowCardEffectCommand { Source.Zone: DuelZone.Hand } => NativeCommandPacing.HandEffectUseUpdates,
+        ShowCardEffectCommand { Source.Zone: DuelZone.Graveyard } show when duel.BelowGraveyardTop(show.Source) =>
+            NativeCommandPacing.GraveyardEffectUseUpdates,
         SnapshotBattleRemovalCommand => NativeCommandPacing.BattleRemovalSnapshotUpdates,
         SetCommand { Destination: DuelZone.Monster } => NativeCommandPacing.MonsterSetUpdates,
         SetCommand => NativeCommandPacing.SpellTrapSetUpdates,
