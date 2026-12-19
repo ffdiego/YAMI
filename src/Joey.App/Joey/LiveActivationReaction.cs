@@ -152,17 +152,36 @@ static partial class Game
     /// <summary>Native 0x79 (00404B40) stage 3, a monster destroyed by an effect: 00403CB0 -> 00403800(side, card); stage
     /// 4 waits for it. On the Joey side ((~00A54E5C)&amp;1) a printed ATK &gt;= 2000 and Level &gt;= 5 shows reaction04 with
     /// voice 0x58; on the other side a printed ATK &gt;= 0x960 plays voice 0x36 alone. Exodia (xuWoBW, 16/12/2026):
-    /// Joey's 1515, 81 and 1242 hold 0x79 for 91 updates, his 1347/1401/1351 for 7.</summary>
+    /// Joey's 1515, 81 and 1242 hold 0x79 for 91 updates, his 1347/1401/1351 for 7. Stages 0-2 (the break object, the
+    /// commit) take the first three updates, so the reaction starts on the fourth (14 samples of 91 in the probes, against
+    /// 85 when it started with the command).</summary>
     static void BeginDestroyedMonsterReaction(DestroyCommand destroy)
     {
         if (!presentation.Style.PlayAnimations || PersonaTriggers.DestroyedMonster(duel, destroy) is not { } card) return;
         if (Reacting.Destroyed(destroy.Target.Side != ViewPlayer, card.Attack, card.Level) is { } request)
         {
-            StartLiveReaction(request);
+            pendingDestroyedReaction = request;
+            pendingDestroyedUpdates = 0;
+            pendingDestroyedClock.Reset();
             destroyedReactionRunning = true;
         }
     }
     static bool destroyedReactionRunning;
+    const int NativeDestroyReactionStage = 3;
+    static PersonaReaction? pendingDestroyedReaction;
+    static int pendingDestroyedUpdates;
+    static readonly PresentationTickClock pendingDestroyedClock = new();
+
+    static void AdvancePendingDestroyedReaction(TimeSpan elapsed)
+    {
+        if (pendingDestroyedReaction is not { } request) return;
+        if (!presentation.Style.PlayAnimations) { pendingDestroyedReaction = null; destroyedReactionRunning = false; return; }
+        pendingDestroyedUpdates += pendingDestroyedClock.Advance(elapsed, presentation.Style);
+        if (pendingDestroyedUpdates < NativeDestroyReactionStage || liveReaction is not null) return;
+        pendingDestroyedReaction = null;
+        StartLiveReaction(request);
+        destroyedReactionRunning = true;
+    }
 
     /// <summary>Native 0x7F stage 0 for a manual position change (B high nonzero, B low 0): 00403E10 on the Joey side
     /// plays voice 0x4B (to Attack Position: chainlink #297, 71 updates = Joey_39 + the pose) or 0x4C (to Defense)
@@ -278,6 +297,7 @@ static partial class Game
 
     static bool AdvanceLiveActivationReaction(TimeSpan elapsed)
     {
+        AdvancePendingDestroyedReaction(elapsed);
         if (liveReaction is not { } live) return false;
         var playback = live.Playback;
         // The terminal sample was available for the previous frame's Draw.
@@ -361,7 +381,7 @@ static partial class Game
         flipSummonReactionPending = false;
         damageReactionRunning = false;
         tributeSummonReactionRunning = false;
-        destroyedReactionRunning = false;
+        destroyedReactionRunning = pendingDestroyedReaction is not null;
         if (liveActivationVoiceStarted) duelAudio?.StopOpeningVoice();
         liveActivationVoiceStarted = false;
         liveReaction = null;

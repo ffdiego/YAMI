@@ -1215,3 +1215,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Réguas `scratch/t-a22-*` e `t-a23-perdi`: chainlink +56, jam −31, esgota-cartas-2 −1, esgota-cartas −20, exodia −275 → −202, exodia2 −309 → −164, perdi −147 (as duas sobras da Gardna corrigidas), relinquished −519 → −457.
 - Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.
 - **Visto e não feito:** a segunda Nobleman do esgota-cartas fica fora do trecho pareado; a primeira foi negada antes da virada.
+
+### A11 — 19/12/2026: reação do Joey à destruição no estágio 3
+
+- O `0x79` (`00404B40`) cria a quebra no estágio 1, comita no 2 e só chama `00403CB0` → `00403800` (reação04 do Joey ao perder monstro forte) no estágio 3. O App começava a reação junto com a quebra: 85 contra 91 updates nas 14 amostras. `BeginDestroyedMonsterReaction` agora deixa a reação pendente por 3 updates (`AdvancePendingDestroyedReaction`), e a fila continua segura enquanto ela não começa.
+- Régua `scratch/t-a24-*`: esgota-cartas −20 → −18, exodia −202 → −192, exodia2 −164 → −162, perdi −147 → −145, relinquished −457 → −455; chainlink, jam e esgota-cartas-2 iguais.
+- Validação: 51832 checks; 8 replays como na baseline (relinquished Inconclusive como antes).
+- **Visto e não feito:** no Dark Hole do exodia (seq 382), a Beast of Gilfer mostra `0x72` (27) com o campo já vazio: `005965E0` confere zona de Magia/Armadilha livre e candidato no estado 0, no momento do evento, e só depois a escolha do alvo da CPU (`005B0150`) falha. Reproduzir exige foto do campo no momento do evento no Core; fica para depois.
