@@ -51,7 +51,7 @@ static partial class Game
             // Native 0x51 (00404920): the Standby notice opens inside the draw batch and holds it like a phase command.
             if (command.Command is BeginStandbyPhaseCommand && LivePhasePresentation && displayedPhase == DuelPhaseDisplay.Draw)
                 ShowPhase(DuelPhaseDisplay.Standby);
-            positionCommandRunning = command.Command is FlipCommand or ChangePositionCommand or RevealFaceUpAttackCommand;
+            positionCommandRunning = command.Command is FlipCommand or ChangePositionCommand or RevealFaceUpAttackCommand or GoblinAttackForceDefenseCommand;
             if (command.Command is FlipCommand flipSummon) BeginFlipSummonReaction(flipSummon);
             if (command.Command is ChangePositionCommand positionChange) BeginPositionChangeReaction(positionChange);
             if (command.Command is DestroyCommand destroy) BeginDestroyedMonsterReaction(destroy);

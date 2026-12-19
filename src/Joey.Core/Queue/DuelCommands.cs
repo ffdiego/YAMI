@@ -71,7 +71,7 @@ internal sealed record FinishBattleRemovalCommand(int Side, CardTarget Target, i
 internal sealed record ApplyBattleDestructionStatChangeCommand(int Side, CardTarget Survivor, CardTarget Destroyed) : DuelCommand(Side);
 public sealed record ChangeBattlePhaseCommand(int Side, int ExpectedTurn, bool EnterBattle) : DuelCommand(Side);
 internal sealed record FinishBattlePhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
-internal sealed record GoblinAttackForceDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
+public sealed record GoblinAttackForceDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record TransferMonsterControlCommand(int Side, CardTarget Source, int Destination,
     int? ReturnTurn = null) : DuelCommand(Side);
 internal sealed record ReturnMonsterControlCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);

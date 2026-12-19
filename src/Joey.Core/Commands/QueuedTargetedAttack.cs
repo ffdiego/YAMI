@@ -365,6 +365,10 @@ public sealed partial class Duel
     private BattleCalculationObservation QueuePlainBattleOutcome(BattleReservation a,BattleReservation b,IActionBatchSink queue)
     {
         int p=a.Target.Side,e=b.Target.Side;
+        // Rocket Warrior announces its cut (0x72, 20) after the reveal and before the damage number (0x31): exodia k5fSE9
+        // 225, esgota-cartas 56, esgota-cartas-2 46.
+        if (CardEffects.Behavior(a.Card).AttackedMonsterAttackReduction > 0 && !FlipEffectsNegated)
+            queue.Enqueue(new ShowCardEffectCommand(p, a.Target));
         var (calculation, delta) = CalculateTargetedBattle(a, b);
         int atk = calculation.Attacker.Attack;
         bool removeA=!b.Defense && (delta<0 || delta==0 && atk>0);
@@ -482,6 +486,12 @@ public sealed partial class Duel
     {
         if (!TryPlanRemovalLinks(removed.Target.Side, removed.Slot, out var links))
             throw new InvalidOperationException("Reserved battle removal links changed.");
+        // A survivor that changes its own stats on destroying (Zombyra the Dark) shows its effect before the battle
+        // explosion: 03C, 0x72 (20), 0x86, 07C (exodia2 tMUWbh, 3 samples). A destroyed card's change on its destroyer
+        // (perdi 1090/1211) shows no 0x72.
+        if (survivor is not null && CardEffects.Behavior(survivor.Card).StatChangeOnDestroying != default &&
+            BattleDestructionStatChange(survivor.Card, removed.Card) != default)
+            batch.Add(new ShowCardEffectCommand(survivor.Target.Side, survivor.Target));
         batch.Add(new FinishBattleRemovalCommand(removed.Target.Side, removed.Target, role) { Banish = banish });
         foreach (var link in links)
         {

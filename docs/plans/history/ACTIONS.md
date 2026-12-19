@@ -1235,3 +1235,14 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a27-*` (os 7 replays iguais a `t-a24`) e `t-a28-replaycomrelinquishe`: relinquished −455 → −10 em 153 intervalos (151 antes), 46 → 10 acima de 15; os seis `0x03` vigiados de 83 para 117 (original 117).
 - Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.
 - **Visto e não feito:** no original as cartas são mostradas logo depois de cada compra da Pot of Greed (`61 75 1F 61 75 1F 79`); o App mostra as duas depois do `0x43` de outra carta (seq 449, +97 lá e −37 no 444).
+
+### A11 — 19/12/2026: efeitos mostrados na batalha (Zombyra, Goblin Attack Force, Rocket Warrior)
+
+- **Zombyra the Dark** (1523, perde ATK ao destruir): o original mostra `0x72` (20) e `0x86` antes da explosão: `3C 72 86 7C` em todas as 3 amostras do exodia2. Já a mudança que o monstro destruído causa em quem o destruiu (perdi 1090/1211) não mostra `0x72`. `PlanBattleRemoval` agora põe um `ShowCardEffectCommand` do sobrevivente antes do `FinishBattleRemovalCommand`.
+- **Goblin Attack Force** (1344): no fim da Battle Phase, mostra `0x72` (20) e vira para defesa com `0x7F` (12) em esgota-cartas-2 664, exodia2 641/1118 e perdi 1325. Cada defesa forçada vem agora precedida de `ShowCardEffectCommand`, e o `GoblinAttackForceDefenseCommand` conta como comando de posição (12).
+- **Rocket Warrior** (1231): mostra o corte (`0x72`, 20) depois da revelação e antes do número de dano (`0x31`) em exodia 225, esgota-cartas 56 e esgota-cartas-2 46. Ficou no início de `QueuePlainBattleOutcome`.
+- Réguas `scratch/t-a30-*` e `t-a31-exodia2`: exodia −192 → −172, exodia2 −162 → −74 (6 → 2 intervalos acima de 15), esgota-cartas-2 −1 → +23 (as linhas mudadas foram todas para o original: Rocket 79 → 103 de 108, `0x03` 47 → 83 de 82; o total sobe porque essas faltas compensavam os +35 do seq 64). Chainlink, jam, esgota-cartas, perdi e relinquished iguais.
+- Validação: 51832 checks (a O07 online falhou uma vez sozinha e passou nas duas repetições); 8 replays como na baseline; smoke 60/60 igual à base.
+- **Visto e não feito:**
+  - perdi 352: o `0x7C` depois de um ataque direto durou 110 no original, contra 27/32 nas outras 102 amostras e sem sorteio no meio. Caso isolado, sem explicação.
+  - exodia2 31: a Zombyra destrói a Wall of Illusion, e o `0x72` dela vem antes do da Wall; no App a Wall devolve a Zombyra antes (−19).

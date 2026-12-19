@@ -46,7 +46,10 @@ public sealed partial class Duel
             {
                 if (followups is not IActionBatchSink { PendingCount: 0 } queue)
                     return new(CommandOutcome.Rejected, "Battle Phase effects need isolated resolution.");
-                queue.EnqueueBatch([.. defenses, new FinishBattlePhaseCommand(command.Side, command.ExpectedTurn)]);
+                // Each Goblin Attack Force shows its effect (0x72, 20) before turning (0x7F, 12): esgota-cartas-2 664, exodia2
+                // 641/1118, perdi 1325.
+                queue.EnqueueBatch([.. defenses.SelectMany(defense => new DuelCommand[] { new ShowCardEffectCommand(defense.Side, defense.Source), defense }),
+                    new FinishBattlePhaseCommand(command.Side, command.ExpectedTurn)]);
                 return new(CommandOutcome.Applied);
             }
         }
