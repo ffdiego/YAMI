@@ -1260,3 +1260,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - esgota-cartas seq 500 (+22): no turno 26, a Sinister Serpent do Cemitério foi recusada; o original não mostra nada (`0x51`, `0x52`, sem `0x72`). O App mostrava o `ShowCardEffectCommand` antes de perguntar (`RunStandbyEffects` mostrava diante de qualquer decisão). Agora uma pergunta sim/não (`OptionalEffect`) vem antes, e o efeito só é mostrado se a resposta levar a comandos; as outras decisões seguem como antes. A carta foi achada com um print temporário no `YdrReplayRunner`, já retirado.
 - Régua `scratch/t-a33-*`: esgota-cartas com 1 intervalo acima de 15 (eram 2; o total vai de −18 para −38 porque o +22 compensava faltas); os outros 7 iguais.
 - Validação: 51832 checks; 8 replays como na baseline.
+
+### A11 — 19/12/2026: Sword Hunter no fim da Battle Phase
+
+- perdi 621/691 (−35/−32): no fim da Battle Phase, a Sword Hunter (1327) mostra `0x72` (20), tira a vítima do Cemitério (`0x90`, 11) e a equipa (`0xB2`, 25). O App só fazia o equip (25).
+- O efeito de vítima no fim da Battle Phase agora mostra `ShowCardEffectCommand` quando age sem perguntar; a Red-Moon Baby, que pergunta, ficou como estava (sem amostra). O `BecomeEquipCardCommand` vindo do Cemitério dura 11 + 25 (`GraveyardEquipUpdates`; vale também para a Beast of Gilfer, sem amostra própria).
+- Régua `scratch/t-a34-*` (perdi, exodia, exodia2, esgota-cartas): perdi −145 → −83, de 6 para 4 intervalos acima de 15; os outros iguais a `t-a33`.
+- Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.

@@ -239,6 +239,9 @@ public static class NativeCommandPacing
     /// <summary>0x8F carrying a field card to the hand (region 0x0B): 11 updates in all 8 samples of the probes (Wall of
     /// Illusion's attacker, esgota-cartas, exodia2's two returns before a hand shuffle).</summary>
     public const int FieldToHandUpdates = 11;
+    /// <summary>A Graveyard monster becoming an Equip Card (Sword Hunter): 0x90 out of the Graveyard (11), then 0xB2, the
+    /// equip (25). perdi RznMX1 621/691, both samples.</summary>
+    public const int GraveyardEquipUpdates = 11 + 25;
     /// <summary>0x1F (0040AD90) turns the card in the hand and waits until no field object is busy (0041D050); the hand's
     /// own animation sets the length. Near hand (native side 1, the App's view): 34 in all 13 samples of the probes (6
     /// after a Deck search, after 0x75's 1; 7 from a Graveyard, Sinister Serpent). Far hand: 49 in all 9 samples (Deck

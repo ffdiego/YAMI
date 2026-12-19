@@ -37,8 +37,17 @@ public sealed partial class Duel
             {
                 battleVictims.Remove(claim.Entry);
                 var steps = ((MonsterCard)CardRegistry.For(claim.Entry.Destroyer.Id)).OnBattleVictimAtBattlePhaseEnd(
-                    ActivationContext(claim.Entry.Destroyer, claim.At.Side, claim.At), claim.Victim);
-                followups.ScheduleContinuation(_ => RunSteps(claim.Entry.Destroyer, steps.GetEnumerator(), () => new([command])));
+                    ActivationContext(claim.Entry.Destroyer, claim.At.Side, claim.At), claim.Victim).GetEnumerator();
+                // An effect that acts at once is shown first (Sword Hunter: 0x72, 20, then 0x90 and 0xB2; perdi 621/691).
+                // One that asks (Red-Moon Baby) is left as it was: no sample.
+                if (!steps.MoveNext())
+                    steps = Enumerable.Empty<EffectStep>().GetEnumerator();
+                else
+                {
+                    if (steps.Current is not Joey.Cards.Confirm) followups.Enqueue(new ShowCardEffectCommand(claim.At.Side, claim.At));
+                    steps = Prepend(steps);
+                }
+                followups.ScheduleContinuation(_ => RunSteps(claim.Entry.Destroyer, steps, () => new([command])));
                 return new(CommandOutcome.Applied, "Battle victim effect at the end of the Battle Phase.");
             }
             var defenses = QueuedBattleEndDefenses(command.Side).ToArray();

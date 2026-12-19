@@ -73,7 +73,7 @@ internal sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTar
 /// (EquipFromGraveyard, EquipFromField).</summary>
 /// <summary>A linked Equip Card switches to another monster (Tailor of the Fickle, Collected Power).</summary>
 internal sealed record MoveEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-internal sealed record BecomeEquipCardCommand(int Side, CardTarget Source, CardTarget Target, int Slot) : DuelCommand(Side);
+public sealed record BecomeEquipCardCommand(int Side, CardTarget Source, CardTarget Target, int Slot) : DuelCommand(Side);
 
 public sealed partial class Duel
 {
