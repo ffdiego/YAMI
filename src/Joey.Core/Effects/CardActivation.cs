@@ -68,7 +68,7 @@ internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCo
 internal sealed record TurnSpellTrapCommand(int Side, CardTarget Target, bool FaceDown) : DuelCommand(Side);
 
 /// <summary>The face-up Spell/Trap stays linked to the monster like an Equip Card (no stat change).</summary>
-internal sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
+public sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 /// <summary>A Graveyard or field monster card becomes an Equip Card in <see cref="Slot"/> of <see cref="DuelCommand.Side"/>
 /// (EquipFromGraveyard, EquipFromField).</summary>
 /// <summary>A linked Equip Card switches to another monster (Tailor of the Fickle, Collected Power).</summary>

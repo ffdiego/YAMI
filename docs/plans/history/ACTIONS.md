@@ -1267,3 +1267,9 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - O efeito de vítima no fim da Battle Phase agora mostra `ShowCardEffectCommand` quando age sem perguntar; a Red-Moon Baby, que pergunta, ficou como estava (sem amostra). O `BecomeEquipCardCommand` vindo do Cemitério dura 11 + 25 (`GraveyardEquipUpdates`; vale também para a Beast of Gilfer, sem amostra própria).
 - Régua `scratch/t-a34-*` (perdi, exodia, exodia2, esgota-cartas): perdi −145 → −83, de 6 para 4 intervalos acima de 15; os outros iguais a `t-a33`.
 - Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.
+
+### A11 — 19/12/2026: equip `0xB2` dura 25
+
+- O `0xB2` (carta presa como equipamento) dura 25 em todas as 12 amostras dos 8 probes: depois do `0x08` de uma Equip Spell, depois da Invocação da Premature Burial (`0x92`) e depois do `0x90` da Sword Hunter. O `LinkEquipmentCommand` do App durava 0; agora segura 25 (`EquipLinkUpdates`).
+- Régua `scratch/t-a35-*`: exodia −172 → −147 (seq 220 resolvido), perdi −83 → −58 (seq 255), relinquished −10 → +15 (o seq 69 foi de 146 para 171, com original 168; o −10 escondia essa falta); exodia2 igual.
+- Validação: 51832 checks; smoke 60/60 igual à base.
