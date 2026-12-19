@@ -28,7 +28,7 @@ internal sealed record PreventBattleDamageCommand(int Side) : DuelCommand(Side);
 /// <summary>Counts one more Standby Phase on an Equip Card's link (Germ Infection, Stim-Pack).</summary>
 internal sealed record AdvanceEquipStandbyCommand(int Side, CardTarget Equip) : DuelCommand(Side);
 /// <summary>Closes a draw of one or more cards: raises a single "cards drawn" event (no visible change).</summary>
-internal sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
+public sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
 /// <summary>Roll the die of a card effect; the region is the source's S/T zone + 5 (native 0058CAF1 → 005B9170).</summary>
 internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
 /// <summary>Heads is call 0 (the first button, dlg 0x12C).</summary>
@@ -519,7 +519,7 @@ public sealed partial class Duel
                     foreach (var (checkedTarget, isDoomed) in captured)
                     {
                         commands.Add(new RevealHandCardCommand(destroyHand.Side, checkedTarget));
-                        if (isDoomed) commands.Add(new DiscardCommand(destroyHand.Side, checkedTarget));
+                        if (isDoomed) commands.Add(new DiscardCommand(destroyHand.Side, checkedTarget) { DestroyedByEffect = true });
                     }
                     continue;
                 }

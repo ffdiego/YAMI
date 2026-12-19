@@ -135,6 +135,8 @@ public sealed record BanishCommand(int Side, CardTarget Target) : DuelCommand(Si
 public sealed record DiscardCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.Discard;
+    /// <summary>A hand monster destroyed by an effect (Crush Card): the original shows 0x79, not a discard's 0x8E.</summary>
+    public bool DestroyedByEffect { get; init; }
 }
 public sealed record DestroyCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
@@ -186,7 +188,7 @@ public sealed record ShuffleDeckCommand(int Side) : DuelCommand(Side);
 /// (native 0xC6: its first argument is the seed the original shuffled with).</summary>
 public sealed record ShuffleHandCommand(int Side) : DuelCommand(Side);
 /// <summary>A hand card is shown to both players (native 075 then 01F; the card pops up face-up, highlighted, with its text in the side panel).</summary>
-internal sealed record RevealHandCardCommand(int Side, CardTarget Target) : DuelCommand(Side);
+public sealed record RevealHandCardCommand(int Side, CardTarget Target) : DuelCommand(Side);
 /// <summary>Monster Card Zones become unusable while the source stays face-up (Ground Collapse).</summary>
 public sealed record BlockZonesCommand(int Side, CardTarget Source, (int Side, int Slot)[] Zones) : DuelCommand(Side);
 /// <summary>The face-down monsters of one side swap zones at random (native 0xAE: first argument is the seed), so the

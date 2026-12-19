@@ -38,6 +38,8 @@ static partial class Game
     static bool RedPhaseSide => displayedTurn != 0 && ((displayedTurn - 1) & 1) != PanelPerspective;
     static bool TurnFlipping => drawNoticePending && turnFlipElapsed < NativePhaseTurnFlip.Updates;
     // The notice keeps fading after its hold, but no longer holds the duel (004812B0).
+    static int? watchedDrawNoticeLeft;
+    static readonly PresentationTickClock watchedDrawNoticeClock = new();
     static bool PhaseNoticeHolding => phaseUpdates > 0 && PhaseNoticeElapsed < NativePhaseNotice.HoldUpdates(displayedPhase == DuelPhaseDisplay.Battle);
     static int PhaseNoticeElapsed => (displayedPhase == DuelPhaseDisplay.Battle ? NativePhaseNotice.BattleUpdates : NativePhaseNotice.StandardUpdates) - phaseUpdates;
     // The phase display only waits for the queue (no banner hold, turn flip or turn draw still due): a decision the
@@ -58,6 +60,7 @@ static partial class Game
         phaseUpdates = 0;
         turnFlipElapsed = NativePhaseTurnFlip.Updates;
         drawNoticePending = queuedTurnDraw = replayTurnDrawDue = turnDrawDue = false;
+        watchedDrawNoticeLeft = null;
         turnNoticePlan = null;
         phaseClock.Reset();
     }
@@ -153,6 +156,19 @@ static partial class Game
         {
             // Online, the own draw waits until the server's check of the last move has arrived.
             if (!TurnDrawFromOutside && duel.CanDraw && !OnlineInputOpen) return;
+            // Crush Card watching this draw: its 0x73 notice (35) plays after the Draw notice (0x50), before the 0x61
+            // (replaycomrelinquishe Wx9njs, 7 samples). Only the wait is reproduced; the notice is not drawn yet.
+            if (watchedDrawNoticeLeft is null && presentation.Style.PlayAnimations && duel.TurnDrawWatched(duel.ActivePlayer, duel.Turn))
+            {
+                watchedDrawNoticeLeft = NativeCommandPacing.AutomaticEffectNoticeUpdates;
+                watchedDrawNoticeClock.Reset();
+            }
+            if (watchedDrawNoticeLeft > 0)
+            {
+                watchedDrawNoticeLeft -= Math.Min(watchedDrawNoticeLeft.Value, watchedDrawNoticeClock.Advance(elapsed, presentation.Style));
+                if (watchedDrawNoticeLeft > 0) return;
+            }
+            watchedDrawNoticeLeft = null;
             turnDrawDue = false;
             if (TurnDrawFromOutside) replayTurnDrawDue = ReplayTurnDrawAdmitted() || duel.CanDraw;
             else if (duel.CanDraw)

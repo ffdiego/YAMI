@@ -12,6 +12,7 @@ static partial class Game
     static int NativeCommandMinimum(DuelCommand command, bool resolvedSpellDeparture) => command switch
     {
         TurnDrawCommand or DrawCommand => NativeCommandPacing.DrawUpdates,
+        DiscardCommand { DestroyedByEffect: true } => NativeCommandPacing.DestroyUpdates, // Crush Card's hand monsters: 0x79, 7
         DiscardCommand or EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates,
         DestroyCommand => NativeCommandPacing.DestroyUpdates,
         ShowCardEffectCommand { Source.Zone: DuelZone.Hand } => NativeCommandPacing.HandEffectUseUpdates,
@@ -28,9 +29,16 @@ static partial class Game
         ReturnToDeckCommand => NativeCommandPacing.ReturnToDeckUpdates,
         ReturnToHandCommand { Target.Zone: DuelZone.Monster or DuelZone.SpellTrap } => NativeCommandPacing.FieldToHandUpdates,
         ShuffleFieldCommand => NativeCommandPacing.FieldShuffleUpdates, // Applied only with two or more face-down monsters
-        ShuffleHandCommand shuffle when duel.HandFor(shuffle.Side).Count > 0 => NativeCommandPacing.HandShuffleUpdates,
+        // One card left: 0xC6 ends at once (replaycomrelinquishe seq 184, 2 updates), like the field shuffle with fewer than two.
+        ShuffleHandCommand shuffle when duel.HandFor(shuffle.Side).Count > 1 => NativeCommandPacing.HandShuffleUpdates,
         SendToGraveyardCommand { Target.Zone: DuelZone.Deck } => NativeCommandPacing.DeckToGraveyardUpdates,
         SendToGraveyardCommand when resolvedSpellDeparture => NativeCommandPacing.ResolvedSpellToGraveyardUpdates,
+        // Crush Card (replaycomrelinquishe Wx9njs): every card drawn is shown (0x75, 1) and turned in the hand (0x1F); its
+        // notice before a turn draw is held by DuelPhaseScreen.
+        // An effect draw watched by Crush Card: the 0x73 notice once before the draws (relinquished seq 444); the App
+        // holds it after them, in the same segment.
+        CardsDrawnCommand { Count: > 0 } drawn when duel.TurnDrawWatched(drawn.Side, duel.Turn) => NativeCommandPacing.AutomaticEffectNoticeUpdates,
+        RevealHandCardCommand { Target.Zone: DuelZone.Hand } reveal => NativeCommandPacing.HandCardShownUpdates(reveal.Side == ViewPlayer),
         _ => 0,
     };
 

@@ -97,16 +97,16 @@ static partial class Game
 
         var host = new YdrReplayRunner.Host
         {
-            CreateSession = (replayDuel, catalog) =>
+            CreateSession = (replayDuel, catalog, nearSide) =>
             {
                 DuelConsoleSession? created = null;
                 driver.OnMain(() =>
                 {
                     presentation.SetStyle(style);
                     duel = replayDuel;
-                    cpuOpponent = new(1); // as the console lab: fixed near/far view, never stepped while a lab session exists
+                    cpuOpponent = new(nearSide); // as the console lab: fixed near/far view, never stepped while a lab session exists
                     cpuBlocked = false;
-                    fixedViewPlayer = 1; // native Replay Mode: near side 1, Joey (far) side 0
+                    fixedViewPlayer = nearSide; // native Replay Mode: native side 1 near, Joey (native 0) far; engine side 0 takes turn 1
                     ResetDuelPresentation();
                     created = new DuelConsoleSession(replayDuel, new AppActionPresentationGate(), catalog);
                     labSession = created;

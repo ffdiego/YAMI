@@ -198,6 +198,10 @@ public sealed partial class Duel
         }
     }
 
+    /// <summary>Whether a Crush Card watches the given player's draws on the given turn (the presentation shows its notice
+    /// before that turn's draw).</summary>
+    public bool TurnDrawWatched(int side, int turn) => drawWatches.Any(w => w.Victim == side && turn >= w.FirstTurn && turn <= w.LastTurn);
+
     // Crush Card: the cards just drawn are looked at; each monster with enough ATK is destroyed, then the hand is shuffled
     // (replaycomrelinquishe 280-284: 073, the draw, 075/01F for the card seen, 079 when destroyed, 0C6).
     private ActionContinuationStep CheckWatchedDraws(int side, int count)
@@ -210,7 +214,7 @@ public sealed partial class Duel
             {
                 commands.Add(new RevealHandCardCommand(side, target));
                 if (hands[side][i] is { IsMonster: true } drawn && CardEffects.Info(drawn).Attack >= minAttack)
-                    commands.Add(new DiscardCommand(side, target));
+                    commands.Add(new DiscardCommand(side, target) { DestroyedByEffect = true });
             }
         commands.Add(new ShuffleHandCommand(side));
         return new(commands);

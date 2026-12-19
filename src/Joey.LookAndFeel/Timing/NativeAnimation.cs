@@ -244,6 +244,9 @@ public static class NativeCommandPacing
     /// after a Deck search, after 0x75's 1; 7 from a Graveyard, Sinister Serpent). Far hand: 49 in all 9 samples (Deck
     /// searches, after 0x75's 1).</summary>
     public const int NearHandTurnUpdates = 34, FarHandTurnUpdates = 49;
+    /// <summary>A hand card looked at by an effect (Crush Card's drawn cards, its hand check): 0x75 (1), then the 0x1F turn.
+    /// replaycomrelinquishe Wx9njs: far 50 in 15+ samples, near 35.</summary>
+    public static int HandCardShownUpdates(bool nearHand) => 1 + (nearHand ? NearHandTurnUpdates : FarHandTurnUpdates);
     // 0x8E, then 0x1F: a Graveyard card back to the hand. The far hand has no sample; the same 0x1F is assumed.
     public static int GraveyardToHandUpdates(bool nearHand) =>
         ZoneToHandMoveUpdates + (nearHand ? NearHandTurnUpdates : FarHandTurnUpdates);

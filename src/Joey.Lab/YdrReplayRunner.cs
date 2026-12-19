@@ -55,7 +55,8 @@ public static class YdrReplayRunner
     /// with its own gate, advances one frame whenever the queue is busy, and sees every mapped row (sequence, native words).</summary>
     public sealed class Host
     {
-        public Func<Duel, IReadOnlyList<Card>, DuelConsoleSession>? CreateSession { get; init; }
+        /// <summary>Receives the duel, the catalog and the engine side shown near (native side 1, the Replay Mode's near hand).</summary>
+        public Func<Duel, IReadOnlyList<Card>, int, DuelConsoleSession>? CreateSession { get; init; }
         public Func<DuelConsoleSession, ActionTickResult>? Step { get; init; }
         public Action<long, ushort[]>? OnMappedRow { get; init; }
         /// <summary>True while the presentation still plays (banners, flights) though the queue is idle: the next decision waits for it, as a player would.</summary>
@@ -111,7 +112,7 @@ public static class YdrReplayRunner
         // The engine's side 0 is the player who takes turn 1, which is native side FirstSide: native = engine ^ first.
         int first = (int)replay.FirstSide;
         var duel = Duel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
-        var session = host?.CreateSession?.Invoke(duel, catalog) ?? new DuelConsoleSession(duel, cards: catalog);
+        var session = host?.CreateSession?.Invoke(duel, catalog, 1 ^ first) ?? new DuelConsoleSession(duel, cards: catalog);
         var scripted = new ScriptedRandom(unchecked(1979 ^ 0x4D4A3220)); // the engine's own stream, as FromOrderedDecks seeds it
         duel.UseEffectRandom(scripted);
         // Native card keys mirrored for each engine side, so that two copies of one card can be told apart.

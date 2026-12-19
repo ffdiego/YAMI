@@ -1222,3 +1222,16 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a24-*`: esgota-cartas −20 → −18, exodia −202 → −192, exodia2 −164 → −162, perdi −147 → −145, relinquished −457 → −455; chainlink, jam e esgota-cartas-2 iguais.
 - Validação: 51832 checks; 8 replays como na baseline (relinquished Inconclusive como antes).
 - **Visto e não feito:** no Dark Hole do exodia (seq 382), a Beast of Gilfer mostra `0x72` (27) com o campo já vazio: `005965E0` confere zona de Magia/Armadilha livre e candidato no estado 0, no momento do evento, e só depois a escolha do alvo da CPU (`005B0150`) falha. Reproduzir exige foto do campo no momento do evento no Core; fica para depois.
+
+### A11 — 19/12/2026: lado de perto no replay e Crush Card
+
+- **Lado de perto no replay:** o motor dá o lado 0 a quem joga o turno 1, e o lado nativo é o lado do motor XOR `FirstSide` (`YdrReplayRunner`). A tela de tempo fixava `ViewPlayer = 1`, certo só com `FirstSide = 0`. O relinquished é o único dos 8 com `FirstSide = 1`: lá a mão de perto/longe e as reações do Joey (`side != ViewPlayer`) estavam trocadas, e os sorteios de reação do lado errado geravam os pares de ±400. O `Host.CreateSession` agora recebe o lado de perto (`1 ^ first`).
+- **Crush Card** (Wx9njs):
+  - o `0x73` (35) toca depois do aviso de Draw (`0x50`) e antes do `0x61` em todos os 7 turnos vigiados; o `DuelPhaseScreen` segura a compra por 35 quando `Duel.TurnDrawWatched` vale (só a espera; o aviso ainda não é desenhado).
+  - cada carta comprada é mostrada (`0x75`, 1) e virada na mão (`0x1F`): `RevealHandCardCommand` com 1 + virada (`HandCardShownUpdates`, longe 50, perto 35).
+  - o monstro destruído na mão é um `0x79` (7), não o `0x8E` do descarte (11): `DiscardCommand.DestroyedByEffect`.
+  - numa compra por efeito vigiada (Pot of Greed, seq 444), o `0x73` vem antes das compras; o App segura os 35 no `CardsDrawnCommand`, depois delas. Esse trecho fica fora dos pares da régua e não foi medido.
+- **Embaralhar mão de uma carta:** o `0xC6` termina na hora (seq 184: 2 updates), como o embaralhamento de campo com menos de duas; pacing e visual só a partir de duas cartas.
+- Régua `scratch/t-a27-*` (os 7 replays iguais a `t-a24`) e `t-a28-replaycomrelinquishe`: relinquished −455 → −10 em 153 intervalos (151 antes), 46 → 10 acima de 15; os seis `0x03` vigiados de 83 para 117 (original 117).
+- Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.
+- **Visto e não feito:** no original as cartas são mostradas logo depois de cada compra da Pot of Greed (`61 75 1F 61 75 1F 79`); o App mostra as duas depois do `0x43` de outra carta (seq 449, +97 lá e −37 no 444).

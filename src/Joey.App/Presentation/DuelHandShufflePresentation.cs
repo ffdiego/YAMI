@@ -21,7 +21,7 @@ static partial class Game
     {
         handShuffle = null;
         var hand = VisibleHand(shuffle.Side);
-        if (!presentation.Style.PlayAnimations || hand.Count == 0) return;
+        if (!presentation.Style.PlayAnimations || hand.Count < 2) return; // 0xC6 with one card ends at once (relinquished seq 184: 2)
         handShuffle = new(shuffle.Side, [.. hand]);
         handShuffleClock.Reset();
     }
