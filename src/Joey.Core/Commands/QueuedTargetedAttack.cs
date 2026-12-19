@@ -111,6 +111,12 @@ public sealed partial class Duel
 
         RecordBattleAttack(a.Target.Side, a.Slot, a.Card);
         EnqueueAttackDeckCost(a.Target.Side, a.Slot, a.Card, queue);
+        if (command.TributeAfter)
+        {
+            ScheduleAttackTribute(a.Target.Side, a.Slot, a.Card, command.Attacker, command.Defender, queue);
+            return new(CommandOutcome.Applied, "Targeted attack declared; the Tribute follows.")
+                { TargetedAttack = new(a.Target, b.Target, a.Slot, b.Slot) };
+        }
         if (TryOpenAttackWindow(command.Side, command.Attacker, command.Defender, queue))
             return new(CommandOutcome.Applied, "Targeted attack declared; response window follows.")
                 { TargetedAttack = new(a.Target, b.Target, a.Slot, b.Slot) };

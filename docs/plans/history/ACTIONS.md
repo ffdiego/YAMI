@@ -1246,3 +1246,11 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - **Visto e não feito:**
   - perdi 352: o `0x7C` depois de um ataque direto durou 110 no original, contra 27/32 nas outras 102 amostras e sem sorteio no meio. Caso isolado, sem explicação.
   - exodia2 31: a Zombyra destrói a Wall of Illusion, e o `0x72` dela vem antes do da Wall; no App a Wall devolve a Zombyra antes (−19).
+
+### A11 — 19/12/2026: Tributo da Panther Warrior depois da declaração
+
+- No original, quem só precisa oferecer um Tributo para atacar (Panther Warrior, 744) declara primeiro (`0x33`/`0x34`, 33) e só depois oferece o Tributo (`0x95`, 37 nesta amostra, sem `0x57` de escolha), antes da janela de resposta: esgota-cartas-2 220 (seq 72) e esgota-cartas 1089 (ataque direto). O App pagava o Tributo antes de declarar: esgota-cartas-2 seq 64 +35 e seq 72 −37.
+- O `PayAttackCost`, quando o custo é só o Tributo, reenfileira a declaração com `TributeAfter`. A declaração registra o ataque e agenda o Tributo (`ScheduleAttackTribute`); pago o Tributo, `ResumeAttackAfterCostCommand` abre a janela ou segue com a batalha (`ContinueAttack`). Custos em LP (Dark Elf) e `OnDeclaringAttack` continuam antes da declaração, por falta de amostra.
+- Régua `scratch/t-a32-*`: esgota-cartas-2 sem nenhum intervalo acima de 15 (eram 2); os outros 7 iguais a `t-a30`/`t-a31`.
+- Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.
+- **Visto e não feito:** esgota-cartas seq 500 (+22, já existia): o App mostra um `ShowCardEffectCommand` (20) na Standby Phase do lado 1 que o original não mostra; a carta não foi identificada.

@@ -386,6 +386,10 @@ public sealed partial class Duel
                 return FinishBattleDamageDraw(finishBattleDraw);
             if (command is ContinueAttackCommand continueAttack)
                 return ContinueAttack(continueAttack, followups);
+            if (command is ResumeAttackAfterCostCommand resumeAttack)
+                return duel.TryOpenAttackWindow(resumeAttack.Side, resumeAttack.Attacker, resumeAttack.Defender, followups)
+                    ? new(CommandOutcome.Applied)
+                    : ContinueAttack(new(resumeAttack.Side, resumeAttack.Attacker, resumeAttack.Defender), followups);
             if (command is ApplyStatChangeCommand cardStatChange)
                 return duel.ApplyStatChange(cardStatChange);
             if (command is RevealResponseActivationCommand responseReveal)

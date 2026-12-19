@@ -37,8 +37,16 @@ public sealed record LabDiceResult(int Side, int Region, int Index);
 public readonly record struct DiceRollPresentation(int Side, int Region, int Face);
 internal sealed record LabCoinResultCommand(LabCoinResult Result) : DuelCommand(Result.Side);
 internal sealed record LabDiceResultCommand(LabDiceResult Result) : DuelCommand(Result.Side);
-public sealed record DeclareDirectAttackCommand(int Side, CardTarget Attacker) : DuelCommand(Side);
-public sealed record DeclareTargetedAttackCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
+public sealed record DeclareDirectAttackCommand(int Side, CardTarget Attacker) : DuelCommand(Side)
+{
+    /// <summary>The attacker's Tribute (Panther Warrior) is taken after the declaration, before the battle.</summary>
+    public bool TributeAfter { get; init; }
+}
+public sealed record DeclareTargetedAttackCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side)
+{
+    /// <summary>The attacker's Tribute (Panther Warrior) is taken after the declaration, before the battle.</summary>
+    public bool TributeAfter { get; init; }
+}
 internal sealed record RevealBattleDefenderCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
 internal sealed record ResolveRevealedBattleCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
 internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
@@ -318,6 +326,9 @@ internal static class DuelCommandValidation
                 break;
             case ContinueAttackCommand continued:
                 Target(continued.Attacker, continued.Side, DuelZone.Monster);
+                break;
+            case ResumeAttackAfterCostCommand resumed:
+                Target(resumed.Attacker, resumed.Side, DuelZone.Monster);
                 break;
             case ApplyStatChangeCommand stat:
                 Target(stat.Target, stat.Target.Side, DuelZone.Monster);

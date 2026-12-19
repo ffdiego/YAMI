@@ -5,6 +5,9 @@ namespace Joey.Core;
 /// <summary>Paid before an attack with a cost is declared; then the declaration follows.</summary>
 internal sealed record PayAttackCostCommand(int Side, CardTarget Attacker, DuelCommand Declaration) : DuelCommand(Side);
 
+/// <summary>After a Tribute taken behind the declaration: the response window opens, or the battle follows.</summary>
+internal sealed record ResumeAttackAfterCostCommand(int Side, CardTarget Attacker, CardTarget? Defender) : DuelCommand(Side);
+
 public sealed partial class Duel
 {
     // Native 0056B7D0: the attacker's own cost plus 500 per face-up Toll, paid in LP.
@@ -70,6 +73,20 @@ public sealed partial class Duel
         if (!TryResolveCardTarget(command.Attacker, out int slot, out var attacker) || Phase != DuelPhase.Battle ||
             !CanPayAttackCost(command.Side, slot, attacker))
             return new(CommandOutcome.Skipped, "The attack cost can no longer be paid.");
+        // A Tribute alone is taken after the declaration: 0x33/0x34, then the Tribute (0x95), then the window
+        // (esgota-cartas-2 seq 72, Panther Warrior; esgota-cartas 1089 on a direct attack).
+        if (TributesToAttack(attacker) && AttackLifeCost(command.Side, slot, attacker) == 0 &&
+            !Overrides(attacker, nameof(MonsterCard.OnDeclaringAttack)) &&
+            command.Declaration switch
+            {
+                DeclareTargetedAttackCommand targeted => (DuelCommand)(targeted with { TributeAfter = true }),
+                DeclareDirectAttackCommand direct => direct with { TributeAfter = true },
+                _ => null,
+            } is { } declaration)
+        {
+            followups.Enqueue(declaration);
+            return new(CommandOutcome.Applied);
+        }
         bool tributed = !TributesToAttack(attacker);
         IEnumerable<EffectStep> Cost()
         {
@@ -92,6 +109,24 @@ public sealed partial class Duel
             () => tributed && TryResolveCardTarget(command.Attacker, out _, out _)
                 ? new([command.Declaration]) : new([])));
         return new(CommandOutcome.Applied);
+    }
+
+    // The Tribute behind a declaration (TributeAfter): the CPU gives its weakest monster; unpaid, the attack stops.
+    private void ScheduleAttackTribute(int side, int slot, Card attacker, CardTarget at, CardTarget? defender, IActionCommandSink followups)
+    {
+        bool tributed = false;
+        IEnumerable<EffectStep> Tribute()
+        {
+            var pick = new ChooseMonster(side, monster => monster.Side == side && monster.Slot != slot,
+                monster => -monster.Attack) { IgnoresShield = true };
+            yield return pick;
+            if (pick.Chosen is not { } tribute) yield break;
+            tributed = true;
+            yield return new Joey.Cards.Tribute(tribute);
+        }
+        followups.ScheduleContinuation(start => RunSteps(attacker, Tribute().GetEnumerator(),
+            () => tributed && TryResolveCardTarget(at, out _, out _)
+                ? new([new ResumeAttackAfterCostCommand(side, at, defender)]) : new([])));
     }
 
     // The Deck cost follows the declaration (esgota-cartas-2 seq 105: 0x33, then the Servant's use 0x1E, 0040AA40,
