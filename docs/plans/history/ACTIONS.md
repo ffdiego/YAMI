@@ -1254,3 +1254,9 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a32-*`: esgota-cartas-2 sem nenhum intervalo acima de 15 (eram 2); os outros 7 iguais a `t-a30`/`t-a31`.
 - Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.
 - **Visto e não feito:** esgota-cartas seq 500 (+22, já existia): o App mostra um `ShowCardEffectCommand` (20) na Standby Phase do lado 1 que o original não mostra; a carta não foi identificada.
+
+### A11 — 19/12/2026: efeito opcional da Standby só aparece depois do sim
+
+- esgota-cartas seq 500 (+22): no turno 26, a Sinister Serpent do Cemitério foi recusada; o original não mostra nada (`0x51`, `0x52`, sem `0x72`). O App mostrava o `ShowCardEffectCommand` antes de perguntar (`RunStandbyEffects` mostrava diante de qualquer decisão). Agora uma pergunta sim/não (`OptionalEffect`) vem antes, e o efeito só é mostrado se a resposta levar a comandos; as outras decisões seguem como antes. A carta foi achada com um print temporário no `YdrReplayRunner`, já retirado.
+- Régua `scratch/t-a33-*`: esgota-cartas com 1 intervalo acima de 15 (eram 2; o total vai de −18 para −38 porque o +22 compensava faltas); os outros 7 iguais.
+- Validação: 51832 checks; 8 replays como na baseline.

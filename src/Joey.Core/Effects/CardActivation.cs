@@ -1763,6 +1763,10 @@ public sealed partial class Duel
             ActionContinuationStep Shown(ActionContinuationStep step, bool deferred = false)
             {
                 if (deferred && ended) return step;
+                // A yes/no question comes before the use is shown: declined, nothing is shown (esgota-cartas turn 26, a
+                // Sinister Serpent left in the Graveyard: 0x51, 0x52, no 0x72).
+                if (step.Decision is { Kind: EffectDecisionKind.OptionalEffect } && step.Next is { } answered)
+                    return step with { Next = answer => Shown(answered(answer), deferred: true) };
                 if (step.Decision is not null) return new([new ShowCardEffectCommand(at.Side, shown)], _ => step);
                 if (step.Commands.Count > 0) return step with { Commands = [new ShowCardEffectCommand(at.Side, shown), .. step.Commands] };
                 return step.Next is { } next ? step with { Next = start => Shown(next(start), deferred: true) } : step;
