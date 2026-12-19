@@ -1273,3 +1273,14 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - O `0xB2` (carta presa como equipamento) dura 25 em todas as 12 amostras dos 8 probes: depois do `0x08` de uma Equip Spell, depois da Invocação da Premature Burial (`0x92`) e depois do `0x90` da Sword Hunter. O `LinkEquipmentCommand` do App durava 0; agora segura 25 (`EquipLinkUpdates`).
 - Régua `scratch/t-a35-*`: exodia −172 → −147 (seq 220 resolvido), perdi −83 → −58 (seq 255), relinquished −10 → +15 (o seq 69 foi de 146 para 171, com original 168; o −10 escondia essa falta); exodia2 igual.
 - Validação: 51832 checks; smoke 60/60 igual à base.
+
+### A11 — 19/12/2026: escolha aleatória na mão (`0x21`, `0x08`)
+
+- Antes de uma carta sair da mão por sorteio, o original mostra `0x21` (34) e um `0x08` na carta sorteada (17), uma vez por passo, nas 4 amostras: Delinquent Duo em chainlink, esgota-cartas e replaycomrelinquishe; Lightforce Sword em exodia.
+- Novo `PickRandomFromHandCommand` (sem efeito nas regras) antes da primeira carta de `DiscardRandomFromHand`, `BanishRandomFromHand` e `SetAsideRandomFromHand`. O App segura 51 (`RandomHandPickUpdates`); o ponteiro ainda não é desenhado.
+- Régua `scratch/t-a36-*`:
+  - esgota-cartas: seq 4 de −50 a +1, sem intervalo acima de 15, total −38 → +13.
+  - relinquished: seq 12 resolvido, total +15 → +66 (de 9 para 8 intervalos acima de 15; as faltas restantes compensavam).
+  - chainlink e exodia: totais iguais, porque as amostras deles caem fora dos pares.
+- Validação: 51832 checks (a O07 online falhou uma vez e passou nas duas repetições); 8 replays como na baseline; smoke 60/60 igual à base.
+- **Quantas cartas, um sorteio:** com várias cartas sorteadas (Lightforce Sword pega até 4), supõe-se um só `0x21`/`0x08`; a única amostra tinha uma carta.

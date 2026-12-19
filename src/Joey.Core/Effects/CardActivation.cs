@@ -858,13 +858,13 @@ public sealed partial class Duel
             case BanishRandomFromHand random:
                 int[] indices = Enumerable.Range(0, hands[random.Side].Count).ToArray();
                 effectRandom.Shuffle(indices);
-                return new([.. Captured(random.Side, DuelZone.Hand, indices.Take(random.Count))
-                    .Select(target => new BanishCommand(random.Side, target))], resume);
+                return new([.. WithRandomPick(random.Side, Captured(random.Side, DuelZone.Hand, indices.Take(random.Count)),
+                    target => new BanishCommand(random.Side, target))], resume);
             case DiscardRandomFromHand randomDiscard:
                 int[] picks = Enumerable.Range(0, hands[randomDiscard.Side].Count).ToArray();
                 effectRandom.Shuffle(picks);
-                return new([.. Captured(randomDiscard.Side, DuelZone.Hand, picks.Take(randomDiscard.Count))
-                    .Select(target => new DiscardCommand(randomDiscard.Side, target))], resume);
+                return new([.. WithRandomPick(randomDiscard.Side, Captured(randomDiscard.Side, DuelZone.Hand, picks.Take(randomDiscard.Count)),
+                    target => new DiscardCommand(randomDiscard.Side, target))], resume);
             case SetAsideRandomFromHand setAside:
             {
                 int[] chosen = Enumerable.Range(0, hands[setAside.Side].Count).ToArray();
@@ -872,8 +872,8 @@ public sealed partial class Duel
                 // The victim's own turns: the current one counts only if it is theirs; two turns pass between theirs.
                 int firstTurn = ActivePlayer == setAside.Side ? Turn : Turn + 1;
                 int due = firstTurn + 2 * (setAside.ReturnOnTurn - 1);
-                return new([.. Captured(setAside.Side, DuelZone.Hand, chosen.Take(1))
-                    .Select(target => new SetAsideFromHandCommand(setAside.Side, target, due))], resume);
+                return new([.. WithRandomPick(setAside.Side, Captured(setAside.Side, DuelZone.Hand, chosen.Take(1)),
+                    target => new SetAsideFromHandCommand(setAside.Side, target, due))], resume);
             }
             case DrawAndDiscard draw:
                 var drawn = decks[draw.Side].Take(draw.Count).ToArray();
@@ -1651,6 +1651,15 @@ public sealed partial class Duel
 
     // Face-up cards whose class acts in a Standby Phase, active player's side first.
     private List<(Card Card, CardTarget At)> StandbyCards(int active) => PhaseEffectCards(active, endPhase: false);
+
+    // A random pick from a hand is shown once (0x21, 34; 0x08 on the first card, 17) before the cards leave: Delinquent Duo
+    // (chainlink, esgota-cartas, replaycomrelinquishe) and Lightforce Sword (exodia k5fSE9).
+    private static IEnumerable<DuelCommand> WithRandomPick(int side, IEnumerable<CardTarget> picked, Func<CardTarget, DuelCommand> leave)
+    {
+        var targets = picked.ToList();
+        if (targets.Count > 0) yield return new PickRandomFromHandCommand(side, targets[0]);
+        foreach (var target in targets) yield return leave(target);
+    }
 
     private List<(Card Card, CardTarget At)> PhaseEffectCards(int active, bool endPhase)
     {

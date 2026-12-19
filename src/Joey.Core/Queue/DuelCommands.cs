@@ -118,6 +118,9 @@ public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one c
 public sealed record AddCounterCommand(int Side, CardTarget Target, DuelZone Zone = DuelZone.Monster) : DuelCommand(Side);
 /// <summary>Native 0xF1: a presentation pause of <paramref name="Updates"/> updates; the rules do not change.</summary>
 public sealed record PauseCommand(int Side, int Updates) : DuelCommand(Side);
+/// <summary>Native 0x21, then 0x08: a card of <paramref name="Side"/>'s hand is picked at random (Delinquent Duo, Lightforce
+/// Sword) and pointed at before it leaves; the rules do not change.</summary>
+public sealed record PickRandomFromHandCommand(int Side, CardTarget Target) : DuelCommand(Side);
 public sealed record RevealDeckTopCommand(int Side, bool TurnBack = false) : DuelCommand(Side);
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
 public sealed record SummonCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side)
@@ -723,6 +726,8 @@ internal static class DuelCommandValidation
             case RevealDeckTopCommand:
                 break;
             case PauseCommand pause when pause.Updates >= 0:
+                break;
+            case PickRandomFromHandCommand pick when pick.Target.Zone == DuelZone.Hand && pick.Target.Side == pick.Side:
                 break;
             default:
                 throw new ArgumentException("Unknown command or invalid arguments.", nameof(command));

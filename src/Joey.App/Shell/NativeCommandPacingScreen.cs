@@ -28,6 +28,7 @@ static partial class Game
         ReturnSetAsideCommand => NativeCommandPacing.SetAsideReturnUpdates,
         BecomeEquipCardCommand { Source.Zone: DuelZone.Graveyard } => NativeCommandPacing.GraveyardEquipUpdates,
         LinkEquipmentCommand => NativeCommandPacing.EquipLinkUpdates,
+        PickRandomFromHandCommand => NativeCommandPacing.RandomHandPickUpdates,
         ReturnToDeckCommand => NativeCommandPacing.ReturnToDeckUpdates,
         ReturnToHandCommand { Target.Zone: DuelZone.Monster or DuelZone.SpellTrap } => NativeCommandPacing.FieldToHandUpdates,
         ShuffleFieldCommand => NativeCommandPacing.FieldShuffleUpdates, // Applied only with two or more face-down monsters

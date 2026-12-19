@@ -728,6 +728,8 @@ public sealed partial class Duel
                     return new(CommandOutcome.Applied);
                 case PauseCommand:
                     return new(CommandOutcome.Applied);
+                case PickRandomFromHandCommand pick:
+                    return duel.TryResolveCardTarget(pick.Target, out _, out _) ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The hand card is gone.");
                 case RevealDeckTopCommand reveal:
                     return duel.DeckCount(reveal.Side) > 0 ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "Empty Deck.");
                 case RevealFaceUpAttackCommand reveal:
