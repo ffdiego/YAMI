@@ -58,10 +58,11 @@ Operador repetiu visual após fff5e6e. Comparação de 106 linhas de trace/state
 
 ## A06 — Ativação com alvo explícito
 
-- `activate hand INDEX SIDE field` escolhe a zona de campo indicada.
-- `activate set INDEX SIDE spell SLOT` escolhe a zona de magia/armadilha.
-- `hand` e `set` aceitam ambas as formas de alvo. Os lados e slots começam
-  em zero. O lado da fonte continua sendo o jogador ativo.
+- `activate hand INDEX SIDE monster SLOT` e `activate set INDEX SIDE monster SLOT` escolhem um monstro (magias de alvo
+  em monstro ainda no caminho antigo). Os lados e slots começam em zero. O lado da fonte continua sendo o jogador ativo.
+- Desde A10.21 (20/12/2026), as formas `SIDE field` e `SIDE spell SLOT` são recusadas. As magias de alvo de
+  Magia/Armadilha (MST, De-Spell, Remove Trap, Spiritualism) são classes: ative com `activate hand|set INDEX` e responda à
+  escolha com `select-flip SIDE st SLOT` ou `select-flip SIDE field`.
 
 O mesmo console App/Lab resolve fonte e alvo como ocorrências da fila.
 A admissão aplica as regras existentes de legalidade e idade do Set. A

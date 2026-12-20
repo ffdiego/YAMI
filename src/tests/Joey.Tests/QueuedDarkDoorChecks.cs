@@ -86,10 +86,10 @@ internal static class QueuedDarkDoorChecks
         {
             check(copies.TryQueueTurnDraw(out _), "Draw the next Mystical Space Typhoon");
             Drain(copyQueue);
-            check(copies.TryCaptureCardTarget(1, DuelZone.Hand, 0, out var spell) &&
-                copies.TryCaptureCardTarget(0, DuelZone.SpellTrap, removed - 1, out var target) &&
-                copies.TryQueueTargetedSpellTrap(spell, target, out _),
+            // The legacy targeted MST route is gone (A10); destroy the Door occurrence directly.
+            check(copies.TryCaptureCardTarget(0, DuelZone.SpellTrap, removed - 1, out var target),
                 "Destroy a single face-up Door occurrence before battle");
+            copyQueue.Enqueue(new DestroyCommand(0, target));
             Drain(copyQueue);
             check(copies.BeginBattle(out _) && copies.TryQueueDirectAttack(0, out _),
                 "First attacker remains legal when one or both sources leave");

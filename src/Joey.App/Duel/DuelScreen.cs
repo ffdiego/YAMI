@@ -47,7 +47,6 @@ static partial class Game
         if (TargetedMonsterSpellRules.UsesBoardSelection(card))
             return duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var source) &&
                 duel.QueuedTargetedMonsterSpellCandidates(source).Count != 0;
-        if (IsQueuedTargetedSpellTrap(card)) return QueuedSpellTrapChoices(zone, index).Count != 0;
         // A face-up Equip Spell whose effect can be used again (Magical Labyrinth) activates first.
         if (zone == DuelZone.SpellTrap && !duel.SpellFaceDown[ViewPlayer, index] && Duel.SupportsQueuedFixedSpell(card) &&
             duel.CanQueueFixedSpellActivation(zone, index)) return true;
@@ -77,71 +76,6 @@ static partial class Game
     static bool IsFissureTarget(int player, int zone) =>
         fissureSelection is { } selection && duel.TryCaptureCardTarget(player, DuelZone.Monster, zone, out var target) &&
         selection.Choices.Any(choice => choice.Target == target);
-
-    static bool IsQueuedTargetedSpellTrap(Card card) =>
-        card.ClassCode == 22 && SpellTrapTargetRules.SupportsQueued(card.Id);
-
-    static IReadOnlyList<QueuedSpellTrapCandidate> QueuedSpellTrapChoices(DuelZone zone, int index) =>
-        queuedDuel is { IsBusy: false } && duel.ActivePlayer == ViewPlayer &&
-        duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var source)
-            ? duel.QueuedSpellTrapTargetCandidates(source) : [];
-
-    // An uncommitted input selection, not a second rules queue. Both
-    // the source and the clicked target retain their physical identities.
-    static (CardTarget Source, IReadOnlyList<QueuedSpellTrapCandidate> Choices, int Turn)? queuedSpellTrapSelection;
-    // The source showed its native target text (00592BB0) first, so the field pick has no caption.
-    static bool queuedSpellTrapNativePrompt;
-
-    static void StartQueuedSpellTrapTarget(int index, bool fromSet)
-    {
-        ClearDuelSelection();
-        var zone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
-        if (!duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var source))
-        {
-            message = "Spell/Trap source occurrence changed.";
-            return;
-        }
-        var choices = QueuedSpellTrapChoices(zone, index);
-        if (choices.Count == 0)
-        {
-            message = "No legal Spell/Trap target or activation unavailable.";
-            return;
-        }
-        Card? card = fromSet ? duel.Spells[ViewPlayer, index] : index < ViewHand.Count ? ViewHand[index] : null;
-        queuedSpellTrapNativePrompt = card is not null && HasNativeTargetPrompt(card);
-        void Begin() => queuedSpellTrapSelection = (source, choices, duel.Turn);
-        if (card is null || !TargetPromptPending(("spell-trap-target", source), card,
-                () => duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var current) && current == source, Begin))
-            Begin();
-        message = "Choose a Spell or Trap (Backspace cancels).";
-    }
-
-    static bool IsQueuedSpellTrapTarget(int player, int zone) =>
-        queuedSpellTrapSelection is { } selection &&
-        duel.TryCaptureCardTarget(player,
-            zone == SpellTrapTargetRules.FieldZone ? DuelZone.FieldSpell : DuelZone.SpellTrap,
-            zone == SpellTrapTargetRules.FieldZone ? 0 : zone, out var target) &&
-        selection.Choices.Any(choice => choice.Zone == zone && choice.Target == target);
-
-    static void ReadQueuedSpellTrapTarget()
-    {
-        if (queuedSpellTrapSelection is not { } selection || !PointerPressed(MouseButton.Left)) return;
-        foreach (var choice in selection.Choices)
-        {
-            var area = choice.Zone == SpellTrapTargetRules.FieldZone
-                ? FieldZoneBounds(choice.Target.Side) : ZoneBounds(choice.Target.Side, choice.Zone, true);
-            if (!Hit(area)) continue;
-            if (!IsQueuedSpellTrapTarget(choice.Target.Side, choice.Zone))
-            {
-                message = "The selected Spell/Trap occurrence changed.";
-                ClearDuelSelection();
-                return;
-            }
-            duel.Submit(new TargetedSpellTrapIntent(selection.Source, choice.Target), out message);
-            ClearDuelSelection();
-            return;
-        }
-    }
 
     static bool IsQueuedEquip(Card card) => Duel.IsQueuedEquipCard(card);
 
@@ -299,7 +233,6 @@ static partial class Game
     {
         hand = attacker = hoverHand = hoverCpuHand = -1;
         fissureSelection = null;
-        queuedSpellTrapSelection = null;
         queuedEquipChoice = null;
         banishSummonChoice = null;
         ritualBoardChoice = null;
@@ -355,11 +288,6 @@ static partial class Game
             if (queuedDuel is not null && TargetedMonsterSpellRules.UsesBoardSelection(card))
             {
                 StartQueuedFissure(index, fromSet: false);
-                return;
-            }
-            if (queuedDuel is not null && IsQueuedTargetedSpellTrap(card))
-            {
-                StartQueuedSpellTrapTarget(index, fromSet: false);
                 return;
             }
             if (queuedDuel is not null && IsQueuedFixedSpell(card))
@@ -454,7 +382,7 @@ static partial class Game
         }
         bool overHand = next >= 0;
         if (choosingTributes || choosingEquip || fissureSelection is not null ||
-            queuedSpellTrapSelection is not null || banishSummonChoice is not null) next = -1;
+            banishSummonChoice is not null) next = -1;
         if (next != hoverHand || (allowActions && !handActionsWereEnabled))
         {
             hoverHand = next;
@@ -568,8 +496,7 @@ static partial class Game
         DrawZoneCollapse(attributeUpdates);
         bool CanHighlightSpell(int player, int zone) =>
             queuedEquipChoice is not null || ritualBoardChoice is not null ? false :
-            duel.PendingCardChoice is { PicksSpellTrap: true } spellChoice ? HumanChoice && IsSpellTrapOption(spellChoice, player, zone) :
-            queuedSpellTrapSelection is not null ? IsQueuedSpellTrapTarget(player, zone) : true;
+            duel.PendingCardChoice is { PicksSpellTrap: true } spellChoice ? HumanChoice && IsSpellTrapOption(spellChoice, player, zone) : true;
         for (int player = 0; player < 2; player++)
         {
             bool own = player == ViewPlayer;
@@ -587,12 +514,12 @@ static partial class Game
                         DrawFieldSelectionFrame(geometry, own);
                 }
                 if (own && duel.FieldSpellFaceDown[player] && !blockInput && fissureSelection is null &&
-                    queuedSpellTrapSelection is null && queuedEquipChoice is null &&
+                    queuedEquipChoice is null &&
                     PointerPressed(MouseButton.Left) && Hit(fieldRect))
                 {
                     duel.Submit(new FieldSpellActivationIntent(DuelZone.FieldSpell, 0), out message);
                 }
-                else if (!blockInput && fissureSelection is null && queuedSpellTrapSelection is null &&
+                else if (!blockInput && fissureSelection is null &&
                     queuedEquipChoice is null && Hit(fieldRect) && duel.CanUseFusionGate(player))
                 {
                     // The original offers this through the Activate cursor (GlobalCursorScreen), with no caption.
@@ -621,7 +548,7 @@ static partial class Game
                     if (ritualBoardChoice is { } ritual
                         ? own && (IsRitualPick(DuelZone.Monster, zone) ||
                             Hit(monsterRect) && ritual.At(DuelZone.Monster, zone) is not null)
-                        : Hit(monsterRect) && queuedSpellTrapSelection is null && !IsJoeySpeaking() &&
+                        : Hit(monsterRect) && !IsJoeySpeaking() &&
                             (fissureSelection is null || IsFissureTarget(player, zone)) &&
                             (queuedEquipChoice is null || IsQueuedEquipTarget(player, zone)))
                         DrawFieldSelectionFrame(geometry, own);
@@ -668,7 +595,7 @@ static partial class Game
                 if (!blockInput && own && !choosingTributes && duel.Phase == DuelPhase.Main && Hit(monsterRect) &&
                     PointerPressed(MouseButton.Right) && duel.CanQueueMonsterEffect(zone) && duel.CanChangePosition(zone))
                     monsterPositionRequest = monsterPositionRequest == zone ? -1 : zone;
-                if (blockInput || queuedSpellTrapSelection is not null || queuedEquipChoice is not null ||
+                if (blockInput || queuedEquipChoice is not null ||
                     !PointerPressed(MouseButton.Left)) continue;
                 if (fissureSelection is { } fissure)
                 {
@@ -740,8 +667,6 @@ static partial class Game
                         TryStartRitualBoardChoice(DuelZone.SpellTrap, zone);
                     else if (queuedDuel is not null && TargetedMonsterSpellRules.UsesBoardSelection(setSpell))
                         StartQueuedFissure(zone, fromSet: true);
-                    else if (queuedDuel is not null && IsQueuedTargetedSpellTrap(setSpell))
-                        StartQueuedSpellTrapTarget(zone, fromSet: true);
                     // A face-up Equip Spell whose effect can be used again (Magical Labyrinth) activates first.
                     else if (queuedDuel is not null && !duel.SpellFaceDown[player, zone] && IsQueuedFixedSpell(setSpell) &&
                              TryQueuedFixedSpell(DuelZone.SpellTrap, zone, out message)) { }
@@ -863,13 +788,10 @@ static partial class Game
         if (!joeySpeaking) UpdateCpuHandHover(hoverUpdates);
         else hoverCpuHand = -1;
         if (!HotSeat) DrawCpuHand();
-        DrawPhasePanel(turnInput && queuedSpellTrapSelection is null && queuedEquipChoice is null &&
+        DrawPhasePanel(turnInput && queuedEquipChoice is null &&
             banishSummonChoice is null && ritualBoardChoice is null);
 
         if (fissureSelection is { } fissure && fissure.Turn != duel.Turn ||
-            queuedSpellTrapSelection is { } spellChoice &&
-                (spellChoice.Turn != duel.Turn || duel.Phase != DuelPhase.Main ||
-                 queuedDuel?.IsBusy != false || pendingOwner is not null) ||
             queuedEquipChoice is { } equipChoice &&
                 (equipChoice.Turn != duel.Turn || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||
@@ -890,21 +812,19 @@ static partial class Game
         // The console laboratory has no turn input, but browsing never changes the duel.
         if (!GraveyardBrowseOpen && canBrowseGraveyard && (actionInput || labSession is not null && !showingMotion) &&
             !joeySpeaking && queuedDuel?.IsBusy != true &&
-            queuedSpellTrapSelection is null && queuedEquipChoice is null && banishSummonChoice is null &&
+            queuedEquipChoice is null && banishSummonChoice is null &&
             ritualBoardChoice is null && !choosingTributes && !choosingEquip && duel.PendingEndDiscards == 0)
             TryOpenGraveyardBrowse();
         if (GraveyardBrowseOpen) actionInput = choiceInput = false;
         // The direct-attack prompt (0xDF) is modal: the field takes no clicks meanwhile.
         if (yesNoDialog is not null || positionDialog is not null || coinCallDialog is not null) actionInput = false;
         if (positionDialog is not null) choiceInput = false;
-        bool selectingQueuedSpellTrap = queuedSpellTrapSelection is not null;
         bool selectingQueuedEquip = queuedEquipChoice is not null;
         var shownBanishChoice = banishSummonChoice;
         var shownRitualChoice = ritualBoardChoice;
-        if (selectingQueuedSpellTrap && actionInput && !joeySpeaking) ReadQueuedSpellTrapTarget();
-        else if (selectingQueuedEquip && actionInput && !joeySpeaking) ReadQueuedEquipChoice();
+        if (selectingQueuedEquip && actionInput && !joeySpeaking) ReadQueuedEquipChoice();
         bool handHovered = !joeySpeaking && UpdateHandInteraction(hoverUpdates,
-            actionInput && !selectingQueuedSpellTrap && !selectingQueuedEquip &&
+            actionInput && !selectingQueuedEquip &&
             shownBanishChoice is null && shownRitualChoice is null);
         if (shownRitualChoice is not null && actionInput && !joeySpeaking)
             ReadRitualBoardChoice(shownRitualChoice);
@@ -923,7 +843,6 @@ static partial class Game
             if (duel.Submit(new DeclineCardChoiceIntent(optionalChoice.Id), out message)) ClearDuelSelection();
         }
         DrawDuelField(handInput || (!actionInput && !flipInput) || selectingCard ||
-            selectingQueuedSpellTrap || queuedSpellTrapSelection is not null ||
             selectingQueuedEquip || queuedEquipChoice is not null || banishSummonChoice is not null ||
             shownRitualChoice is not null || ritualBoardChoice is not null,
             hoverUpdates);
@@ -945,7 +864,7 @@ static partial class Game
         DrawLiveExclusions();
         DrawLiveAffect(hoverUpdates,!joeySpeaking && !ConsoleCapturesInput && !selectingCard && !GraveyardBrowseOpen &&
             !MotionBusy && !PhaseBusy && !handHovered && hoverCpuHand<0 && pendingOwner is null &&
-            queuedSpellTrapSelection is null && queuedEquipChoice is null &&
+            queuedEquipChoice is null &&
             banishSummonChoice is null && ritualBoardChoice is null);
         if (actionInput && duel.CanAttack(attacker) && attackCue is null)
             DrawAttackAim();
@@ -959,9 +878,7 @@ static partial class Game
         if (duel.PendingCardChoice is { Prompt: null } pendingChoice && !HasNativeTargetPrompt(pendingChoice.Source))
             Label($"{pendingChoice.Source.Name}: select {(pendingChoice.PicksSpellTrap ? pendingChoice.PicksMonster ? "a card" : "a Spell/Trap" : "a monster")}" +
                   (pendingChoice.MayDecline ? " or Done" : ""), 10, 587, 11, Gold);
-        if (actionInput && queuedSpellTrapSelection is not null && !queuedSpellTrapNativePrompt)
-            Label("Choose a Spell or Trap (Backspace cancels)", 10, 587, 11, Gold);
-        else if (actionInput && ritualBoardChoice is { } ritual)
+        if (actionInput && ritualBoardChoice is { } ritual)
             Label($"Ritual: {ritual.Selection.RemainingLevel} levels left. Right-click: {(ritual.Defense ? "DEF" : "ATK")}. Backspace cancels.",
                 10, 587, 11, Gold);
         if (message != previousDuelMessage)

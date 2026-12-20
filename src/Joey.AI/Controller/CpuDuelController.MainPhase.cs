@@ -39,7 +39,6 @@ public sealed partial class CpuDuelController
             .FirstOrDefault(i => duel.CanBeginQueuedFusionSelection(DuelZone.Hand, i), -1);
         if (fusionSpell >= 0)
             return new(CpuAction.Selection, new BeginFusionSelectionIntent(DuelZone.Hand, fusionSpell));
-        if (DecideTargetedSpellTrap(duel) is { } targeted) return targeted;
         if (duel.SuggestQueuedRitualSummon() is { } ritual)
             return new(CpuAction.Spell, new RitualSummonIntent(ritual.Spell, ritual.Monster, ritual.Slot, ritual.Materials, ritual.Defense));
         if (DecidePositionChange(duel) is { } position) return position;
@@ -103,25 +102,6 @@ public sealed partial class CpuDuelController
                 // passes the same legality checks as a player's choice.
                 if (duel.QueuedTargetedMonsterSpellCandidates(source).FirstOrDefault() is { } choice)
                     return (source, choice.Target);
-            }
-        }
-        return null;
-    }
-
-    private CpuChoice? DecideTargetedSpellTrap(Duel duel)
-    {
-        foreach (var zone in new[] { DuelZone.Hand, DuelZone.SpellTrap })
-        {
-            int count = zone == DuelZone.Hand ? duel.Hand.Count : 5;
-            for (int i = 0; i < count; i++)
-            {
-                var candidate = zone == DuelZone.Hand ? duel.Hand[i] : duel.Spells[Player, i];
-                if (candidate is not { ClassCode: 22 } ||
-                    !SpellTrapTargetRules.SupportsQueued(candidate.Id) ||
-                    !duel.TryCaptureCardTarget(Player, zone, i, out var source)) continue;
-                var target = duel.QueuedSpellTrapTargetCandidates(source).FirstOrDefault(c => c.Target.Side != Player);
-                if (target is not null)
-                    return new(CpuAction.Selection, new TargetedSpellTrapIntent(source, target.Target));
             }
         }
         return null;

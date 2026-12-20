@@ -25,7 +25,7 @@ internal static class OnlineMatchChecks
         "TryQueueRitualSummon(CardTarget,CardTarget,Int32,IReadOnlyList`1,Boolean)", "TryQueueSpellTrapSet(Int32)",
         "TryQueueSpellTrapWipe(DuelZone,Int32)", "TryQueueTargetedAttack(Int32,Int32)",
         "TryQueueTargetedMonsterSpell(CardTarget,CardTarget)", "TryQueueTargetedMonsterSpell(CardTarget,CardTarget,CardTarget)",
-        "TryQueueTargetedSpellTrap(CardTarget,CardTarget)", "TryQueueTemporaryStatModifier(CardTarget,CardTarget)",
+        "TryQueueTemporaryStatModifier(CardTarget,CardTarget)",
         "TryQueueTurnDraw()", "TrySubmitCardChoice(PendingCardChoice,Int32,Int32)",
         "TrySubmitCardChoice(PendingCardChoice,Nullable`1)", "TrySubmitQueuedHandSelection(PendingCardSelection,Nullable`1)",
         "TrySubmitSpellTrapChoice(PendingCardChoice,Int32,Int32)",

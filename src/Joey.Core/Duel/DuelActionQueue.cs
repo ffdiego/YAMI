@@ -299,10 +299,6 @@ public sealed partial class Duel
             public CardTarget Source { get; } = source;
             public bool SourceSpent { get; set; }
             public bool MonsterWipe { get; } = monsterWipe;
-            public CardTarget? PrimaryTarget { get; init; }
-            public bool PrimaryDestroyed { get; set; }
-            public bool PrimaryReturned { get; set; }
-            public HashSet<CardTarget>? FlipPair { get; init; }
             public HashSet<int> BoardReturned { get; } = [];
             public HashSet<CardTarget> Targets { get; } = new(targets);
             public int[] Counts { get; } = [0, 0];
@@ -635,8 +631,6 @@ public sealed partial class Duel
                     return OpenDeckSearchSpell(openSearch);
                 case ActivateLifePointSpellCommand lp:
                     return ActivateLifePointSpell(lp, followups);
-                case ActivateTargetedSpellTrapCommand targeted:
-                    return ActivateTargetedSpellTrap(targeted, followups);
                 case ActivateFinalDestinyCommand finalDestiny:
                     return ActivateFinalDestiny(finalDestiny,followups);
                 case PrepareFieldSpellActivationCommand fieldPrepare:
@@ -1135,7 +1129,7 @@ public sealed partial class Duel
             bool fixedSpell = card.ClassCode == 22 && (LifePointSpellRules.SupportsQueued(card.Id) ||
                 DrawSpellRules.SupportsQueued(card) || MonsterWipeRules.SupportsQueued(card.Id) ||
                 DeckSearchSpellRules.Filter(card.Id) is not null || SpellTrapWipeRules.SupportsQueued(card.Id) ||
-                SpellTrapTargetRules.SupportsQueued(card.Id) || TargetedMonsterSpellRules.Supports(card) ||
+                TargetedMonsterSpellRules.Supports(card) ||
                 handManipulation?.Source == target && IsHandManipulationSpell(card) || card.Id == FinalDestiny ||
                 ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card));
             bool ownMainTrap = HasCardActivation(card) &&
@@ -1158,37 +1152,6 @@ public sealed partial class Duel
             }
             else duel.SendToOwnerGraveyard(target.Side, card, DuelZone.SpellTrap);
             duel.chainLinks.Remove(target);
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ActivateTargetedSpellTrap(ActivateTargetedSpellTrapCommand activate, IActionCommandSink followups)
-        {
-            if (wipe is not null || finishScheduled ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Targeted Spell/Trap needs isolated activation.");
-            if (!duel.TryResolveCardTarget(activate.Source, out _, out _) ||
-                !duel.TryResolveCardTarget(activate.Target, out _, out _))
-                return new(CommandOutcome.Skipped, "Source or selected occurrence gone.");
-            if (!duel.TryPlanTargetedSpellTrap(activate.Source, activate.Target, out var spell, out var targets))
-                return new(CommandOutcome.Rejected, "Targeted Spell/Trap no longer legal.");
-
-            var context = new CommandPlan();
-            context.SendToGraveyard(activate.Source);
-            if (SpellTrapTargetRules.ReturnsToHand(spell.Id))
-            {
-                queue.EnqueueBatch([.. context.Commands,
-                    new ReturnToHandCommand(activate.Target.Side, activate.Target),
-                    .. targets.Where(t => t != activate.Target).Select(t => (DuelCommand)new DestroyCommand(t.Side, t)
-                         { Cause = RemovalCause.LinkedCleanup })]);
-            }
-            else
-            {
-                queue.EnqueueBatch([.. context.Commands, .. targets.Select(t => (DuelCommand)new DestroyCommand(t.Side,t)
-                    { Cause = t == activate.Target ? RemovalCause.EffectDestruction : RemovalCause.LinkedCleanup })]);
-            }
-            wipe = new(activate.Side, spell.Id, activate.Source, targets, monsterWipe: false)
-                { PrimaryTarget = activate.Target };
-            ScheduleFinish(activate.Side, followups);
             return new(CommandOutcome.Applied);
         }
 
@@ -1573,10 +1536,7 @@ public sealed partial class Duel
                 duel.ReturnSpellTrapCardToOwnerHand(target.Side, target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : ownSlot);
                 return new(CommandOutcome.Applied);
             }
-            bool massReturn = SpellTrapWipeRules.ReturnsToHand(current.ResourceId);
-            bool singleReturn = SpellTrapTargetRules.ReturnsToHand(current.ResourceId) &&
-                current.PrimaryTarget == target && SpellTrapTargetRules.AcceptsSide(current.ResourceId, current.Caster, target.Side);
-            if (!massReturn && !singleReturn)
+            if (!SpellTrapWipeRules.ReturnsToHand(current.ResourceId))
                 return new(CommandOutcome.Rejected, "Not a reserved return target.");
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
@@ -1587,7 +1547,6 @@ public sealed partial class Duel
                 DestinyBoardRules.HasActiveBoard(target.Side, duel.Spells, duel.SpellFaceDown))
                 current.BoardReturned.Add(target.Side);
             duel.ReturnSpellTrapCardToOwnerHand(target.Side, zone);
-            if (singleReturn) current.PrimaryReturned = true;
             current.Targets.Remove(target);
             return new(CommandOutcome.Applied);
         }
@@ -1914,21 +1873,6 @@ public sealed partial class Duel
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
 
-            if (reserved && wipe is { PrimaryTarget: { } primary } targeted)
-            {
-                int zone = target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : slot;
-                if (target == primary)
-                {
-                    if (SpellTrapTargetRules.ReturnsToHand(targeted.ResourceId) ||
-                        !SpellTrapTargetRules.Accepts(targeted.ResourceId, card,
-                        duel.IsSpellTrapFaceDown(target.Side, zone)))
-                        return new(CommandOutcome.Skipped, "Selected target no longer satisfies the effect.");
-                }
-                else if (!(targeted.PrimaryDestroyed || targeted.PrimaryReturned) ||
-                    duel.IsSpellTrapFaceDown(target.Side, zone) || !IsDestinyBoardPiece(card))
-                    return new(CommandOutcome.Skipped, "No qualifying Destiny Board cascade.");
-            }
-
             // Outside a reserved wipe: a linked equipment or a card class's DestroySpellTrap step.
             // Limitation: no Destiny Board cascade for a standalone destruction.
             if (!duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, slot, card))
@@ -1938,19 +1882,13 @@ public sealed partial class Duel
             // equipment link. It does not run the bulk Destiny Board resolver.
             int removedZone = target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : slot;
             bool wasHidden = duel.IsSpellTrapFaceDown(target.Side, removedZone);
-            // Primary selected targets and direct wipes are effect destruction.
+            // Direct wipes and card-class destructions are effect destruction.
             // Do not synthesize Break for dependent equipment/Board cleanup.
-            bool directEffect = cause == RemovalCause.EffectDestruction && (!reserved || wipe is { } removal &&
-                (removal.PrimaryTarget is null || removal.PrimaryTarget == target) &&
-                (removal.FlipPair is not { } directPair || directPair.Contains(target)));
+            bool directEffect = cause == RemovalCause.EffectDestruction;
             duel.DestroySpellTrapCard(target.Side, removedZone, banish);
             if (directEffect)
                 duel.SpellTrapDestroyed?.Invoke(new(target.Side, removedZone, card, wasHidden));
-            if (reserved)
-            {
-                wipe!.Targets.Remove(target);
-                if (wipe.PrimaryTarget == target) wipe.PrimaryDestroyed = true;
-            }
+            if (reserved) wipe!.Targets.Remove(target);
             return new(CommandOutcome.Applied);
         }
 

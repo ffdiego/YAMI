@@ -59,9 +59,6 @@ public sealed partial class Duel
             case ActivateContinuousSpellCommand continuous:
                 target = continuous.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.SpellTrap; slot = continuous.Slot; break;
-            case ActivateTargetedSpellTrapCommand targeted:
-                target = targeted.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
             case ActivateDeckSearchSpellCommand search:
                 target = search.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;

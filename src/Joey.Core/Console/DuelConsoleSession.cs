@@ -457,7 +457,12 @@ public sealed partial class DuelConsoleSession
                 ? duel.TryQueueTargetedMonsterSpell(source, target, out message, ActionOrigin.Console)
                 : duel.TryQueueTemporaryStatModifier(source, target, out message, ActionOrigin.Console);
         }
-        else enqueued = duel.TryQueueTargetedSpellTrap(source, target, out message, ActionOrigin.Console);
+        else
+        {
+            // Spell/Trap targets are picked by the card class after `activate hand|set INDEX` (select-flip SIDE st SLOT).
+            enqueued = false;
+            message = "Activate without a target; the Spell/Trap target is chosen afterwards (select-flip).";
+        }
         return new(enqueued, message, enqueued);
     }
 

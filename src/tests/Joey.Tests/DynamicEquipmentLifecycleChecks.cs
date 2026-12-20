@@ -50,9 +50,10 @@ internal static class DynamicEquipmentLifecycleChecks
             d.TryCaptureCardTarget(owner,DuelZone.Monster,1,out var extraMonster);
             q.Enqueue(new DestroyCommand(owner,extraMonster));Drain(q);
             Stats(5600,4600,"United updates after another monster leaves");
+            // The legacy targeted MST route is gone (A10); the FIELD is destroyed directly and MST is discarded.
             d.TryCaptureCardTarget(owner,DuelZone.Hand,0,out var mst);
             d.TryCaptureCardTarget(owner,DuelZone.FieldSpell,0,out var field);
-            check(d.TryQueueTargetedSpellTrap(mst,field,out _),"Remove own Set FIELD by MST");Drain(q);
+            q.Enqueue(new DestroyCommand(owner,field));q.Enqueue(new DiscardCommand(owner,mst));Drain(q);
             Stats(5100,4100,"Mage Power drops after FIELD removal and MST resolution");
             q.Enqueue(new HealCommand(owner,2000));Drain(q);
             Stats(3600,4100,"Higher LP halves original ATK, not final attack");

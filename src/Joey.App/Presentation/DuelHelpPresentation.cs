@@ -66,7 +66,7 @@ static partial class Game
 
     // A click that started nothing: no command, choice or selection followed it.
     static bool ClickStartedNothing() =>
-        queuedDuel?.IsBusy != true && fissureSelection is null && queuedSpellTrapSelection is null &&
+        queuedDuel?.IsBusy != true && fissureSelection is null &&
         queuedEquipChoice is null && ritualBoardChoice is null && duel.PendingCardChoice is null &&
         duel.PendingFusionSummon is null;
 
@@ -106,8 +106,7 @@ static partial class Game
     static (NativeHelpTarget Target, CardPoint Center)? InvalidHelpFocus()
     {
         bool monsterChoice = fissureSelection is not null || queuedEquipChoice is not null;
-        bool spellChoice = queuedSpellTrapSelection is not null;
-        if (!monsterChoice && !spellChoice) return null;
+        if (!monsterChoice) return null;
 
         for (int side = 0; side < 2; side++)
         {
@@ -115,8 +114,6 @@ static partial class Game
             if (Hit(FieldZoneBounds(side)) &&
                 duel.TryCaptureCardTarget(side, DuelZone.FieldSpell, 0, out _))
             {
-                if (spellChoice && IsQueuedSpellTrapTarget(side, SpellTrapTargetRules.FieldZone))
-                    return null;
                 return (new NativeHelpTarget((ushort)((10 << 1) | side)),
                     DuelCardLayout.Center(DuelCardZone.Field, near, 0));
             }
@@ -135,8 +132,6 @@ static partial class Game
                 if (Hit(ZoneBounds(side, slot, true)) &&
                     duel.TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out _))
                 {
-                    if (spellChoice && IsQueuedSpellTrapTarget(side, slot))
-                        return null;
                     return (new NativeHelpTarget((ushort)(((slot + 5) << 1) | side)),
                         DuelCardLayout.Center(DuelCardZone.Spell, near, slot));
                 }

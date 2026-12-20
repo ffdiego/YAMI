@@ -557,8 +557,6 @@ public sealed partial class Duel
             (DrawSpellRules.Effect(Hand[index]) is { } draw && DeckCount(ActivePlayer) >= draw.Cards) ||
             (Hand[index].ClassCode == 22 && SpellTrapWipeRules.Supports(Hand[index].Id) &&
                 HasSpellTrapWipeTargets(Hand[index].Id)) ||
-            (Hand[index].ClassCode == 22 && SpellTrapTargetRules.Supports(Hand[index].Id) &&
-                SpellTrapTargets(Hand[index].Id).Any()) ||
             (Hand[index].ClassCode == 22 && MonsterWipeRules.Targets(
                 Hand[index].Id, ActivePlayer, Monsters, MonsterFaceDown).Count > 0))));
     private static bool SummonedInDefense(Card monster) =>
@@ -671,19 +669,6 @@ public sealed partial class Duel
         drawn = true;
         return true;
     }
-
-    internal IEnumerable<DuelSpellTrapTarget> SpellTrapTargets(ushort resourceId, int sourceZone = -1)
-    {
-        for (int player = 0; player < 2; player++)
-        for (int zone = 0; zone <= SpellTrapTargetRules.FieldZone; zone++)
-        {
-            if (player == ActivePlayer && zone == sourceZone) continue;
-            if (SpellTrapCardAt(player, zone) is Card card &&
-                SpellTrapTargetRules.Accepts(resourceId, card, IsSpellTrapFaceDown(player, zone)))
-                yield return new(player, zone, card);
-        }
-    }
-
 
     /// <summary>Unlike RemoveEquipmentCore, a bounced equip does not enter Graveyard.</summary>
     private void ReturnSpellTrapCardToOwnerHand(int player, int zone)

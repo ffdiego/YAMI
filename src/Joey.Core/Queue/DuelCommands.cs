@@ -249,7 +249,6 @@ internal sealed record ResolveHandManipulationCommand(int Side, PendingCardSelec
 internal sealed record ActivateDeckSearchSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record OpenDeckSearchSpellCommand(int Side, CardTarget Source, ushort ResourceId) : DuelCommand(Side);
 internal sealed record ActivateLifePointSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record ActivateTargetedSpellTrapCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record ActivateSpellTrapWipeCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record PrepareFieldSpellActivationCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateFieldSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -534,12 +533,6 @@ internal static class DuelCommandValidation
                 break;
             case ActivateLifePointSpellCommand lp:
                 Target(lp.Source, lp.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case ActivateTargetedSpellTrapCommand targeted:
-                Target(targeted.Source, targeted.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                if (targeted.Target.Side is not (0 or 1) || targeted.Source == targeted.Target)
-                    throw new ArgumentException("Invalid targeted Spell/Trap occurrence.");
-                Target(targeted.Target, targeted.Target.Side, DuelZone.SpellTrap, DuelZone.FieldSpell);
                 break;
             case ActivateFinalDestinyCommand finalDestiny:
                 Target(finalDestiny.Source,finalDestiny.Side,DuelZone.Hand,DuelZone.SpellTrap);

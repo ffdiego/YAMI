@@ -891,6 +891,29 @@ Remove Trap (1004) e Spiritualism (1539) viraram classes em `Spells/RemoveTrapAn
 
 **Limite:** a proteção da Spiritualism contra negação não é modelada; o legado também não modelava.
 
+### A10.21 — Caminho legado de alvo de Magia/Armadilha apagado (20/12/2026)
+
+Com MST, De-Spell, Remove Trap e Spiritualism como classes, o caminho legado estava inalcançável. Foi apagado:
+- **Core:**
+  - `QueuedTargetedSpellTrap.cs` (`QueuedSpellTrapTargetCandidates`, `TryQueueTargetedSpellTrap`);
+  - `ActivateTargetedSpellTrapCommand`, com seu executor, apresentação e custo de mão;
+  - os campos `PrimaryTarget`/`PrimaryDestroyed`/`PrimaryReturned`/`FlipPair` do `Wipe` (só o caminho apagado os preenchia);
+  - `Duel.SpellTrapTargets` e `DuelSpellTrapTarget`;
+  - `SpellTrapTargetRules.SupportsQueued/ReturnsToHand/AcceptsSide/Accepts`.
+- **Protocolo online:** `TargetedSpellTrapIntent` ("targetedSpellTrap").
+- **AI:** `DecideTargetedSpellTrap`; as classes têm a própria dica de CPU.
+- **App:** a seleção provisória de alvo de Magia/Armadilha (`queuedSpellTrapSelection` e afins) em `DuelScreen` e na ajuda.
+- **Console:** `activate hand|set INDEX SIDE spell SLOT|field` agora é recusado com a orientação de usar `select-flip`.
+
+**Testes:**
+- `QueuedTargetedSpellTrapChecks` (fora da execução) e `QueuedInsectBarrierChecks` (já aposentada) foram apagadas.
+- As históricas `QueuedDarkDoorChecks` e `DynamicEquipmentLifecycleChecks` destroem a carta direto, sem a MST legada.
+
+**Validação:**
+- 51739 checks.
+- 8 replays como na baseline.
+- Smoke 60/60 idêntico.
+
 ## A11 — Replays `.ydr` do original como gabarito
 
 Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../../../RE/docs/29-replay-ydr.md))
