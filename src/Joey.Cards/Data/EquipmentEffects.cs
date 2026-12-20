@@ -40,6 +40,7 @@ public static class EquipmentEffects
         1182 => new(700, 0, RequiredType: 15), // Sword of Dragon's Soul (rider: Cards/Spells/SwordOfDragonsSoul.cs)
         1550 => new(500, 500, RequiredType: 15), // Dragonic Attack (treated as Dragon-Type: Cards/Spells/EquipmentRiders.cs)
         651 => new(0, 0, RequiredCard: 365), // Magical Labyrinth: only Labyrinth Wall (rider: Cards/Spells/MagicalLabyrinth.cs)
+        1448 => new(0, 0), // Scroll of Bewitchment (Attribute: Cards/Spells/ScrollOfBewitchment.cs)
         1548 => new(0, 0), // Ekibyo Drakmord (Cards/Spells/EkibyoDrakmord.cs)
         1419 => new(0, 0), // Mask of the Accursed (cannot attack, upkeep damage: Cards/Spells/MaskOfTheAccursed.cs)
         1420 => new(1000, -1000), // Mask of Brutality (upkeep: Cards/Spells/MaskOfBrutality.cs)

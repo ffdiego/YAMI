@@ -155,7 +155,7 @@ public sealed partial class Duel
     };
 
     private FieldMonster Monster(int side, int slot, Card monster) =>
-        new(side, slot, MonsterFaceDown[side, slot] ? CardEffects.Info(monster) : CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },
+        new(side, slot, MonsterFaceDown[side, slot] ? CardEffects.Info(monster) : TreatedInfo(side, monster),
             MonsterFaceDown[side, slot], DefensePosition[side, slot],
             AttackValue(side, slot), DefenseValue(side, slot))
         {
@@ -544,7 +544,12 @@ public sealed partial class Duel
                 {
                     int count = Math.Min(chooseAttributes.Count, System.Numerics.BitOperations.PopCount((uint)chooseAttributes.Mask));
                     if (count <= 0) { chooseAttributes.Chosen = 0; continue; }
-                    if (SuppliedAttributeMask(chooseAttributes, count) is { } supplied) { chooseAttributes.Chosen = supplied; continue; }
+                    if (SuppliedAttributeMask(chooseAttributes, count) is { } supplied)
+                    {
+                        chooseAttributes.Chosen = supplied;
+                        if (chooseAttributes.Remember) SetModifier(source, new ChosenAttributeModifier(ChooseAttributes.Lowest(supplied)));
+                        continue;
+                    }
                     var attributeQuestion = new PendingEffectDecision(++nextEffectDecisionId, chooseAttributes.Chooser, source,
                         EffectDecisionKind.ChooseAttributes, 0, Turn)
                     {
@@ -556,6 +561,8 @@ public sealed partial class Duel
                         int picked = Actions.DecisionOption ?? attributeQuestion.DefaultOption;
                         chooseAttributes.Chosen = ValidAttributeMask(picked, count, chooseAttributes.Mask)
                             ? picked : attributeQuestion.DefaultOption;
+                        if (chooseAttributes.Remember)
+                            SetModifier(source, new ChosenAttributeModifier(ChooseAttributes.Lowest(chooseAttributes.Chosen)));
                         effectDecisionHistory.Add(new(attributeQuestion.Id, chooseAttributes.Chooser, attributeQuestion.Kind,
                             answer ?? EffectDecisionAnswer.Accept, Turn, Life[chooseAttributes.Chooser], Life[chooseAttributes.Chooser]));
                         return RunSteps(source, steps, after);
@@ -1742,8 +1749,7 @@ public sealed partial class Duel
         for (int slot = 0; slot < 5; slot++)
             if (Monsters[side, slot] is Card monster)
                 // A face-up monster shows the Type it is treated as (DNA Surgery, Dragonic Attack), as in Monster().
-                list.Add(new(side, slot, MonsterFaceDown[side, slot] ? CardEffects.Info(monster)
-                        : CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },
+                list.Add(new(side, slot, MonsterFaceDown[side, slot] ? CardEffects.Info(monster) : TreatedInfo(side, monster),
                     MonsterFaceDown[side, slot], DefensePosition[side, slot])
                 {
                     EquipCount = equipment.Count(e => CountsAsEquipOf(e, monster)),

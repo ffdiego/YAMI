@@ -497,6 +497,10 @@ public sealed record ChooseAttributes(int Chooser, int Count, int Mask) : Effect
     public const int All = 0x3F;
     public int Chosen { get; internal set; }
 
+    /// <summary>The pick is stored on this Equip Card: the monster it equips is treated as that Attribute while the link
+    /// lasts (Scroll of Bewitchment, native 00592A50 with the lowest picked bit + 1).</summary>
+    public bool Remember { get; init; }
+
     public static int Bit(CardAttribute attribute) => attribute == CardAttribute.None ? 0 : 1 << ((int)attribute - 1);
     public static CardAttribute Lowest(int mask) =>
         mask == 0 ? CardAttribute.None : (CardAttribute)(System.Numerics.BitOperations.TrailingZeroCount(mask) + 1);

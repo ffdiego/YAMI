@@ -31,6 +31,9 @@ public sealed record StatModifier(int Attack, int Defense, bool UntilEndOfTurn) 
 /// <summary>The Monster Type the controller chose for this card's rule (DNA Surgery).</summary>
 public sealed record ChosenTypeModifier(int Type) : CardModifier;
 
+/// <summary>The Attribute the controller chose for this Equip Card (ChooseAttributes.Remember; Scroll of Bewitchment).</summary>
+public sealed record ChosenAttributeModifier(CardAttribute Attribute) : CardModifier;
+
 /// <summary>The option the controller chose for this card (ChooseOption.Remember; 7 Completed's ATK/DEF).</summary>
 public sealed record ChosenOptionModifier(int Option) : CardModifier;
 /// <summary>This face-up Spell/Trap is linked to <paramref name="Target"/> (Mask of Dispel) and is destroyed when it leaves.</summary>

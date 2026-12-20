@@ -7268,6 +7268,28 @@
       "limitations": [
         "Native availability 005818C0 (event state 0x680 = 0x1A, registered by 005749B0 with command 0xB2) and primary 0058B5E0 decoded. The negated-card mark (record 0xB1) is not shown. The CPU answers an Equip Card the opponent attached (choice, not native). Lab console on 2026-12-20; no native comparison."
       ]
+    },
+    {
+      "id": "spell.scroll-of-bewitchment",
+      "kind": "Spell",
+      "subtype": "Equip",
+      "mechanics": [
+        "On equipping, its controller picks 1 Attribute other than the monster's own (the native Attribute window); while linked, the monster is treated as that Attribute",
+        "ChooseAttributes.Remember stores the pick on the Equip Card (ChosenAttributeModifier); Duel.EffectiveAttribute feeds the card view, Field Spell, aura and equipment bonuses"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1448
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/ScrollOfBewitchment.cs",
+        "src/Joey.Core/Duel/MonsterTypes.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native target preparation 005971A0 decoded (005BCF80 kind 10 with mask 0xFF minus the target's bit; 00592A50 stores the lowest bit + 1). The CPU uses the native Attribute rule of 005A99C0. Attribute reads outside the card view and stat paths (the native AI stats of other code) use the printed Attribute. Lab console on 2026-12-20; no native comparison."
+      ]
     }
   ]
 }

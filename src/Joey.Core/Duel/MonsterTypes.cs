@@ -27,6 +27,23 @@ public sealed partial class Duel
         return type;
     }
 
+    /// <summary>The Attribute a face-up monster is treated as: its own, unless a live Equip Card linked to it stores another
+    /// (Scroll of Bewitchment).</summary>
+    internal CardAttribute EffectiveAttribute(int side, Card monster)
+    {
+        var attribute = (CardAttribute)(monster.Properties >> 29 & 7);
+        foreach (var link in equipment)
+            if (ReferenceEquals(link.TargetCard, monster) && ReferenceEquals(Spells[link.Owner, link.SourceZone], link.Card) &&
+                !SpellFaceDown[link.Owner, link.SourceZone] && !CardEffectsNegated(link.Card, link.Owner) &&
+                Modifier<ChosenAttributeModifier>(link.Card) is { } chosen)
+                attribute = chosen.Attribute;
+        return attribute;
+    }
+
+    /// <summary>A face-up monster as card code sees it: the Type and Attribute it is treated as.</summary>
+    internal CardInfo TreatedInfo(int side, Card monster) =>
+        CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster), Attribute = EffectiveAttribute(side, monster) };
+
     private Func<int, int, int, int?>? attributeChooser;
 
     /// <summary>Installs who picks Attributes (side, count, mask → picked mask), e.g. a replay or the App window;

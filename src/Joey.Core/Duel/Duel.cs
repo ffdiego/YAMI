@@ -832,7 +832,7 @@ public sealed partial class Duel
         // This sandbox uses DAT attributes. Field, equipment and aura contributions
         // are recalculated on demand before the final clamp.
         var stats = new NativeAiStats((ushort)monster.Index, (byte)(MonsterFaceDown[p, z] ? monster.ClassCode : EffectiveMonsterType(p, monster)),
-            (byte)(monster.Properties >> 29), monster.Attack, monster.Defense);
+            (byte)(MonsterFaceDown[p, z] ? (int)(monster.Properties >> 29) : (int)EffectiveAttribute(p, monster)), monster.Attack, monster.Defense);
         if (MonsterFaceDown[p, z]) return stats; // Native calculation returns before equipment deltas.
         var sum = CountedMonsterAttributes(p, monster.Id);
         foreach (var e in equipment.Where(e => e.TargetPlayer == p && e.TargetZone == z))

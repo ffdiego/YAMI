@@ -2190,3 +2190,19 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Console (`glasskis.txt`): Kiseitai vira Equip durante o ataque (o outro ponto que levanta o evento) → janela → Armored Glass. Sem falha.
   - App: a lista do Big Eye segue a ordem do Deck e `SubmitZonePicks` envia as escolhas na ordem dos cliques (leitura de código; não rodei o App).
 - **Limites:** a marca de carta negada (registro 0xB1) não aparece; sem comparação nativa; 750 → 751/771.
+
+## C06 — 20/12/2026 — Scroll of Bewitchment
+
+- **Nativo:** preparação de alvo `005971A0`. Nos estados 0–1 escolhe o alvo (`00593A20`). No estado 2 pede 1 Atributo (`005BCF80` tipo 10: dlg 0xF2 e a janela de seis ícones, com a regra da CPU de `005A99C0`) com a máscara 0xFF menos o bit do Atributo do alvo. No estado 3, `00592A50` guarda o menor bit escolhido + 1 na carta, registrado com 0x88 como no 7 Completed.
+- **Engine:**
+  - `ChooseAttributes.Remember` guarda a escolha no Equip (`ChosenAttributeModifier`).
+  - `Duel.EffectiveAttribute` devolve esse Atributo enquanto o link vive (Equip face para cima, não negado). `TreatedInfo` junta Tipo e Atributo tratados.
+  - O Atributo tratado chega à visão das cartas (`Monster`, `StatTargets`), ao bônus de Campo e ao código de atributo de `EquipmentStats` (auras, Lightning Blade).
+  - Entrada 0/0 em `EquipmentEffects`.
+- **Classe:** `ScrollOfBewitchment` em `Spells/ScrollOfBewitchment.cs`.
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/gust/scroll.txt`): monstro DARK com Mystic Plasma Zone (2900/1600). Ao equipar a Scroll, a máscara recusa DARK. Escolhido LIGHT, o monstro perde o bônus (2400/2000).
+- **Limites:** outras leituras de Atributo fora desses caminhos usam o impresso; sem comparação nativa; 751 → 752/771.
