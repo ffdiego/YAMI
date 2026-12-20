@@ -68,6 +68,8 @@ public enum ActivationPromptEvent
     BattleDeclared, BattleDamage, Damage, SentToGraveyard, TurnEnding, BattlePhaseEnding, CardsDrawn,
     /// <summary>00597B50 case 0x1C with the hand as destination: dlg 0xC7.</summary>
     ReturnedToHand,
+    /// <summary>00597B50 case 0x1C with the destroyed bit (0x4000): dlg 0x10B.</summary>
+    DestroyedOnField,
     /// <summary>"&lt;card&gt; is activated. Chain another card?" (dlg 8, or 7 for a monster's effect).</summary>
     ChainLink
 }

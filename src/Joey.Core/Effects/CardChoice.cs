@@ -191,9 +191,10 @@ public sealed partial class Duel
                 int drawnSide = e.Side, drawnCount = Math.Max(1, e.Amount);
                 followups.ScheduleContinuation(_ => CheckWatchedDraws(drawnSide, drawnCount));
             }
-            // No native response window is known for a Life Point gain; only face-up cards hear it.
+            // No native response window is known for a Life Point gain; only face-up cards hear it. A card sent to a Graveyard
+            // opens one only when it was destroyed on the field (native event 0x1C, 00576B30: Gust and Driving Snow, 00581790).
             if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.EquipmentAttached
-                or DuelEventKind.CardSentToGraveyard))
+                or DuelEventKind.CardSentToGraveyard) || e is { Kind: DuelEventKind.CardSentToGraveyard, FieldSide: not null })
                 OfferEventResponses(e, followups, e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: true } ? ResolveDeclaredRevivals : null);
         }
     }

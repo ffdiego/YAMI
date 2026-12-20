@@ -1323,6 +1323,7 @@ public sealed partial class Duel
         DuelEventKind.MonsterSet => ActivationPromptEvent.MonsterSet,
         DuelEventKind.CardsDrawn => ActivationPromptEvent.CardsDrawn,
         DuelEventKind.MonsterReturnedToHand => ActivationPromptEvent.ReturnedToHand,
+        DuelEventKind.CardSentToGraveyard => ActivationPromptEvent.DestroyedOnField,
         _ => ActivationPromptEvent.PositionChanged,
     }, e.Side);
 

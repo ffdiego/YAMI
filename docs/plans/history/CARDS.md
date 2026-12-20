@@ -2117,3 +2117,31 @@ A Sword Hunter (1327) não tinha classe. Foi achada pela régua de tempo do perd
 ### C21 — 20/12/2026
 
 O manifesto ainda listava a Sword Hunter (1327) como Pending. Agora ela é `Done` no grupo `monster.sword-hunter`, com a evidência do C21; cobertura 744 → 745/771.
+
+## C06 — 20/12/2026 — Gust e Driving Snow
+
+As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria destruída no campo por efeito do oponente.
+- **Nativo:** a disponibilidade `00581790` é a mesma da Major Riot. Ela lê o evento de carta movida 0x1C, registrado por `00576B30` (`00598590`). Bits da palavra do evento:
+  - 0–7: instância da carta;
+  - 8: lado onde a carta estava;
+  - 9–12: zona (5 em diante são as zonas de Magia/Armadilha e de Campo);
+  - 13: estado da zona;
+  - 14: destruída (dlg 0x10B em `00597B50`);
+  - 17: lado cujo efeito moveu a carta;
+  - 18–21: destino (0xE Cemitério, 0xB mão);
+  - 22: bit 3 do movimento, usado por Nobleman of Crossout/Extermination, White Hole e Multiply (`005778B0`).
+- **Condições:** zona ≥ 5 do ativador, efeito do oponente, destino Cemitério e bit 22 limpo. A Gust quer uma carta que não seja Armadilha (classe 21); a Driving Snow, uma Armadilha. O bit 14 não é conferido. O primário `00585C80` destrói a Magia/Armadilha escolhida na ativação.
+- **Engine:** a destruição de Magia/Armadilha no campo não levantava evento algum: `DestroySpellTrapCard` punha a carta direto no Cemitério. Agora ela passa por `SendToOwnerGraveyard`, que levanta `CardSentToGraveyard` com `FieldSide`/`Destroyed`. Também vale para a carta de Campo destruída e para o Equip destruído diretamente. Esse evento abre a janela "ativar uma carta?" com a linha dlg 0x10B ("The card(s) in the Field has/have been destroyed.", `ActivationPromptEvent.DestroyedOnField`).
+- **Efeitos colaterais desejados:**
+  - Banisher of the Light passa a banir a Magia/Armadilha destruída.
+  - Skull Invitation passa a contar as Magias/Armadilhas destruídas, como diz o comentário da classe.
+- **Classes:** `DestroyedCardAnswer` (base), `Gust` e `DrivingSnow` em `Traps/DestroyedCardAnswers.cs`; o manifesto foi para 747/771.
+- **Validação:**
+  - 51832 checks.
+  - 8 replays como na baseline (7 Match, relinquished Inconclusive 987).
+  - Console: MST destrói Pot of Greed baixada → Gust oferecida e destrói a Remove Trap do oponente. MST destrói Waboku → só a Driving Snow é oferecida.
+  - Smoke 60/60. Só a seed 30 mudou (965 ataques contra 966): um Equip destruído junto com o monstro agora abre a janela, e a CPU usa ali armadilhas que respondem a qualquer evento. O nativo também registra 0x1C com o bit de destruída nessa limpeza (`00577280` → `00576B30`, flag +2).
+- **Limites:**
+  - Nessa limpeza de Equip o motor não marca o efeito do oponente (bits do lado não decodificados), então ela nunca ativa a Gust.
+  - Uma destruição em lote abre uma janela por carta, não uma única janela com a lista nativa de eventos.
+  - Sem comparação nativa.

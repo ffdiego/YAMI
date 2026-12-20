@@ -7187,6 +7187,30 @@
       "limitations": [
         "Seen in the perdi-por-cartas replay (records 1042-1045, 1165-1168) and matched by ydr-replay; a monster equipped to it by another effect also counts +200."
       ]
+    },
+    {
+      "id": "trap.destroyed-card-answers",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Gust: offered when an own Spell Card (any non-Trap) is destroyed in an own Spell & Trap or Field Zone by an opponent's card effect; destroys 1 other Spell/Trap on the field",
+        "Driving Snow: the same when the destroyed card is an own Trap Card",
+        "Engine: a Spell/Trap destroyed on the field now raises CardSentToGraveyard with FieldSide/Destroyed and opens the native 'activate a card?' window (dlg 0x10B)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1134,
+        1135
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DestroyedCardAnswers.cs",
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Core/Effects/CardChoice.cs",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native availability 00581790 decoded; the event bits for an Equip Card left behind by its destroyed monster are not decoded, so that cleanup never counts as an opponent's effect. The CPU answers whenever the opponent has a Spell/Trap (choice, not native). Lab console on 2026-12-20; no native comparison."
+      ]
     }
   ]
 }

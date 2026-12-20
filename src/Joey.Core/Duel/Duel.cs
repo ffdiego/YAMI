@@ -733,7 +733,7 @@ public sealed partial class Duel
     {
         if (zone == SpellTrapTargetRules.FieldZone)
         {
-            SendFieldSpellToGraveyard(owner);
+            SendFieldSpellToGraveyard(owner, destroyed: true);
             return;
         }
         if (Spells[owner, zone] is not Card card) return;
@@ -745,8 +745,13 @@ public sealed partial class Duel
             ClearSpellTrapSlot(owner, zone);
         }
         finally { destroyingSpellTrap = false; }
-        (banish ? banished : graves)[OwnerOr(card, owner)].Add(card);
-        if (banish) CardBanished?.Invoke(new(OwnerOr(card, owner), DuelZone.SpellTrap, card));
+        if (banish)
+        {
+            banished[OwnerOr(card, owner)].Add(card);
+            CardBanished?.Invoke(new(OwnerOr(card, owner), DuelZone.SpellTrap, card));
+        }
+        // Destroyed on the field: the native card-moved event (0x1C, 00576B30) with the zone and side it left.
+        else SendToOwnerGraveyard(OwnerOr(card, owner), card, DuelZone.SpellTrap, destroyedOnSide: owner);
     }
 
     // The monster a leaving Spell/Trap was linked to, and whether it is being destroyed (OnLeftField).
@@ -778,7 +783,9 @@ public sealed partial class Duel
 
     // A card (not a monster leaving the field with its own events) goes to its owner's Graveyard, or is
     // removed from play while Banisher of the Light is face-up. Raises the generic "card sent" event.
-    private void SendToOwnerGraveyard(int owner, Card card, DuelZone from, bool discarded = false, bool byHandLimit = false)
+    // destroyedOnSide: the card was destroyed in a Spell & Trap Zone (or the Field Zone) of that side.
+    private void SendToOwnerGraveyard(int owner, Card card, DuelZone from, bool discarded = false, bool byHandLimit = false,
+        int? destroyedOnSide = null)
     {
         if (GraveyardBanishes)
         {
@@ -787,32 +794,34 @@ public sealed partial class Duel
             return;
         }
         graves[owner].Add(card);
-        RaiseCardSentEvent(owner, card, discarded, byHandLimit, fromDeck: from == DuelZone.Deck);
+        RaiseCardSentEvent(owner, card, discarded, byHandLimit, fromDeck: from == DuelZone.Deck, destroyedOnSide);
     }
 
     // The side whose card effect issued the command being executed (null otherwise).
     internal int? currentEffectSide;
 
-    private void RaiseCardSentEvent(int owner, Card card, bool discarded = false, bool byHandLimit = false, bool fromDeck = false)
+    private void RaiseCardSentEvent(int owner, Card card, bool discarded = false, bool byHandLimit = false, bool fromDeck = false,
+        int? destroyedOnSide = null)
     {
         if (currentEffectSide is int actor && actor != owner) sentByOpponentEffectTurn[card] = Turn;
         sentAsFusionMaterial.Remove(card); // a new arrival; a Fusion payment marks it again right after
-        RaiseCardSentEventCore(owner, card, discarded, byHandLimit, fromDeck);
+        RaiseCardSentEventCore(owner, card, discarded, byHandLimit, fromDeck, destroyedOnSide);
     }
 
-    private void RaiseCardSentEventCore(int owner, Card card, bool discarded, bool byHandLimit, bool fromDeck = false) =>
+    private void RaiseCardSentEventCore(int owner, Card card, bool discarded, bool byHandLimit, bool fromDeck = false,
+        int? destroyedOnSide = null) =>
         RaiseEvent(new(Joey.Cards.DuelEventKind.CardSentToGraveyard, owner)
         {
             Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide,
-            FromDeck = fromDeck,
+            FromDeck = fromDeck, FieldSide = destroyedOnSide, Destroyed = destroyedOnSide is not null,
         }, card);
 
-    private void SendFieldSpellToGraveyard(int owner)
+    private void SendFieldSpellToGraveyard(int owner, bool destroyed = false)
     {
         if (FieldSpells[owner] is not Card field) return;
         NoteSpellTrapLeaving(field);
         FieldSpells[owner] = null;
-        SendToOwnerGraveyard(owner, field, DuelZone.FieldSpell);
+        SendToOwnerGraveyard(owner, field, DuelZone.FieldSpell, destroyedOnSide: destroyed ? owner : null);
         FieldSpellFaceDown[owner] = false;
     }
 
@@ -948,7 +957,8 @@ public sealed partial class Duel
             leavingLinkedMonster = e.TargetCard;
             ClearSpellTrapSlot(owner, sourceZone);
         }
-        SendToOwnerGraveyard(owner, e.Card, DuelZone.SpellTrap);
+        // An Equip Card destroyed itself (not left behind by its monster) counts as destroyed on the field.
+        SendToOwnerGraveyard(owner, e.Card, DuelZone.SpellTrap, destroyedOnSide: destroyingSpellTrap ? owner : null);
         return true;
     }
 

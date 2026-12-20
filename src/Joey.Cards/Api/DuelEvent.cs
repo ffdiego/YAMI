@@ -75,7 +75,9 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public bool DuringDrawPhase { get; init; }
     /// <summary>For a Special Summon: the zone the monster came from (null: the Fusion Deck).</summary>
     public CardZone? SummonedFrom { get; init; }
-    /// <summary>For a monster sent to the Graveyard or returned to the hand: the field it was on (its controller then).</summary>
+    /// <summary>For a monster sent to the Graveyard or returned to the hand: the field it was on (its controller then).
+    /// For <see cref="DuelEventKind.CardSentToGraveyard"/>: set only when the card was destroyed in that side's Spell &amp; Trap Zone
+    /// or Field Zone (then <see cref="Destroyed"/> is true); this event opens the "activate a card?" window (dlg 0x10B).</summary>
     public int? FieldSide { get; init; }
     /// <summary>For a monster sent to the Graveyard: it was in Defense Position when it left.</summary>
     public bool WasInDefense { get; init; }
