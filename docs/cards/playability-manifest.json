@@ -370,7 +370,7 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Destroy one selected face-up Trap on either side",
+        "Pick 1 face-up Trap in a Spell & Trap Zone of either side on activation and destroy it",
         "Activate from hand or Set during own Main Phase"
       ],
       "status": "Done",
@@ -378,14 +378,11 @@
         1004
       ],
       "evidence": [
-        "src/Joey.Core/Rules/SpellTrapTargetRules.cs",
-        "src/Joey.Core/Duel/Duel.cs",
-        "src/Joey.App/Duel/DuelScreen.cs",
-        "src/tests/Joey.Tests/SpellTrapWipeChecks.cs",
-        "RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
+        "src/Joey.Cards/Cards/Spells/RemoveTrapAndSpiritualism.cs",
+        "docs/plans/history/ACTIONS.md"
       ],
       "limitations": [
-        "C# sandbox scope. Native chains, timing and protection are pending."
+        "Card class (A10); native candidates 0057B270. The CPU aims only at the opponent's Traps (choice, not native). Lab console on 2026-12-20; no native comparison."
       ]
     },
     {
@@ -2249,19 +2246,15 @@
         1539
       ],
       "mechanics": [
-        "Queue-backed activation from Hand or Set, select one opposing Spell/Trap or Field Spell occurrence",
-        "Spend source, return selected occurrence and unlink modeled equipment; dependent Destiny Board cleanup only after successful return"
+        "Pick 1 opposing Spell/Trap or Field Spell on activation and return it to its owner's hand"
       ],
       "evidence": [
-        "src/Joey.Core/Rules/SpellTrapTargetRules.cs",
-        "src/Joey.Core/Commands/QueuedTargetedSpellTrap.cs",
-        "src/Joey.Core/Duel/DuelActionQueue.cs",
-        "src/tests/Joey.Tests/QueuedTargetedSpellTrapChecks.cs",
+        "src/Joey.Cards/Cards/Spells/RemoveTrapAndSpiritualism.cs",
+        "docs/plans/history/ACTIONS.md",
         "docs/cards/c02-spiritualism.md"
       ],
       "limitations": [
-        "Bounded headless sandbox; activation/effect cannot be negated per card text, but general negation and chains are not modeled here. UI/CPU and native comparison pending.",
-        "P262 identity and callback addresses recovered from catalog; candidate, primary and target preparation bodies absent in cumulative v2."
+        "Card class (A10). The protection of its activation and effect from negation is not modeled. Matched in the esgota-cartas replay (record 336) by ydr-replay."
       ]
     },
     {

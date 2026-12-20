@@ -12,12 +12,12 @@ public static class SpellTrapTargetRules
     public const ushort Spiritualism = 1539;
     public const int FieldZone = 5;
 
-    // Mystical Space Typhoon is a card class (Joey.Cards); the constant stays for decks.
+    // Mystical Space Typhoon, Remove Trap, Spiritualism and De-Spell are card classes (Joey.Cards); the constants stay for
+    // decks. Supports only keeps Remove Trap in the sandbox fixture hand (as SpellTrapWipeRules.Supports does for the wipes);
+    // the legacy targeted resolver below is unreachable (A10).
     public static bool Supports(ushort resourceId) => resourceId is RemoveTrap;
 
-    // Spiritualism is queue-only: the legacy targeted resolver destroys.
-    // De-Spell is a card class (Joey.Cards).
-    public static bool SupportsQueued(ushort resourceId) => Supports(resourceId) || ReturnsToHand(resourceId);
+    public static bool SupportsQueued(ushort resourceId) => false;
     internal static bool ReturnsToHand(ushort resourceId) => resourceId == Spiritualism;
     internal static bool AcceptsSide(ushort resourceId, int caster, int targetSide) =>
         !ReturnsToHand(resourceId) || caster != targetSide;

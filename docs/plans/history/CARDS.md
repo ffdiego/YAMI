@@ -2140,8 +2140,11 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - 51832 checks.
   - 8 replays como na baseline (7 Match, relinquished Inconclusive 987).
   - Console: MST destrói Pot of Greed baixada → Gust oferecida e destrói a Remove Trap do oponente. MST destrói Waboku → só a Driving Snow é oferecida.
-  - Smoke 60/60. Só a seed 30 mudou (965 ataques contra 966): um Equip destruído junto com o monstro agora abre a janela, e a CPU usa ali armadilhas que respondem a qualquer evento. O nativo também registra 0x1C com o bit de destruída nessa limpeza (`00577280` → `00576B30`, flag +2).
+  - Smoke 60/60. Só a seed 30 mudou (965 ataques contra 966): um Equip destruído junto com o monstro agora abre a janela, e a CPU usa ali armadilhas que respondem a qualquer evento.
+  - Hipótese, não confirmada: o nativo também registra 0x1C nessa limpeza. `00578030` passa 2 ou 3 a `00577280`, que chama `00576B30` com +2, ou seja, 4 ou 5. Então o bit de destruída provavelmente fica limpo (dlg 0x10C, não a 0x10B que o motor mostra) e o bit de lado pode mudar.
+  - Não confirmei se algum dos 8 replays destrói Magia/Armadilha por efeito. A janela nova foi exercitada só no console.
 - **Limites:**
-  - Nessa limpeza de Equip o motor não marca o efeito do oponente (bits do lado não decodificados), então ela nunca ativa a Gust.
+  - Nessa limpeza de Equip o motor não marca o efeito do oponente (bits do lado não decodificados), então ela nunca ativa a Gust. A linha da janela dela (0x10B) é provavelmente a 0x10C no original.
+  - Correção no mesmo dia: a Remove Trap do oponente não oferecia a Driving Snow, porque o caminho legado não carimbava `EffectOfSide`. Resolvido em A10.20, com a Remove Trap como classe.
   - Uma destruição em lote abre uma janela por carta, não uma única janela com a lista nativa de eventos.
   - Sem comparação nativa.

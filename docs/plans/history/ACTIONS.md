@@ -870,6 +870,27 @@ O legado só aceitava Magia de face para cima. O alvo virado para baixo era o li
 - Smoke 60/60 idêntico.
 - Console: Waboku baixada é revelada e volta; Pot of Greed baixada é revelada e destruída.
 
+### A10.20 — Remove Trap e Spiritualism como classes (20/12/2026)
+
+Remove Trap (1004) e Spiritualism (1539) viraram classes em `Spells/RemoveTrapAndSpiritualism.cs`, ao lado da De-Spell (A10.19) e da MST. Com isso, o caminho legado de alvo de Magia/Armadilha ficou inalcançável:
+- `SpellTrapTargetRules.SupportsQueued` agora é `false`.
+- `Supports` só mantém a Remove Trap na mão da fixture sandbox, como `SpellTrapWipeRules.Supports` faz para os wipes.
+- `QueuedTargetedSpellTrap`, `ActivateTargetedSpellTrapCommand` e o roteamento do App seguem no código, mas mortos. Apagá-los é o próximo passo.
+
+**Motivo:** o caminho legado não carimbava `EffectOfSide`. A Remove Trap do oponente numa Armadilha de face para cima não oferecia a Driving Snow (C06); no console, agora oferece.
+
+**Outras mudanças:**
+- O `ydr-replay` deixou de passar o alvo dessas duas na linha de comando (`activate hand INDEX SIDE spell SLOT`): a escolha da classe é respondida pelo 008 do replay, como na MST.
+- A verificação histórica `QueuedTargetedSpellTraps` (`CpuDuelChecks`, 93 checks) testava o caminho legado e foi aposentada, como a da Fissure.
+
+**Validação:**
+- 51739 checks.
+- 8 replays como na baseline. O esgota-cartas (registro 336, Spiritualism) fecha em Match com a classe.
+- Smoke 60/60 idêntico.
+- Console: Remove Trap destrói a Skull Invitation de face para cima → Driving Snow oferecida. Spiritualism devolve a Pot of Greed baixada à mão → nenhuma janela (Gust não é oferecida).
+
+**Limite:** a proteção da Spiritualism contra negação não é modelada; o legado também não modelava.
+
 ## A11 — Replays `.ydr` do original como gabarito
 
 Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../../../RE/docs/29-replay-ydr.md))

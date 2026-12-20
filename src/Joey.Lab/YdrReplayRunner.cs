@@ -535,8 +535,6 @@ public static class YdrReplayRunner
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   sync side {activatedSide}: keys hand {handKeys[activatedSide].Count}/deck {deckKeys[activatedSide].Count} vs engine hand {duel.HandFor(activatedSide).Count}/deck {duel.DeckCount(activatedSide)}");
                     if (activatedKeyed && activatedAt < handKeys[activatedSide].Count) handKeys[activatedSide].RemoveAt(activatedAt); // the engine moves the card out before it resolves
                     randomArmed = true;
-                    // Spiritualism and Remove Trap still take their target on the command line: 008 (side, zone 5-9) follows the 072.
-                    string targetArgs = "";
                     // An Equip Spell takes its monster with `equip hand INDEX SIDE SLOT`: 008 (side, slot*256) after the 072 names it.
                     if (byId.TryGetValue(rec.A, out var equipCandidate) && equipCandidate.Description.Contains("equip", StringComparison.OrdinalIgnoreCase) &&
                         Lookahead(4).Where(x => x.Op == 0x08 && x.A < 2 && (x.B & 0xFF) == 0 && x.B >> 8 < 5).Cast<YdrRecord?>().FirstOrDefault() is { } equipAim)
@@ -546,10 +544,9 @@ public static class YdrReplayRunner
                         if (!Issue(rec, $"equip hand {rec.B & 0xFF} {equipAim.A ^ first} {equipAim.B >> 8}")) goto done;
                         continue;
                     }
-                    if (rec.A is 1539 or 1004 && Lookahead(8).Where(x => x.Op == 0x08 && x.A < 2 && x.B is >= 5 and < 10).Cast<YdrRecord?>().FirstOrDefault() is { } aim)
-                        targetArgs = $" {aim.A ^ first} spell {aim.B - 5}";
-                    // Its face-up 0CF is an anchor when the engine maps it: an ordinary Spell & Trap Zone, no target on the line.
-                    bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}{targetArgs}", own: targetArgs.Length == 0 && rec.B >> 8 is >= 5 and <= 9);
+                    // Its face-up 0CF is an anchor when the engine maps it: an ordinary Spell & Trap Zone. A target (Spiritualism,
+                    // Remove Trap, MST) is picked by the card class and answered from the replay's 008.
+                    bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}", own: rec.B >> 8 is >= 5 and <= 9);
                     randomArmed = false;
                     if (!activated) goto done;
                     inEffect = true;

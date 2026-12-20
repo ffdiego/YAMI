@@ -78,8 +78,7 @@ Chain Energy (`FieldRule.HandPlaysCostLifePoints`), Dimensionhole (`BanishUntilN
 (efeito de monstro ativado da mão, `ActivatesFromHand`, passo `AddFirstFromDeck`) e Destruction Punch (janela de
 declaração; a nativa vem no cálculo de dano) e Fairy's Hand Mirror (`ChainLinkView.OtherTargets`, passo
 `RedirectPreviousLink`); Dimensional Warrior pela fila de batalha (`BanishesBattlersAfterDamage`). Em 14/12: Trap Master e Armed Ninja (`SetCardBreakerFlip`); The Eye of Truth, Respect Play e Ceremonial Bell (regras `HandRevealed`, nativo 0056D3F0); Ultimate Offering (regra `ExtraNormalSummonForLifePoints`); The Stern Mystic e Seal of the Ancients (`RevealAllFaceDown`, nativo 00589494); Patrol Robo (coleta 96); Weather Report (coleta 97, `GrantExtraBattlePhase`); Earthshaker, DNA Surgery e The Regulation of Tribe (janelas nativas de Atributo e Tipo, V55; coleta 99). 744/771. Inspection decodificada, aguarda janela na Standby do oponente e apresentação de carta da mão. Pendentes: Armored Glass (janela após equipar), Spirit Elimination
-(consumidores do sinal nativo desconhecidos); Gust, Driving Snow e Fake
-Trap aguardam observação nativa; as cartas de menu/revelação ficam por último.
+(consumidores do sinal nativo desconhecidos). Em 20/12: Gust e Driving Snow (base `DestroyedCardAnswer`). Elas usam o evento nativo 0x1C decodificado em `00576B30`/`00581790`. Com elas, a destruição de Magia/Armadilha no campo passou a levantar `CardSentToGraveyard` com `FieldSide` e a abrir a janela (dlg 0x10B). Também em 20/12, De-Spell, Remove Trap e Spiritualism viraram classes (A10.19, A10.20). Fake Trap aguarda observação nativa; as cartas de menu/revelação ficam por último.
 
 [Histórico](history/CARDS.md#c06--demais-armadilhas-e-janelas-de-respostacorrentes)
 
