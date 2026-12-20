@@ -478,6 +478,27 @@ public sealed partial class Duel
                         return RunSteps(source, steps, after);
                     });
                 }
+                case ForceTrapActivation force:
+                {
+                    int forcedSide = force.Card.Side;
+                    force.Activated = !force.Card.IsFieldSpell && SpellTrapTarget(force.Card) is { } forced &&
+                        TryResolveCardTarget(forced, out _, out var forcedCard) && forcedCard.ClassCode == 21 &&
+                        !TrapsCannotBeActivated(forcedSide) &&
+                        CardRegistry.For(forcedCard.Id) is TrapCard forcedTrap and not (EventResponseTrap or AttackResponseTrap) &&
+                        forcedTrap.CanActivate(ActivationContext(forcedCard, forcedSide, forced)) &&
+                        FirstTargetAvailable(forcedCard, ActivationContext(forcedCard, forcedSide, forced));
+                    if (!force.Activated || SpellTrapTarget(force.Card) is not { } forcedLink ||
+                        !TryResolveCardTarget(forcedLink, out _, out var trapCard)) continue;
+                    return new(commands, flushed =>
+                    {
+                        var revealed = RevealChainLink(forcedLink);
+                        if (revealed.Outcome != CommandOutcome.Applied || revealedLink is not { } link) return RunSteps(source, steps, after);
+                        revealedLink = null;
+                        return new Chain(ChainableCards,
+                            (linked, at) => CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)),
+                            () => RunSteps(source, steps, after), null).Begin(this, link, trapCard);
+                    });
+                }
                 case PickAtRandom random:
                     random.Index = random.Count > 0 ? effectRandom.Next(random.Count) : 0;
                     continue;

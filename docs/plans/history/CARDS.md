@@ -2257,3 +2257,16 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
 - A limitação era não saber se o original restringe as Magias que podem ser escolhidas. Não restringe.
 - **Nativo:** a disponibilidade `00581630` procura qualquer carta de classe 0x16 no Cemitério do oponente. A lista `00599E30` caso 0x443 (o mesmo usado pela CPU via `005AF5A0`) junta todas elas. O pós-filtro só examina entradas do Deck (tipo 2), não as do Cemitério (tipo 4).
 - **Manifesto:** `trap.graverobber` passou de Partial a Done, sem mudança de código além do comentário. A CPU segue sem jogá-la (escolha). 754 → 755/771.
+
+## C06 — 20/12/2026 — Bait Doll completa
+
+- **Nativo:** primário `005912F0`. A carta escolhida é virada e mostrada. Uma Armadilha (classe 0x15) cuja disponibilidade passa agora (`0057ED20` → `0057E650`) é ativada para o controlador (`005BA860`). Qualquer outra Armadilha é destruída (`00577880`), e o que não é Armadilha volta a ficar virado (`00574F40`).
+- **Engine:** passo novo `ForceTrapActivation`. Se a Armadilha poderia ser encadeada livremente agora (classe `TrapCard`, nem resposta a ataque nem a evento, `CanActivate` e primeiro alvo disponível, Armadilhas não travadas), ela vira elo 1 de uma corrente própria. Essa corrente resolve antes do resto do efeito da Bait Doll.
+- **Limitação desatualizada:** a outra limitação ("a Magia não é mostrada") já estava resolvida por `RevealSetCard`.
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline; perdi-por-cartas, que tem uma Bait Doll, continua Match.
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/gust/baitdoll.txt`): Graverobber baixada do lado 1 é forçada, o lado 1 escolhe a Magia do Cemitério do lado 0, a Graverobber vai ao Cemitério e a Bait Doll ao Deck.
+  - Console (`baitdoll2.txt`): a Gust (resposta a evento) é destruída.
+- **Limites:** a disponibilidade vem da classe da carta, não da tabela nativa; 755 → 756/771.

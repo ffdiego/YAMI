@@ -3623,18 +3623,19 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Picks 1 face-down Spell/Trap of the opponent; a Trap is destroyed (its timing is taken as wrong), a Spell is left Set"
+        "Picks 1 face-down Spell/Trap of the opponent and shows it: a Trap that could be activated now is activated for its controller as a chain of its own (step ForceTrapActivation), any other Trap is destroyed, a Spell is turned back; Bait Doll then goes into its owner's Deck, which is shuffled"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1545
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/BaitDoll.cs",
-        "docs/plans/ACTIONS.md"
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "docs/plans/history/CARDS.md"
       ],
       "limitations": [
-        "A Trap whose timing is accidentally correct should activate normally; the Spell is not shown before it returns face-down. Seen in the perdi-por-cartas replay (records 42-61)."
+        "Native primary 005912F0 decoded (0057ED20 → 0057E650 availability, 005BA860 activation, 00577880 destruction, 00574F40 turned back). 'Could be activated now' is the engine's test for a freely chained Trap (not an attack or event response), checked against the card's class instead of the native availability table. Seen in perdi-por-cartas 42-61 (destroyed case); the forced activation is Lab console only (2026-12-20)."
       ]
     },
     {

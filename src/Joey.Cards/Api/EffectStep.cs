@@ -149,6 +149,14 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     public int? FromTopOfDeck { get; init; }
 }
 
+/// <summary>The Set Trap <paramref name="Card"/> is activated for its controller when it could be activated now (Bait Doll,
+/// native 0057ED20 → 0057E650, then 005BA860): it opens a chain of its own, which resolves before the rest of this effect.
+/// <see cref="Activated"/> says whether it was.</summary>
+public sealed record ForceTrapActivation(FieldSpellTrap Card) : EffectStep
+{
+    public bool Activated { get; internal set; }
+}
+
 /// <summary>Two hand cards change hands at once: <paramref name="First"/> goes to the other player's hand and
 /// <paramref name="Second"/> to <paramref name="First"/>'s side (Exchange, native command 0xC7). Each keeps its original
 /// owner, whose Graveyard it goes to.</summary>
