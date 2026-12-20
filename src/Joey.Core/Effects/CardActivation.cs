@@ -1041,6 +1041,10 @@ public sealed partial class Duel
                 return PlanPutInDeck(putInDeck);
             case ArrangeTopOfDeck arrange:
                 return PlanArrangeTopOfDeck(arrange);
+            case ExchangeHandCards exchange:
+                return exchange.First is { Zone: CardZone.Hand } swapA && exchange.Second is { Zone: CardZone.Hand } swapB &&
+                    swapA.Side != swapB.Side && CaptureZoneCard(swapA, out var swapATarget) && CaptureZoneCard(swapB, out var swapBTarget)
+                    ? [new ExchangeHandCardsCommand(swapA.Side, swapATarget, swapBTarget)] : [];
             case ReturnHandCardToDeck back:
                 return back.Card.Zone == CardZone.Hand &&
                     CaptureZoneCard(back.Card, out var handCard)

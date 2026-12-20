@@ -2206,3 +2206,21 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Smoke 60/60, idêntico à baseline.
   - Console (`scratch/gust/scroll.txt`): monstro DARK com Mystic Plasma Zone (2900/1600). Ao equipar a Scroll, a máscara recusa DARK. Escolhido LIGHT, o monstro perde o bônus (2400/2000).
 - **Limites:** outras leituras de Atributo fora desses caminhos usam o impresso; sem comparação nativa; 751 → 752/771.
+
+## C06 — 20/12/2026 — Exchange
+
+- **Nativo:**
+  - Disponibilidade `00581EE0`: o oponente tem carta na mão e o ativador tem outra além desta.
+  - Primário `0058CB70`, por estado:
+    - 0x80: `005BCEC0(ativador)` (pedido tipo 5, a mão do oponente de face).
+    - 0x7F: guarda a escolha e chama `005BCEC0(oponente)`.
+    - 0x7E: troca as duas com o comando 0xC7.
+- **Classe:** `Exchange` em `Spells/Exchange.cs`. Duas `ChooseFromZone` de mão (a do humano usa a janela nativa de mão do oponente, já portada para Confiscation) e o passo novo `ExchangeHandCards` (`ExchangeHandCardsCommand`).
+- **Engine:** a carta descartada da mão e a Magia/Armadilha resolvida iam ao Cemitério de quem a controlava. Agora vão ao Cemitério do dono original (`OwnerOr`), como já fazia a destruição no campo.
+- **CPU:** não joga (escolha, não nativa).
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/gust/exchange.txt`): o lado 0 toma a Armored Glass e o lado 1 toma a carta 81. Descartada da mão do lado 1, a 81 vai ao Cemitério do lado 0.
+- **Limites:** a troca não tem animação própria (0xC7 não portado); sem comparação nativa; 752 → 753/771.

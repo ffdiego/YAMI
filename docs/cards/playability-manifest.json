@@ -7290,6 +7290,28 @@
       "limitations": [
         "Native target preparation 005971A0 decoded (005BCF80 kind 10 with mask 0xFF minus the target's bit; 00592A50 stores the lowest bit + 1). The CPU uses the native Attribute rule of 005A99C0. Attribute reads outside the card view and stat paths (the native AI stats of other code) use the printed Attribute. Lab console on 2026-12-20; no native comparison."
       ]
+    },
+    {
+      "id": "spell.exchange",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "The activator picks 1 card of the opponent's hand (the native opponent-hand pick, hand shown face-up), then the opponent picks 1 of the activator's hand; both change hands at once (step ExchangeHandCards, native 0xC7)",
+        "Engine: a card discarded from a hand or a resolved Spell/Trap now goes to its original owner's Graveyard"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1205
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/Exchange.cs",
+        "src/Joey.Core/Duel/GraveyardHistory.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native availability 00581EE0 and primary 0058CB70 decoded. The second pick (the opponent looking at the activator's hand) uses the same request; the swap has no animation of its own (0xC7 not ported). The CPU never plays it (choice, not native). Lab console on 2026-12-20; no native comparison."
+      ]
     }
   ]
 }

@@ -651,6 +651,11 @@ internal static class DuelCommandValidation
             case PutInDeckCommand putInDeck:
                 Target(putInDeck.Source, putInDeck.Side, DuelZone.Graveyard);
                 break;
+            case ExchangeHandCardsCommand exchange:
+                Target(exchange.First, exchange.Side, DuelZone.Hand);
+                if (exchange.Second.Side != 1 - exchange.Side || exchange.Second.Zone != DuelZone.Hand || exchange.Second.Occurrence.Value <= 0)
+                    throw new ArgumentException("Invalid exchange card.", nameof(command));
+                break;
             case ArrangeDeckTopCommand arrange:
                 foreach (var target in arrange.Order) Target(target, arrange.Side, DuelZone.Deck);
                 break;

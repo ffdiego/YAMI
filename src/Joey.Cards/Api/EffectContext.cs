@@ -202,6 +202,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
         new SummonTokens(Owner, token, count, defense);
     public EffectStep LockSummonsThisTurn() => new LockSummonsThisTurn(Owner);
     public EffectStep LockSpellTrapsUntilNextDrawPhase() => new LockSpellTrapsUntilNextDrawPhase(Owner);
+    public EffectStep ExchangeHandCards(ZoneCard first, ZoneCard second) => new ExchangeHandCards(first, second);
     public EffectStep ArrangeTopOfDeck(IReadOnlyList<ZoneCard> order) => new ArrangeTopOfDeck(order);
     public EffectStep PutInDeck(ZoneCard card, bool onTop) => new PutInDeck(card, onTop);
 

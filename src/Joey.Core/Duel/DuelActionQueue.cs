@@ -685,6 +685,8 @@ public sealed partial class Duel
                     return duel.PutInDeck(putInDeck);
                 case ArrangeDeckTopCommand arrange:
                     return duel.ArrangeDeckTop(arrange);
+                case ExchangeHandCardsCommand exchange:
+                    return duel.ExchangeHandCards(exchange);
                 case LockSpellTrapsCommand lockSpellTraps:
                     return duel.LockSpellTraps(lockSpellTraps);
                 case LockSummonsCommand lockSummons:
@@ -1152,7 +1154,7 @@ public sealed partial class Duel
                 var deck = duel.decks[duel.OwnerOr(card, target.Side)];
                 var rest = deck.ToArray(); deck.Clear(); deck.Enqueue(card); foreach (var c in rest) deck.Enqueue(c);
             }
-            else duel.SendToOwnerGraveyard(target.Side, card, DuelZone.SpellTrap);
+            else duel.SendToOwnerGraveyard(duel.OwnerOr(card, target.Side), card, DuelZone.SpellTrap);
             duel.chainLinks.Remove(target);
             return new(CommandOutcome.Applied);
         }
@@ -1589,7 +1591,7 @@ public sealed partial class Duel
             if (!duel.TryResolveCardTarget(target, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Hand occurrence is no longer present.");
             duel.hands[target.Side].RemoveAt(index);
-            duel.SendToOwnerGraveyard(target.Side, card, DuelZone.Hand, discard, byHandLimit);
+            duel.SendToOwnerGraveyard(duel.OwnerOr(card, target.Side), card, DuelZone.Hand, discard, byHandLimit);
             // Match legacy activation (no discard notification for a spent Spell).
             if (discard) duel.HandTransferred?.Invoke(new(target.Side, index, card, FromDeck: false));
             return new(CommandOutcome.Applied);

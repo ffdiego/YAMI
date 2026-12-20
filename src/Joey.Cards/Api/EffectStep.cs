@@ -149,6 +149,11 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     public int? FromTopOfDeck { get; init; }
 }
 
+/// <summary>Two hand cards change hands at once: <paramref name="First"/> goes to the other player's hand and
+/// <paramref name="Second"/> to <paramref name="First"/>'s side (Exchange, native command 0xC7). Each keeps its original
+/// owner, whose Graveyard it goes to.</summary>
+public sealed record ExchangeHandCards(ZoneCard First, ZoneCard Second) : EffectStep;
+
 /// <summary>The listed Deck cards go back on top of that Deck in this order, the first on top (Big Eye); the rest of the
 /// Deck stays below them.</summary>
 public sealed record ArrangeTopOfDeck(IReadOnlyList<ZoneCard> Order) : EffectStep;

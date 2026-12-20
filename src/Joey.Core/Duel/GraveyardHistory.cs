@@ -5,6 +5,9 @@ namespace Joey.Core;
 /// <summary>Put a Graveyard card on the top or at the bottom of its owner's Deck (no shuffle).</summary>
 internal sealed record PutInDeckCommand(int Side, CardTarget Source, bool OnTop) : DuelCommand(Side);
 
+/// <summary>A hand card of <paramref name="Side"/> and one of the other hand change hands (Exchange, native 0xC7).</summary>
+internal sealed record ExchangeHandCardsCommand(int Side, CardTarget First, CardTarget Second) : DuelCommand(Side);
+
 /// <summary>Cards of <paramref name="Side"/>'s Deck go on top of it in this order, the first on top (no shuffle).</summary>
 internal sealed record ArrangeDeckTopCommand(int Side, IReadOnlyList<CardTarget> Order) : DuelCommand(Side);
 
@@ -51,6 +54,19 @@ public sealed partial class Duel
         foreach (var card in step.Order)
             if (card.Zone == CardZone.Deck && card.Side == step.Order[0].Side && CaptureZoneCard(card, out var target)) order.Add(target);
         return order.Count > 0 ? [new ArrangeDeckTopCommand(order[0].Side, order)] : [];
+    }
+
+    internal CommandResult ExchangeHandCards(ExchangeHandCardsCommand command)
+    {
+        if (!TryResolveCardTarget(command.First, out int firstIndex, out var first) ||
+            !TryResolveCardTarget(command.Second, out int secondIndex, out var second))
+            return new(CommandOutcome.Skipped, "A card is no longer in its hand.");
+        int firstSide = command.First.Side, secondSide = command.Second.Side;
+        hands[firstSide].RemoveAt(firstIndex);
+        hands[secondSide].RemoveAt(secondIndex);
+        hands[secondSide].Add(first);
+        hands[firstSide].Add(second);
+        return new(CommandOutcome.Applied);
     }
 
     internal CommandResult ArrangeDeckTop(ArrangeDeckTopCommand command)
