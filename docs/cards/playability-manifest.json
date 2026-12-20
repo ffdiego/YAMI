@@ -145,8 +145,7 @@
       ],
       "status": "Partial",
       "resourceIds": [
-        1334,
-        1526
+        1334
       ],
       "evidence": [
         "src/Joey.Core/Rules/FusionRules.cs",
@@ -155,7 +154,7 @@
         "RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
       ],
       "limitations": [
-        "The distinct monster effects of Thousand-Eyes Restrict and The Last Warrior are pending."
+        "The distinct monster effects of Thousand-Eyes Restrict are pending."
       ]
     },
     {
@@ -7311,6 +7310,28 @@
       ],
       "limitations": [
         "Native availability 00581EE0 and primary 0058CB70 decoded. The second pick (the opponent looking at the activator's hand) uses the same request; the swap has no animation of its own (0xC7 not ported). The CPU never plays it (choice, not native). Lab console on 2026-12-20; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.fusion.last-warrior",
+      "kind": "Monster",
+      "subtype": "Fusion",
+      "mechanics": [
+        "Fusion Summon through Polymerization or Fusion Gate (FusionRules recipe 1523 + 1525)",
+        "When Special Summoned, every other monster on its owner's side is destroyed; while face-up, neither player can Normal, Flip or Special Summon (FieldRule.CannotSummon)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1526
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/TheLastWarriorFromAnotherPlanet.cs",
+        "src/Joey.Core/Duel/SummonLock.cs",
+        "src/Joey.Core/Rules/FusionRules.cs",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native primary 00590B60 (00576940 with the owner's zones minus its own) and the summon checks 00570A70/00570AF0 (face-up 0x5F6) decoded. A monster Set stays allowed, as under Jam Breeding Machine (a Set is not a Summon); the native Set check is not decoded. Lab console on 2026-12-20; no native comparison."
       ]
     }
   ]

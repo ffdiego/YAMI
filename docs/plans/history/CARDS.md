@@ -2237,3 +2237,17 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - embaralha o Deck (0x60).
 - **Em aberto:** nenhuma rotina do primário toca o ataque já declarado. Não sei se ele segue a zona, a carta ou é reiniciado, nem onde fica a destruição no fim da Battle Phase. Isso precisa de captura sob Proton antes de implementar.
 - **Construção prevista:** um modificador "tratado como monstro 0/0" na ocorrência, com base 0/0 antes do retorno antecipado de `EquipmentStats` para monstro virado, e limpeza também em `EndBattlePhase`.
+
+## C06 — 20/12/2026 — The Last Warrior from Another Planet
+
+- **Nativo:**
+  - Primário `00590B60`: `00576940` com a máscara das cinco zonas de monstro do dono menos a própria, então os outros monstros do dono são destruídos.
+  - Trava: a checagem de Invocação Normal `00570A70` e a de Invocação-Especial `00570AF0` recusam enquanto há um 0x5F6 face para cima no campo (`005699C0`), para os dois jogadores.
+- **Classe:** `TheLastWarriorFromAnotherPlanet` em `Monsters/`. `OnSummoned` com `SpecialSummon` destrói os outros monstros do dono; `FieldRule.CannotSummon` para os dois jogadores.
+- **Manifesto:** a 1526 saiu do grupo Partial `monster.fusion-pending-on-field-effects`, que fica só com a Thousand-Eyes Restrict.
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/gust/lastwarrior.txt`): Polymerization com 1523 + 1525 → a Last Warrior entra, a carta 81 do dono é destruída e a Invocação Normal seguinte é recusada.
+- **Limites:** baixar monstro segue permitido, como sob a Jam Breeding Machine; sem comparação nativa; 753 → 754/771.
