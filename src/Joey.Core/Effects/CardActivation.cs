@@ -509,6 +509,16 @@ public sealed partial class Duel
                     if (zones.Length > 0) commands.Add(new BlockZonesCommand(blocker.Side, blocker, zones));
                     continue;
                 }
+                case LookAtRandomHandCard look:
+                {
+                    int count = hands[look.Side].Count;
+                    if (count > 0 && TryCaptureCardTarget(look.Side, DuelZone.Hand, effectRandom.Next(count), out var seen))
+                    {
+                        commands.Add(new PickRandomFromHandCommand(look.Side, seen));
+                        commands.Add(new RevealHandCardCommand(look.Side, seen));
+                    }
+                    continue;
+                }
                 case DestroyHandMonsters destroyHand:
                 {
                     // Every card of the hand is shown (075/01F), and each monster with enough ATK is destroyed right after it.

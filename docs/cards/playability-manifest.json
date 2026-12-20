@@ -7202,6 +7202,27 @@
       "limitations": [
         "Native availability 00581790 decoded; the event bits for an Equip Card left behind by its destroyed monster are not decoded, so that cleanup never counts as an opponent's effect. The CPU answers whenever the opponent has a Spell/Trap (choice, not native). Lab console on 2026-12-20; no native comparison."
       ]
+    },
+    {
+      "id": "spell.inspection",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Played without effect; while face-up, in the opponent's Standby Phase its owner (LP > 500, opponent's hand not empty) is asked whether to pay 500 Life Points and look at 1 random card of the opponent's hand",
+        "Step LookAtRandomHandCard: PickRandomFromHandCommand (native 0x21/0x08) then RevealHandCardCommand"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1161
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/Inspection.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native availability 00581CD0 and primary 0058C2E0 decoded. Hypothesis: the offer is a question when the opponent's Standby effects run, as no capture shows how the original opens that window; the revealed card is shown to both players by the existing reveal presentation. The CPU never uses it (choice, not native). Lab console on 2026-12-20; no native comparison."
+      ]
     }
   ]
 }

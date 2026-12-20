@@ -111,6 +111,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public ChooseFromZone ChooseFromHandOf(int side, Func<CardInfo, bool> filter, int min, int max,
         Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Hand, filter, min, max, cpuPrefers);
     public PickAtRandom PickAtRandom(int count) => new(count);
+    public EffectStep LookAtRandomHandCard(int side) => new LookAtRandomHandCard(side);
     public EffectStep RedirectAttack(FieldMonster target) => new RedirectAttack(target);
     public EffectStep ReplaceAttacker(FieldMonster newAttacker) => new ReplaceAttacker(newAttacker);
     public EffectStep NegateAttack(bool endBattlePhase = false) => new NegateCurrentAttack(endBattlePhase);

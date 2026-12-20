@@ -2148,3 +2148,16 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Correção no mesmo dia: a Remove Trap do oponente não oferecia a Driving Snow, porque o caminho legado não carimbava `EffectOfSide`. Resolvido em A10.20, com a Remove Trap como classe.
   - Uma destruição em lote abre uma janela por carta, não uma única janela com a lista nativa de eventos.
   - Sem comparação nativa.
+
+## C06 — 20/12/2026 — Inspection
+
+- **Nativo:** disponibilidade `00581CD0`. Da mão, sempre. Face para cima no campo (estado 0x1000), só na Standby (`0xA577FA & 0xE == 2`) do turno do oponente, com mais de 500 PV (`cmp 0x1F4; ja`) e mão do oponente não vazia. O primário `0058C2E0` sorteia um índice com `005BDDB0(tamanho da mão)`, lê a carta com `00570230(oponente, 0xB, índice)` e envia 0x21, 0x08 sobre essa carta e 0x1F. A fase vem de `00404920(fase)` (comandos `005B958B`…: 0 Draw, 1 Standby, …).
+- **Classe:** `Inspection` em `Spells/Inspection.cs`. Como Magia Contínua, entra sem efeito. Em `OnStandbyPhase`, no turno do oponente, pergunta ao dono (`Confirm`), cobra 500 PV e usa o passo novo `LookAtRandomHandCard`: `PickRandomFromHandCommand` e depois `RevealHandCardCommand`.
+- **Hipótese:** nenhuma captura mostra como o original abre essa janela na Standby do oponente. Aqui ela é a pergunta feita quando correm os efeitos de Standby. O pagamento vem antes da olhada. A carta é mostrada pela apresentação de revelação já existente, para os dois jogadores.
+- **CPU:** nunca usa (escolha, não nativa: olhar não lhe serve).
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline (7 Match, relinquished Inconclusive 987).
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/gust/inspect.txt`): Inspection ativada no turno 1; na Standby do turno 2 a pergunta aparece, aceitar tira 500 PV (8000 → 7500) e mostra a carta da mão do oponente.
+- **Limites:** sem comparação nativa; 748 → 749/771.

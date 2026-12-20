@@ -458,6 +458,10 @@ public sealed record SummonSameNameFromDeck(int Side, ushort ResourceId, bool Fa
     public bool Summoned { get; internal set; }
 }
 
+/// <summary>A card of <paramref name="Side"/>'s hand is picked at random and shown (native 0x21/0x08, then the card face; Inspection).
+/// Nothing happens when that hand is empty.</summary>
+public sealed record LookAtRandomHandCard(int Side) : EffectStep;
+
 /// <summary>Destroy (send to the Graveyard) every monster in a hand whose ATK is at least <paramref name="MinAttack"/> (Crush Card).</summary>
 public sealed record DestroyHandMonsters(int Side, int MinAttack) : EffectStep;
 
