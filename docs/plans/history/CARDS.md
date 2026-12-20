@@ -2186,4 +2186,7 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - 8 replays como na baseline.
   - Smoke 60/60, idêntico à baseline: nenhuma resposta da CPU apareceu nessas janelas novas.
   - Console (`scratch/gust/glass.txt`): Sword of Deep-Seated equipada → janela → Armored Glass ativada; o ATK volta de 2900 para 2400.
+  - Console (`glass7.txt`): 7 Completed num Patrol Robo. Primeiro vem a escolha ATK/DEF (decisão 2) e só depois a janela da Armored Glass (decisão 3), como no nativo (0x88 antes do evento). Sem falha, fila ociosa no fim.
+  - Console (`glasskis.txt`): Kiseitai vira Equip durante o ataque (o outro ponto que levanta o evento) → janela → Armored Glass. Sem falha.
+  - App: a lista do Big Eye segue a ordem do Deck e `SubmitZonePicks` envia as escolhas na ordem dos cliques (leitura de código; não rodei o App).
 - **Limites:** a marca de carta negada (registro 0xB1) não aparece; sem comparação nativa; 750 → 751/771.
