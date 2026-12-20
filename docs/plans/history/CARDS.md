@@ -2251,3 +2251,9 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Smoke 60/60, idêntico à baseline.
   - Console (`scratch/gust/lastwarrior.txt`): Polymerization com 1523 + 1525 → a Last Warrior entra, a carta 81 do dono é destruída e a Invocação Normal seguinte é recusada.
 - **Limites:** baixar monstro segue permitido, como sob a Jam Breeding Machine; sem comparação nativa; 753 → 754/771.
+
+## C06 — 20/12/2026 — Graverobber completa
+
+- A limitação era não saber se o original restringe as Magias que podem ser escolhidas. Não restringe.
+- **Nativo:** a disponibilidade `00581630` procura qualquer carta de classe 0x16 no Cemitério do oponente. A lista `00599E30` caso 0x443 (o mesmo usado pela CPU via `005AF5A0`) junta todas elas. O pós-filtro só examina entradas do Deck (tipo 2), não as do Cemitério (tipo 4).
+- **Manifesto:** `trap.graverobber` passou de Partial a Done, sem mudança de código além do comentário. A CPU segue sem jogá-la (escolha). 754 → 755/771.
