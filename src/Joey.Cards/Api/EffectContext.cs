@@ -202,6 +202,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
         new SummonTokens(Owner, token, count, defense);
     public EffectStep LockSummonsThisTurn() => new LockSummonsThisTurn(Owner);
     public EffectStep LockSpellTrapsUntilNextDrawPhase() => new LockSpellTrapsUntilNextDrawPhase(Owner);
+    public EffectStep ArrangeTopOfDeck(IReadOnlyList<ZoneCard> order) => new ArrangeTopOfDeck(order);
     public EffectStep PutInDeck(ZoneCard card, bool onTop) => new PutInDeck(card, onTop);
 
     /// <summary>The owner Normal, Flip or Special Summoned a monster this turn.</summary>

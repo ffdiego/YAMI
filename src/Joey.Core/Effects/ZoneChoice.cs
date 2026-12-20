@@ -62,6 +62,8 @@ public sealed partial class Duel
         else
             options = ZoneCards(choose.Side, choose.Zone).Select((card, index) => new CardSelectionCandidate(index, card))
                 .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
+        if (choose.FromTopOfDeck is int top && choose.Zone == CardZone.Deck)
+            options = options.Where(option => option.SourceIndex < top).ToArray();
         if (choose.Among is { } among)
         {
             // Earlier picks, by occurrence: copies of the same card elsewhere in the zone are not offered.

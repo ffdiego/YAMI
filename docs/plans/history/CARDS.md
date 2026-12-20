@@ -2161,3 +2161,16 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Smoke 60/60, idêntico à baseline.
   - Console (`scratch/gust/inspect.txt`): Inspection ativada no turno 1; na Standby do turno 2 a pergunta aparece, aceitar tira 500 PV (8000 → 7500) e mostra a carta da mão do oponente.
 - **Limites:** sem comparação nativa; 748 → 749/771.
+
+## C06 — 20/12/2026 — Big Eye
+
+- **Nativo:** primário `00584390`. No estado 0x80 nada acontece se o Deck está vazio ou o dono é a CPU. Para o humano, mostra dlg 0xF5 ("Switch the order of your cards.") e vai a 0x7F, que abre a lista do Deck `0040C940(lado, 0xB, 0xAA)`. Em `00599E30`, o caso 0xAA lista as entradas 0–4 do Deck (o topo). O estado 0x7E envia o comando 0x6C (zona 0xD) para cada carta da lista, da última para a primeira (`005792A0`).
+- **Classe:** `BigEye` em `Monsters/Flip/BigEye.cs`. Usa `ChooseFromDeck` com `FromTopOfDeck` (só as cartas do topo entram na lista) e o prompt 0xF5. Depois o passo novo `ArrangeTopOfDeck` (comando `ArrangeDeckTopCommand`) empilha as escolhidas no topo, a primeira em cima. O resto do Deck fica abaixo.
+- **Hipótese:** a nova ordem é a ordem das escolhas. Não decodifiquei como a lista 0xAA coleta a ordem, nem portei o layout dela ou a animação 0x6C.
+- **CPU:** as escolhas seguem a ordem da lista, então nada muda, como a CPU nativa que pula o passo.
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/gust/bigeye.txt`): com 6 cartas no Deck, a lista mostra as 5 do topo. A escolha `4 3 2 1 0` inverte essas 5 e a sexta fica no fundo.
+- **Limites:** sem comparação nativa; 749 → 750/771.

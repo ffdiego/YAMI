@@ -683,6 +683,8 @@ public sealed partial class Duel
                     return duel.SkipNextTurn(skipTurn);
                 case PutInDeckCommand putInDeck:
                     return duel.PutInDeck(putInDeck);
+                case ArrangeDeckTopCommand arrange:
+                    return duel.ArrangeDeckTop(arrange);
                 case LockSpellTrapsCommand lockSpellTraps:
                     return duel.LockSpellTraps(lockSpellTraps);
                 case LockSummonsCommand lockSummons:

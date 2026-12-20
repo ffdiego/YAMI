@@ -651,6 +651,9 @@ internal static class DuelCommandValidation
             case PutInDeckCommand putInDeck:
                 Target(putInDeck.Source, putInDeck.Side, DuelZone.Graveyard);
                 break;
+            case ArrangeDeckTopCommand arrange:
+                foreach (var target in arrange.Order) Target(target, arrange.Side, DuelZone.Deck);
+                break;
             case TokenSummonCommand token when token.Slot is >= 0 and < 5:
                 break;
             case PayAttackCostCommand attackCost when attackCost.Declaration.Side == attackCost.Side &&

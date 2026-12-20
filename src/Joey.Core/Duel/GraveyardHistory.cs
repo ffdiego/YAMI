@@ -5,6 +5,9 @@ namespace Joey.Core;
 /// <summary>Put a Graveyard card on the top or at the bottom of its owner's Deck (no shuffle).</summary>
 internal sealed record PutInDeckCommand(int Side, CardTarget Source, bool OnTop) : DuelCommand(Side);
 
+/// <summary>Cards of <paramref name="Side"/>'s Deck go on top of it in this order, the first on top (no shuffle).</summary>
+internal sealed record ArrangeDeckTopCommand(int Side, IReadOnlyList<CardTarget> Order) : DuelCommand(Side);
+
 public sealed partial class Duel
 {
     // The turn each occurrence was last destroyed in battle and sent to the Graveyard.
@@ -41,6 +44,27 @@ public sealed partial class Duel
         step.Card.Zone == CardZone.Graveyard &&
         TryCaptureCardTarget(step.Card.Side, DuelZone.Graveyard, step.Card.Index, out var source)
             ? [new PutInDeckCommand(step.Card.Side, source, step.OnTop)] : [];
+
+    private IReadOnlyList<DuelCommand> PlanArrangeTopOfDeck(ArrangeTopOfDeck step)
+    {
+        var order = new List<CardTarget>();
+        foreach (var card in step.Order)
+            if (card.Zone == CardZone.Deck && card.Side == step.Order[0].Side && CaptureZoneCard(card, out var target)) order.Add(target);
+        return order.Count > 0 ? [new ArrangeDeckTopCommand(order[0].Side, order)] : [];
+    }
+
+    internal CommandResult ArrangeDeckTop(ArrangeDeckTopCommand command)
+    {
+        var deck = decks[command.Side].ToList();
+        var top = new List<Card>();
+        bool Listed(List<Card> cards, Card card) => cards.Any(other => ReferenceEquals(other, card));
+        foreach (var target in command.Order)
+            if (TryResolveCardTarget(target, out _, out var card) && Listed(deck, card) && !Listed(top, card)) top.Add(card);
+        if (top.Count == 0) return new(CommandOutcome.Skipped, "The cards are no longer in the Deck.");
+        decks[command.Side].Clear();
+        foreach (var card in top.Concat(deck.Where(card => !Listed(top, card)))) decks[command.Side].Enqueue(card);
+        return new(CommandOutcome.Applied);
+    }
 
     private CommandResult PutInDeck(PutInDeckCommand command)
     {

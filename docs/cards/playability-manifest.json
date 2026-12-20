@@ -7223,6 +7223,28 @@
       "limitations": [
         "Native availability 00581CD0 and primary 0058C2E0 decoded. Hypothesis: the offer is a question when the opponent's Standby effects run, as no capture shows how the original opens that window; the revealed card is shown to both players by the existing reveal presentation. The CPU never uses it (choice, not native). Lab console on 2026-12-20; no native comparison."
       ]
+    },
+    {
+      "id": "monster.flip-big-eye",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "FLIP: the owner picks the top min(5, Deck) cards of its Deck in the order wanted (the first on top); they go back on top of the Deck in that order",
+        "ChooseFromZone.FromTopOfDeck limits a Deck list to its top cards; step ArrangeTopOfDeck (ArrangeDeckTopCommand) restacks them"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        170
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/BigEye.cs",
+        "src/Joey.Core/Duel/GraveyardHistory.cs",
+        "src/Joey.Core/Effects/ZoneChoice.cs",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native primary 00584390 decoded (dlg 0xF5, list 0040C940 mode 0xB/0xAA, command 0x6C per card in 005792A0). Hypothesis: the new order is the order of the picks; how the native 0xAA list collects it, its window layout and the 0x6C animation are not ported. The CPU keeps the order, like the native CPU that skips the step. Lab console on 2026-12-20; no native comparison."
+      ]
     }
   ]
 }

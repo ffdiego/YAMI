@@ -1032,6 +1032,8 @@ public sealed partial class Duel
                     ? [new SendToGraveyardCommand(sent.Card.Side, sentCard)] : [];
             case PutInDeck putInDeck:
                 return PlanPutInDeck(putInDeck);
+            case ArrangeTopOfDeck arrange:
+                return PlanArrangeTopOfDeck(arrange);
             case ReturnHandCardToDeck back:
                 return back.Card.Zone == CardZone.Hand &&
                     CaptureZoneCard(back.Card, out var handCard)

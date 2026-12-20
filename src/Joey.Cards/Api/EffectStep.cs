@@ -144,7 +144,14 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
 
     /// <summary>How many cards the CPU picks (null: <see cref="Max"/>), when the card decides the count itself.</summary>
     public int? CpuCount { get; init; }
+
+    /// <summary>From a Deck: only its top cards are offered (Big Eye, native 00599E30 case 0xAA lists Deck entries 0-4).</summary>
+    public int? FromTopOfDeck { get; init; }
 }
+
+/// <summary>The listed Deck cards go back on top of that Deck in this order, the first on top (Big Eye); the rest of the
+/// Deck stays below them.</summary>
+public sealed record ArrangeTopOfDeck(IReadOnlyList<ZoneCard> Order) : EffectStep;
 
 /// <summary>The link below this card's own now targets <see cref="NewTarget"/> instead (Fairy's Hand Mirror),
 /// when it is still one of that link's <see cref="ChainLinkView.OtherTargets"/>.</summary>
