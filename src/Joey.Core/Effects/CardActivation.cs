@@ -1336,6 +1336,7 @@ public sealed partial class Duel
         DuelEventKind.CardsDrawn => ActivationPromptEvent.CardsDrawn,
         DuelEventKind.MonsterReturnedToHand => ActivationPromptEvent.ReturnedToHand,
         DuelEventKind.CardSentToGraveyard => ActivationPromptEvent.DestroyedOnField,
+        DuelEventKind.EquipmentAttached => ActivationPromptEvent.Equipped,
         _ => ActivationPromptEvent.PositionChanged,
     }, e.Side);
 

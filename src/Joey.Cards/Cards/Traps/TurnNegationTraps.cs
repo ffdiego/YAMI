@@ -20,8 +20,22 @@ public abstract class TurnNegationTrap(NegatedCardKind kind) : TrapCard
     }
 }
 
-// Armored Glass (1136) shares this base, but is not a class yet: the console/App Equip Spells are activated outside
-// the chain, and the engine has no response window after an equip (native event 0x680), so it would never be offered.
+// "You can activate this card when a monster is equipped with an Equip Card. Negate the effects of all Equip Cards on the
+// field during the turn this card is activated." Native availability 005818C0 case 1136: the event is 0x1A (state & 0xFC0
+// == 0x680), registered with command 0xB2 when an Equip Card is attached (005749B0); the window line is dlg 0xC4.
+[CardId(1136)]
+public sealed class ArmoredGlass : EventResponseTrap
+{
+    public override bool RespondsTo(EffectContext ctx, DuelEventView e) => e.Kind == DuelEventKind.EquipmentAttached;
+
+    // Choice, not native: the CPU negates an Equip Card the opponent attached.
+    public override bool CpuWantsToRespond(EffectContext ctx, DuelEventView e) => e.SpellTrap?.Side == ctx.Opponent;
+
+    public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e)
+    {
+        yield return ctx.NegateCardsThisTurn(NegatedCardKind.EquipCards);
+    }
+}
 
 // "You can activate this card when a Field Spell Card is activated. Negate the Field Spell Card during the turn this
 // card is activated."

@@ -7245,6 +7245,29 @@
       "limitations": [
         "Native primary 00584390 decoded (dlg 0xF5, list 0040C940 mode 0xB/0xAA, command 0x6C per card in 005792A0). Hypothesis: the new order is the order of the picks; how the native 0xAA list collects it, its window layout and the 0x6C animation are not ported. The CPU keeps the order, like the native CPU that skips the step. Lab console on 2026-12-20; no native comparison."
       ]
+    },
+    {
+      "id": "trap.armored-glass",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Offered when a monster is equipped with an Equip Card: every Equip Card on the field is negated until the end of the turn (NegateCardsThisTurn EquipCards)",
+        "Engine: EquipmentAttached now opens the native 'activate a card?' window (event 0x1A, command 0xB2, dlg 0xC4)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1136
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/TurnNegationTraps.cs",
+        "src/Joey.Core/Effects/CardChoice.cs",
+        "src/Joey.Core/Duel/SummonLock.cs",
+        "RE/docs/evidence/c06-p171-turn-negation.txt",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native availability 005818C0 (event state 0x680 = 0x1A, registered by 005749B0 with command 0xB2) and primary 0058B5E0 decoded. The negated-card mark (record 0xB1) is not shown. The CPU answers an Equip Card the opponent attached (choice, not native). Lab console on 2026-12-20; no native comparison."
+      ]
     }
   ]
 }

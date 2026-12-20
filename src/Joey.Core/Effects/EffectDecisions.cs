@@ -70,6 +70,8 @@ public enum ActivationPromptEvent
     ReturnedToHand,
     /// <summary>00597B50 case 0x1C with the destroyed bit (0x4000): dlg 0x10B.</summary>
     DestroyedOnField,
+    /// <summary>00597B50 case 0x1A (an Equip Card attached, registered with command 0xB2 by 005749B0): dlg 0xC4.</summary>
+    Equipped,
     /// <summary>"&lt;card&gt; is activated. Chain another card?" (dlg 8, or 7 for a monster's effect).</summary>
     ChainLink
 }

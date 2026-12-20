@@ -193,8 +193,8 @@ public sealed partial class Duel
             }
             // No native response window is known for a Life Point gain; only face-up cards hear it. A card sent to a Graveyard
             // opens one only when it was destroyed on the field (native event 0x1C, 00576B30: Gust and Driving Snow, 00581790).
-            if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.EquipmentAttached
-                or DuelEventKind.CardSentToGraveyard) || e is { Kind: DuelEventKind.CardSentToGraveyard, FieldSide: not null })
+            // An equip opens one (event 0x1A with command 0xB2, 005749B0: Armored Glass, 005818C0).
+            if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.CardSentToGraveyard) || e is { Kind: DuelEventKind.CardSentToGraveyard, FieldSide: not null })
                 OfferEventResponses(e, followups, e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: true } ? ResolveDeclaredRevivals : null);
         }
     }

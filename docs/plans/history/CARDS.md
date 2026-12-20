@@ -2174,3 +2174,16 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Smoke 60/60, idêntico à baseline.
   - Console (`scratch/gust/bigeye.txt`): com 6 cartas no Deck, a lista mostra as 5 do topo. A escolha `4 3 2 1 0` inverte essas 5 e a sexta fica no fundo.
 - **Limites:** sem comparação nativa; 749 → 750/771.
+
+## C06 — 20/12/2026 — Armored Glass
+
+- **Nativo:** a disponibilidade `005818C0` é compartilhada com o P171 (World Suppression, Mystic Probe, Metal Detector). No caso 1136, o salto vai para `00581909`, que exige o tipo de evento `state & 0xFC0 == 0x680`, isto é, o evento 0x1A. Só `005749B0` registra o 0x1A, junto com o comando 0xB2 (Equip Card anexado). Em `00597B50`, a linha da janela é dlg 0xC4 ("A monster has been equipped with an Equip Card."). O primário é o `0058B5E0` do P171.
+- **Engine:** `EquipmentAttached` deixou de ser excluído das janelas de resposta e passou a abrir "ativar uma carta?" com `ActivationPromptEvent.Equipped` (texto 0xC4 no App).
+- **Classe:** `ArmoredGlass : EventResponseTrap` em `Traps/TurnNegationTraps.cs`, com `NegateCardsThisTurn(EquipCards)`.
+- **CPU:** responde a um Equip anexado pelo oponente (escolha, não nativa).
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline: nenhuma resposta da CPU apareceu nessas janelas novas.
+  - Console (`scratch/gust/glass.txt`): Sword of Deep-Seated equipada → janela → Armored Glass ativada; o ATK volta de 2900 para 2400.
+- **Limites:** a marca de carta negada (registro 0xB1) não aparece; sem comparação nativa; 750 → 751/771.
