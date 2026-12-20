@@ -1284,3 +1284,13 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
   - chainlink e exodia: totais iguais, porque as amostras deles caem fora dos pares.
 - Validação: 51832 checks (a O07 online falhou uma vez e passou nas duas repetições); 8 replays como na baseline; smoke 60/60 igual à base.
 - **Quantas cartas, um sorteio:** com várias cartas sorteadas (Lightforce Sword pega até 4), supõe-se um só `0x21`/`0x08`; a única amostra tinha uma carta.
+
+### A11 — 20/12/2026: Jinzo anuncia a regra; Megacyber é tipo 5
+
+- **Jinzo** (751): logo depois de invocado, o original mostra `0x72` (20) nas 4 amostras do replaycomrelinquishe (275/317 Normal, 524/604 Special). O `OnSummoned` dele devolve uma pausa vazia, só para o uso ser mostrado pela fila de gatilhos.
+- **The Fiend Megacyber** (1350): invocada sem Tributo, o original registra Invocação-Especial da mão (`0xE6` tipo 5). Em `00403310`, o tipo 5 do outro lado dá reaction01 com voz `0x55` (74 updates nas 2 amostras); do lado do Joey não dá nada (exodia, recurso 1515, 1 update). `PersonaTriggers.TributeSummon` agora devolve o tipo 5 para Nível 5+ sem Tributo; o `JoeyPersona` já tratava o tipo 5.
+- Régua `scratch/t-a37-*`: relinquished de 8 para 4 intervalos acima de 15 (275, 317, 341 e 460 resolvidos); o total foi a +258, porque sobram dois excessos que nada mais compensa (531 +157, 454 +97). Os outros 7 iguais.
+- Validação: 51832 checks; 8 replays como na baseline; smoke 60/60 igual à base.
+- **Visto e não feito:**
+  - relinquished 531 (+157): depois do Dark Hole, o App roda a busca da Sangan destruída virada para baixo (27 + 46), e o probe não mostra `0x72` nem movimento até o fim do turno. Mas o replay precisa da carta 958 na mão mais tarde: ignorar o gatilho de monstro virado para baixo destruído por efeito quebrou esgota-cartas, perdi e relinquished. Hipótese revertida; a ordem nativa da busca segue em aberto.
+  - relinquished 449/454: as cartas da Pot of Greed vigiada pela Crush Card aparecem fora de ordem (−37/+97, já anotado).

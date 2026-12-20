@@ -7,6 +7,13 @@ public sealed class Jinzo : EffectMonster
 {
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
         [new(FieldRule.CannotActivateTraps), new(FieldRule.NegateTrapEffects)];
+
+    // Once summoned it announces its rule: 0x72 (20) right after the summon, in all 4 samples (replaycomrelinquishe
+    // 275/317 Normal, 524/604 Special). The rule itself needs no step; the empty pause only lets the use be shown.
+    public override IEnumerable<EffectStep> OnSummoned(EffectContext ctx, DuelEventView e)
+    {
+        yield return new Pause(ctx.Owner, 0);
+    }
 }
 
 // "Negate all other Trap effects." Only a negation: 00598D70 sets the Trap-negation flag (bit 3 of 00A577EC) and

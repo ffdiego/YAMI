@@ -71,6 +71,10 @@ public static class PersonaTriggers
         eventType = 0;
         if (!duel.TryDescribeTributeSummon(command, out card, out int tributes)) return false;
         eventType = Math.Min(tributes, 2);
+        // A Level 5+ monster summoned without Tributes by its own rule (The Fiend Megacyber) is logged by the original as a
+        // Special Summon from the hand: 0xE6 type 5 (replaycomrelinquishe 341/460, the other side's reaction01 with voice
+        // 0x55 for 74 updates; exodia's Joey-side sample has no reaction).
+        if (tributes == 0 && card.Level >= 5) eventType = 5;
         return true;
     }
 
@@ -78,7 +82,7 @@ public static class PersonaTriggers
     public static bool EffectSpecialSummon(Duel duel, DuelCommand command, out Card card) =>
         duel.TryDescribeEffectSpecialSummon(command, out card);
 
-    /// <summary>The 0xE6 a command raises before it runs: the card and the native summon type (0-2 Tributes, 4 by an
+    /// <summary>The 0xE6 a command raises before it runs: the card and the native summon type (0-2 Tributes, 5 without the Tributes a Level 5+ needs, 4 by an
     /// effect). Flip Summons (type 3) are asked separately (<see cref="FlipSummoned"/>).</summary>
     public static bool SummonEvent(Duel duel, DuelCommand command, out Card card, out int eventType)
     {
