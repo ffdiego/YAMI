@@ -2223,4 +2223,17 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - 8 replays como na baseline.
   - Smoke 60/60, idêntico à baseline.
   - Console (`scratch/gust/exchange.txt`): o lado 0 toma a Armored Glass e o lado 1 toma a carta 81. Descartada da mão do lado 1, a 81 vai ao Cemitério do lado 0.
+  - Console (`exchange2.txt`): o lado 1 recebe o Big Eye, invoca-o e ele é destruído. Vai ao Cemitério do lado 0.
 - **Limites:** a troca não tem animação própria (0xC7 não portado); sem comparação nativa; 752 → 753/771.
+
+## C06 — 20/12/2026 — Magical Hats (investigação, sem implementação)
+
+- **Disponibilidade `00581130`:** não da mão (terceiro argumento 0). Turno do oponente, Battle Phase (`0xA577FA & 0xE == 6`). Pelo menos 2 zonas de monstro livres (`0056A000`). Pelo menos 2 não-monstros no Deck (lista `00599E30` caso 0x3B1). `00570B40`: sem 0x592 no campo próprio, então `00570AF0`.
+- **Primário `00587A90`:**
+  - escolhe o monstro próprio (dlg 0x7C);
+  - escolhe 2 cartas do Deck (dlg 0x20, lista `0040C940` modo 8);
+  - posiciona as cartas viradas em Defesa (`005747E0`, 3 vezes);
+  - embaralha as 3 zonas com 0xAE (`00576170`, só as zonas viradas);
+  - embaralha o Deck (0x60).
+- **Em aberto:** nenhuma rotina do primário toca o ataque já declarado. Não sei se ele segue a zona, a carta ou é reiniciado, nem onde fica a destruição no fim da Battle Phase. Isso precisa de captura sob Proton antes de implementar.
+- **Construção prevista:** um modificador "tratado como monstro 0/0" na ocorrência, com base 0/0 antes do retorno antecipado de `EquipmentStats` para monstro virado, e limpeza também em `EndBattlePhase`.
