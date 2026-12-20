@@ -137,7 +137,7 @@ comando por objeto que ainda não tem Draw/contrato de conclusão.
 
 ## A10 — API de cartas por classes e passos genéricos
 
-Status: `Em andamento`. Buscadores (Sangan, Witch), armadilhas normais e De-Spell (A10.19) como classes; guia em card-api.md. Restam no caminho legado de alvo de Magia/Armadilha (`SpellTrapTargetRules`): Remove Trap e Spiritualism.
+Status: `Em andamento`. Buscadores (Sangan, Witch), armadilhas normais, De-Spell (A10.19), Remove Trap e Spiritualism (A10.20) como classes; guia em card-api.md. O caminho legado de alvo de Magia/Armadilha (`QueuedTargetedSpellTrap`, `ActivateTargetedSpellTrapCommand`, roteamento do App) está inalcançável e pode ser apagado.
 
 [Histórico](history/ACTIONS.md#a10--api-de-cartas-por-classes-e-passos-genéricos)
 
