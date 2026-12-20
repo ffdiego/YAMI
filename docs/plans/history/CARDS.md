@@ -2113,3 +2113,7 @@ A Sword Hunter (1327) não tinha classe. Foi achada pela régua de tempo do perd
 - **Correção:** classe no gancho da Red-Moon Baby, com +200 por monstro equipado (`StatTarget.EquippedMonsters`). Um monstro usado como equipamento não muda atributos por si.
 - **Bug de identidade:** `NextBattleVictimClaim` procurava a vítima por valor e apontava o Cemitério errado quando havia uma cópia no outro.
 - **Validação:** perdi −419 → −357, 8 replays como na baseline, 51832 checks, smoke 60/60 igual.
+
+### C21 — 20/12/2026
+
+O manifesto ainda listava a Sword Hunter (1327) como Pending. Agora ela é `Done` no grupo `monster.sword-hunter`, com a evidência do C21; cobertura 744 → 745/771.

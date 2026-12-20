@@ -7168,6 +7168,25 @@
       "limitations": [
         "The human picks through the native type-5 window (V55); its vertical click box and the opening warp to icon 0 are inferred/not ported. dlg 0x108 naming the Attribute is not shown. The printed Attribute is compared (no Attribute changes exist yet). The CPU's monster order (strongest ATK first) is inferred. Lab console on 2026-12-14."
       ]
+    },
+    {
+      "id": "monster.sword-hunter",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "At the end of the Battle Phase, each monster it destroyed in battle is taken from the Graveyard and equipped to it (no question, a free Spell & Trap Zone needed); +200 ATK per equipped monster"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1327
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SwordHunter.cs",
+        "docs/plans/CARDS.md"
+      ],
+      "limitations": [
+        "Seen in the perdi-por-cartas replay (records 1042-1045, 1165-1168) and matched by ydr-replay; a monster equipped to it by another effect also counts +200."
+      ]
     }
   ]
 }
