@@ -2,8 +2,8 @@
 
 Métrica de cartas jogáveis no sandbox C#, não paridade com o executável original.
 
-- **Trilogia:** 747/771 = 96.89%
-- **Partial:** 15; **Verified:** 0 (trilogia).
+- **Trilogia:** 748/771 = 97.02%
+- **Partial:** 14; **Verified:** 0 (trilogia).
 A badge mostra Done+Verified e, separadamente, o número de Partial. C12 pode reduzir temporariamente a cobertura; o manifesto deve refletir suporte real.
 
 ## Por categoria
@@ -11,7 +11,7 @@ A badge mostra Done+Verified e, separadamente, o número de Partial. C12 pode re
 | Conjunto | Tipo | Total | Done | Partial | Pending | Verified | % Done+Verified |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Trilogia | Monster | 499 | 491 | 7 | 1 | 0 | 98.40% |
-| Trilogia | Spell | 172 | 161 | 6 | 5 | 0 | 93.60% |
+| Trilogia | Spell | 172 | 162 | 5 | 5 | 0 | 94.19% |
 | Trilogia | Trap | 100 | 95 | 2 | 3 | 0 | 95.00% |
 
 ## Subtipos de monstros (classificação, não implementação)

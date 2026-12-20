@@ -3928,21 +3928,19 @@
       "id": "spell.targeted-de-spell",
       "kind": "Spell",
       "subtype": "Normal",
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1009
       ],
       "mechanics": [
-        "Destroy selected face-up Spell including FIELD via existing linked removal"
+        "Pick 1 face-down card or face-up non-Trap in a Spell & Trap or Field Zone of either side on activation; a face-up target is destroyed, a face-down one is turned face-up and shown, then destroyed unless it is a Trap, which is turned face-down again (not activated)"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/PositionAndRemovalEffects.cs",
-        "src/Joey.Core/Rules/SpellTrapTargetRules.cs",
-        "src/Joey.Core/Commands/QueuedTargetedSpellTrap.cs",
-        "src/Joey.Core/Duel/DuelActionQueue.cs"
+        "src/Joey.Cards/Cards/Spells/DeSpell.cs",
+        "docs/plans/history/ACTIONS.md"
       ],
       "limitations": [
-        "Set targets need reveal/classification/re-set without exposing hidden identity; not admitted in this slice."
+        "Card class (A10) from native P067 (candidates 0057A6E0, primary 005859E0, shared with Armed Ninja). The CPU aims only at the opponent's cards (choice, not native). Lab console on 2026-12-20; no native comparison."
       ]
     },
     {

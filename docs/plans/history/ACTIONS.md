@@ -856,6 +856,20 @@ Fire. Validação: suíte 51447 checks; fumaça 60/60. Pendente: apagar
 `LifePointSpellRules`/`FixedSpellEffects` e o executor antigo (agora
 inalcançáveis para esses IDs); Card Destruction segue no caminho antigo.
 
+### A10.19 — De-Spell como classe (20/12/2026)
+
+De-Spell (1009) saiu do caminho legado de alvo de Magia/Armadilha (`SpellTrapTargetRules`, constante `PositionAndRemovalEffects.DeSpell`) e virou a classe `DeSpell`. Ela segue o perfil nativo P067, o mesmo da Armed Ninja:
+- **Candidatos (`0057A6E0`):** qualquer carta virada para baixo, ou carta de face para cima que não seja Armadilha, numa zona de Magia/Armadilha ou de Campo dos dois lados, exceto a própria.
+- **Primário (`005859E0`):** um alvo de face para cima é destruído. Um alvo virado para baixo é revelado (`RevealSetCard`, 0xF1 15) e destruído se não for Armadilha; uma Armadilha volta a ficar virada para baixo.
+
+O legado só aceitava Magia de face para cima. O alvo virado para baixo era o limite do Partial, e a carta passa a `Done` (748/771).
+
+**Validação:**
+- 51832 checks.
+- 8 replays como na baseline.
+- Smoke 60/60 idêntico.
+- Console: Waboku baixada é revelada e volta; Pot of Greed baixada é revelada e destruída.
+
 ## A11 — Replays `.ydr` do original como gabarito
 
 Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../../../RE/docs/29-replay-ydr.md))
