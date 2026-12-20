@@ -137,7 +137,7 @@ comando por objeto que ainda não tem Draw/contrato de conclusão.
 
 ## A10 — API de cartas por classes e passos genéricos
 
-Status: `Em andamento`. Buscadores (Sangan, Witch) e quatro armadilhas normais como classes; guia em card-api.md.
+Status: `Em andamento`. Buscadores (Sangan, Witch), armadilhas normais e De-Spell (A10.19) como classes; guia em card-api.md. Restam no caminho legado de alvo de Magia/Armadilha (`SpellTrapTargetRules`): Remove Trap e Spiritualism.
 
 [Histórico](history/ACTIONS.md#a10--api-de-cartas-por-classes-e-passos-genéricos)
 
