@@ -20,11 +20,12 @@ internal static class OnlineServerChecks
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         await using var app = builder.Build();
         string matchLogs = Path.Combine(Path.GetTempPath(), "yugire-match-logs-" + Guid.NewGuid().ToString("N"));
-        // In some matches Joey never reacts (O07 below needs a reaction): take a seed with one, whichever seat he gets.
-        bool JoeyReacts(int seed, bool firstSeat) => LocalMatch.RunCpu(
+        // Take a seed whose match has a reaction of Joey's (O07 below; in some he never reacts) and is long enough for
+        // the spectators to join while it runs (O08), whichever seat he gets.
+        bool Suits(int seed, bool firstSeat) => LocalMatch.RunCpu(
             new("A", deck, [], firstSeat ? "joey" : null), new("B", deck, [], firstSeat ? null : "joey"), seed,
-            id => catalog.First(c => c.Id == id)).Clients[0].ReceivedCues.Count > 0;
-        int matchSeed = Enumerable.Range(1, 50).First(seed => JoeyReacts(seed, true) && JoeyReacts(seed, false));
+            id => catalog.First(c => c.Id == id)) is { Moves: >= 200 } match && match.Clients[0].ReceivedCues.Count > 0;
+        int matchSeed = Enumerable.Range(1, 200).First(seed => Suits(seed, true) && Suits(seed, false));
         var server = new OnlineServer(catalog, matchLogDirectory: matchLogs, matchSeed: () => matchSeed);
         server.Map(app);
         await app.StartAsync();
@@ -51,6 +52,10 @@ internal static class OnlineServerChecks
         var logs = new List<string>();
         var first = OnlineBot.RunAsync(uri, "Joey", onlineDeck, catalog, "room-a", timeout.Token, m => { lock (logs) logs.Add(m); },
             persona: "Yugi");
+        // The seats follow the join order: the second bot starts once the first one is in the lobby.
+        bool FirstWaits() { lock (logs) return logs.Any(l => l.Contains("waiting", StringComparison.Ordinal)); }
+        while (!FirstWaits() && !first.IsCompleted) await Task.Delay(5, timeout.Token);
+        bool firstWaited = FirstWaits();
         var second = OnlineBot.RunAsync(uri, "Mai\u0007 with a very long name indeed", onlineDeck, catalog, "room-a", timeout.Token,
             persona: null);
         var results = await Task.WhenAll(first, second);
@@ -58,7 +63,7 @@ internal static class OnlineServerChecks
         var b = results[1].Client;
         check(results.All(r => r.Failure is null) && a is not null && b is not null,
             $"O03 two bots finish a match over WebSocket ({results[0].Failure ?? results[1].Failure ?? "ok"})");
-        check(logs.Any(l => l.Contains("waiting", StringComparison.Ordinal)), "O03 the first player waits in the lobby");
+        check(firstWaited, "O03 the first player waits in the lobby");
         if (a is null || b is null) return;
         check(a.Side != b.Side && a.Start.Seats.Select(s => s.Name).SequenceEqual(["Joey", "Mai with a very long nam"]),
             "O03 seats keep join order and cleaned names");
@@ -128,7 +133,7 @@ internal static class OnlineServerChecks
             seen!.ReceivedCues.SequenceEqual(cues) && seen.Start.Cues!.All(c => c.Seat == joeySeat) &&
             seen.Start.Cues!.Count == 2,
             $"O07 players and spectator receive the same cues, only for the persona this build plays ({cues.Count})");
-        for (int i = 0; i < 100 && server.RunningMatches().Count > 0; i++) await Task.Delay(10, timeout.Token);
+        for (int i = 0; i < 1000 && server.RunningMatches().Count > 0; i++) await Task.Delay(10, timeout.Token);
         check(server.RunningMatches().Count == 0, "O08 a match leaves the running list when it ends");
 
         // A player who drops mid-match loses it (provisional policy until O05).
@@ -207,7 +212,8 @@ internal static class OnlineServerChecks
             await socket.ConnectAsync(timedUri, timeout.Token);
             await OnlineSocket.SendAsync(socket, OnlineIdentity.Hello(catalog), timeout.Token);
             await OnlineSocket.SendAsync(socket, new JoinMessage(name, onlineDeck, "slow"), timeout.Token);
-            await Task.Delay(100, timeout.Token); // join order decides the sides
+            // Join order decides the sides: the second one joins once the first is waiting.
+            if (socket == idle) while (await OnlineSocket.ReceiveAsync(socket, timeout.Token) is { } reply and not WaitingMessage) { }
         }
         async Task<MatchEndedMessage?> EndOf(ClientWebSocket socket)
         {
