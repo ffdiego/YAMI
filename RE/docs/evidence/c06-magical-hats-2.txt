@@ -1,0 +1,153 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00579810
+TRANSIENT FUNCTION 00579890
+TRANSIENT FUNCTION 005754a0
+TRANSIENT FUNCTION 005747e0
+FUNCTION FUN_00579810 @00579810
+ CALLER 00576a10 FUN_00576960
+ CALLER 005bd6d8 FUN_005bd2d0
+ CALLER 0059163d FUN_005914a0
+ CALLER 0058618e null
+ CALLER 00578a62 FUN_00578860
+ CALLER 00587c62 null
+ CALLER 00587ff2 null
+ CALLER 0058a969 null
+ CALLER 0058b162 null
+ CALLER 0058b490 null
+ CALLER 0058bc7f null
+ CALLER 0058c605 null
+ CALLER 0058e6f1 null
+ CALLER 005a2b3a null
+ CALLER 005a337d null
+ CALLER 0058e327 FUN_0058e2f0
+
+void FUN_00579810(void)
+
+{
+  byte bVar1;
+  byte bVar2;
+  undefined4 local_4;
+  
+  if ((DAT_00a55c94 & 0x8000) == 0) {
+    if (((DAT_00a577f8._2_1_ & 0x10) != 0) && (((DAT_00a54e5c ^ DAT_00a577f8._2_1_) & 1) != 0)) {
+      local_4 = 1;
+      FUN_005bd090(0xf058,&local_4,2);
+      return;
+    }
+    bVar1 = (byte)DAT_00a55c94;
+    bVar2 = (byte)DAT_00a55c94 + 1 ^ (byte)DAT_00a55c94;
+    DAT_00a55c94._0_2_ = (ushort)DAT_00a55c94 ^ bVar2;
+    if (bVar1 == 0) {
+      DAT_00a55c94 = CONCAT22(DAT_00a55c94._2_2_,(ushort)DAT_00a55c94) & 0xffff80ff;
+      DAT_00a55ce8._0_2_ = (ushort)DAT_00a55ce8 & 0xdfff;
+    }
+  }
+  return;
+}
+
+
+FUNCTION FUN_00579890 @00579890
+ CALLER 00576b09 FUN_00576960
+ CALLER 005bd6e6 FUN_005bd2d0
+ CALLER 005916bc FUN_005914a0
+ CALLER 00578a92 FUN_00578860
+ CALLER 005861c2 null
+ CALLER 00587d72 null
+ CALLER 0058817d null
+ CALLER 0058abd4 null
+ CALLER 0058b335 null
+ CALLER 0058b59d null
+ CALLER 0058befd null
+ CALLER 0058c850 null
+ CALLER 0058e74e null
+ CALLER 005a2b6f null
+ CALLER 005a367a null
+ CALLER 0058e389 FUN_0058e2f0
+
+void FUN_00579890(void)
+
+{
+  byte bVar1;
+  undefined4 local_4;
+  
+  if ((DAT_00a55c94 & 0x8000) == 0) {
+    if (((DAT_00a577f8._2_1_ & 0x10) != 0) && (((DAT_00a54e5c ^ DAT_00a577f8._2_1_) & 1) != 0)) {
+      local_4 = 0;
+      FUN_005bd090(0xf058,&local_4,2);
+      return;
+    }
+    bVar1 = (byte)DAT_00a55c94 - 1 ^ (byte)DAT_00a55c94;
+    DAT_00a55c94._0_2_ = (ushort)DAT_00a55c94 ^ bVar1;
+  }
+  return;
+}
+
+
+FUNCTION FUN_005754a0 @005754a0
+ CALLER 00587c7f null
+
+void FUN_005754a0(uint param_1,int param_2,undefined4 param_3)
+
+{
+  short sVar1;
+  int iVar2;
+  int iVar3;
+  
+  iVar2 = FUN_005699c0(0x47f);
+  sVar1 = FUN_004025d0(param_3);
+  if ((sVar1 == 0x16) && (iVar3 = FUN_0056c460(param_1,param_2), iVar3 != 0)) {
+    return;
+  }
+  if ((iVar2 == 0) &&
+     ((*(ushort *)(&DAT_00a55d7a + (param_1 & 1) * 0xd44 + param_2 * 0x90) & 2) != 0)) {
+    if ((*(ushort *)(&DAT_00a55d7a + (param_1 & 1) * 0xd44 + param_2 * 0x90) & 1) == 0) {
+      FUN_00575190(param_1,param_2,1,0,param_3);
+      return;
+    }
+    FUN_00574f70(param_1,param_2);
+    return;
+  }
+  if (((&DAT_00a55d7a)[(param_1 & 1) * 0xd44 + param_2 * 0x90] & 1) == 0) {
+    FUN_00575190(param_1,param_2,0,0,param_3);
+  }
+  return;
+}
+
+
+FUNCTION FUN_005747e0 @005747e0
+ CALLER 005797a8 FUN_00579790
+ CALLER 0059d4a2 FUN_0059d370
+ CALLER 0059d52b FUN_0059d370
+ CALLER 005b85b0 FUN_005b8210
+ CALLER 005b863c FUN_005b8210
+ CALLER 005b86a9 FUN_005b8210
+ CALLER 005b87a8 FUN_005b8210
+ CALLER 005b8822 FUN_005b8210
+ CALLER 005b8889 FUN_005b8210
+ CALLER 00587db4 null
+ CALLER 0059060a null
+ CALLER 0059614a null
+ CALLER 005a20e4 null
+ CALLER 005a25d7 null
+ CALLER 0059d1ab FUN_0059d090
+ CALLER 005a3be5 null
+ CALLER 005a2eec null
+ CALLER 005a3037 null
+ CALLER 005a30cd null
+ CALLER 005a3717 null
+ CALLER 005a3808 null
+ CALLER 005a3831 null
+ CALLER 005a38c5 null
+ CALLER 005a39db null
+ CALLER 0059c9e7 FUN_0059c8d0
+ CALLER 005864ad null
+ CALLER 005864d7 null
+
+void FUN_005747e0(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  FUN_005b9170(CONCAT31((uint3)(-(uint)(param_1 != 0) >> 8) & 0x80,0x86),param_2,param_3,param_4);
+  return;
+}
+
+

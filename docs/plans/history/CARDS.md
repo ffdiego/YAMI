@@ -2454,3 +2454,12 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - O ramo do Bait Doll em carta que não é Armadilha (`0057ED20`) não foi modelado.
   - Sem comparação nativa.
   - 768 → 769/771.
+
+## C06 — 21/12/2026 — Magical Hats capturada (sem implementação)
+
+- **Captura:** Single Duel sob Proton com a sonda nova `95-wine-magical-hats-attack.gdb` e os decks forçados ([nota](../../../RE/docs/research/c06-magical-hats-capture-2026-12-21.md)).
+- **Resposta ao "em aberto" de 20/12:**
+  - A primária não toca o ataque; depois dela o ataque é **repetido**. O mesmo atacante declara de novo (`0x33`) contra outra zona, sem gastar o ataque, e a declaração original não chega à batalha.
+  - Um chapéu atacado vira, batalha como 0/0 em Defesa (sem dano) e é destruído para o Cemitério.
+  - A ordem da primária foi confirmada: dlg 0x7C, clique no monstro, dlg 0x20, lista do Deck com 2 escolhas, monstro virado em Defesa, chapéus postos virados, embaralho das 3 zonas (`0xAE`), embaralho do Deck.
+- **Em aberto:** atacante humano, destruição no fim da Battle Phase (nenhum chapéu sobrou) e nova janela de resposta.
