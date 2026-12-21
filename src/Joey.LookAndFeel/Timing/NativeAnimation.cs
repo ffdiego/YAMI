@@ -283,6 +283,12 @@ public static class NativeCommandPacing
     /// 89 of the 94 samples of the eight probes (4 after a 0x54 lack the first 0x0D, 1 adds 0x0D (19)). A monster Set has only 0x0D (17), sometimes with 0x0D (19); a Spell/Trap
     /// none.</summary>
     public const int NormalSummonPreludeUpdates = 3;
+    /// <summary>Leaving the Battle Phase: 0x0C (1), 0x56 (1), 0x0D (1) and the 0x54 notice (17) = 20 in ~80 samples of the
+    /// eight probes; the App takes one update more to the next command: it holds 19. (Entering it, 0x32 + 0x53 25 + 0x56 =
+    /// 27, already measures within ±0.6 on average per replay: no hold.)</summary>
+    public const int LeaveBattleUpdates = 19;
+    /// <summary>0x0C and 0x56 alone, when end-of-battle effects come before the 0x54 notice.</summary>
+    public const int BattleEndPassUpdates = 2;
     /// <summary>0x3C: the battle removal snapshot before the damage; jam BMbYGj 15 of 15 and chainlink oWe014 11 of 16
     /// samples 4.</summary>
     public const int BattleRemovalSnapshotUpdates = 4;

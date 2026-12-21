@@ -1447,3 +1447,11 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a51-*` (8 replays em Match no App): chainlink +85 → +100, jam −57 → −33, esgota-cartas +24 → +45, esgota-cartas-2 −1 → +11, exodia −119 → −89, exodia2 −57 → −24, perdi −17 → +7, relinquished +95 → +113 (soma dos módulos 455 → 422).
 - Aberto: a compra do turno fica +1 em todas as trocas. `BeginStandbyPhaseCommand` vem de uma continuação, e isso custa uma passada a mais do scheduler. Set (32) e invocação (46) já descontam esse quadro na calibração, então mexer no scheduler exige recalibrar os dois.
 - Validação: build da solução; 8 replays do App em Match. Joey.Tests: a primeira execução logo depois do build lançou exceção em `Program.cs:63` (o mesmo caso intermitente de antes); as 3 execuções seguintes passaram os 51739 checks. Mudança só do App.
+
+### A11 — 21/12/2026: saída da Fase de Batalha com 20
+
+- Saindo da Batalha, o original passa `0x0C` (1), `0x56` (1), `0x0D` (1) e o aviso `0x54` (17) = 20 em ~80 amostras dos oito probes. O App dava 17 + 1. Com efeito de fim de batalha (Goblin Attack Force, exodia2 tMUWbh 577-584), só `0x0C` e `0x56` vêm antes do efeito; `0x0D` e o aviso vêm com o fim da fase (`FinishBattlePhaseCommand`, que já media 18).
+- `ChangeBattlePhaseCommand { EnterBattle: false }` segura 19 (`NativeCommandPacing.LeaveBattleUpdates`). Se ao completar ainda não for a Main Phase 2 (`Duel.IsMainPhase2`), segura só 2 (`BattleEndPassUpdates`).
+- Tentado e desfeito: entrada na Batalha com 26 (`0x32` + `0x53` 25 + `0x56` = 27). A média por replay já ficava entre −0,6 e +0,6, e o piso a levava a +0,4..+1,6.
+- Régua `scratch/t-a54-*` (8 replays em Match no App): lacunas limpas de saída da Batalha com média −0,6..−3 por replay passaram para −1..+1,4. Totais: chainlink +100 → +106, jam −33 → −9, esgota-cartas +45 → +65, esgota-cartas-2 +11 → +23, exodia −89 → −65, exodia2 −24 → 0, perdi +7 → +39, relinquished +113 → +131. A soma dos totais piora porque os positivos escondiam sobras; a soma de |delta| por intervalo (abaixo de 15) foi de 1509 para 1463 (1708 em `t-a47`, 1578 em `t-a49`).
+- Validação: build da solução; Joey.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App.

@@ -20,6 +20,7 @@ static partial class Game
         ShowCardEffectCommand { Source.Zone: DuelZone.Graveyard } show when duel.BelowGraveyardTop(show.Source) =>
             NativeCommandPacing.GraveyardEffectUseUpdates,
         SnapshotBattleRemovalCommand => NativeCommandPacing.BattleRemovalSnapshotUpdates,
+        ChangeBattlePhaseCommand { EnterBattle: false } => NativeCommandPacing.LeaveBattleUpdates,
         SummonCommand { Defense: false } => NativeCommandPacing.NormalSummonUpdates,
         SetCommand { Destination: DuelZone.Monster } => NativeCommandPacing.MonsterSetUpdates,
         SetCommand => NativeCommandPacing.SpellTrapSetUpdates,
@@ -68,8 +69,14 @@ static partial class Game
             pacedUpdates += Math.Min(pacedMinimum - pacedUpdates, pacedClock.Advance(elapsed, presentation.Style));
     }
 
-    static bool CommandPacingHolding(QueuedDuelCommand command, CommandResult result) =>
-        pacedSequence == command.Sequence && result.Outcome == CommandOutcome.Applied && pacedUpdates < pacedMinimum;
+    static bool CommandPacingHolding(QueuedDuelCommand command, CommandResult result)
+    {
+        // Leaving the Battle Phase with end-of-battle effects (Goblin Attack Force): only 0x0C and 0x56 come before them;
+        // 0x0D and the 0x54 notice follow with the phase's own end (exodia2 tMUWbh 577-584).
+        if (pacedSequence == command.Sequence && command.Command is ChangeBattlePhaseCommand { EnterBattle: false } && !duel.IsMainPhase2)
+            pacedMinimum = Math.Min(pacedMinimum, NativeCommandPacing.BattleEndPassUpdates);
+        return pacedSequence == command.Sequence && result.Outcome == CommandOutcome.Applied && pacedUpdates < pacedMinimum;
+    }
 
     static void ResetCommandPacing()
     {
