@@ -490,8 +490,12 @@ public sealed partial class Duel
             // Snapshot (03C) first, then the damage (043), then the defender's effect and the removal (07C): perdi-por-cartas 199-202.
             // The effect is announced (0x72, 20) after the damage: exodia k5fSE9 and replaycomrelinquishe (Wall of Illusion).
             DuelCommand[] shown = showsAttacked ? [new ShowCardEffectCommand(e, b.Target)] : [];
-            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. shown]);
+            // A survivor's own change on destroying (Zombyra the Dark) is shown before the defender's effect: 0x72 1523, 0x86,
+            // then Wall of Illusion's 0x72 and the return (exodia2 tMUWbh 70-76).
             var afterEffect = removals.Skip(snapshots).ToList();
+            var survivorShown = afterEffect.OfType<ShowCardEffectCommand>().Where(show => show.Source == a.Target).ToList();
+            afterEffect.RemoveAll(command => survivorShown.Contains(command));
+            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. survivorShown, .. shown]);
             queue.ScheduleContinuation(_ => RunSteps(b.Card, attacked, () => new(afterEffect)));
         }
         else

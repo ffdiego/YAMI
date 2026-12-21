@@ -1396,3 +1396,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `OfferRaisedEvents`: um `MonsterSentToGraveyard` que não foi por batalha, na mesma leva, só abre janela para candidatos que as janelas anteriores ainda não perguntaram.
 - Régua `scratch/t-a44-*`: perdi 512 resolvido (total −22 → −30, só o 352 acima de 15); relinquished +82 → +77; exodia −118 e esgota-cartas +14 iguais.
 - Validação: 51739 checks (uma execução falhou com exceção logo depois do build e passou nas três seguintes; não reproduzi); 8 replays em Match; smoke 60/60 sem diferença da base.
+
+### A11 — 21/12/2026: Zombyra antes da Wall of Illusion
+
+- exodia2 tMUWbh 70-76: a Zombyra destrói a Wall of Illusion e o original mostra primeiro o efeito dela (`0x72` 1523, 20, e `0x86`), depois o `0x72` da Wall, a volta da Zombyra à mão (`0x8F`) e o embaralhamento. O App mostrava a Zombyra depois, já na mão, com 0 atualizações.
+- No ramo do efeito "ao ser atacado", o `ShowCardEffectCommand` do sobrevivente sai da remoção e vai antes do aviso do defensor.
+- Régua `scratch/t-a45-exodia2`: intervalo 31 de −19 para dentro de 15; exodia2 −74 → −54; sobra o 338 (−18: o `0x72` da Kuriboh na mão dura 20 aqui, contra 36 das amostras de uso na mão do jam; não mexido).
+- Validação: 51739 checks; 8 replays em Match; smoke 60/60 sem diferença da base.
