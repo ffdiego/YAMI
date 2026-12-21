@@ -216,6 +216,10 @@ public static class NativeCommandPacing
     public const int DrawUpdates = 12;
     /// <summary>0x8E → 00408EE0: a hand card to the Graveyard (discard, End Phase discard); measured, every sample 11.</summary>
     public const int DiscardUpdates = 11;
+    /// <summary>0x55, the End Phase notice: 17.</summary>
+    public const int EndNoticeUpdates = 17;
+    /// <summary>0x02, one update right before every turn advance (0x03): 341 of 341 samples of the eight probes.</summary>
+    public const int TurnEndPassUpdates = 1;
     /// <summary>0x79: one card destroyed by an effect; measured, every sample 7.</summary>
     public const int DestroyUpdates = 7;
     /// <summary>0x8F → 00409240: a resolved Spell/Trap travels to the Graveyard; measured, every sample 11.</summary>

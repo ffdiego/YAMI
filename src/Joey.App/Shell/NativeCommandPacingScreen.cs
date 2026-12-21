@@ -14,7 +14,9 @@ static partial class Game
     {
         TurnDrawCommand or DrawCommand => NativeCommandPacing.DrawUpdates,
         DiscardCommand { DestroyedByEffect: true } => NativeCommandPacing.DestroyUpdates, // Crush Card's hand monsters: 0x79, 7
-        DiscardCommand or EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates,
+        EndTurnCommand => NativeCommandPacing.EndNoticeUpdates + NativeCommandPacing.TurnEndPassUpdates,
+        EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates + NativeCommandPacing.TurnEndPassUpdates,
+        DiscardCommand => NativeCommandPacing.DiscardUpdates,
         DestroyCommand => NativeCommandPacing.DestroyUpdates,
         ShowCardEffectCommand { Source.Zone: DuelZone.Hand, BeforeDiscard: false } => NativeCommandPacing.HandEffectUseUpdates,
         ShowCardEffectCommand { Source.Zone: DuelZone.Hand } => NativeActivationTimeline.QueueUpdates, // Kuriboh: the plain 20
@@ -80,6 +82,9 @@ static partial class Game
         // pass later (chainlink bsooYP 611-620, 10 discards 11 apart): one that is not the last holds 10.
         if (pacedSequence == command.Sequence && command.Command is EndTurnDiscardCommand && duel.PendingEndDiscards > 0)
             pacedMinimum = Math.Min(pacedMinimum, NativeCommandPacing.DiscardUpdates - 1);
+        // Discards still to come: 0x02 is not next, the last discard holds it.
+        if (pacedSequence == command.Sequence && command.Command is EndTurnCommand && duel.PendingEndDiscards > 0)
+            pacedMinimum = 0;
         return pacedSequence == command.Sequence && result.Outcome == CommandOutcome.Applied && pacedUpdates < pacedMinimum;
     }
 

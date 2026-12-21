@@ -1483,3 +1483,12 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Teste sem commit (`XSCHED=1`, `scratch/t-x57-*`): dentro do mesmo quadro, `AdvanceQueuedDuel` encadeava as passadas que só retomam continuações (nada ativo, até 8 por quadro).
 - Resultado, sem recalibrar: os 8 replays ficam em Match no App, mas todos os totais ficam negativos (chainlink −45, jam −267, esgota-cartas −92, esgota-cartas-2 −65, exodia −185, exodia2 −119, perdi −149, relinquished −39). A soma de |delta| por intervalo sobe de 1451 para 1601. Por âncora: `0x61` +245 → −276, `0xCF` −48 → −252, `0xCE` −33 → −195; `0x33` fica em +172, porque esses quadros são das decisões que o harness responde entre quadros, não de continuações.
 - Conclusão: a passada única por quadro faz parte das calibrações atuais. Trocar o contrato exige recalibrar ~todos os pisos de `NativeCommandPacing` e não resolve o `0x33`. Fica como decisão do mantenedor, com estes números.
+
+### A11 — 21/12/2026: passada 0x02 antes da troca de turno
+
+- Nos oito probes, todo avanço de turno (`0x03`) vem depois de um `0x02` de 1 atualização: 341 de 341. Então o aviso da End Phase (`0x55`, 17) ou o último descarte (`0x8E`, 11) dura 1 a mais até a troca. O App ia de `EndTurnCommand` a `AdvanceTurnCommand` em 17 (254 de 254) e do último descarte em 11 (15 de 15).
+- `EndTurnCommand` segura 18 e o último `EndTurnDiscardCommand` 12 (`EndNoticeUpdates`, `TurnEndPassUpdates`). Com descartes pendentes, a passada fica só no último. Medido depois: 18 em 254 e 12 em 15.
+- Régua `scratch/t-a59-*` (8 replays em Match no App): 279 intervalos sobem 1. A soma de |delta| por intervalo (abaixo de 15) vai de 1453 para 1460, ou seja, **não melhora**. O Set de monstro seguido de fim de turno melhora (soma 71 → 34 em 73 lacunas); a compra seguida de fim de turno piora (15 → 30 em 15), porque ali o App já sobrava 1. Mantido porque a duração do comando agora é a nativa e o excesso restante fica visível no lugar certo.
+- Totais: chainlink +110, jam +44, esgota-cartas +93, esgota-cartas-2 +40, exodia −19, exodia2 +67, perdi +77, relinquished +167.
+- Limitação: em 33 fins de turno há um efeito entre o aviso e a troca (`AddCounterCommand`, `ContinueEndPhaseCommand`). Neles, a atualização extra cai antes do efeito, e no original vem depois; a soma do intervalo é a mesma.
+- Validação: build da solução; Joey.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App; regressão do Lab e smoke não repetidos.
