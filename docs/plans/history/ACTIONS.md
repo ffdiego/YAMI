@@ -1389,3 +1389,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Um elo negado pelo seguinte: depois do `0x0B` do elo que nega vem `0xB1` (25) e só então o `0x79` da carta negada, nas 6 amostras (perdi 47, esgota-cartas 616/1215, jam 674, relinquished 265/578). `ShowLinkNegatedCommand` reproduz a espera antes do `DestroyCommand`; a marca `0xB1` ainda não é desenhada.
 - Régua `scratch/t-a43-*`: perdi −51 → −22 (328 resolvido); relinquished 302 resolvido (total +40 → +82, nenhum intervalo novo acima de 15); chainlink +56, jam −31, esgota-cartas +14, esgota-cartas-2 +23, exodia −118, exodia2 −74. Acima de 15 sobram perdi 352 (−82) e 512 (+19), exodia 125, exodia2 31/338 e relinquished 495 (−17 a −19).
 - Validação: 51739 checks; 8 replays em Match; smoke 60/60 sem diferença da base.
+
+### A11 — 21/12/2026: uma janela de resposta por destruição em massa
+
+- Depois do Dark Hole no perdi (RznMX1 849-863: nove `0x79`, um par `0x0E` e o `0x8F`), o App perguntava a uma Respect Play Setada do jogador nove vezes, uma por monstro destruído, e cada recusa custava um quadro no harness (+11 no intervalo 512). O original abre a janela uma vez para a leva.
+- `OfferRaisedEvents`: um `MonsterSentToGraveyard` que não foi por batalha, na mesma leva, só abre janela para candidatos que as janelas anteriores ainda não perguntaram.
+- Régua `scratch/t-a44-*`: perdi 512 resolvido (total −22 → −30, só o 352 acima de 15); relinquished +82 → +77; exodia −118 e esgota-cartas +14 iguais.
+- Validação: 51739 checks (uma execução falhou com exceção logo depois do build e passou nas três seguintes; não reproduzi); 8 replays em Match; smoke 60/60 sem diferença da base.

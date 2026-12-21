@@ -131,6 +131,7 @@ public sealed partial class Duel
         bool chained = events.Count(e => e.Card is not null && e.View.Kind == DuelEventKind.MonsterSentToGraveyard &&
             CardRegistry.For(e.Card.Id) is EffectMonster && Overrides(e.Card, nameof(CardBehavior.OnSentToGraveyard))) >= 2;
         if (chained) Array.Reverse(events);
+        var destroyWindowAsked = new HashSet<CardTarget>();
         foreach (var (e, card) in events)
         {
             // The monster whose battle damaged its opponent (Kycoo the Ghost Destroyer), while it is still face-up there.
@@ -194,6 +195,14 @@ public sealed partial class Duel
             // No native response window is known for a Life Point gain; only face-up cards hear it. A card sent to a Graveyard
             // opens one only when it was destroyed on the field (native event 0x1C, 00576B30: Gust and Driving Snow, 00581790).
             // An equip opens one (event 0x1A with command 0xB2, 005749B0: Armored Glass, 005818C0).
+            // Several monsters destroyed at once by an effect open one window, not one per monster (perdi RznMX1 849-863: Dark
+            // Hole's nine 0x79, then a single 0x0E pair before its 0x8F; the App asked a Set Respect Play nine times): a later
+            // event of the batch is offered only for candidates the earlier windows did not already ask.
+            if (e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: false } &&
+                EventResponders(e).ToList() is var responders && responders.Count > 0 && responders.All(destroyWindowAsked.Contains))
+                continue;
+            if (e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: false })
+                destroyWindowAsked.UnionWith(EventResponders(e));
             if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.CardSentToGraveyard) || e is { Kind: DuelEventKind.CardSentToGraveyard, FieldSide: not null })
                 OfferEventResponses(e, followups, e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: true } ? ResolveDeclaredRevivals : null);
         }
