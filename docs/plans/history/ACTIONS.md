@@ -1477,3 +1477,9 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a56-exodia2`: seq 338 −18 → +2, total 0 → +20. Os outros replays não têm Kuriboh.
 - Investigado sem mudança: `0xAD` do lado do Joey (virada em batalha) mede 84 a 86 nos probes, porque espera a fala em tempo real; o App dá 84, dentro da faixa.
 - Validação: build da solução; Joey.Tests 51739 checks; `replay_regression.sh` 8/8 Match; `duel_smoke.sh 1 60` 60/60 e 0 logs diferentes da base; exodia2 no App em Match.
+
+### A11 — 21/12/2026: experimento de várias passadas por quadro (desfeito)
+
+- Teste sem commit (`XSCHED=1`, `scratch/t-x57-*`): dentro do mesmo quadro, `AdvanceQueuedDuel` encadeava as passadas que só retomam continuações (nada ativo, até 8 por quadro).
+- Resultado, sem recalibrar: os 8 replays ficam em Match no App, mas todos os totais ficam negativos (chainlink −45, jam −267, esgota-cartas −92, esgota-cartas-2 −65, exodia −185, exodia2 −119, perdi −149, relinquished −39). A soma de |delta| por intervalo sobe de 1451 para 1601. Por âncora: `0x61` +245 → −276, `0xCF` −48 → −252, `0xCE` −33 → −195; `0x33` fica em +172, porque esses quadros são das decisões que o harness responde entre quadros, não de continuações.
+- Conclusão: a passada única por quadro faz parte das calibrações atuais. Trocar o contrato exige recalibrar ~todos os pisos de `NativeCommandPacing` e não resolve o `0x33`. Fica como decisão do mantenedor, com estes números.
