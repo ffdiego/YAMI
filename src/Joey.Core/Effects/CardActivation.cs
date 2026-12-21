@@ -31,8 +31,8 @@ internal sealed record AdvanceEquipStandbyCommand(int Side, CardTarget Equip) : 
 /// <summary>Closes a draw of one or more cards: raises a single "cards drawn" event (no visible change).</summary>
 public sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
 
-/// <summary>Crush Card's notice before effect draws it watches (native 0x73); no rules effect.</summary>
-public sealed record WatchedDrawNoticeCommand(int Side) : DuelCommand(Side);
+/// <summary>A face-up card's automatic effect notice (native 0x73): Crush Card before the effect draws it watches, Graverobber before its 2000 damage; no rules effect.</summary>
+public sealed record AutomaticEffectNoticeCommand(int Side) : DuelCommand(Side);
 /// <summary>Roll the die of a card effect; the region is the source's S/T zone + 5 (native 0058CAF1 → 005B9170).</summary>
 internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
 /// <summary>Heads is call 0 (the first button, dlg 0x12C).</summary>
@@ -1730,7 +1730,7 @@ public sealed partial class Duel
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)
                     ? CardRegistry.For(card.Id).ShufflesIntoDeckAfterResolving
                         ? new([new SendToGraveyardCommand(link.Side, link) { ToOwnerDeck = true }, new ShuffleDeckCommand(duel.OwnerOr(card, link.Side))], paid => Resolve(duel, index - 1))
-                        : new([new SendToGraveyardCommand(link.Side, link), .. duel.BorrowedSpellDamage(card)], paid => Resolve(duel, index - 1))
+                        : new([.. duel.BorrowedSpellDamage(card), new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));
         }
     }

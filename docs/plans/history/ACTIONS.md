@@ -1360,3 +1360,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a38-*`: relinquished +258 → +168, 449/454 resolvidos; esgota-cartas +13 → +14, perdi −58 → −51, jam −31 igual; os outros 4 com o mesmo total de frames.
 - Validação: 51739 checks; 7 replays Match + relinquished Inconclusive 987 como na baseline; smoke 60/60 sem diferença da base; 120 sementes de deck aleatório sem falha.
 - **Visto e não feito:** relinquished 453 (−21; depois da segunda compra o original tem `0x75`, `0x1F`, `0x79`, `0x0E`, `0x73`) e 532 (+157, busca da Sangan virada para baixo após o Dark Hole), seguem abertos.
+
+### A11 — 21/12/2026: aviso da Graverobber antes do dano
+
+- No original, depois da magia emprestada resolver, vêm o `0x73` da Graverobber (35), o `0x43` 2000 e só então o `0x8F` da magia ao Cemitério (Wx9njs heads 859-863). O App mandava a magia ao Cemitério (11) e aplicava o dano sem aviso.
+- `WatchedDrawNoticeCommand` virou `AutomaticEffectNoticeCommand` (o mesmo `0x73`), emitido por `BorrowedSpellDamage` antes do dano; o envio ao Cemitério passou para depois.
+- Régua `scratch/t-a39-replaycomrelinquishe`: o intervalo 453 foi de −21 para menos de 5; sobram 302 (−18) e 533 (+157, busca da Sangan virada para baixo). Total +203, puxado pelo 533.
+- Validação: 51739 checks; 8 replays como na baseline; smoke 60/60 sem diferença da base.

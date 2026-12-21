@@ -739,7 +739,7 @@ internal static class DuelCommandValidation
                 break;
             case PickRandomFromHandCommand pick when pick.Target.Zone == DuelZone.Hand && pick.Target.Side == pick.Side:
                 break;
-            case WatchedDrawNoticeCommand notice when notice.Side is 0 or 1:
+            case AutomaticEffectNoticeCommand notice when notice.Side is 0 or 1:
                 break;
             default:
                 throw new ArgumentException("Unknown command or invalid arguments.", nameof(command));

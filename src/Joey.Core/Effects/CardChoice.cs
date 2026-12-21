@@ -222,7 +222,7 @@ public sealed partial class Duel
             watchedDrawsChecked = true;
             return new([.. shown, .. commands.Skip(following)], next);
         });
-        return new([.. commands.Take(first), new WatchedDrawNoticeCommand(side)], _ => DrawAt(first));
+        return new([.. commands.Take(first), new AutomaticEffectNoticeCommand(side)], _ => DrawAt(first));
     }
 
     private List<DuelCommand> ShowLastDrawn(int side)
