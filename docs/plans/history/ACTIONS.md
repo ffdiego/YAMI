@@ -1439,3 +1439,11 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `NativeCommandMinimum` segura 11 (`NativeCommandPacing.DeckToGraveyardNextUpdates`) quando o comando anterior também mandou uma carta do Deck do mesmo lado ao Cemitério. O pacing guarda o comando anterior (`previousPacedCommand`), e o reset do duelo o limpa.
 - Régua `scratch/t-a50-*`: esgota-cartas-2 +27 → −1 (seq 76 +10 → +2 e os outros quatro casos de 5 cartas); esgota-cartas +24 e relinquished +95, sem mudança (só cartas isoladas). Os outros replays não têm `0x62`.
 - Validação: build da solução; Joey.Tests 51739 checks; esgota-cartas, esgota-cartas-2 e replaycomrelinquishe do App em Match. Mudança só do App.
+
+### A11 — 21/12/2026: prelúdio da Invocação Normal
+
+- Antes do `0xCE` de toda Invocação Normal sem Tributo, o original passa `0x0D` (A=16), `0x0D` (A=17) e `0xE6` tipo 0, uma atualização cada: 89 de 94 amostras (4 depois de um `0x54` sem o primeiro `0x0D`, 1 com mais um `0x0D` 19). Set de monstro: só `0x0D` 17 (às vezes com 19). Magia/Armadilha: nada.
+- O App segura o `PrepareNormalPlacementCommand` por `NativeCommandPacing.NormalSummonPreludeUpdates = 3`, reconhecido por `Duel.TryDescribeTributeSummon` com 0 Tributos. Na compra seguida de invocação (esgota-cartas-2 seq 261), a lacuna foi de −2 para +1, o mesmo +1 de toda compra do turno.
+- Régua `scratch/t-a51-*` (8 replays em Match no App): chainlink +85 → +100, jam −57 → −33, esgota-cartas +24 → +45, esgota-cartas-2 −1 → +11, exodia −119 → −89, exodia2 −57 → −24, perdi −17 → +7, relinquished +95 → +113 (soma dos módulos 455 → 422).
+- Aberto: a compra do turno fica +1 em todas as trocas. `BeginStandbyPhaseCommand` vem de uma continuação, e isso custa uma passada a mais do scheduler. Set (32) e invocação (46) já descontam esse quadro na calibração, então mexer no scheduler exige recalibrar os dois.
+- Validação: build da solução; Joey.Tests 51739 checks; 8 replays do App em Match. Mudança só do App.

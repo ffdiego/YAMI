@@ -47,6 +47,8 @@ static partial class Game
         AutomaticEffectNoticeCommand => NativeCommandPacing.AutomaticEffectNoticeUpdates,
         ShowLinkNegatedCommand => NativeCommandPacing.LinkNegatedUpdates, // only the wait; the 0xB1 mark is not drawn yet
         RevealHandCardCommand { Target.Zone: DuelZone.Hand } reveal => NativeCommandPacing.HandCardShownUpdates(reveal.Side == ViewPlayer),
+        // 0x0D (16), 0x0D (17) and 0xE6 with no Tribute, one update each, before every untributed Normal Summon's 0xCE.
+        _ when duel.TryDescribeTributeSummon(command, out _, out int tributes) && tributes == 0 => NativeCommandPacing.NormalSummonPreludeUpdates,
         _ => 0,
     };
 

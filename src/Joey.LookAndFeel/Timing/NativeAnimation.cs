@@ -279,6 +279,10 @@ public static class NativeCommandPacing
     /// 0x92). The App's flight (11) plus the 33-update effect is 44, and it takes 2 more updates to the next command: a
     /// summon holds 46.</summary>
     public const int NormalSummonUpdates = 46;
+    /// <summary>Before an untributed Normal Summon's 0xCE: 0x0D (A=16), 0x0D (A=17) and 0xE6 (type 0), one update each, in
+    /// 89 of the 94 samples of the eight probes (4 after a 0x54 lack the first 0x0D, 1 adds 0x0D (19)). A monster Set has only 0x0D (17), sometimes with 0x0D (19); a Spell/Trap
+    /// none.</summary>
+    public const int NormalSummonPreludeUpdates = 3;
     /// <summary>0x3C: the battle removal snapshot before the damage; jam BMbYGj 15 of 15 and chainlink oWe014 11 of 16
     /// samples 4.</summary>
     public const int BattleRemovalSnapshotUpdates = 4;
