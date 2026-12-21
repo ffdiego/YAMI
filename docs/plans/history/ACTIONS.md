@@ -1432,3 +1432,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a49-*` (8 replays em Match no App): só os 69 intervalos `0xCF` mudaram, soma −135 → +3. Totais: chainlink +63 → +85, jam −73 → −57, esgota-cartas +14 → +24, esgota-cartas-2 +19 → +27, exodia −145 → −119, exodia2 −75 → −57, perdi −43 → −17, relinquished +83 → +95 (soma dos módulos 515 → 481). Alguns intervalos que já sobravam (+4 a +11, com outros opcodes) sobem 2.
 - Inferido: o atraso de 2 pertence ao voo; o probe não decompõe o `0xCF`. A passada `0x0D` não é modelada.
 - Validação: build da solução; Joey.Tests 51739 checks; 8 replays do App em Match. Mudança só do App.
+
+### A11 — 21/12/2026: várias cartas do Deck ao Cemitério numa chamada
+
+- O `0x62` (00571FC0) recebe a quantidade em A: 1 carta 13 (27 amostras), 3 cartas 35 (1), 5 cartas 57 (4, efeito FLIP 561 em esgota-cartas-2 RbGchg) = 13 + 11 por carta seguinte. O motor manda uma `SendToGraveyardCommand` por carta, e o App segurava 13 em cada (5 cartas: 65).
+- `NativeCommandMinimum` segura 11 (`NativeCommandPacing.DeckToGraveyardNextUpdates`) quando o comando anterior também mandou uma carta do Deck do mesmo lado ao Cemitério. O pacing guarda o comando anterior (`previousPacedCommand`), e o reset do duelo o limpa.
+- Régua `scratch/t-a50-*`: esgota-cartas-2 +27 → −1 (seq 76 +10 → +2 e os outros quatro casos de 5 cartas); esgota-cartas +24 e relinquished +95, sem mudança (só cartas isoladas). Os outros replays não têm `0x62`.
+- Validação: build da solução; Joey.Tests 51739 checks; esgota-cartas, esgota-cartas-2 e replaycomrelinquishe do App em Match. Mudança só do App.

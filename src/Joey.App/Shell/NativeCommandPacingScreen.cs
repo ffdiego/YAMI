@@ -6,6 +6,7 @@ static partial class Game
     // A card-moving command lasts at least as long as the original's (NativeCommandPacing): the handler passes around
     // the travel that the App's travel alone does not take.
     static long? pacedSequence;
+    static DuelCommand? pacedCommand, previousPacedCommand;
     static int pacedMinimum, pacedUpdates;
     static readonly PresentationTickClock pacedClock = new();
 
@@ -35,7 +36,10 @@ static partial class Game
         ShuffleFieldCommand => NativeCommandPacing.FieldShuffleUpdates, // Applied only with two or more face-down monsters
         // One card left: 0xC6 ends at once (replaycomrelinquishe seq 184, 2 updates), like the field shuffle with fewer than two.
         ShuffleHandCommand shuffle when duel.HandFor(shuffle.Side).Count > 1 => NativeCommandPacing.HandShuffleUpdates,
-        SendToGraveyardCommand { Target.Zone: DuelZone.Deck } => NativeCommandPacing.DeckToGraveyardUpdates,
+        // 0x62 sends N cards in one call: 13 + 11 per further card (3 → 35, 5 → 57). The engine sends them one by one.
+        SendToGraveyardCommand { Target.Zone: DuelZone.Deck } milled =>
+            previousPacedCommand is SendToGraveyardCommand { Target.Zone: DuelZone.Deck } before && before.Target.Side == milled.Target.Side
+                ? NativeCommandPacing.DeckToGraveyardNextUpdates : NativeCommandPacing.DeckToGraveyardUpdates,
         SendToGraveyardCommand when resolvedSpellDeparture => NativeCommandPacing.ResolvedSpellToGraveyardUpdates,
         // Crush Card (replaycomrelinquishe Wx9njs): every card drawn is shown (0x75, 1) and turned in the hand (0x1F); its
         // notice before a turn draw is held by DuelPhaseScreen.
@@ -48,6 +52,8 @@ static partial class Game
 
     static void BeginCommandPacing(QueuedDuelCommand command, bool resolvedSpellDeparture)
     {
+        previousPacedCommand = pacedCommand;
+        pacedCommand = command.Command;
         pacedSequence = command.Sequence;
         pacedMinimum = presentation.Style.PlayAnimations ? NativeCommandMinimum(command.Command, resolvedSpellDeparture) : 0;
         pacedUpdates = 0;
@@ -66,6 +72,7 @@ static partial class Game
     static void ResetCommandPacing()
     {
         pacedSequence = null;
+        pacedCommand = previousPacedCommand = null;
         pacedMinimum = pacedUpdates = 0;
         pacedClock.Reset();
     }

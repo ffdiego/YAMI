@@ -225,6 +225,8 @@ public static class NativeCommandPacing
     public const int ReturnToDeckUpdates = 11;
     // 0x62 (00571FC0) sends the top card of the Deck to the Graveyard: 13 updates (esgota-cartas-2 seq 105).
     public const int DeckToGraveyardUpdates = 13;
+    /// <summary>Each further card of one 0x62 call: 11 (3 cards 35, 5 cards 57; esgota-cartas-2 RbGchg, 5 samples).</summary>
+    public const int DeckToGraveyardNextUpdates = 11;
     /// <summary>0x8E (00408EE0) moving a card from the hand (region 0x0B) or a Graveyard (0x0E) to the banished zone (0x0F):
     /// 42 updates in exodia k5fSE9 (hand once, Graveyard twice). The first Graveyard banish, right after the Main Phase
     /// notice (0x52), lasted 58; those 16 are not explained.</summary>
