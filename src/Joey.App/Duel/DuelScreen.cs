@@ -889,6 +889,8 @@ static partial class Game
             shownBanishChoice is null && shownRitualChoice is null);
         if (shownRitualChoice is not null && actionInput && !joeySpeaking)
             ReadRitualBoardChoice(shownRitualChoice);
+        if (shownBanishChoice is { OnField: true } && actionInput && !joeySpeaking)
+            ReadBanishSummonFieldChoice(shownBanishChoice);
         bool handInput = actionInput && handHovered;
         actionInput &= queuedDuel?.IsBusy != true;
         choiceInput &= queuedDuel?.IsBusy != true;

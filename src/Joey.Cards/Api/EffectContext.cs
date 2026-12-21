@@ -101,6 +101,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep LinkSelfToSpellTrap(FieldSpellTrap target) => new LinkSelfToSpellTrap(target);
     public EffectStep AllowTributeOf(FieldMonster monster) => new AllowTributeOf(Owner, monster);
     public EffectStep DestroyAndBanish(FieldMonster monster) => new Destroy(monster) { Banish = true };
+    public EffectStep Banish(FieldMonster monster) => new BanishMonster(monster);
     public EffectStep DestroyAndBanish(FieldSpellTrap card) => new DestroySpellTrap(card) { Banish = true };
     public EffectStep BanishFromDecks(Func<CardInfo, bool> filter) => new BanishFromDecks(Owner, filter);
     public Tribute Tribute(FieldMonster monster) => new(monster);
@@ -229,6 +230,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep EndBattlePhase() => new EndBattlePhase(Owner);
     public EffectStep LockPositionsThroughNextTurn(int side) => new LockPositionsThroughNextTurn(side);
     public EffectStep PreventBattleDamageThisTurn() => new PreventBattleDamageThisTurn(Owner);
+    public EffectStep BanishFieldInsteadOfGraveyardThisTurn() => new BanishFieldInsteadOfGraveyardThisTurn(Owner);
 
     /// <summary>For <see cref="CardBehavior.OnArrivedInGraveyard"/>: the event of this arrival (discard, the side whose effect did it).</summary>
     public DuelEventView? Arrival { get; init; }

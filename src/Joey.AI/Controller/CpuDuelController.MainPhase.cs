@@ -156,8 +156,8 @@ public sealed partial class CpuDuelController
 
     private CpuChoice? DecideBanishSummon(Duel duel)
     {
-        int specialSlot = duel.FirstFreeMonsterZone();
-        if (specialSlot < 0) return null;
+        bool fromField = duel.GraveyardBanishSummonFromField(Player);
+        if (!fromField && duel.FirstFreeMonsterZone() < 0) return null;
         for (int index = 0; index < duel.Hand.Count; index++)
         {
             Card card = duel.Hand[index];
@@ -166,7 +166,11 @@ public sealed partial class CpuDuelController
                 continue;
             var candidates = duel.QueuedGraveyardBanishSummonCandidates(source);
             if (candidates.Count == 0) continue;
-            var cost = candidates.Take(required).Select(candidate => candidate.Target).ToArray();
+            // Spirit Elimination: the native CPU clicks its own monsters (0059DF40 case 0x37); the weakest go first.
+            var cost = (fromField ? candidates.OrderBy(candidate => candidate.Card.Attack).AsEnumerable() : candidates)
+                .Take(required).Select(candidate => candidate.Target).ToArray();
+            int specialSlot = duel.GraveyardBanishSummonSlot(Player, cost);
+            if (specialSlot < 0) continue;
             bool defense = card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack;
             return new(CpuAction.Summon, new GraveyardBanishSummonIntent(source, specialSlot, cost, defense),
                 card, TargetZone: specialSlot, HandIndex: index);

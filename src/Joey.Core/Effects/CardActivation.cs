@@ -25,6 +25,7 @@ internal sealed record NegateCardsThisTurnCommand(int Side, NegatedCardKind Kind
 internal sealed record EndBattlePhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record LockPositionsCommand(int Side) : DuelCommand(Side);
 internal sealed record PreventBattleDamageCommand(int Side) : DuelCommand(Side);
+internal sealed record BanishFieldInsteadOfGraveyardCommand(int Side) : DuelCommand(Side);
 /// <summary>Counts one more Standby Phase on an Equip Card's link (Germ Infection, Stim-Pack).</summary>
 internal sealed record AdvanceEquipStandbyCommand(int Side, CardTarget Equip) : DuelCommand(Side);
 /// <summary>Closes a draw of one or more cards: raises a single "cards drawn" event (no visible change).</summary>
@@ -101,6 +102,7 @@ public sealed partial class Duel
             ActivePlayer = ActivePlayer, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SpecialSummonsLocked(0), SpecialSummonsLocked(1)], GraveyardBanishes = GraveyardBanishes,
             GraveyardBanishLocked = [GraveyardBanishLocked(0), GraveyardBanishLocked(1)],
+            FieldBanishSubstitute = [BanishesFieldInsteadOfGraveyard(0), BanishesFieldInsteadOfGraveyard(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             SpellsSentByOpponentEffectThisTurn = [SpellsSentByOpponentEffectThisTurnCount(0), SpellsSentByOpponentEffectThisTurnCount(1)],
             FusionMaterialsInGraveyard = [FusionMaterialsInGraveyardCount(0), FusionMaterialsInGraveyardCount(1)],
@@ -783,6 +785,12 @@ public sealed partial class Duel
                     var destroyCommand = new DestroyCommand(doomed.Side, doomed) { Banish = destroy.Banish };
                     if (commands.Count > 0) return new(commands, flushed => new([destroyCommand], Resume()));
                     return new([destroyCommand], Resume());
+                case BanishMonster removal:
+                    if (!TryCaptureCardTarget(removal.Monster.Side, DuelZone.Monster, removal.Monster.Slot, out var removedMonster))
+                        continue;
+                    var removalCommand = new BanishCommand(removedMonster.Side, removedMonster);
+                    if (commands.Count > 0) return new(commands, flushed => new([removalCommand], Resume()));
+                    return new([removalCommand], Resume());
                 case LinkSelfToSpellTrap spellLink:
                     if (FaceUpSpellTrapTarget(source) is { } spellLinkSource &&
                         TryCaptureCardTarget(spellLink.Target.Side, spellLink.Target.IsFieldSpell ? DuelZone.FieldSpell : DuelZone.SpellTrap,
@@ -1060,6 +1068,8 @@ public sealed partial class Duel
                 return [new LockPositionsCommand(lockPositions.Side)];
             case PreventBattleDamageThisTurn noDamage:
                 return [new PreventBattleDamageCommand(noDamage.Side)];
+            case BanishFieldInsteadOfGraveyardThisTurn substitute:
+                return [new BanishFieldInsteadOfGraveyardCommand(substitute.Side)];
             case AdvanceEquipStandby advance:
                 return TryCaptureCardTarget(advance.Equip.Side, DuelZone.SpellTrap, advance.Equip.Slot, out var ticking)
                     ? [new AdvanceEquipStandbyCommand(advance.Equip.Side, ticking)] : [];

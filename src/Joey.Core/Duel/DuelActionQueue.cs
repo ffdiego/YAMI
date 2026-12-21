@@ -703,6 +703,8 @@ public sealed partial class Duel
                     return duel.LockSummons(lockSummons);
                 case PreventBattleDamageCommand noDamage:
                     return duel.PreventBattleDamage(noDamage);
+                case BanishFieldInsteadOfGraveyardCommand substitute:
+                    return duel.BanishFieldInsteadOfGraveyard(substitute);
                 case GrantExtraBattlePhaseCommand extraBattle:
                     return duel.GrantExtraBattlePhase(extraBattle);
                 case SkipBattlePhaseCommand skipBattle:
@@ -778,9 +780,20 @@ public sealed partial class Duel
                     return PrepareGraveyardBanishSummon(prepareBanish, followups);
                 case BanishCommand banish:
                     // A monster removed from play from the field (Dimensional Warrior): no Graveyard event.
-                    return banish.Target.Zone == DuelZone.Monster
-                        ? DestroyMonster(banish.Target, followups, RemovalCause.Banish, banish: true)
-                        : BanishFromSource(banish.Target);
+                    if (banish.Target.Zone == DuelZone.Monster)
+                    {
+                        // Spirit Elimination: an inherent summon's cost taken from the field.
+                        bool summonCost = banishSummon is not null && banishSummonCosts.TryPeek(out var fieldCost) &&
+                            fieldCost == banish.Target;
+                        var removedResult = DestroyMonster(banish.Target, followups, RemovalCause.Banish, banish: true);
+                        if (summonCost && removedResult.Outcome == CommandOutcome.Applied)
+                        {
+                            banishSummonCosts.Dequeue();
+                            banishSummonPaid++;
+                        }
+                        return removedResult;
+                    }
+                    return BanishFromSource(banish.Target);
                 case DiscardCommand discard:
                     var discarded = SendHandToGraveyard(discard.Target, discard: true);
                     if (finalDestinyPayment is not null)

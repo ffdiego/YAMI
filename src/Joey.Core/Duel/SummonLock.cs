@@ -175,6 +175,18 @@ public sealed partial class Duel
             TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var at) &&
             CardRegistry.For(card.Id).PreventsBattleDamageToController(ActivationContext(card, side, at)));
 
+    private readonly int[] fieldBanishTurn = [-1, -1];
+
+    /// <summary>Spirit Elimination resolved for the side this turn (native 00591890 registers 0x60F until the end of the
+    /// turn; 005709D0 reads it): its removals of monsters in the Graveyard take monsters of its own field.</summary>
+    public bool BanishesFieldInsteadOfGraveyard(int side) => fieldBanishTurn[side] == Turn;
+
+    private CommandResult BanishFieldInsteadOfGraveyard(BanishFieldInsteadOfGraveyardCommand command)
+    {
+        fieldBanishTurn[command.Side] = Turn;
+        return new(CommandOutcome.Applied);
+    }
+
     private CommandResult PreventBattleDamage(PreventBattleDamageCommand command)
     {
         noBattleDamageTurn[command.Side] = Turn;

@@ -1426,7 +1426,7 @@
         "docs/cards/c16-queued-graveyard-banish-summon.md"
       ],
       "limitations": [
-        "Native trigger 00576F40/00577CF0 (00579790 record type 0xB), end-of-turn runner 005A4E00, availability 00583050 and primary 005906B0 (00576110, 00574990) read in the disassembly; target preparation 005944D0 not decoded (owner's pick among face-up opponent monsters, CPU takes the strongest: heuristic). Without a free Monster Zone the equip happens without the control change. A revival gate after an improper summon, summon negation and Spirit Elimination's field substitution are not modeled. Lab console on 2026-12-20; no native comparison."
+        "Native trigger 00576F40/00577CF0 (00579790 record type 0xB), end-of-turn runner 005A4E00, availability 00583050 and primary 005906B0 (00576110, 00574990) read in the disassembly; target preparation 005944D0 not decoded (owner's pick among face-up opponent monsters, CPU takes the strongest: heuristic). Without a free Monster Zone the equip happens without the control change. A revival gate after an improper summon and summon negation are not modeled; under Spirit Elimination its summon cost comes from the own field. Lab console on 2026-12-20; no native comparison."
       ]
     },
     {
@@ -1580,7 +1580,7 @@
         "docs/cards/c16-elemental-position-opportunities.md"
       ],
       "limitations": [
-        "Position effects as card classes (src/Joey.Cards/Cards/Monsters/ElementalSpirits.cs): Aqua Spirit at the opponent's Standby Phase (the monster keeps the position for the turn), Garuda at the opponent's End Phase (new OnEndPhase hook), optional choice of a face-up opposing monster; native primary 005907D0, candidates 0057B1F0 (respects the Lord of D. shield). ElementalPositionRules is the older text contract, kept for its checks. Lab scripts scratch/lock/aqua.txt and garuda.txt on 2026-11-30; Spirit Elimination and native comparison pending."
+        "Position effects as card classes (src/Joey.Cards/Cards/Monsters/ElementalSpirits.cs): Aqua Spirit at the opponent's Standby Phase (the monster keeps the position for the turn), Garuda at the opponent's End Phase (new OnEndPhase hook), optional choice of a face-up opposing monster; native primary 005907D0, candidates 0057B1F0 (respects the Lord of D. shield). ElementalPositionRules is the older text contract, kept for its checks. Lab scripts scratch/lock/aqua.txt and garuda.txt on 2026-11-30; Native comparison pending."
       ]
     },
     {
@@ -1612,7 +1612,7 @@
       ],
       "limitations": [
         "Done in explicit C# duel scope. The board selector, CPU and console admit the queue-backed summon. Native differential validation pending.",
-        "Native effect suppression, ownership/controller changes, Spirit Elimination, special summon responses pending. Resource 1518 verified as Joey pack ID and native effect branch; DAT name still to confirm."
+        "Native effect suppression, ownership/controller changes, special summon responses pending. Under Spirit Elimination the cost is clicked on the own field (0059DF40 case 0x37), no free zone needed (21/12/2026). Resource 1518 verified as Joey pack ID and native effect branch; DAT name still to confirm."
       ]
     },
     {
@@ -7350,6 +7350,31 @@
       ],
       "limitations": [
         "Native primary 00590B60 (00576940 with the owner's zones minus its own) and the summon checks 00570A70/00570AF0 (face-up 0x5F6) decoded. A monster Set stays allowed, as under Jam Breeding Machine (a Set is not a Summon); the native Set check is not decoded. Lab console on 2026-12-20; no native comparison."
+      ]
+    },
+    {
+      "id": "spell.spirit-elimination",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Until the end of the turn, its owner's removals of Graveyard cards from play take monsters of its own field instead (step BanishFieldInsteadOfGraveyardThisTurn, BoardView.BanishesFromFieldInstead; native record 0x60F read by 005709D0)",
+        "Consumers: Bazoo the Soul-Eater (up to 3 own monsters besides itself, removed at once), Soul Release (up to 5), Kycoo the Ghost Destroyer (up to 2; the CPU declines), Skull Lair (count = own monsters removed one by one) and the inherent summons of Dark Necrofear and the attribute spirits (own field cost, no free zone needed; App field clicks with dlg 0xD8/0xD6)",
+        "New step BanishMonster (remove a field monster from play without destroying it)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1551
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/SpiritElimination.cs",
+        "src/Joey.Cards/Cards/Spells/FieldSubstitutes.cs",
+        "src/Joey.Core/Commands/QueuedGraveyardBanishSummon.cs",
+        "RE/docs/evidence/c-spirit-elimination-fake-trap.txt",
+        "RE/docs/evidence/c-spirit-elimination-consumers.txt",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native primary 00591890 and the consumers 0057DE30, 005807F0, 00580D60, 00582FA0, 00583240, 0057CE80, 00588830, 00594F00, 005AB640 and 0059DF40 cases 0x32/0x37 decoded. Not shown: the Spirit Elimination card display (00578400) before dlg 0x50. Under it the CPU does not use Bazoo, Soul Release or Skull Lair (their native branches have no CPU pick); the CPU still makes the inherent summons, weakest monsters first (native picks are random). The inherent summon's costs leave together after the choice, not one per click. Bazoo excludes itself (inferred from 00582FA0 needing two monsters). Lab console on 2026-12-21; no native comparison."
       ]
     }
   ]

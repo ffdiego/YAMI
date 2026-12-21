@@ -2408,3 +2408,29 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - O quadro exato em que ela aparece de face depois do embaralhamento não foi cronometrado.
   - A face da carta durante a viagem da compra não foi observada.
   - 766 → 767/771.
+
+## C06 — 21/12/2026 — Spirit Elimination
+
+- **Limitação:** a carta não tinha classe; os consumidores só sabiam banir do Cemitério.
+- **Nativo** (`RE/docs/evidence/c-spirit-elimination-fake-trap.txt`, `c-spirit-elimination-consumers.txt`):
+  - Primária `00591890`: registra 0x60F para o dono até o fim do turno (`00579790` tipo 3); `005709D0(lado, 0x60F)` é lido pelos consumidores.
+  - Com o registro ativo, eles contam os monstros do próprio campo (`00569D50`) e os banem (`00577950`) em vez do Cemitério:
+    - Bazoo (`00582FA0`, `0057DE30`): precisa de mais de um monstro; dlg 0x50; até 3 cliques, cada monstro sai na hora; clique direito encerra depois do primeiro.
+    - Soul Release e Kycoo (`00580D60`/`005807F0`, `00594F00` estado 10, `00588830`): dlg 0x50; até 5 / 2 monstros, banidos pela primária. A CPU recusa o Kycoo; o humano ainda vê dlg 0x4F.
+    - Skull Lair (`00583240`, `0057CE80`): contagem = monstros do próprio campo; depois do OK 0xA4, cliques que banem na hora enquanto algum Nível ainda é alcançável; clique direito vale quando a contagem bate com um Nível.
+    - Invocação por banimento (`005AB640`, `0059DF40` casos 0x32/0x37): sem zona livre; dlg 0xD8/0xD6 ("Select from your own Field..."); cliques em monstros do próprio campo com o mesmo teste de Tipo/Atributo; a CPU também clica.
+- **Engine:**
+  - Passo `BanishFieldInsteadOfGraveyardThisTurn` e comando com turno por lado; `BoardView.BanishesFromFieldInstead(lado)`.
+  - Passo `BanishMonster` (`ctx.Banish(monstro)`): remove do jogo sem destruir (`BanishCommand` na zona de monstro).
+  - Classes: `SpiritElimination`; Bazoo, Soul Release, Kycoo e Skull Lair com o ramo do campo (base `FieldSubstitutes` para Soul Release/Kycoo). `ctx.Board` é o da ativação, então os laços guardam as zonas já removidas.
+  - Invocação: `QueuedGraveyardBanishSummonCandidates` devolve monstros do campo; o plano aceita a zona de um custo como destino (`GraveyardBanishSummonSlot`); o pagamento conta o banimento do campo. CPU com os mais fracos primeiro; App com cliques no campo e o texto nativo (`GraveyardBanishSummonRules.CostPrompt`); console `summon-banish ... mN`.
+- **Validação:**
+  - Console (scripts em `scratch/se/`): Bazoo 1600 → 2500 com 3 monstros; Necrofear com o campo cheio vai para a zona liberada; sem Spirit Elimination, ou com custo inelegível, `mN` é recusado; Soul Release, Skull Lair (2 removidos, destrói Nível 2) e Kycoo (depois do dano direto) banem do campo.
+  - 51739 checks; 8 replays como na baseline; smoke 60/60 idêntico à baseline; build da solução.
+- **Limites:**
+  - Sem o desenho da carta Spirit Elimination (`00578400`) antes do dlg 0x50.
+  - A CPU não usa Bazoo, Soul Release nem Skull Lair sob o efeito (os ramos nativos não têm escolha de CPU).
+  - Os custos da invocação saem juntos depois da escolha, não um por clique.
+  - O Bazoo não se escolhe (inferido de `00582FA0` exigir dois monstros).
+  - Sem comparação nativa.
+  - 767 → 768/771.

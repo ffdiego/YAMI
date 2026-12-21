@@ -17,6 +17,9 @@ static partial class Game
         public int Page { get; set; }
         public bool ListInitialized { get; set; }
         public SelectionListView? List { get; set; }
+
+        /// <summary>Spirit Elimination: the cost is clicked on the own field (0059DF40 case 0x37), not listed.</summary>
+        public bool OnField => Candidates.Count > 0 && Candidates[0].Target.Zone == DuelZone.Monster;
     }
 
     static BanishSummonChoice? banishSummonChoice;
@@ -41,18 +44,22 @@ static partial class Game
         if (candidates.Count == 0) return false;
         int required = GraveyardBanishSummonRules.QueuedRequiredCount(ViewHand[index]);
         ClearDuelSelection();
-        banishSummonChoice = new(source, duel.Turn, required, candidates, ViewHand[index]);
+        var choice = banishSummonChoice = new(source, duel.Turn, required, candidates, ViewHand[index]);
+        if (choice.OnField && LoadDialogResources())
+            ShowPromptDialog(("banish-summon-field", choice), GraveyardBanishSummonRules.CostPrompt(choice.Card, fromField: true),
+                () => ReferenceEquals(choice, banishSummonChoice), () => { });
         return true;
     }
 
     static bool ChooseBanishSummonCard(BanishSummonChoice choice, QueuedGraveyardCandidate candidate)
     {
         if (!ReferenceEquals(choice, banishSummonChoice)) return false;
-        if (choice.Picks.Remove(candidate.Target)) return false;
-        if (!duel.TryCaptureCardTarget(choice.Source.Side, DuelZone.Graveyard,
+        // The field clicks of 0059DF40 case 0x37 take no click back; the list toggles.
+        if (choice.OnField ? choice.Picks.Contains(candidate.Target) : choice.Picks.Remove(candidate.Target)) return false;
+        if (!duel.TryCaptureCardTarget(choice.Source.Side, candidate.Target.Zone,
                 candidate.SourceIndex, out var current) || current != candidate.Target)
         {
-            message = "Graveyard selection changed. Choose the summon again.";
+            message = "Cost selection changed. Choose the summon again.";
             ClearDuelSelection();
             return false;
         }
@@ -68,21 +75,36 @@ static partial class Game
                 () => ReferenceEquals(choice, banishSummonChoice),
                 defense =>
                 {
-                    bool done = duel.Submit(new GraveyardBanishSummonIntent(choice.Source, duel.FirstFreeMonsterZone(), picks, defense), out message);
+                    bool done = duel.Submit(new GraveyardBanishSummonIntent(choice.Source,
+                        duel.GraveyardBanishSummonSlot(choice.Source.Side, picks), picks, defense), out message);
                     ClearDuelSelection();
                     return;
                 });
             return true;
         }
-        int slot = duel.FirstFreeMonsterZone();
+        int slot = duel.GraveyardBanishSummonSlot(choice.Source.Side, choice.Picks);
         bool queued = duel.Submit(new GraveyardBanishSummonIntent(choice.Source, slot, choice.Picks,
             choice.Defense), out message);
         ClearDuelSelection();
         return queued;
     }
 
+    /// <summary>Spirit Elimination: a left click on an eligible own monster picks it (0059DF40 case 0x37, mask 0xF0).</summary>
+    static void ReadBanishSummonFieldChoice(BanishSummonChoice choice)
+    {
+        if (!PointerPressed(MouseButton.Left)) return;
+        for (int slot = 0; slot < 5; slot++)
+        {
+            if (!Hit(ZoneBounds(ViewPlayer, slot, false))) continue;
+            if (choice.Candidates.FirstOrDefault(candidate => candidate.SourceIndex == slot) is { } picked)
+                ChooseBanishSummonCard(choice, picked);
+            return;
+        }
+    }
+
     static void DrawBanishSummonSelection(BanishSummonChoice choice)
     {
+        if (choice.OnField) return;
         if (!choice.ListInitialized)
         {
             // 0059F5CD: 0040C940 receives cost + 6; the constructor uses selectlist for modes 7–9.

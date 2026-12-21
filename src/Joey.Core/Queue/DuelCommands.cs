@@ -477,7 +477,7 @@ internal static class DuelCommandValidation
                 var costCopies = new CardTarget?[] { prepareBanish.First, prepareBanish.Second, prepareBanish.Third }.OfType<CardTarget>().ToArray();
                 if (costCopies.Distinct().Count() != costCopies.Length)
                     throw new ArgumentException("Duplicate cost occurrence.");
-                foreach (var costCopy in costCopies) Target(costCopy, prepareBanish.Side, DuelZone.Graveyard);
+                foreach (var costCopy in costCopies) Target(costCopy, prepareBanish.Side, DuelZone.Graveyard, DuelZone.Monster);
                 break;
             case MoveToHandCommand move:
                 Target(move.Source, move.Side, DuelZone.Graveyard, DuelZone.Deck);
@@ -646,7 +646,7 @@ internal static class DuelCommandValidation
             case ActivateCardCommand activateCard:
                 Target(activateCard.Source, activateCard.Side, DuelZone.SpellTrap, DuelZone.Hand, DuelZone.Monster);
                 break;
-            case SkipNextDrawPhaseCommand or SkipNextTurnCommand or SkipNextStandbyPhaseCommand or LockSummonsCommand or LockSpellTrapsCommand or SkipBattlePhaseCommand or GrantExtraBattlePhaseCommand or ReverseStatChangesCommand or NegateCardsThisTurnCommand or PreventBattleDamageCommand or
+            case SkipNextDrawPhaseCommand or SkipNextTurnCommand or SkipNextStandbyPhaseCommand or LockSummonsCommand or LockSpellTrapsCommand or SkipBattlePhaseCommand or GrantExtraBattlePhaseCommand or ReverseStatChangesCommand or NegateCardsThisTurnCommand or PreventBattleDamageCommand or BanishFieldInsteadOfGraveyardCommand or
                 EndBattlePhaseCommand or LockPositionsCommand:
                 break;
             case AdvanceEquipStandbyCommand advance:

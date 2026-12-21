@@ -118,6 +118,13 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
 
     public bool CanBanishFromGraveyards(int side) => !GraveyardBanishLocked[side];
 
+    /// <summary>Per side: Spirit Elimination is in effect this turn, so its Graveyard removals take own field monsters.</summary>
+    public IReadOnlyList<bool> FieldBanishSubstitute { get; init; } = [false, false];
+
+    /// <summary>The side removes monsters of its own field from play instead of cards in a Graveyard this turn
+    /// (Spirit Elimination; native 005709D0(side, 0x60F)).</summary>
+    public bool BanishesFromFieldInstead(int side) => FieldBanishSubstitute[side];
+
     /// <summary>The active player is in Main Phase 1 (the Battle Phase is still ahead).</summary>
     public bool IsMainPhase1 { get; init; }
 

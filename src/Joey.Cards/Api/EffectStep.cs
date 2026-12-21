@@ -252,6 +252,10 @@ public sealed record Destroy(FieldMonster Monster) : EffectStep
     public bool Banish { get; init; }
 }
 
+/// <summary>Remove a monster on the field from play without destroying it (native 00577950 mode 0xF: the substitutes
+/// of Spirit Elimination).</summary>
+public sealed record BanishMonster(FieldMonster Monster) : EffectStep;
+
 /// <summary>Remove from play every matching card of both Decks (the opponent's first), then shuffle both.</summary>
 public sealed record BanishFromDecks(int Side, Func<CardInfo, bool> Filter) : EffectStep;
 
@@ -332,6 +336,10 @@ public sealed record EndBattlePhase(int Side) : EffectStep;
 public sealed record LockPositionsThroughNextTurn(int Side) : EffectStep;
 /// <summary><paramref name="Side"/> takes no Battle Damage for the rest of the turn (Waboku, native flag 0x16 via 00579930).</summary>
 public sealed record PreventBattleDamageThisTurn(int Side) : EffectStep;
+
+/// <summary>Until the end of the turn, the side's removals of monsters in the Graveyard from play take monsters of its
+/// own field instead (Spirit Elimination; native record 0x60F read by 005709D0).</summary>
+public sealed record BanishFieldInsteadOfGraveyardThisTurn(int Side) : EffectStep;
 /// <summary>One more Standby Phase has passed for the monster this Equip Card is linked to; the card's
 /// <c>AttackPerStandby</c> (EquipmentEffects) applies once more. The count lives on the link, so it ends with it.</summary>
 public sealed record AdvanceEquipStandby(FieldSpellTrap Equip) : EffectStep;

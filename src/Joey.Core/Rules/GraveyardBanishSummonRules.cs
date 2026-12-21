@@ -38,6 +38,31 @@ public static class GraveyardBanishSummonRules
         return attribute is >= 1 and <= 6 && (candidate.Properties >> 29 & 7) == attribute;
     }
 
+    /// <summary>The cost's name in the native prompt (0059DF40 case 0x32: dlg 0x1F7, 0x213, 0x216, 0x215, 0x217,
+    /// 0x218 for 0x5EA..0x5EF).</summary>
+    public static string CostLabel(Card source) => source.Id switch
+    {
+        DarkNecrofear => "Fiend",
+        1515 => "LIGHT",
+        1516 => "FIRE",
+        1517 => "WATER",
+        1518 => "EARTH",
+        1519 => "WIND",
+        _ => ""
+    };
+
+    /// <summary>The native text before the cost is chosen (0059DF40 case 0x32): dlg 0xD9/0xD7 from the Graveyard,
+    /// 0xD8/0xD6 from the own field under Spirit Elimination.</summary>
+    public static string CostPrompt(Card source, bool fromField)
+    {
+        int count = QueuedRequiredCount(source);
+        string label = CostLabel(source);
+        string where = fromField ? "your own Field" : "Graveyard";
+        return count < 2
+            ? $"Select from {where} @2{label}@0 monster for removal from play."
+            : $"Select from {where} @3{count}@0 @2{label}@0 monster(s) for removal from play.";
+    }
+
     public static IReadOnlyList<CardSelectionCandidate> Candidates(
         ushort sourceId, IReadOnlyList<Card> graveyard) =>
         Array.AsReadOnly(graveyard.Select((c, i) => new CardSelectionCandidate(i, c))
