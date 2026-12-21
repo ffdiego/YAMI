@@ -161,3 +161,53 @@ Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e6)
 
 Status: `Pronto` (sem trabalho iniciado).
 
+## E8
+
+<a id="e8"></a>
+
+**Velocidade do duelo configurável** (pedido do mantenedor, 21/12/2026). Escala combinada: 0,5× = normal (o Classic de hoje, 30 updates/s); 1× = speedy (o Fast de hoje, 60 updates/s, a base); 1,5× = 90 updates/s.
+- Já existe: `DuelLookAndFeel.Speed` é um multiplicador livre, mas na escala antiga (Classic 1,0; Fast 2,0). A opção do jogador usa a escala nova, e a conversão fica num lugar só.
+- Depende da etapa 1 da [V61](VISUALS.md#v61). Hoje a fila dá uma passada por quadro a 60 fps, em qualquer velocidade. A 1,5×, as animações acelerariam e essas passadas não.
+- As falas tocam em tempo real e seguram as reações: não encurtam com a velocidade.
+- O modo mais dramático (mais espaço entre os acontecimentos) é outra coisa: aumenta as pausas, não desacelera as animações. Está anotado na V61.
+- Pronto quando: a mesma partida dá o mesmo resultado e a mesma sequência de comandos nas três velocidades, e a 1× o tempo por comando não muda nos 8 replays.
+
+Status: `Não iniciado`.
+
+## E9
+
+<a id="e9"></a>
+
+**Viradas em 3D** (ideia do mantenedor, 21/12/2026). Virada de cartas e dos botões de fase como geometria 3D, com perspectiva, no lugar da versão atual.
+- Hoje a virada de carta estreita a largura da imagem pelo cosseno, e os botões de fase usam quadros prontos do DAT (`NativePhaseTurnFlip`).
+- A raylib já tem câmera e malhas 3D, sem dependência nova. A carta é um retângulo com frente e verso; o botão, uma peça fina com as duas faces.
+- Mesma duração da virada original: troca só o desenho. Fica melhor com a V61, porque a virada de carta tem 8 updates.
+- Só no Enhanced; o F4 volta à versão original.
+
+Status: `Não iniciado`.
+
+## E10
+
+<a id="e10"></a>
+
+**Iluminação e partículas leves** (ideia do mantenedor, 21/12/2026). Um toque de luz nas cartas e algumas partículas, sem deixar o jogo pesado nem exigir recursos novos.
+- A raylib carrega shaders GLSL (`LoadShader`, `BeginShaderMode`) escritos em texto e compilados pela placa de vídeo. O App ainda não usa nenhum. Um shader pequeno por carta custa pouco.
+- Candidatos, do mais simples ao mais elaborado: brilho que varre a carta ao ativar ou invocar; luz que segue o cursor na carta em destaque; faíscas e poeira em invocação, ataque e destruição; reflexo leve de acordo com a inclinação, junto com a E9.
+- Limites: texturas geradas em código, teto fixo de partículas, desligável. Se o shader não compilar, a carta é desenhada como hoje.
+- Medir o tempo por quadro antes e depois, também em GPU integrada.
+- Primeiro passo sugerido: só o brilho ao ativar, para avaliar aparência e custo.
+
+Status: `Não iniciado`.
+
+## E11
+
+<a id="e11"></a>
+
+**Animações extras de ativação e batalha** (ideia do mantenedor, 21/12/2026).
+- **Ativação de Magia:** a carta sobe do campo virando para a câmera e depois volta.
+- **Batalha:** as duas cartas aparecem grandes na tela, e a de menor ataque se despedaça. A regra é mostrar quem o Core destruiu, não comparar ATK: empate, defesa e efeitos mudam o resultado.
+- O estilhaçamento original (`NativeBreakTimeline`, `DuelBreakPresentation`) pode servir de base para a carta grande.
+- Estas animações ocupam tempo: a fila espera por elas, como já espera pelas reações. Por isso só no Enhanced, desligáveis e fora da régua de tempo da A11.
+- Depende da E9 (carta em 3D) e ganha com a V61 e a E10.
+
+Status: `Não iniciado`.

@@ -201,6 +201,10 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E5 — Faces com template de carta impressa.** Status: `Concluído`. `card-template fetch` (kooriookami/yugioh-card fixado, WOFF→OTF, cache local); layout inglês do card maker; frame procedural sem o cache. [Detalhes](docs/plans/ENHANCEMENTS.md#e5)
 - [x] **E6 — F4 alterna Enhanced/clássico.** Status: `Concluído`. Só recursos (overlay pausado, faces, canvas); relógio intacto; cache com variante `#classic`; exige partida com `--enhanced`. [Detalhes](docs/plans/ENHANCEMENTS.md#e6)
 - [ ] **E7 — Reações dinâmicas.** Status: `Pronto`. Reações sem congelar o jogo, em quadros menores num lado do campo; permitiria os dois personas online. [Detalhes](docs/plans/ENHANCEMENTS.md#e7)
+- [ ] **E8 — Velocidade do duelo configurável.** Status: `Não iniciado`. 0,5× = normal, 1× = speedy (base), 1,5×. Depende da etapa 1 da V61. [Detalhes](docs/plans/ENHANCEMENTS.md#e8)
+- [ ] **E9 — Viradas em 3D.** Status: `Não iniciado`. Cartas e botões de fase como geometria 3D da raylib, com a mesma duração. [Detalhes](docs/plans/ENHANCEMENTS.md#e9)
+- [ ] **E10 — Iluminação e partículas leves.** Status: `Não iniciado`. Shaders pequenos e desligáveis; começar pelo brilho ao ativar e medir o custo. [Detalhes](docs/plans/ENHANCEMENTS.md#e10)
+- [ ] **E11 — Animações extras de ativação e batalha.** Status: `Não iniciado`. Magia sobe virando para a câmera; cartas grandes na batalha e a destruída se despedaça. Depende da E9. [Detalhes](docs/plans/ENHANCEMENTS.md#e11)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 
