@@ -278,7 +278,9 @@ static partial class Game
         if (!turnBack) ShowPlayedCardDetail(deck[0]);
         PlayDuelSound(DuelSoundCue.CardOpen);
         if (!FieldPoseBusy) fieldPoseClock.Reset();
-        fieldShowHold = turnBack ? 9 + 16 + 9 : 9 + 31;
+        // Shown (0x75, 1), turned (0x20, 9) and held (0xF1, 31): 41 in all 60 samples of the probes (Cyber Jar, Morphing Jar #2 and other
+        // deck-top reveals in esgota-cartas, perdi, chainlink, relinquished and esgota-cartas-2).
+        fieldShowHold = turnBack ? 9 + 16 + 9 : 1 + 9 + 31;
     }
 
     /// <summary>Bait Doll's look at a Set card: 0x80 (00407E60 turns it face-up through 0040CD70, card_open.wav; 12),

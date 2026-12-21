@@ -1403,3 +1403,9 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - No ramo do efeito "ao ser atacado", o `ShowCardEffectCommand` do sobrevivente sai da remoção e vai antes do aviso do defensor.
 - Régua `scratch/t-a45-exodia2`: intervalo 31 de −19 para dentro de 15; exodia2 −74 → −54; sobra o 338 (−18: o `0x72` da Kuriboh na mão dura 20 aqui, contra 36 das amostras de uso na mão do jam; não mexido).
 - Validação: 51739 checks; 8 replays em Match; smoke 60/60 sem diferença da base.
+
+### A11 — 21/12/2026: revelação do topo do Deck com 41
+
+- Toda revelação do topo do Deck (Cyber Jar, Morphing Jar #2 e afins) dura no original `0x75` (1) + `0x20` (9) + `0xF1` (31) = 41 nas 60 amostras dos probes; o App segurava 40. A diferença de 1 por carta somava −18 no relinquished 495 (dez revelações da Morphing Jar #2).
+- Régua `scratch/t-a46-*`: relinquished sem intervalo acima de 15 (total +97); esgota-cartas +32, chainlink +66, esgota-cartas-2 +25, perdi −20 (só o 352 acima de 15). Os totais positivos sobem porque o excesso já existente em outros intervalos deixa de ser compensado.
+- Validação: build da solução; a mudança é só de apresentação no App (testes, replays e smoke não passam por ela).
