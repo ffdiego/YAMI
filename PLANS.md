@@ -206,6 +206,18 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **E10 — Iluminação e partículas leves.** Status: `Não iniciado`. Shaders pequenos e desligáveis; começar pelo brilho ao ativar e medir o custo. [Detalhes](docs/plans/ENHANCEMENTS.md#e10)
 - [ ] **E11 — Animações extras de ativação e batalha.** Status: `Não iniciado`. Magia sobe virando para a câmera; cartas grandes na batalha e a destruída se despedaça. Depende da E9. [Detalhes](docs/plans/ENHANCEMENTS.md#e11)
 
+## Trilha UI
+
+> Menus, telas fora do duelo e opções. Criada em 21/12/2026. [Detalhes](docs/plans/UI.md)
+
+- [ ] **U1 — Remover a UI provisória da raylib.** Status: `Não iniciado`. Menu, deck e sobras do duelo; o console fica só na tecla. [Detalhes](docs/plans/UI.md#u1)
+- [ ] **U2 — Submenu Duel Mode completo.** Status: `Não iniciado`. Match Duel (melhor de 3) e Replay Mode; Single e 2-Player já abrem. [Detalhes](docs/plans/UI.md#u2)
+- [ ] **U3 — Layout widescreen.** Status: `Não iniciado`. Área lógica larga para U4 e U5; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
+- [ ] **U4 — Deck Construction.** Status: `Não iniciado`. Interface próxima da original, busca por nome e decks em texto na pasta do usuário. [Detalhes](docs/plans/UI.md#u4)
+- [ ] **U5 — Card List.** Status: `Não iniciado`. A busca já funciona em caixa provisória; falta o campo próprio, o layout largo e o carregamento. [Detalhes](docs/plans/UI.md#u5)
+- [ ] **U6 — Options.** Status: `Não iniciado`. Velocidade, gráficos, tela cheia (F11) e comportamento do Joey, com as escolhas salvas. [Detalhes](docs/plans/UI.md#u6)
+- [ ] **U7 — Componentes comuns.** Status: `Não iniciado`. Botão direito volta, campo de texto e carregamento de cartas com indicador. [Detalhes](docs/plans/UI.md#u7)
+
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 
 - **Fila de ações** no `Joey.Core` (ACTIONS `A02`): comandos tipados, um ativo por vez, gate de apresentação injetável.
