@@ -1455,3 +1455,9 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Tentado e desfeito: entrada na Batalha com 26 (`0x32` + `0x53` 25 + `0x56` = 27). A média por replay já ficava entre −0,6 e +0,6, e o piso a levava a +0,4..+1,6.
 - Régua `scratch/t-a54-*` (8 replays em Match no App): lacunas limpas de saída da Batalha com média −0,6..−3 por replay passaram para −1..+1,4. Totais: chainlink +100 → +106, jam −33 → −9, esgota-cartas +45 → +65, esgota-cartas-2 +11 → +23, exodia −89 → −65, exodia2 −24 → 0, perdi +7 → +39, relinquished +113 → +131. A soma dos totais piora porque os positivos escondiam sobras; a soma de |delta| por intervalo (abaixo de 15) foi de 1509 para 1463 (1708 em `t-a47`, 1578 em `t-a49`).
 - Validação: build da solução; Joey.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App.
+
+### A11 — 21/12/2026: quadros de agendamento sem visual (aberto)
+
+- Relinquished seq 406 (Cyber Jar: compra, 4 embaralhamentos, saída da Batalha): o original mede 164 e o App 177. Os embaralhamentos e a saída batem. Instrumentação por quadro (`XPF`, desfeita): entre `FinishFieldRemovalCommand` (14638) e `OfferPhaseTrapsCommand` (14647) não há visual ativo; são 3 passadas de continuação e 3 janelas opcionais `ActivateCard` recusadas pelo replay, 2 quadros cada.
+- A causa é o contrato do App de uma passada do scheduler por quadro (`AdvanceQueuedDuel`, A03.1). O mesmo contrato dá o +1 de toda compra do turno (`BeginStandbyPhaseCommand` vem de continuação) e o +2 do ataque com janela de resposta recusada. As calibrações de Set (32), Invocação Normal (46) e saída da Batalha (19) descontam esse quadro.
+- Não alterado: mudar o número de passadas por quadro é decisão de arquitetura (Core × apresentação) e exige recalibrar as constantes acima. Fica para o mantenedor.
