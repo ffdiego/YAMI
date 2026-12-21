@@ -149,6 +149,8 @@ Compras por efeito vigiadas pela Crush Card (Pot of Greed) seguem o original des
 
 Desde 21/12/2026 o replaycomrelinquishe também fecha em Match (1062/1062): Morphing Jar #2 Invocado-Virado volta ao Deck com os outros, os embaralhamentos/escavações seguem o jogador 0 do original (`Duel.SeatZeroSide`, `BoardView.SidesInSeatOrder`) e o `ydr-replay` mapeia `ritual hand` (`0E6 … 4` + `08E` dos materiais + `070`) e `activate monster` (`00D 19` + `072` de monstro face-up).
 
+No App, a Invocação Normal segura 46 (`NativeCommandPacing.NormalSummonUpdates`): o original mede `0xCE` 13 + `0x6F` 34 + `0x92` 1 = 48 até a próxima operação em ~100 amostras (`scratch/t-a48-*`).
+
 [Histórico](history/ACTIONS.md#a11--replays-ydr-do-original-como-gabarito)
 
 ## A12 — `ydr-replay` cego dentro dos blocos de batalha/efeito

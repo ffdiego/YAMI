@@ -19,6 +19,7 @@ static partial class Game
         ShowCardEffectCommand { Source.Zone: DuelZone.Graveyard } show when duel.BelowGraveyardTop(show.Source) =>
             NativeCommandPacing.GraveyardEffectUseUpdates,
         SnapshotBattleRemovalCommand => NativeCommandPacing.BattleRemovalSnapshotUpdates,
+        SummonCommand { Defense: false } => NativeCommandPacing.NormalSummonUpdates,
         SetCommand { Destination: DuelZone.Monster } => NativeCommandPacing.MonsterSetUpdates,
         SetCommand => NativeCommandPacing.SpellTrapSetUpdates,
         MoveToHandCommand { Source.Zone: DuelZone.Deck } toHand => NativeCommandPacing.DeckToHandUpdates(toHand.Side == ViewPlayer),

@@ -272,6 +272,11 @@ public static class NativeCommandPacing
     /// 31, and the App takes 2 more updates to the next command (FinishNormalPlacement): a monster Set holds 32. A
     /// Spell/Trap Set is followed by two native 0x0D passes (36 to the next head): it holds 34.</summary>
     public const int MonsterSetUpdates = 32, SpellTrapSetUpdates = 34;
+    /// <summary>A Normal Summon from the hand: 0xCE (13, the flight), 0x6F (34, the summon effect of 0044F9F0) and 0x92
+    /// (1) before the next operation, 48 in every sample of the eight probes (about 100; a 0x6F of 36 comes with a longer
+    /// 0x92). The App's flight (11) plus the 33-update effect is 44, and it takes 2 more updates to the next command: a
+    /// summon holds 46.</summary>
+    public const int NormalSummonUpdates = 46;
     /// <summary>0x3C: the battle removal snapshot before the damage; jam BMbYGj 15 of 15 and chainlink oWe014 11 of 16
     /// samples 4.</summary>
     public const int BattleRemovalSnapshotUpdates = 4;

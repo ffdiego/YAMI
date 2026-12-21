@@ -1416,3 +1416,11 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `ReplayTimingScreen.VisualsBusy` deixa o replay emitir a compra durante o aviso (o `DuelPhaseScreen` a segura admitida) e, já admitida, ela vira a compra da fila na mesma atualização em que o aviso termina.
 - Régua `scratch/t-a47-*` (8 replays em Match no App): a soma do anchor `0x03` foi de +58/+51/+30/+15 (jam, exodia, esgota-cartas, chainlink) para −2/0/0/0. Totais: chainlink +51, jam −91, esgota-cartas +2, esgota-cartas-2 +7, exodia −169, exodia2 −103, perdi −59, relinquished +59. Os totais negativos ficam mais negativos porque o viés compensava faltas em outros pontos (`0xCF`, `0xCE`, `0x7C`).
 - Validação: build da solução; a mudança é só do App (harness e aviso de Draw).
+
+### A11 — 21/12/2026: Invocação Normal com 48 até o próximo comando
+
+- Nos oito probes, toda Invocação Normal da mão mede `0xCE` (13, o voo) → `0x6F` (34, efeito de 0044F9F0) → `0x92` (1) = 48 até a próxima operação (~100 amostras; os casos com `0x6F` de 36 têm `0x92` maior). O App dava voo 11 + efeito 33 = 44, mais 2 até o próximo comando: 46.
+- `NativeCommandPacing.NormalSummonUpdates = 46` segura `SummonCommand` (fora a invocação em Defesa da Light of Intervention), como o Set de monstro (32). Na régua, a Invocação Normal passou a medir 48 em todas as amostras.
+- Régua `scratch/t-a48-*` (8 replays em Match no App): chainlink +51 → +63, jam −91 → −73, esgota-cartas +2 → +14, esgota-cartas-2 +7 → +19, exodia −169 → −145, exodia2 −103 → −75, perdi −59 → −43, relinquished +59 → +83 (soma dos módulos 541 → 515). Os positivos crescem porque a falta da invocação compensava sobras em outros pontos.
+- Aberto: ativação de Magia da mão com uso imediato (`0xCF` 57/134 + `0x72` 20, às vezes `0x0D` 1) fica 2–4 abaixo em 22 amostras; a parte antes do brilho depende da reação e da voz, e não há decomposição nativa ainda.
+- Validação: build da solução; Joey.Tests 51739 checks; 8 replays do App em Match. Mudança só do App (pacing), sem efeito no Lab nem no smoke (não executados de novo).
