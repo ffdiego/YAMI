@@ -2505,4 +2505,13 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Duelo headless com deck aleatório (seed 3): a CPU declarou uma carta da mão do oponente.
   - 51739 checks, 7 replays Match + replaycomrelinquishe Inconclusive 987, smoke 60/60 (965 ataques, differ 0), solução compila.
 - **Também em 21/12 (Magical Hats):** o ataque re-declarado não abre nova janela de resposta, e o caminho do App para o re-mirar do atacante não foi exercitado (acrescentado ao manifesto).
-- **Observado, não causado por esta mudança:** com `YUGIRE_RANDOM_DECK=1`, as seeds 37 (ativação rejeitada) e 3 (com o conjunto antigo: "Reserved normal placement invalidated") falham também no commit anterior.
+
+## C17 — 21/12/2026 — Prohibition: legalidade igual à admissão; App exercitado
+
+- **Mesma checagem nos dois lados:** `Prohibited` entrou também em `CanActivateCard`, que inclui efeitos de monstro ativados, e em `CanQueueFixedSpellActivation`. Também nas ofertas de fase/corrente de Magias Rápidas baixadas e da mão (`PlainTrapOffers`, `QuickSpellResponders`). Agora a legalidade (CPU/App) e a admissão concordam.
+  - Console (`scratch/se/prohib2.txt`): declarado Mystical Space Typhoon, um MST baixado depois não é oferecido na End Phase do oponente e `activate set` é recusado.
+- **App sob Xvfb:** janelas 0x104/0x105, lista de Normais, clique numa carta e o duelo segue.
+  - O dlg 0x91 aparece como prompt da lista, depois das janelas; no nativo vem antes delas (limitação).
+- **Duelos com deck aleatório (`YUGIRE_RANDOM_DECK=1`):** as falhas das seeds 37, 59, 88, 100 e 109 ("CPU action rejected") não vinham de Magical Hats nem de Prohibition.
+  - Causa: `CanQueueFixedSpellActivation` não olhava `SpellTrapsLocked`, que `TryQueueActivation` recusa. Corrigido; as cinco e a seed 3 terminam.
+- **Validação:** 51739 checks; 7 replays Match e replaycomrelinquishe Inconclusive 987; smoke 60/60 (965 ataques, differ 0); duelos com deck aleatório: 0 falhas em 120 seeds; solução compila.

@@ -122,11 +122,12 @@ public sealed partial class Duel
     /// validators as the producer; does not reserve, spend or enqueue a card.</summary>
     public bool CanQueueFixedSpellActivation(DuelZone sourceZone, int index)
     {
-        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked ||
+        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || SpellTrapsLocked ||
             PendingEndDiscards != 0 || Phase != DuelPhase.Main ||
             sourceZone is not (DuelZone.Hand or DuelZone.SpellTrap or DuelZone.FieldSpell) ||
             !TryCaptureCardTarget(ActivePlayer, sourceZone, index, out var source) ||
-            !TryResolveCardTarget(source, out _, out var card) || !SupportsQueuedFixedSpell(card))
+            !TryResolveCardTarget(source, out _, out var card) || !SupportsQueuedFixedSpell(card) ||
+            Prohibited(card, onField: sourceZone != DuelZone.Hand))
             return false;
         if (HasCardActivation(card)) return CanActivateCard(source);
         if (FieldSpellRules.Supports(card.Id)) return TryPlanFieldActivation(source, out _);

@@ -236,6 +236,7 @@ public sealed partial class Duel
 
     private bool CanActivateCard(CardTarget source) =>
         TryResolveCardTarget(source, out int slot, out var card) &&
+        !Prohibited(card, onField: source.Zone is DuelZone.Monster or DuelZone.SpellTrap or DuelZone.FieldSpell) &&
         (source.Zone == DuelZone.Monster ? CanIgniteMonster(source, slot, card) :
             source.Zone == DuelZone.Hand && card.IsMonster ? CanActivateFromHand(source, card) :
             HasCardActivation(card) &&
@@ -1306,13 +1307,13 @@ public sealed partial class Duel
     private IEnumerable<CardTarget> QuickSpellResponders(int side, DuelEventView e)
     {
         for (int slot = 0; slot < 5; slot++)
-            if (Spells[side, slot] is { IsQuickPlay: true } card && SpellFaceDown[side, slot] &&
+            if (Spells[side, slot] is { IsQuickPlay: true } card && SpellFaceDown[side, slot] && !Prohibited(card, true) &&
                 spellSetTurn[side, slot] < Turn && RespondsAsQuickSpell(card, side, e) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
                 yield return target;
         if (side != ActivePlayer || !HandPlayAffordable(side) || !Enumerable.Range(0, 5).Any(z => Spells[side, z] is null)) yield break;
         for (int index = 0; index < hands[side].Count; index++)
-            if (hands[side][index] is { IsQuickPlay: true } card && RespondsAsQuickSpell(card, side, e) &&
+            if (hands[side][index] is { IsQuickPlay: true } card && !Prohibited(card, false) && RespondsAsQuickSpell(card, side, e) &&
                 TryCaptureCardTarget(side, DuelZone.Hand, index, out var target))
                 yield return target;
     }
@@ -1346,14 +1347,14 @@ public sealed partial class Duel
                 trap.CanActivate(ActivationContext(card, side, target)))
                 yield return target;
         for (int slot = 0; slot < 5; slot++)
-            if (Spells[side, slot] is { IsQuickPlay: true } card && SpellFaceDown[side, slot] &&
+            if (Spells[side, slot] is { IsQuickPlay: true } card && SpellFaceDown[side, slot] && !Prohibited(card, true) &&
                 spellSetTurn[side, slot] < Turn && IsPlainQuickSpell(card) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target) &&
                 CardRegistry.For(card.Id).CanActivate(ActivationContext(card, side, target)))
                 yield return target;
         if (side != ActivePlayer || !HandPlayAffordable(side) || !Enumerable.Range(0, 5).Any(z => Spells[side, z] is null)) yield break;
         for (int index = 0; index < hands[side].Count; index++)
-            if (hands[side][index] is { IsQuickPlay: true } card && IsPlainQuickSpell(card) &&
+            if (hands[side][index] is { IsQuickPlay: true } card && !Prohibited(card, false) && IsPlainQuickSpell(card) &&
                 TryCaptureCardTarget(side, DuelZone.Hand, index, out var target) &&
                 CardRegistry.For(card.Id).CanActivate(ActivationContext(card, side, target)))
                 yield return target;
