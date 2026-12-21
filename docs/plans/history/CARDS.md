@@ -2311,3 +2311,18 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Console (`scratch/necro/`): destruída em batalha → na End Phase o dono escolhe, a Necrofear vai à zona de Magia/Armadilha e o monstro de 2400 passa ao lado dele e ataca; a Heavy Storm do oponente a destrói e o controle volta; Raigeki do oponente dispara a escolha; o próprio Dark Hole não.
 - **Limites:** preparação de alvo `005944D0` não decodificada (alvo da CPU heurístico); sem zona de monstro livre o equipamento ocorre sem troca de controle; trava de revivência após invocação imprópria, negação de invocação e substituição pela Spirit Elimination fora; 758 → 759/771.
 
+## C06 — 20/12/2026 — Destiny Board e Spirit Messages completas
+
+- **Limitação:** a Destiny Board só podia ser ativada da carta baixada na própria Main Phase seguinte (caminho legado de Armadilha Contínua por ID).
+- **Nativo:**
+  - A 1528 não tem callback de disponibilidade: abre como uma Armadilha comum.
+  - O primário `00590D80` é a colocação na End Phase do oponente. A mensagem vem da mão se houver (`00569300` / `005791D0`), senão do Deck (`00576110` zona 0xB), sem embaralhar. A escolha é pelo contador nos bits 2..5 das flags do slot (0x605 + contador), o que dá o mesmo resultado que "a próxima que falta" enquanto nada sai da ordem.
+  - As Spirit Messages nunca são ativadas: disponibilidade `00547CE0` e primário `00583F30` retornam 0.
+- **Engine:** classe `DestinyBoard : TrapCard` (`CanActivate` sempre); saíram `CountedAndContinuousEffects.IsContinuousTrap`, o caso da Destiny Board em `ApplyContinuousSpell` e o atalho da CPU. Colocação, vitória e limpeza seguem em `DestinyBoardRules` no Core.
+- **Validação:**
+  - 51739 checks (os de `DestinyBoardChecks` passam pela nova rota).
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/destiny/opp.txt`): a Board baixada é oferecida na janela da Invocação do oponente, ativada, e na End Phase dele a "I" sai do Deck.
+- **Limites:** a colocação ainda compara IDs no Core; sem comparação nativa; 759 → 764/771.
+

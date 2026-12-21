@@ -75,7 +75,6 @@ public sealed partial class CpuDuelController
                 if (!(useLpSpell ||
                       candidate.ClassCode == 22 && HandManipulationEffects.For(candidate.Id) is not null ||
                       duel.ShouldPlayAttackRestrictionSpell(Player, candidate) ||
-                      candidate is { ClassCode: 21, Id: CountedAndContinuousEffects.DestinyBoard } ||
                       duel.CpuWantsToActivate(candidate, Player, zone, i) ||
                       ShouldClearSpellTraps(duel, candidate.Id, excludedSlot: zone == DuelZone.SpellTrap ? i : -1) ||
                       DrawSpellRules.QueuedEffect(candidate) is { } draw && duel.DeckCount(Player) > draw.Cards ||

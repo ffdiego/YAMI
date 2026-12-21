@@ -8,8 +8,7 @@ public sealed partial class Duel
     private const ushort TheDarkDoorId = 1538;
 
     private static bool SupportsQueuedContinuousSpell(Card card) =>
-        card is { Id: InfiniteCardsId, ClassCode: 21 or 22 or 23 } || IsAttackRestrictionSpell(card) ||
-        card.ClassCode == 21 && CountedAndContinuousEffects.IsContinuousTrap(card.Id);
+        card is { Id: InfiniteCardsId, ClassCode: 21 or 22 or 23 } || IsAttackRestrictionSpell(card);
 
     // Face-up cards whose class forbids this attacker (Gravity Bind, Insect Barrier...).
     private bool ContinuousCardsPreventAttack(int side, Card attacker)
@@ -245,8 +244,6 @@ public sealed partial class Duel
         CommitContinuousSpellActivation(command.Side, slot,
             command.Source.Zone == DuelZone.Hand ? index : null);
         spellSetTurn[command.Side,slot]=0;
-        if (card.Id == CountedAndContinuousEffects.DestinyBoard)
-            CheckDestinyBoard(command.Side);
         var result=new CommandResult(CommandOutcome.Applied);
         return command.Source.Zone==DuelZone.Hand?result with
         {Placement=new(command.Source,card.Id,index,DuelZone.SpellTrap,slot,false,false,0)}:result;

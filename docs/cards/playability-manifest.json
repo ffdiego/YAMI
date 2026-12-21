@@ -2572,21 +2572,22 @@
       "kind": "Trap",
       "subtype": "Continuous",
       "mechanics": [
+        "Activated like any plain Trap (class DestinyBoard: no native availability callback), also as a chain link and in the opponent's turn",
         "Face-up Destiny Board places the next Spirit Message during opposing End Phase",
         "Completion of F-I-N-A-L wins; linked cleanup through supported removal producers"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1528
       ],
       "evidence": [
-        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
+        "src/Joey.Cards/Cards/Traps/DestinyBoard.cs",
         "src/Joey.Core/Rules/DestinyBoardRules.cs",
         "src/Joey.Core/Commands/QueuedEndTurn.cs",
         "src/Joey.Core/Commands/QueuedPersistentSpells.cs"
       ],
       "limitations": [
-        "Own later Main Phase Set activation, no general chain windows; no native parity."
+        "Native primary 00590D80 (the placement): the message comes from the hand when there is one (00569300 / 005791D0), otherwise from the Deck (00576110 zone 0xB) with no shuffle, as in the Core; native picks it by the counter in bits 2..5 of the board's slot flags where the Core picks the next missing one (same result while nothing is out of order). Placement, win and cleanup stay ID-based in the Core (DestinyBoardRules). Lab console on 2026-12-20; no native comparison."
       ]
     },
     {
@@ -2594,9 +2595,9 @@
       "kind": "Spell",
       "subtype": "Continuous",
       "mechanics": [
-        "Placed in order by Destiny Board, not independently activated"
+        "Placed in order by Destiny Board in the opponent's End Phase; never activated (native availability 00547CE0 and primary 00583F30 return 0), nor Set from the hand"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1541,
         1542,
@@ -2604,12 +2605,13 @@
         1544
       ],
       "evidence": [
+        "src/Joey.Cards/Cards/Traps/DestinyBoard.cs",
         "src/Joey.Core/Rules/DestinyBoardRules.cs",
         "src/Joey.Core/Commands/QueuedEndTurn.cs",
         "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
-        "Dependent on bounded Destiny Board activation; complete timing and chains pending."
+        "See trap.continuous.destiny-board; no native comparison."
       ]
     },
     {
