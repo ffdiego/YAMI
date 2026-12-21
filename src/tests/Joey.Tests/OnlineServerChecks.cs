@@ -20,7 +20,12 @@ internal static class OnlineServerChecks
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         await using var app = builder.Build();
         string matchLogs = Path.Combine(Path.GetTempPath(), "yugire-match-logs-" + Guid.NewGuid().ToString("N"));
-        var server = new OnlineServer(catalog, matchLogDirectory: matchLogs);
+        // In some matches Joey never reacts (O07 below needs a reaction): take a seed with one, whichever seat he gets.
+        bool JoeyReacts(int seed, bool firstSeat) => LocalMatch.RunCpu(
+            new("A", deck, [], firstSeat ? "joey" : null), new("B", deck, [], firstSeat ? null : "joey"), seed,
+            id => catalog.First(c => c.Id == id)).Clients[0].ReceivedCues.Count > 0;
+        int matchSeed = Enumerable.Range(1, 50).First(seed => JoeyReacts(seed, true) && JoeyReacts(seed, false));
+        var server = new OnlineServer(catalog, matchLogDirectory: matchLogs, matchSeed: () => matchSeed);
         server.Map(app);
         await app.StartAsync();
         var uri = new Uri(app.Urls.First().Replace("http://", "ws://") + "/ws");

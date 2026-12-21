@@ -15,6 +15,8 @@ public sealed class OnlineServer
     private readonly Dictionary<ushort, Card> catalog;
     private readonly string catalogHash;
     private readonly Action<string> log;
+    /// <summary>Unpredictable by default; tests fix it.</summary>
+    private readonly Func<int> matchSeed;
     private readonly object lobbyLock = new();
     // A player waiting for an opponent, by room. A hosted game (2-Player Duel) is Listed: guests see it in GamesMessage.
     private readonly Dictionary<string, (Connection Connection, MatchPlayer Player, bool Listed, long Order)> waiting = [];
@@ -32,8 +34,9 @@ public sealed class OnlineServer
     /// <param name="matchLogDirectory">Where each match writes its readable log (<see cref="MatchLog"/>) as
     /// <c>&lt;matchId&gt;.log</c>; null writes none.</param>
     public OnlineServer(IEnumerable<Card> cards, Action<string>? log = null, TimeSpan? moveTimeout = null,
-        string? matchLogDirectory = null)
+        string? matchLogDirectory = null, Func<int>? matchSeed = null)
     {
+        this.matchSeed = matchSeed ?? (() => RandomNumberGenerator.GetInt32(1, int.MaxValue));
         MoveTimeout = moveTimeout ?? DefaultMoveTimeout;
         MatchLogDirectory = string.IsNullOrWhiteSpace(matchLogDirectory) ? null : Path.GetFullPath(matchLogDirectory);
         var list = cards.ToArray();
@@ -257,7 +260,7 @@ public sealed class OnlineServer
         int id = Interlocked.Increment(ref matchCount);
         string matchId = $"m{id}-{RandomNumberGenerator.GetHexString(6, lowercase: true)}";
         var file = OpenMatchLog(matchId);
-        var session = new MatchSession(matchId, firstPlayer, secondPlayer, RandomNumberGenerator.GetInt32(1, int.MaxValue),
+        var session = new MatchSession(matchId, firstPlayer, secondPlayer, matchSeed(),
             file is null ? null : file.WriteLine);
         var host = new MatchHost(session, [first, second], log, MoveTimeout, file, id, key,
             [firstPlayer, secondPlayer], ended => { lock (lobbyLock) running.Remove(ended.Session.MatchId); });
