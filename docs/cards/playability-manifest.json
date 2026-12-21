@@ -143,7 +143,7 @@
       "mechanics": [
         "Fusion Summon through Polymerization or Fusion Gate, with exact materials or one substitute",
         "Once per turn, takes 1 opponent's monster as an Equip Card (Relinquished's base AbsorbingMonster) and uses its printed ATK/DEF; a battle that would destroy it destroys the absorbed card instead",
-        "While face-up, other monsters (another copy included) cannot attack or change position (PreventsAttack/HoldsPosition on a face-up monster)"
+        "While face-up, other monsters (another copy included) cannot attack, change position or be Flip Summoned (PreventsAttack/HoldsPosition on a face-up monster; 005A0530 asks 0056B5A0 before a Flip Summon too)"
       ],
       "status": "Done",
       "resourceIds": [
@@ -155,10 +155,12 @@
         "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "src/Joey.Core/Rules/FusionRules.cs",
         "src/Joey.Core/Duel/Fusion.cs",
-        "docs/plans/history/CARDS.md"
+        "docs/plans/history/CARDS.md",
+        "src/tests/Joey.Tests/FusionChecks.cs",
+        "RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
       ],
       "limitations": [
-        "The battle substitution is native (005B8210 covers 0x536) although the card text does not mention it; no damage mirror (00578540 checks only 0x2DA). Native lock checks 0056B7D0 (attack) and 0056B5A0 (position) count face-up copies other than the monster itself; Flip Summons stay allowed (not decoded). Native slots shared by 730/1334: availability 0057FF50, candidates 00579C40, primary 00586FB0 (00577CA0 move, 005749B0 link type 5, else 00577C60 destroy); stats 0056DD30 case 5; battle 005B8210 and 005A3510 (00574EB0); mirror 00578540 (only 0x2DA). A face-down target is absorbed face-down (0/0), as the primary checks only the absorbing monster's face. The CPU always uses the effect (005AE3E0) on a heuristic target, and its battle forecast ignores the substitution. The absorb's presentation order is not compared (replaycomrelinquishe 1039-1044 shows 0x72, 0x08, 0x94, 0x8D, 0x83, 0xB2 with type 5, past where the replay stops at 935); the App drawing of a face-down monster in a Spell & Trap Zone was not checked. Lab console on 2026-12-20; no native comparison."
+        "The battle substitution is native (005B8210 covers 0x536) although the card text does not mention it; no damage mirror (00578540 checks only 0x2DA). Native lock checks 0056B7D0 (attack) and 0056B5A0 (position) count face-up copies other than the monster itself; Native slots shared by 730/1334: availability 0057FF50, candidates 00579C40, primary 00586FB0 (00577CA0 move, 005749B0 link type 5, else 00577C60 destroy); stats 0056DD30 case 5; battle 005B8210 and 005A3510 (00574EB0); mirror 00578540 (only 0x2DA). A face-down target is absorbed face-down (0/0), as the primary checks only the absorbing monster's face. The CPU always uses the effect (005AE3E0) on a heuristic target, and its battle forecast ignores the substitution. The absorb's presentation order is not compared (replaycomrelinquishe 1039-1044 shows 0x72, 0x08, 0x94, 0x8D, 0x83, 0xB2 with type 5, past where the replay stops at 935); the App drawing of a face-down monster in a Spell & Trap Zone was not checked. Lab console on 2026-12-20; no native comparison."
       ]
     },
     {
@@ -2403,7 +2405,7 @@
       "mechanics": [
         "Queued Ritual Summon",
         "Once per turn, takes 1 opponent's monster as an Equip Card (EffectContext.AbsorbMonster) and uses its printed ATK/DEF, 0/0 while it is face-down; only 1 at a time",
-        "A battle that would destroy it, attacking or defending, destroys the absorbed card instead; battle damage from a battle it loses is also inflicted on the opponent"
+        "A battle that would destroy it, attacking or defending, destroys the absorbed card instead; battle damage from a battle it loses is also inflicted on the opponent as effect damage (005784E0)"
       ],
       "status": "Done",
       "resourceIds": [
@@ -2413,6 +2415,7 @@
         "src/Joey.Cards/Cards/Monsters/Relinquished.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/Joey.Core/Commands/QueuedRitualSummon.cs",
+        "src/tests/Joey.Tests/QueuedRitualSummonChecks.cs",
         "docs/cards/c09-queued-ritual-summon.md",
         "docs/plans/history/CARDS.md"
       ],

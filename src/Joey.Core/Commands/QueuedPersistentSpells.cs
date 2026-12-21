@@ -57,21 +57,24 @@ public sealed partial class Duel
     // Face-up cards whose class holds this face-up monster in its position (Dragon Capture Jar, native 0056B5A0).
     private bool PositionHeldByCards(int side, int slot)
     {
-        if (Monsters[side, slot] is not Card monster || MonsterFaceDown[side, slot]) return false;
+        if (Monsters[side, slot] is not Card monster) return false;
         FieldMonster? view = null;
+        // A face-up monster's rule holds face-down monsters too: 005A0530 asks 0056B5A0 before a Flip Summon as well
+        // (Thousand-Eyes Restrict: 0056B5A0 counts 005699C0(0x536) other than the monster itself).
+        for (int owner = 0; owner < 2; owner++)
+        for (int at = 0; at < 5; at++)
+            if (Monsters[owner, at] is Card card && !MonsterFaceDown[owner, at] && !CardEffectsNegated(card, owner) &&
+                Overrides(card, nameof(CardBehavior.HoldsPosition)) &&
+                CardRegistry.For(card.Id).HoldsPosition(FieldContext(card, owner, at), view ??= Monster(side, slot, monster)))
+                return true;
+        // Spell/Trap rules hold face-up monsters only (Dragon Capture Jar: the 0x148 branch checks the face).
+        if (MonsterFaceDown[side, slot]) return false;
         for (int owner = 0; owner < 2; owner++)
         for (int at = 0; at < 5; at++)
             if (Spells[owner, at] is Card card && !SpellFaceDown[owner, at] &&
                 !CardEffectsNegated(card, owner) && Overrides(card, nameof(CardBehavior.HoldsPosition)) &&
                 TryCaptureCardTarget(owner, DuelZone.SpellTrap, at, out var source) &&
                 CardRegistry.For(card.Id).HoldsPosition(ActivationContext(card, owner, source), view ??= Monster(side, slot, monster)))
-                return true;
-        // A face-up monster's rule (Thousand-Eyes Restrict: 0056B5A0 counts 005699C0(0x536) other than the monster itself).
-        for (int owner = 0; owner < 2; owner++)
-        for (int at = 0; at < 5; at++)
-            if (Monsters[owner, at] is Card card && !MonsterFaceDown[owner, at] && !CardEffectsNegated(card, owner) &&
-                Overrides(card, nameof(CardBehavior.HoldsPosition)) &&
-                CardRegistry.For(card.Id).HoldsPosition(FieldContext(card, owner, at), view ??= Monster(side, slot, monster)))
                 return true;
         return false;
     }

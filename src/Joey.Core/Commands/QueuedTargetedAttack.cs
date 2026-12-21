@@ -340,8 +340,9 @@ public sealed partial class Duel
         return MirroredBattleDamage(attacker, defender, difference, kept);
     }
 
-    // Relinquished (00578540): the plain damage of a battle it loses while holding an absorbed card is shown on it (0x72,
-    // 00578390) and inflicted on the opponent too (005784E0). Redirected damage (flags 0x40/0x80: piercing onto the
+    // Relinquished (00578540, called for the damaged side's battler, attacking or defending): the plain damage of a battle
+    // it loses while holding an absorbed card is shown on it (0x72, 00578390) and inflicted on the opponent too as effect
+    // damage (005784E0, event 0x10, not the battle event 0xE). Redirected damage (flags 0x40/0x80: piercing onto the
     // attacker, Mad Sword Beast) is not mirrored.
     private DuelCommand[] MirroredBattleDamage(BattleReservation attacker, BattleReservation defender, int difference,
         DuelCommand[] damage)
@@ -353,7 +354,7 @@ public sealed partial class Duel
         return [
             taken with { DeferDuelResult = true },
             new ShowCardEffectCommand(loser.Target.Side, loser.Target),
-            new DamageCommand(1 - taken.Side, taken.Amount) { DeferDuelResult = true, Battle = true },
+            new DamageCommand(1 - taken.Side, taken.Amount) { DeferDuelResult = true },
             new FinishJointDamageCommand(taken.Side)
         ];
     }
