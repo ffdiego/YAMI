@@ -740,6 +740,8 @@ public sealed partial class Duel
                     return new(CommandOutcome.Applied);
                 case PauseCommand:
                     return new(CommandOutcome.Applied);
+                case WatchedDrawNoticeCommand:
+                    return new(CommandOutcome.Applied);
                 case PickRandomFromHandCommand pick:
                     return duel.TryResolveCardTarget(pick.Target, out _, out _) ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The hand card is gone.");
                 case RevealDeckTopCommand reveal:
@@ -1123,7 +1125,7 @@ public sealed partial class Duel
                 context.Draw(activate.Side, effect.Cards);
                 context.ChangeLifePoints(1 - activate.Side, effect.OpponentLifeGain);
                 foreach (var next in context.Commands) reservedMandatoryDrawEffects.Enqueue(next);
-                return new(context.Commands);
+                return duel.SplitWatchedDraws(context.Commands, null);
             });
             return new(CommandOutcome.Applied);
         }

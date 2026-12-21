@@ -38,9 +38,8 @@ static partial class Game
         SendToGraveyardCommand when resolvedSpellDeparture => NativeCommandPacing.ResolvedSpellToGraveyardUpdates,
         // Crush Card (replaycomrelinquishe Wx9njs): every card drawn is shown (0x75, 1) and turned in the hand (0x1F); its
         // notice before a turn draw is held by DuelPhaseScreen.
-        // An effect draw watched by Crush Card: the 0x73 notice once before the draws (relinquished seq 444); the App
-        // holds it after them, in the same segment.
-        CardsDrawnCommand { Count: > 0 } drawn when duel.TurnDrawWatched(drawn.Side, duel.Turn) => NativeCommandPacing.AutomaticEffectNoticeUpdates,
+        // An effect draw watched by Crush Card: the 0x73 notice once before the draws (relinquished seq 444, Wx9njs 154).
+        WatchedDrawNoticeCommand => NativeCommandPacing.AutomaticEffectNoticeUpdates,
         RevealHandCardCommand { Target.Zone: DuelZone.Hand } reveal => NativeCommandPacing.HandCardShownUpdates(reveal.Side == ViewPlayer),
         _ => 0,
     };

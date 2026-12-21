@@ -199,6 +199,44 @@ public sealed partial class Duel
         }
     }
 
+    internal bool DrawsWatched(int side) => TurnDrawWatched(side, Turn);
+
+    private bool watchedDrawsChecked;
+
+    // Effect draws watched by Crush Card (replaycomrelinquishe 444-454, Wx9njs: Pot of Greed): the 0x73 notice once
+    // before the draws, then after each draw that card is shown (0x75/0x1F) and destroyed (0x79) when it qualifies; the
+    // effect goes on (Graverobber's 0x73 and 0x43) and the hand is shuffled (0xC6) when the CardsDrawn event is handled.
+    internal ActionContinuationStep SplitWatchedDraws(IReadOnlyList<DuelCommand> commands, ActionContinuation? next)
+    {
+        int first = -1;
+        for (int i = 0; i < commands.Count && first < 0; i++)
+            if (commands[i] is DrawCommand draw && DrawsWatched(draw.Side)) first = i;
+        if (first < 0) return new(commands, next);
+        int side = commands[first].Side;
+        ActionContinuationStep DrawAt(int i) => new([commands[i]], _ =>
+        {
+            var shown = ShowLastDrawn(side);
+            int following = i + 1;
+            if (following < commands.Count && commands[following] is DrawCommand again && again.Side == side)
+                return new(shown, _ => DrawAt(following));
+            watchedDrawsChecked = true;
+            return new([.. shown, .. commands.Skip(following)], next);
+        });
+        return new([.. commands.Take(first), new WatchedDrawNoticeCommand(side)], _ => DrawAt(first));
+    }
+
+    private List<DuelCommand> ShowLastDrawn(int side)
+    {
+        var shown = new List<DuelCommand>();
+        int index = hands[side].Count - 1;
+        if (GameOver || index < 0 || !TryCaptureCardTarget(side, DuelZone.Hand, index, out var target)) return shown;
+        int minAttack = drawWatches.Where(w => w.Victim == side && Turn >= w.FirstTurn && Turn <= w.LastTurn).Min(w => w.MinAttack);
+        shown.Add(new RevealHandCardCommand(side, target));
+        if (hands[side][index] is { IsMonster: true } drawn && CardEffects.Info(drawn).Attack >= minAttack)
+            shown.Add(new DiscardCommand(side, target) { DestroyedByEffect = true });
+        return shown;
+    }
+
     /// <summary>Whether a Crush Card watches the given player's draws on the given turn (the presentation shows its notice
     /// before that turn's draw).</summary>
     public bool TurnDrawWatched(int side, int turn) => drawWatches.Any(w => w.Victim == side && turn >= w.FirstTurn && turn <= w.LastTurn);
@@ -207,6 +245,12 @@ public sealed partial class Duel
     // (replaycomrelinquishe 280-284: 073, the draw, 075/01F for the card seen, 079 when destroyed, 0C6).
     private ActionContinuationStep CheckWatchedDraws(int side, int count)
     {
+        // Effect draws already showed each card right after its draw (SplitWatchedDraws): only the shuffle is left.
+        if (watchedDrawsChecked)
+        {
+            watchedDrawsChecked = false;
+            return new([new ShuffleHandCommand(side)]);
+        }
         int minAttack = drawWatches.Where(w => w.Victim == side && Turn >= w.FirstTurn && Turn <= w.LastTurn).Min(w => w.MinAttack);
         var commands = new List<DuelCommand>();
         int start = Math.Max(0, hands[side].Count - count);

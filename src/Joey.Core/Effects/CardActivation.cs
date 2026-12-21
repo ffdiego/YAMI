@@ -30,6 +30,9 @@ internal sealed record BanishFieldInsteadOfGraveyardCommand(int Side) : DuelComm
 internal sealed record AdvanceEquipStandbyCommand(int Side, CardTarget Equip) : DuelCommand(Side);
 /// <summary>Closes a draw of one or more cards: raises a single "cards drawn" event (no visible change).</summary>
 public sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
+
+/// <summary>Crush Card's notice before effect draws it watches (native 0x73); no rules effect.</summary>
+public sealed record WatchedDrawNoticeCommand(int Side) : DuelCommand(Side);
 /// <summary>Roll the die of a card effect; the region is the source's S/T zone + 5 (native 0058CAF1 → 005B9170).</summary>
 internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
 /// <summary>Heads is call 0 (the first button, dlg 0x12C).</summary>
@@ -817,6 +820,8 @@ public sealed partial class Duel
                         TryCaptureCardTarget(link.Monster.Side, DuelZone.Monster, link.Monster.Slot, out var linked))
                         commands.Add(new LinkEquipmentCommand(linkSource.Side, linkSource, linked));
                     break;
+                case Joey.Cards.Draw watchedDraw when DrawsWatched(watchedDraw.Side):
+                    return SplitWatchedDraws([.. commands, .. PlanStep(watchedDraw)], resumed => RunSteps(source, steps, after));
                 default:
                     commands.AddRange(PlanStep(steps.Current));
                     break;

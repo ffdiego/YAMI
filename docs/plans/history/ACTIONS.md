@@ -1352,3 +1352,11 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - **Visto e não feito:**
   - relinquished 531 (+157): depois do Dark Hole, o App roda a busca da Sangan destruída virada para baixo (27 + 46), e o probe não mostra `0x72` nem movimento até o fim do turno. Mas o replay precisa da carta 958 na mão mais tarde: ignorar o gatilho de monstro virado para baixo destruído por efeito quebrou esgota-cartas, perdi e relinquished. Hipótese revertida; a ordem nativa da busca segue em aberto.
   - relinquished 449/454: as cartas da Pot of Greed vigiada pela Crush Card aparecem fora de ordem (−37/+97, já anotado).
+
+### A11 — 21/12/2026: compras por efeito vigiadas pela Crush Card
+
+- A Pot of Greed com a Crush Card do oponente no campo mostrava as duas compras e só depois as olhadas. O original intercala: aviso (`0x73`) antes da primeira compra, e para cada carta a olhada (`0x75`/`0x1F`) e, se for monstro de ATK ≥ 1500, a destruição na mão (`0x79`) antes da compra seguinte.
+- Core: `WatchedDrawNoticeCommand` e `SplitWatchedDraws` (passo `Draw` vigiado nos efeitos e caminho reservado das magias de compra); o `CheckWatchedDraws` posterior fica só com o embaralhamento da mão. App: o aviso usa o ritmo de aviso de efeito automático no lugar da compra.
+- Régua `scratch/t-a38-*`: relinquished +258 → +168, 449/454 resolvidos; esgota-cartas +13 → +14, perdi −58 → −51, jam −31 igual; os outros 4 com o mesmo total de frames.
+- Validação: 51739 checks; 7 replays Match + relinquished Inconclusive 987 como na baseline; smoke 60/60 sem diferença da base; 120 sementes de deck aleatório sem falha.
+- **Visto e não feito:** relinquished 453 (−21; depois da segunda compra o original tem `0x75`, `0x1F`, `0x79`, `0x0E`, `0x73`) e 532 (+157, busca da Sangan virada para baixo após o Dark Hole), seguem abertos.
