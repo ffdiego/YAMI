@@ -160,6 +160,10 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public int FreeSpellTrapZonesOf(int side) => 5 - Board.SpellTrapsOf(side).Count(card => !card.IsFieldSpell);
     public EffectStep EquipFromGraveyard(ZoneCard card, FieldMonster monster) => new EquipFromGraveyard(card, monster, Owner);
     public EffectStep EquipFromField(FieldMonster card, FieldMonster monster) => new EquipFromField(card, monster, Owner);
+    /// <summary>Take <paramref name="card"/> as an Equip Card on <paramref name="monster"/> (Relinquished); see
+    /// <see cref="Joey.Cards.EquipFromField.Absorbed"/>.</summary>
+    public EffectStep AbsorbMonster(FieldMonster card, FieldMonster monster) =>
+        new EquipFromField(card, monster, Owner) { Absorbed = true };
 
     /// <summary>Let <paramref name="side"/> pick cards from their own Graveyard.</summary>
     public ChooseFromZone ChooseFromGraveyardOf(int side, Func<CardInfo, bool> filter, int min, int max,

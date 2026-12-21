@@ -225,7 +225,14 @@ public sealed record EquipFromGraveyard(ZoneCard Card, FieldMonster Monster, int
 
 /// <summary>A monster on the field is treated as an Equip Card on <see cref="Monster"/>, like <see cref="EquipFromGraveyard"/>
 /// (Kiseitai, Blast Sphere); with no free Spell &amp; Trap Zone of <see cref="Controller"/> it is destroyed instead (native 00577840).</summary>
-public sealed record EquipFromField(FieldMonster Card, FieldMonster Monster, int Controller) : EffectStep;
+public sealed record EquipFromField(FieldMonster Card, FieldMonster Monster, int Controller) : EffectStep
+{
+    /// <summary>Relinquished's link (native 00586FB0, link type 5): the card keeps its face, the equipped monster's
+    /// original ATK/DEF become the card's printed ones while it is face-up and 0 while it is face-down (0056DD30), and a
+    /// battle that would destroy the equipped monster destroys this card instead (005B8210, 00574EB0). When the equipped
+    /// monster is no longer face-up on the field the card is destroyed (00577C60).</summary>
+    public bool Absorbed { get; init; }
+}
 
 /// <summary>A face-up Equip Card already linked to a monster switches to <see cref="Monster"/>, which must be a correct
 /// target for it (<see cref="BoardView.EquipFits"/>); the card stays in its zone (native 00574AC0).</summary>

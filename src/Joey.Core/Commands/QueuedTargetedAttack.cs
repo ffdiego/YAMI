@@ -333,10 +333,41 @@ public sealed partial class Duel
     {
         bool noAttackerDamage = CardEffects.Behavior(attacker.Card).TakesNoBattleDamage, noDefenderDamage = CardEffects.Behavior(defender.Card).TakesNoBattleDamage;
         var raw = RawTargetedBattleDamage(attacker, defender, difference);
-        return noAttackerDamage || noDefenderDamage || BattleDamagePrevented(0) || BattleDamagePrevented(1)
+        var kept = noAttackerDamage || noDefenderDamage || BattleDamagePrevented(0) || BattleDamagePrevented(1)
             ? [.. raw.Where(c => c is not DamageCommand d || !(d.Side == attacker.Target.Side && noAttackerDamage ||
                 d.Side == defender.Target.Side && noDefenderDamage || BattleDamagePrevented(d.Side)))]
             : raw;
+        return MirroredBattleDamage(attacker, defender, difference, kept);
+    }
+
+    // Relinquished (00578540): the plain damage of a battle it loses while holding an absorbed card is shown on it (0x72,
+    // 00578390) and inflicted on the opponent too (005784E0). Redirected damage (flags 0x40/0x80: piercing onto the
+    // attacker, Mad Sword Beast) is not mirrored.
+    private DuelCommand[] MirroredBattleDamage(BattleReservation attacker, BattleReservation defender, int difference,
+        DuelCommand[] damage)
+    {
+        var loser = difference < 0 ? attacker : difference > 0 && !defender.Defense ? defender : null;
+        if (loser is null || !CardEffects.Behavior(loser.Card).MirrorsBattleDamageWhileAbsorbing || !AbsorbedLinks(loser.Card).Any() ||
+            damage.Length != 1 || damage[0] is not DamageCommand { Battle: true } taken || taken.Side != loser.Target.Side)
+            return damage;
+        return [
+            taken with { DeferDuelResult = true },
+            new ShowCardEffectCommand(loser.Target.Side, loser.Target),
+            new DamageCommand(1 - taken.Side, taken.Amount) { DeferDuelResult = true, Battle = true },
+            new FinishJointDamageCommand(taken.Side)
+        ];
+    }
+
+    // 005B8210 / 005A3510: a monster holding an absorbed card (Relinquished, Thousand-Eyes Restrict) that would be
+    // destroyed by this battle stays; the absorbed card is destroyed after the damage (00574EB0 → 00577840). The
+    // check is skipped while the monster's effects are negated (0056B440).
+    private DestroyCommand? AbsorbedCardDestroyedInstead(int side, Card monster)
+    {
+        if (CardEffectsNegated(monster, side)) return null;
+        foreach (var link in AbsorbedLinks(monster))
+            if (TryCaptureCardTarget(link.Owner, DuelZone.SpellTrap, link.SourceZone, out var held))
+                return new DestroyCommand(link.Owner, held);
+        return null;
     }
 
     private DuelCommand[] RawTargetedBattleDamage(BattleReservation attacker, BattleReservation defender, int difference)
@@ -379,6 +410,9 @@ public sealed partial class Duel
         int atk = calculation.Attacker.Attack;
         bool removeA=!b.Defense && (delta<0 || delta==0 && atk>0);
         bool removeB=delta>0 || !b.Defense && delta==0 && atk>0;
+        var destroyedInstead = new List<DuelCommand>();
+        if (removeA && AbsorbedCardDestroyedInstead(p, a.Card) is { } heldByA) { removeA = false; destroyedInstead.Add(heldByA); }
+        if (removeB && AbsorbedCardDestroyedInstead(e, b.Card) is { } heldByB) { removeB = false; destroyedInstead.Add(heldByB); }
         var damage = TargetedBattleDamage(a, b, delta);
         int damaged = delta < 0 ? p : e;
         int amount = damage.OfType<DamageCommand>().FirstOrDefault(command => command.Side == damaged)?.Amount ?? 0;
@@ -417,6 +451,7 @@ public sealed partial class Duel
             if (!removeA) removals.Add(new BanishCommand(p, a.Target));
             if (!removeB) removals.Add(new BanishCommand(e, b.Target));
         }
+        removals.AddRange(destroyedInstead);
         int guardIndex = effect.Length == 0 && attacked is null && damage.Length != 0 && !GameOver
             ? hands[damaged].FindIndex(card => CardEffects.Behavior(card).CancelsBattleDamageFromHand) : -1;
         if (guardIndex >= 0 && damage.OfType<DamageCommand>().Any(d => d.Side == damaged))
@@ -433,7 +468,7 @@ public sealed partial class Duel
                     yield return new Joey.Cards.Discard(new ZoneCard(damaged, CardZone.Hand, at, CardEffects.Info(guard)));
             }
             var restAfter = removals.Skip(beforeRemoval).ToList();
-            queue.EnqueueBatch(removals.Take(beforeRemoval).Where(c => c is not DamageCommand and not FinishJointDamageCommand));
+            queue.EnqueueBatch(removals.Take(beforeRemoval).Where(c => c is not DamageCommand and not FinishJointDamageCommand and not ShowCardEffectCommand));
             queue.ScheduleContinuation(_ => RunSteps(guard, Ask().GetEnumerator(), () => cancelled
                 ? new(restAfter)
                 : new([.. damage, new ContinueAfterResponsesCommand(p, restAfter)])));

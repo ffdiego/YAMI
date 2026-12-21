@@ -111,6 +111,9 @@ public sealed partial class Duel
 
         /// <summary>Standby Phases of the equipped monster counted by the card (Germ Infection, Stim-Pack).</summary>
         public int StandbyPhases { get; set; }
+
+        /// <summary>A monster taken by Relinquished's effect (native link type 5; see <see cref="Joey.Cards.EquipFromField.Absorbed"/>).</summary>
+        public bool Absorbed { get; init; }
     }
     private readonly List<Equipment> equipment = [];
     public IReadOnlyList<Equipment> EquipmentCards => equipment.AsReadOnly();
@@ -841,6 +844,12 @@ public sealed partial class Duel
             if (!ReferenceEquals(e.TargetCard, monster) || !ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) ||
                 SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly && Joey.Cards.EquipmentEffects.For(e.Card.Id) is null ||
                 CardEffectsNegated(e.Card, e.Owner)) continue;
+            // 0056DD30 case 5: the absorbed card's printed ATK/DEF become the base (a face-down one was skipped above: 0).
+            if (e.Absorbed)
+            {
+                stats = stats with { Attack = e.Card.Attack, Defense = e.Card.Defense };
+                continue;
+            }
             if (DynamicEquipmentRules.Supports(e.Card.Id))
             {
                 int faceUpMonsters = Enumerable.Range(0, 5).Count(slot =>
@@ -942,8 +951,9 @@ public sealed partial class Duel
             leavingLinkedMonster = e.TargetCard;
             ClearSpellTrapSlot(owner, sourceZone);
         }
-        // An Equip Card destroyed itself (not left behind by its monster) counts as destroyed on the field.
-        SendToOwnerGraveyard(owner, e.Card, DuelZone.SpellTrap, destroyedOnSide: destroyingSpellTrap ? owner : null);
+        // An Equip Card destroyed itself (not left behind by its monster) counts as destroyed on the field. A card taken
+        // from the opponent (Relinquished, Kiseitai, Sword Hunter's victims) goes to its owner's Graveyard.
+        SendToOwnerGraveyard(OwnerOr(e.Card, owner), e.Card, DuelZone.SpellTrap, destroyedOnSide: destroyingSpellTrap ? owner : null);
         return true;
     }
 

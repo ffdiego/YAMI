@@ -73,7 +73,11 @@ public sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarge
 /// (EquipFromGraveyard, EquipFromField).</summary>
 /// <summary>A linked Equip Card switches to another monster (Tailor of the Fickle, Collected Power).</summary>
 internal sealed record MoveEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-public sealed record BecomeEquipCardCommand(int Side, CardTarget Source, CardTarget Target, int Slot) : DuelCommand(Side);
+public sealed record BecomeEquipCardCommand(int Side, CardTarget Source, CardTarget Target, int Slot) : DuelCommand(Side)
+{
+    /// <summary>Relinquished's link: the card keeps its face (<see cref="Joey.Cards.EquipFromField.Absorbed"/>).</summary>
+    public bool Absorbed { get; init; }
+}
 
 public sealed partial class Duel
 {
@@ -168,7 +172,12 @@ public sealed partial class Duel
             SpecialSummoned = Modifier<SpecialSummonedModifier>(monster) is not null,
             Owner = OwnerOr(monster, side),
             IsToken = IsToken(monster),
+            AbsorbedMonsters = AbsorbedLinks(monster).Count(),
         };
+
+    // Relinquished's links to its absorbed cards, face-up or face-down (0056D560 reads link type 5 only).
+    private IEnumerable<Equipment> AbsorbedLinks(Card monster) => equipment.Where(e => e.Absorbed &&
+        ReferenceEquals(e.TargetCard, monster) && ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card));
 
     /// <summary>Context of a monster's own effect while it is on the field (FLIP, summon).</summary>
     internal Joey.Cards.EffectContext FieldContext(Card card, int side, int slot) =>
@@ -1151,12 +1160,15 @@ public sealed partial class Duel
                     TryCaptureCardTarget(move.Monster.Side, DuelZone.Monster, move.Monster.Slot, out var movedTo)
                     ? [new MoveEquipmentCommand(move.Equip.Side, moved, movedTo)] : [];
             case EquipFromField fromField:
-                if (!TryCaptureCardTarget(fromField.Card.Side, DuelZone.Monster, fromField.Card.Slot, out var fieldSource) ||
-                    !TryCaptureCardTarget(fromField.Monster.Side, DuelZone.Monster, fromField.Monster.Slot, out var fieldTarget))
+                if (!TryCaptureCardTarget(fromField.Card.Side, DuelZone.Monster, fromField.Card.Slot, out var fieldSource))
                     return [];
+                // 00586FB0: with the absorbing monster no longer face-up on the field, the target is destroyed (00577C60).
+                if (!TryCaptureCardTarget(fromField.Monster.Side, DuelZone.Monster, fromField.Monster.Slot, out var fieldTarget) ||
+                    fromField.Absorbed && MonsterFaceDown[fieldTarget.Side, fromField.Monster.Slot])
+                    return fromField.Absorbed ? [new DestroyCommand(fieldSource.Side, fieldSource)] : [];
                 int fieldSlot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[fromField.Controller, z] is null, -1);
                 return fieldSlot < 0 ? [new DestroyCommand(fieldSource.Side, fieldSource)]
-                    : [new BecomeEquipCardCommand(fromField.Controller, fieldSource, fieldTarget, fieldSlot)];
+                    : [new BecomeEquipCardCommand(fromField.Controller, fieldSource, fieldTarget, fieldSlot) { Absorbed = fromField.Absorbed }];
             case GiveControl give:
                 return give.Monster.Side != give.Side &&
                     TryCaptureCardTarget(give.Monster.Side, DuelZone.Monster, give.Monster.Slot, out var given)
@@ -2024,16 +2036,20 @@ public sealed partial class Duel
             return new(CommandOutcome.Skipped, "The card left its zone or the monster is no longer face-up.");
         if (Spells[command.Side, command.Slot] is not null)
             return new(CommandOutcome.Skipped, "The Spell & Trap Zone is no longer free.");
+        // Relinquished's absorbed card keeps its face (00577CA0 moves it as it is; 0056DD30 reads its face-up bit).
+        bool faceDown = command.Absorbed && command.Source.Zone == DuelZone.Monster && MonsterFaceDown[command.Source.Side, index];
         if (command.Source.Zone == DuelZone.Graveyard) graves[command.Source.Side].RemoveAt(index);
         else ClearMonsterSlot(command.Source.Side, index);
         CommitEquipmentActivation(command.Side, command.Slot, null, card, command.Target.Side, zone, monster);
+        if (command.Absorbed) equipment[^1] = equipment[^1] with { Absorbed = true };
         Spells[command.Side, command.Slot] = card;
+        SpellFaceDown[command.Side, command.Slot] = faceDown;
         spellSetTurn[command.Side, command.Slot] = 0;
         EquipmentActivated?.Invoke(new(card, command.Side, command.Slot, command.Target.Side, zone));
         RaiseEvent(new(DuelEventKind.EquipmentAttached, command.Target.Side)
         {
             Monster = Monster(command.Target.Side, zone, monster),
-            SpellTrap = new(command.Side, command.Slot, CardEffects.Info(card), false),
+            SpellTrap = new(command.Side, command.Slot, CardEffects.Info(card), faceDown),
         }, monster);
         return new(CommandOutcome.Applied);
     }

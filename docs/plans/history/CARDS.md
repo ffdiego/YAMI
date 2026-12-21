@@ -2270,3 +2270,28 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Console (`scratch/gust/baitdoll.txt`): Graverobber baixada do lado 1 é forçada, o lado 1 escolhe a Magia do Cemitério do lado 0, a Graverobber vai ao Cemitério e a Bait Doll ao Deck.
   - Console (`baitdoll2.txt`): a Gust (resposta a evento) é destruída.
 - **Limites:** a disponibilidade vem da classe da carta, não da tabela nativa; 755 → 756/771.
+
+## C06 — 20/12/2026 — Relinquished e Thousand-Eyes Restrict
+
+- **Nativo (slots compartilhados por 730 e 1334):**
+  - Disponibilidade `0057FF50`: nenhum vínculo tipo 5 no monstro (`0056D560`), zona de Magia/Armadilha livre (`0056A400`) e o bit 9 de uma vez por turno (o mesmo do Barrel Dragon).
+  - Candidatos `00579C40`: monstros do oponente, de qualquer face, sem escudo (`0056C510`).
+  - Primário `00586FB0`: com o próprio monstro ainda face para cima e zona livre, o alvo é movido como está (`00577CA0`) e vinculado com tipo 5 (`005749B0`); senão o alvo é destruído (`00577C60`). A checagem de face é a do próprio monstro, não a do alvo: um alvo virado fica virado.
+  - Atributos `0056DD30` caso 5: a base vira o ATK/DEF impresso do absorvido, 0 se ele estiver virado.
+  - Batalha `005B8210`: atacando ou defendendo, a 0x2DA e a 0x536 com vínculo tipo 5 perdem a marca de destruição (com o 0x86 de 0x2DA); depois do dano `005A3510` destrói o absorvido (`00574EB0` → `00577840`). Não exige atacante com ATK maior. Vale também para a Thousand-Eyes Restrict, embora o texto dela não diga.
+  - Espelho `00578540`: só 0x2DA. O dano de batalha que o controlador recebe com o absorvido presente é mostrado (0x72, `00578390`) e infligido ao oponente (`005784E0`), exceto o dano redirecionado (flags 0x40/0x80).
+  - Trava da 1334: ataque `0056B7D0` e mudança de posição `0056B5A0` contam cópias face para cima (`005699C0(0x536)`) menos o próprio monstro.
+  - CPU: `005AE3E0` sempre usa o efeito da 0x2DA.
+  - `replaycomrelinquishe` 1039–1044 mostra a absorção nativa: 0x72, 0x08, 0x94, 0x8D, 0x83, 0xB2 com tipo 5. Fica depois do ponto onde o replay para (935).
+- **Engine:**
+  - `EquipFromField.Absorbed` (`ctx.AbsorbMonster`): o vínculo `Equipment.Absorbed` guarda a face do absorvido, dá a base de ATK/DEF e conta em `FieldMonster.AbsorbedMonsters`. Sem o monstro face para cima, o alvo é destruído.
+  - Batalha: `AbsorbedCardDestroyedInstead` em `QueuePlainBattleOutcome` troca a remoção pela destruição do absorvido no fim das remoções; `MirroredBattleDamage` (`MonsterCard.MirrorsBattleDamageWhileAbsorbing`) acrescenta 0x72 e o dano conjunto.
+  - `ContinuousCardsPreventAttack` e `PositionHeldByCards` passaram a ler também monstros face para cima.
+  - Correção anterior: um Equip removido ia ao Cemitério do controlador; agora vai ao do dono (`RemoveEquipmentCore` com `OwnerOr`), o que vale também para Kiseitai e as vítimas do Sword Hunter.
+- **Classes:** base `AbsorbingMonster` com `Relinquished` e `ThousandEyesRestrict` em `Monsters/Relinquished.cs`.
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/relinq/`): absorção face para cima (2400/2000) e virada (0/0, fica virada); segunda ativação recusada no turno e no seguinte com o absorvido presente, liberada quando ele sai; atacada e atacando, a Relinquished fica, o absorvido vai ao Cemitério do dono e os dois perdem 1200; a Thousand-Eyes Restrict fica sem espelho; a trava recusa mudança de posição e a Battle Phase do oponente; a Armored Glass recebe a janela.
+- **Limites:** ordem de apresentação da absorção não comparada; o desenho no App de um monstro virado na zona de Magia/Armadilha não foi conferido; alvo da CPU heurístico e a previsão de batalha da CPU ignora a troca; Invocação-Flip sob a trava não decodificada; 756 → 758/771.

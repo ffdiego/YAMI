@@ -24,6 +24,13 @@ public sealed partial class Duel
                 TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var source) &&
                 CardRegistry.For(card.Id).PreventsAttack(ActivationContext(card, owner, source), view))
                 return true;
+        // A face-up monster's rule (Thousand-Eyes Restrict, 005699C0(0x536)).
+        for (int owner = 0; owner < 2; owner++)
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[owner, slot] is Card card && !MonsterFaceDown[owner, slot] && !CardEffectsNegated(card, owner) &&
+                Overrides(card, nameof(CardBehavior.PreventsAttack)) &&
+                CardRegistry.For(card.Id).PreventsAttack(FieldContext(card, owner, slot), view))
+                return true;
         return false;
     }
 
@@ -58,6 +65,13 @@ public sealed partial class Duel
                 !CardEffectsNegated(card, owner) && Overrides(card, nameof(CardBehavior.HoldsPosition)) &&
                 TryCaptureCardTarget(owner, DuelZone.SpellTrap, at, out var source) &&
                 CardRegistry.For(card.Id).HoldsPosition(ActivationContext(card, owner, source), view ??= Monster(side, slot, monster)))
+                return true;
+        // A face-up monster's rule (Thousand-Eyes Restrict: 0056B5A0 counts 005699C0(0x536) other than the monster itself).
+        for (int owner = 0; owner < 2; owner++)
+        for (int at = 0; at < 5; at++)
+            if (Monsters[owner, at] is Card card && !MonsterFaceDown[owner, at] && !CardEffectsNegated(card, owner) &&
+                Overrides(card, nameof(CardBehavior.HoldsPosition)) &&
+                CardRegistry.For(card.Id).HoldsPosition(FieldContext(card, owner, at), view ??= Monster(side, slot, monster)))
                 return true;
         return false;
     }

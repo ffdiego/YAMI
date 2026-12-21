@@ -164,6 +164,10 @@ public class MonsterCard : CardBehavior
     /// <summary>Its controller takes no battle damage from battles this card is in (Rocket Warrior).</summary>
     public virtual bool TakesNoBattleDamage => false;
 
+    /// <summary>While it holds a monster taken with <see cref="EffectContext.AbsorbMonster"/>, battle damage its controller
+    /// takes from its own battle is also inflicted on the opponent (Relinquished, native 00578540).</summary>
+    public virtual bool MirrorsBattleDamageWhileAbsorbing => false;
+
     /// <summary>May attack directly even though this opposing monster is on the field.</summary>
     public virtual bool AttacksDirectlyPast(FieldMonster opponentMonster) => false;
 
