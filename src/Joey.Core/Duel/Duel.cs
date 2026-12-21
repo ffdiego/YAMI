@@ -889,6 +889,8 @@ public sealed partial class Duel
     private NativeAiStats EquipmentStats(int p, int z, NativeAiAttributeDelta battleBonus = default)
     {
         if (Monsters[p, z] is not Card monster) return default;
+        // A hat of Magical Hats is a 0/0 monster (its card's printed values are not monster stats).
+        if (Modifier<HatModifier>(monster) is not null) return new NativeAiStats((ushort)monster.Index, 0, 0, 0, 0);
         // This sandbox uses DAT attributes. Field, equipment and aura contributions
         // are recalculated on demand before the final clamp.
         var stats = new NativeAiStats((ushort)monster.Index, (byte)(MonsterFaceDown[p, z] ? monster.ClassCode : EffectiveMonsterType(p, monster)),

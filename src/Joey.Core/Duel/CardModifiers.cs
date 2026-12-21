@@ -65,6 +65,9 @@ public sealed record AttackCutModifier(int Turn) : CardModifier;
 /// <summary>The monster is destroyed when the Battle Phase of <see cref="Turn"/> ends.</summary>
 public sealed record BattlePhaseEndDestructionModifier(int Turn) : CardModifier;
 
+/// <summary>A Spell/Trap Card set from the Deck by Magical Hats: a monster with 0 ATK/DEF while it stays on the field.</summary>
+public sealed record HatModifier : CardModifier;
+
 /// <summary>The monster destroyed a monster in battle; <see cref="Token"/> comes in the End Phase.</summary>
 public sealed record BattleWinTokenModifier(ushort Token) : CardModifier;
 

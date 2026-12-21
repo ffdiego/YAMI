@@ -29,7 +29,7 @@ public sealed partial class Duel
             if (NextBattlePhaseEndDestruction() is { } doomed && TryResolveCardTarget(doomed, out _, out var card))
             {
                 RemoveModifiers(modifier => modifier is BattlePhaseEndDestructionModifier, card);
-                followups.Enqueue(new DestroyCommand(command.Side, doomed));
+                followups.Enqueue(new DestroyCommand(doomed.Side, doomed));
                 followups.ScheduleContinuation(_ => new([command]));
                 return new(CommandOutcome.Applied, "Destroyed at the end of the Battle Phase.");
             }

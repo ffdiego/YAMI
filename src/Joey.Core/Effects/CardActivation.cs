@@ -65,7 +65,14 @@ internal sealed record ShowMonsterCommand(int Side, CardTarget Target) : DuelCom
 public sealed record RevealSetCardCommand(int Side, CardTarget Target, bool TurnBack) : DuelCommand(Side);
 
 /// <summary>Turn a face-up monster face-down in its current position.</summary>
-internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCommand(Side);
+internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCommand(Side)
+{
+    public bool ToDefense { get; init; }
+}
+/// <summary>A Deck card set face-down in Defense Position in <see cref="Slot"/> as a 0/0 monster (Magical Hats).</summary>
+internal sealed record SetHatCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side);
+/// <summary>The face-down Defense Position monsters in <see cref="Slots"/> change zones at random (native 0xAE).</summary>
+internal sealed record ShuffleHatsCommand(int Side, int MonsterSlot) : DuelCommand(Side);
 internal sealed record TurnSpellTrapCommand(int Side, CardTarget Target, bool FaceDown) : DuelCommand(Side);
 
 /// <summary>The face-up Spell/Trap stays linked to the monster like an Equip Card (no stat change).</summary>
@@ -108,6 +115,7 @@ public sealed partial class Duel
             FusionMaterialsInGraveyard = [FusionMaterialsInGraveyardCount(0), FusionMaterialsInGraveyardCount(1)],
             TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],
             DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
+            DeckMatches = (side, filter) => decks[side].Count(card => filter(CardEffects.Info(card))),
             HandHas = (side, filter) => hands[side].Any(card => filter(CardEffects.Info(card))),
             EquipFits = (equip, monster) => EquipmentFits(equip.Side, equip.Slot, monster.Side, monster.Slot),
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
@@ -529,6 +537,8 @@ public sealed partial class Duel
                     if (commands.Count > 0) return new(commands, flushed => new([coinsCommand], Resume()));
                     return new([coinsCommand], Resume());
                 case ChooseMonster choose:
+                    // Candidates come from the board after the earlier steps' commands (Magical Hats' re-aimed attack).
+                    if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(choose, steps), after));
                     var options = ChoiceOptions(choose, source);
                     if (options.Count == 0) { choose.Chosen = null; continue; }
                     return new(commands, opened => OpenCardChoice(source, choose.Chooser, options,
@@ -1114,7 +1124,11 @@ public sealed partial class Duel
                 return SpellTrapTarget(reveal.Card) is { } shownCard ? [new RevealSetCardCommand(reveal.Card.Side, shownCard, reveal.TurnBack)] : [];
             case TurnFaceDown hide:
                 return TryCaptureCardTarget(hide.Monster.Side, DuelZone.Monster, hide.Monster.Slot, out var faceUp)
-                    ? [new TurnFaceDownCommand(hide.Monster.Side, faceUp)] : [];
+                    ? [new TurnFaceDownCommand(hide.Monster.Side, faceUp) { ToDefense = hide.ToDefense }] : [];
+            case SetAsHats hats:
+                return PlanHats(hats).ToList();
+            case ShuffleHats shuffleHats:
+                return [new ShuffleHatsCommand(shuffleHats.Monster.Side, shuffleHats.Monster.Slot)];
             case Joey.Cards.ShuffleDeck shuffle:
                 return [new ShuffleDeckCommand(shuffle.Side)];
             case AddToHand toHand:
@@ -2133,15 +2147,95 @@ public sealed partial class Duel
 
     internal CommandResult TurnFaceDown(TurnFaceDownCommand command)
     {
-        if (!TryResolveCardTarget(command.Target, out int slot, out var monster) || MonsterFaceDown[command.Side, slot])
-            return new(CommandOutcome.Skipped, "The monster is no longer face-up.");
+        if (!TryResolveCardTarget(command.Target, out int slot, out var monster))
+            return new(CommandOutcome.Skipped, "The monster left the field.");
+        bool faceDown = MonsterFaceDown[command.Side, slot], defense = DefensePosition[command.Side, slot];
+        if (command.ToDefense)
+        {
+            // 005754A0: face-down Defense; under Light of Intervention (0x47F) only the Defense Position.
+            bool toFaceDown = !FaceDownForbidden(command.Side);
+            if ((faceDown || !toFaceDown) && defense) return new(CommandOutcome.Skipped, "Already in Defense Position.");
+            MonsterFaceDown[command.Side, slot] = faceDown || toFaceDown;
+            DefensePosition[command.Side, slot] = true;
+            MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, faceDown, defense, MonsterFaceDown[command.Side, slot], true));
+            return new(CommandOutcome.Applied);
+        }
+        if (faceDown) return new(CommandOutcome.Skipped, "The monster is no longer face-up.");
         // Light of Intervention (005754A0 skips the face-down flip).
         if (FaceDownForbidden(command.Side)) return new(CommandOutcome.Skipped, "Monsters cannot be face-down.");
-        bool defense = DefensePosition[command.Side, slot];
         MonsterFaceDown[command.Side, slot] = true;
         MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, false, defense, true, defense));
         return new(CommandOutcome.Applied);
     }
+
+    // Magical Hats: each picked Deck card takes the next free Monster Zone (0056A030).
+    private IEnumerable<DuelCommand> PlanHats(SetAsHats hats)
+    {
+        var free = Enumerable.Range(0, 5).Where(slot => Monsters[hats.Side, slot] is null && !ZoneBlocked(hats.Side, slot)).ToList();
+        int next = 0;
+        foreach (var card in hats.Cards)
+        {
+            if (next >= free.Count || card.Zone != CardZone.Deck || !CaptureZoneCard(card, out var target)) continue;
+            yield return new SetHatCommand(hats.Side, target, free[next++]);
+        }
+    }
+
+    internal CommandResult SetHat(SetHatCommand command)
+    {
+        if (!TryResolveCardTarget(command.Source, out int index, out var card) || command.Source.Zone != DuelZone.Deck)
+            return new(CommandOutcome.Skipped, "The Deck card is gone.");
+        if (Monsters[command.Side, command.Slot] is not null || ZoneBlocked(command.Side, command.Slot))
+            return new(CommandOutcome.Skipped, "The Monster Zone is not free.");
+        var remaining = decks[command.Side].Where((_, i) => i != index).ToArray();
+        decks[command.Side].Clear();
+        foreach (var rest in remaining) decks[command.Side].Enqueue(rest);
+        int slot = command.Slot;
+        Monsters[command.Side, slot] = card;
+        MonsterFaceDown[command.Side, slot] = DefensePosition[command.Side, slot] = true;
+        MonsterWasFlipped[command.Side, slot] = false;
+        changedPosition[command.Side, slot] = true;
+        attackDeclarations[command.Side, slot] = 0;
+        MonsterSummonTurn[command.Side, slot] = Turn;
+        SetModifier(card, new HatModifier());
+        SetModifier(card, new BattlePhaseEndDestructionModifier(Turn));
+        MonsterSpecialSummoned?.Invoke(new(command.Side, slot, card, true, false));
+        return new(CommandOutcome.Applied);
+    }
+
+    // 00576170: the zones that hold a face-down Defense Position monster take their cards in a random order.
+    internal CommandResult ShuffleHats(ShuffleHatsCommand command)
+    {
+        int side = command.Side;
+        var slots = Enumerable.Range(0, 5).Where(slot => Monsters[side, slot] is Card card &&
+                (slot == command.MonsterSlot || Modifier<HatModifier>(card) is not null) &&
+                MonsterFaceDown[side, slot] && DefensePosition[side, slot]).ToArray();
+        if (slots.Length < 2) return new(CommandOutcome.Skipped, "Nothing to shuffle.");
+        var order = slots.OrderBy(_ => effectRandom.Next()).ToArray();
+        var cards = slots.Select(slot => Monsters[side, slot]).ToArray();
+        var summoned = slots.Select(slot => MonsterSummonTurn[side, slot]).ToArray();
+        var flipped = slots.Select(slot => MonsterWasFlipped[side, slot]).ToArray();
+        var changed = slots.Select(slot => changedPosition[side, slot]).ToArray();
+        var declared = slots.Select(slot => attackDeclarations[side, slot]).ToArray();
+        var moved = new Dictionary<int, int>();
+        for (int i = 0; i < slots.Length; i++)
+        {
+            int to = order[i];
+            Monsters[side, to] = cards[i];
+            MonsterSummonTurn[side, to] = summoned[i];
+            MonsterWasFlipped[side, to] = flipped[i];
+            changedPosition[side, to] = changed[i];
+            attackDeclarations[side, to] = declared[i];
+            moved[slots[i]] = to;
+        }
+        for (int i = 0; i < equipment.Count; i++)
+            if (equipment[i].TargetPlayer == side && moved.TryGetValue(equipment[i].TargetZone, out int newZone))
+                equipment[i] = equipment[i] with { TargetZone = newZone };
+        HatsShuffled?.Invoke(side, slots);
+        return new(CommandOutcome.Applied);
+    }
+
+    /// <summary>Magical Hats shuffled these zones of a side (native 0xAE).</summary>
+    public event Action<int, IReadOnlyList<int>>? HatsShuffled;
 
     private CommandResult ScheduleStandbyRevival(ScheduleStandbyRevivalCommand command)
     {

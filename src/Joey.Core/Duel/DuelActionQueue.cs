@@ -752,6 +752,10 @@ public sealed partial class Duel
                         ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The monster left the field.");
                 case TurnFaceDownCommand hide:
                     return duel.TurnFaceDown(hide);
+                case SetHatCommand hat:
+                    return duel.SetHat(hat);
+                case ShuffleHatsCommand shuffleHats:
+                    return duel.ShuffleHats(shuffleHats);
                 case TurnSpellTrapCommand turnSpell:
                     return duel.TurnSpellTrap(turnSpell);
                 case LinkEquipmentCommand link:

@@ -149,6 +149,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// game checks against the Deck (Dark Magic Curtain 00581FC0); CPU preferences must not use it.</summary>
     public Func<int, Func<CardInfo, bool>, bool> DeckHas { get; init; } = (_, _) => false;
 
+    /// <summary>How many cards of a side's Deck match (Magical Hats 00581130 reads the Deck); not for CPU preferences.</summary>
+    public Func<int, Func<CardInfo, bool>, int> DeckMatches { get; init; } = (_, _) => 0;
+
     /// <summary>Monster Card Zones a face-up card keeps from being used (Ground Collapse).</summary>
     public IReadOnlyList<(int Side, int Slot)> BlockedMonsterZones { get; init; } = [];
 

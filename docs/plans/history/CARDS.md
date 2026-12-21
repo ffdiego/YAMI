@@ -2463,3 +2463,25 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Um chapéu atacado vira, batalha como 0/0 em Defesa (sem dano) e é destruído para o Cemitério.
   - A ordem da primária foi confirmada: dlg 0x7C, clique no monstro, dlg 0x20, lista do Deck com 2 escolhas, monstro virado em Defesa, chapéus postos virados, embaralho das 3 zonas (`0xAE`), embaralho do Deck.
 - **Em aberto:** atacante humano, destruição no fim da Battle Phase (nenhum chapéu sobrou) e nova janela de resposta.
+
+## C06 — 21/12/2026 — Magical Hats completa
+
+- **Classe** `Joey.Cards/Cards/Traps/MagicalHats.cs` (`AttackResponseTrap`). Ela é oferecida na declaração de ataque do oponente, na Battle Phase, quando o dono tem: um monstro, 2 zonas de Monstro livres, 2 não-monstros no Deck e Invocação-Especial permitida (`00581130`; `BoardView.DeckMatches`).
+- **Ordem nativa (`00587A90`):**
+  1. O dono designa um dos seus monstros (dlg 0x7C).
+  2. Escolhe 2 Magias/Armadilhas do Deck (dlg 0x20).
+  3. O monstro vira para baixo em Defesa (`TurnFaceDown` com `ToDefense`).
+  4. Cada carta do Deck entra virada em Defesa na próxima zona livre como chapéu 0/0 (passo `SetAsHats`, `HatModifier`), marcada para destruição no fim da Battle Phase.
+  5. As 3 zonas são permutadas com o RNG do duelo (passo `ShuffleHats`, evento `HatsShuffled`).
+  6. O Deck é embaralhado.
+- **Ataque:** o atacante escolhe de novo uma das zonas escondidas (`RedirectAttack`), como na captura sob Proton.
+- **Correções do Core:**
+  - `ChooseMonster` aplica os comandos pendentes antes de listar os candidatos. Antes, a escolha via o tabuleiro de antes dos passos anteriores do mesmo plano.
+  - A destruição no fim da Battle Phase usa o lado do monstro marcado. Antes usava o jogador ativo e falhava com monstro do oponente.
+- **Validação:**
+  - Console do Lab (`scratch/se/hats.txt`): Vorse Raider ataca, os chapéus entram, o ataque vai para um chapéu e ele é destruído sem dano; o chapéu restante é destruído ao sair da Battle Phase.
+  - 51739 checks, 7 replays Match + replaycomrelinquishe Inconclusive 987, smoke 60/60 (965 ataques, differ 0), solução compila.
+- **Limitações:**
+  - A animação 0xAE do embaralho não é modelada; o App vê só as posições novas.
+  - A CPU escolhe a zona re-mirada sem preferência nativa.
+  - O comportamento de Magia/Armadilha de um chapéu só foi conferido com os recursos 689 e 1062.

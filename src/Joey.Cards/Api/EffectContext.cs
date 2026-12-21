@@ -128,6 +128,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep ShowMonster(FieldMonster monster) => new ShowMonster(monster);
     public EffectStep RevealSetCard(FieldSpellTrap card, bool turnBack) => new RevealSetCard(card, turnBack);
     public EffectStep TurnFaceDown(FieldMonster monster) => new TurnFaceDown(monster);
+    public EffectStep TurnFaceDownDefense(FieldMonster monster) => new TurnFaceDown(monster) { ToDefense = true };
+    public EffectStep SetAsHats(IReadOnlyList<ZoneCard> cards) => new SetAsHats(Owner, cards);
+    public EffectStep ShuffleHats(FieldMonster monster) => new ShuffleHats(monster);
     public EffectStep DestroyInHandAndDeck(int side, Func<CardInfo, bool> filter) => new DestroyInHandAndDeck(side, filter);
 
     /// <summary>Let this card's owner pick cards from their own Graveyard.</summary>

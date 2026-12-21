@@ -7399,6 +7399,31 @@
       "limitations": [
         "Native availability 0057FC70, primary 00586B30 and the destruction filter 00576200 (link flag 0x10) decoded. The guard drops the link's DestroySpellTrap steps; a destroyer the engine runs outside card steps (Final Destiny's engine route, flip effects outside a chain) is not covered. Native 0057FC70 accepts a picked Trap of either side; the class keeps the text's own Traps. Bait Doll's non-Trap branch (0057ED20) is not modeled. Lab console on 2026-12-21; no native comparison."
       ]
+    },
+    {
+      "id": "trap.magical-hats",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Offered at the opponent's attack declaration in the Battle Phase when its owner has a monster, 2 free Monster Zones, 2 non-monster cards in the Deck and Special Summons allowed (00581130)",
+        "The owner designates one of its monsters (dlg 0x7C) and picks 2 Spell/Trap cards from the Deck (dlg 0x20); the monster turns face-down in Defense Position, each Deck card is Set as a 0/0 face-down Defense monster (HatModifier) in the next free zone, the 3 zones are shuffled with the duel RNG and the Deck is shuffled (steps TurnFaceDown ToDefense, SetAsHats, ShuffleHats)",
+        "The declared attack is aimed again by the same attacker at one of the hidden zones (RedirectAttack); an attacked hat battles as 0/0 and is destroyed without damage; the hats left are destroyed at the end of the Battle Phase (BattlePhaseEndDestructionModifier)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        945
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/MagicalHats.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "RE/docs/evidence/c06-magical-hats.txt",
+        "RE/docs/evidence/c06-magical-hats-2.txt",
+        "RE/docs/research/c06-magical-hats-capture-2026-12-21.md",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native 00581130, 00587A90, 00576170, 005747E0, 005754A0 decoded and the attack branch captured under Proton (2026-12-21). Not modeled: the 0xAE shuffle animation of the 3 zones (the App only sees the new positions) and the 0x86 type-3 record's other consumers; the CPU picks the re-aimed zone with no native preference; a hat's own Spell/Trap behavior was only checked with resources 689 (Fake Trap) and 1062 as hats. Lab console on 2026-12-21; no native comparison of the full sequence."
+      ]
     }
   ]
 }

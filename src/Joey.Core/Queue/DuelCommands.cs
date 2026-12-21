@@ -695,6 +695,11 @@ internal static class DuelCommandValidation
             case TurnFaceDownCommand hide:
                 Target(hide.Target, hide.Side, DuelZone.Monster);
                 break;
+            case SetHatCommand hat when hat.Slot is >= 0 and < 5:
+                Target(hat.Source, hat.Side, DuelZone.Deck);
+                break;
+            case ShuffleHatsCommand shuffleHats when shuffleHats.MonsterSlot is >= 0 and < 5:
+                break;
             case TurnSpellTrapCommand turnSpell:
                 Target(turnSpell.Target, turnSpell.Side, DuelZone.SpellTrap, DuelZone.FieldSpell);
                 break;

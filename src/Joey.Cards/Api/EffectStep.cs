@@ -295,7 +295,20 @@ public sealed record ShowMonster(FieldMonster Monster) : EffectStep;
 public sealed record RevealSetCard(FieldSpellTrap Card, bool TurnBack) : EffectStep;
 
 /// <summary>Turn a face-up monster face-down in its current position.</summary>
-public sealed record TurnFaceDown(FieldMonster Monster) : EffectStep;
+public sealed record TurnFaceDown(FieldMonster Monster) : EffectStep
+{
+    /// <summary>It also goes to Defense Position (native 005754A0: 00575190 face-down Defense; under Light of
+    /// Intervention only the Defense Position).</summary>
+    public bool ToDefense { get; init; }
+}
+
+/// <summary>Set these Deck cards of <see cref="Side"/> face-down in Defense Position in its free Monster Zones as monsters
+/// with 0 ATK/DEF, destroyed at the end of the Battle Phase (Magical Hats: 005ADA20, registers 0x86 type 3).</summary>
+public sealed record SetAsHats(int Side, IReadOnlyList<ZoneCard> Cards) : EffectStep;
+
+/// <summary>Shuffle the face-down Defense Position monsters of <see cref="Monster"/>'s zone and of the hats among those
+/// zones (native 0xAE, 00576170).</summary>
+public sealed record ShuffleHats(FieldMonster Monster) : EffectStep;
 
 /// <summary>Send every matching card in a player's hand and Deck to the Graveyard, then shuffle that Deck.</summary>
 public sealed record DestroyInHandAndDeck(int Side, Func<CardInfo, bool> Filter) : EffectStep;
