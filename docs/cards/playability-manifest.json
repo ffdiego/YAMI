@@ -6505,18 +6505,20 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "While face-up on either side, La Jinn the Mystical Genie of the Lamp may be Special Summoned from the hand without using the Normal Summon (MonsterCard.LetsSpecialSummonFromHand, the Toon summon route)"
+        "While face-up on either side, La Jinn the Mystical Genie of the Lamp may be Special Summoned from the hand without using the Normal Summon (MonsterCard.LetsSpecialSummonFromHand, the Toon summon route)",
+        "When attacked by the opponent while in Defense Position (face-down included), it may move the attack onto another monster of the attacker's side (AttackedMonsterEffect.RespondsWhileFaceDown, RedirectAttack); the attacker then battles that monster of its own side, and the Lamp stays face-down"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1243
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/AncientLamp.cs",
-        "src/Joey.Core/Duel/Duel.cs"
+        "src/Joey.Core/Duel/Duel.cs",
+        "RE/docs/evidence/ancient-lamp-redirect.txt"
       ],
       "limitations": [
-        "Native summon procedure 005AAE00 with 005699C0. The redirect when attacked face-down (00582140 / 0057B7D0, primary 0058D970, prep 00596910, dlg 0xE2) moves the attack onto a monster of the attacker's own side; battles between monsters of one side are not supported yet, so it is not offered. Console-validated in the Lab on 2026-12-04."
+        "Native summon procedure 005AAE00 with 005699C0; redirect availability 00582140 (Defense Position, the face is not checked), candidates 0057B7D0, primary 0058D970 (Dreamsprite's opcode 0x33), prep 00596910 (RE/docs/evidence/ancient-lamp-redirect.txt). The human is asked with the generic activation question, not dlg 0xE2; the CPU's target is a heuristic; the attack sword is not re-aimed in the App and a battle within one side has no native capture. Console-validated in the Lab on 2026-12-04 and 2026-12-20."
       ]
     },
     {

@@ -82,7 +82,8 @@ public sealed partial class Duel
         a=null!; b=null!;
         unsupported=false;
         int p=attacker.Side, e=defender.Side;
-        if (p!=ActivePlayer || e!=1-p || attacker.Zone!=DuelZone.Monster || defender.Zone!=DuelZone.Monster ||
+        // A declared attack moved onto a monster of the attacker's own side (Ancient Lamp) battles it.
+        if (p!=ActivePlayer || e!=1-p && !(declared && e==p) || attacker.Zone!=DuelZone.Monster || defender.Zone!=DuelZone.Monster ||
             GameOver || Phase!=DuelPhase.Battle || queuedBattleReveal is not null || queuedBattleRemoved.Any(x=>x is not null) ||
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
@@ -265,9 +266,10 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
-    private (NativeAiStats Attacker, NativeAiStats Defender) TargetedBattleStats(int attackerSide, int source, int target)
+    private (NativeAiStats Attacker, NativeAiStats Defender) TargetedBattleStats(int attackerSide, int source, int target,
+        int? defenderSideOverride = null)
     {
-        int defenderSide = 1 - attackerSide;
+        int defenderSide = defenderSideOverride ?? 1 - attackerSide;
         var attacker = Monsters[attackerSide, source]!;
         var defender = Monsters[defenderSide, target]!;
         var defenderStats = EquipmentStats(defenderSide, target, BattleStatBonus(defender, attacker, attacking: false));
@@ -307,7 +309,7 @@ public sealed partial class Duel
             AddStat(b.Card, -cut, 0, untilEndOfTurn: true);
             SetModifier(b.Card, new AttackCutModifier(Turn));
         }
-        var (attacker, defender) = TargetedBattleStats(a.Target.Side, a.Slot, b.Slot);
+        var (attacker, defender) = TargetedBattleStats(a.Target.Side, a.Slot, b.Slot, b.Target.Side);
         int delta = attacker.Attack - (DefensePosition[b.Target.Side, b.Slot] ? defender.Defense : defender.Attack);
         return (new(CaptureBattleActor(a.Target, a.Slot, a.Card, attacker),
             CaptureBattleActor(b.Target, b.Slot, b.Card, defender), delta, null), delta);
@@ -392,11 +394,11 @@ public sealed partial class Duel
         }
         if (damageDefender && damageAttacker)
             return [
-                new DamageCommand(1 - side, amount) { DeferDuelResult = true, Battle = true, Inflictor = attacker.Card },
+                new DamageCommand(defender.Target.Side, amount) { DeferDuelResult = true, Battle = true, Inflictor = attacker.Card },
                 new DamageCommand(side, amount) { DeferDuelResult = true, Battle = true },
                 new FinishJointDamageCommand(side)
             ];
-        if (damageDefender) return [new DamageCommand(1 - side, amount) { Battle = true, Inflictor = attacker.Card }];
+        if (damageDefender) return [new DamageCommand(defender.Target.Side, amount) { Battle = true, Inflictor = attacker.Card }];
         return damageAttacker ? [new DamageCommand(side, amount) { Battle = true }] : [];
     }
 
@@ -417,7 +419,8 @@ public sealed partial class Duel
         var damage = TargetedBattleDamage(a, b, delta);
         int damaged = delta < 0 ? p : e;
         int amount = damage.OfType<DamageCommand>().FirstOrDefault(command => command.Side == damaged)?.Amount ?? 0;
-        var effect = BattleEffectAfterDamage(delta < 0 ? b.Card : a.Card, 1 - damaged, amount);
+        // A battle between monsters of one side (Ancient Lamp) gives no "damage to the opponent" effect.
+        var effect = p == e ? [] : BattleEffectAfterDamage(delta < 0 ? b.Card : a.Card, 1 - damaged, amount);
         // Native order: the damage number (031) comes first, then the removal snapshot (03C), the Life Points (043)
         // and only then the battle explosion (07C) of the destroyed monster. Probe 90 fixed 043 before 07C; the
         // chainlink replay (records 70-74, side 0 loses a 800-point battle) fixes 03C before 043.

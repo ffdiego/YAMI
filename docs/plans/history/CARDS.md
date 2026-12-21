@@ -2355,3 +2355,32 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Monstro do oponente emprestado pela Soul Exchange não é oferecido.
   - O fluxo no App não foi exercitado lado a lado com o original.
   - 764 → 765/771.
+
+## C06 — 20/12/2026 — Ancient Lamp: ataque redirecionado para o próprio lado
+
+- **Limitação:** o redirecionamento não era oferecido, porque o Core só resolvia batalhas entre lados opostos.
+- **Nativo** (descompilado com `run-archive-query.sh` e `tempfunc:`; evidência em `RE/docs/evidence/ancient-lamp-redirect.txt`):
+  - Disponibilidade `00582140`: a Lamp atacada pelo outro lado, em Posição de Defesa (bit 0 das flags do slot); a face não é verificada.
+  - Candidatos `0057B7D0`: monstros do lado do atacante, menos o próprio atacante, não protegidos (`0056C510`).
+  - O primário `0058D970` é o mesmo da Dreamsprite: troca o alvo do ataque (opcode 0x33).
+  - Preparação `00596910`: o humano vê o dlg 0xE2 (sim/não) e clica no alvo; a CPU escolhe por `005B0090`.
+- **Engine:**
+  - `AttackedMonsterEffect.RespondsWhileFaceDown`: a janela de ataque oferece também o monstro virado para baixo, que continua virado para baixo.
+  - `TryPlanTargetedAttack` aceita um defensor do mesmo lado depois da declaração.
+  - Estatísticas e dano perfurante usam o lado real do defensor; um efeito do tipo "dano ao oponente" não se aplica numa batalha do mesmo lado.
+  - As validações de `RevealBattleDefenderCommand` e `ResolveRevealedBattleCommand` deixam de exigir lados opostos.
+- **Classe:** `AncientLamp : AttackedMonsterEffect`. A CPU manda o ataque para o monstro mais forte que o atacante destrói (heurística).
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console:
+    - 2400 ataca a Lamp virada para baixo; o ataque vai para o Big Eye do mesmo lado, que é destruído, e o próprio dono perde 1200.
+    - Big Eye redirecionado para um 2400/2000 virado para baixo do mesmo lado: ele é revelado em Defesa e o dono perde 800.
+    - Um segundo ataque do mesmo monstro é recusado.
+    - Sem outro monstro do lado do atacante, nada é oferecido e a Lamp é destruída.
+- **Limites:**
+  - Pergunta genérica de ativação, não o dlg 0xE2.
+  - A espada do ataque no App não é re-mirada (como na Dreamsprite).
+  - Sem captura nativa de uma batalha dentro do mesmo lado.
+  - 765 → 766/771.

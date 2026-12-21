@@ -380,13 +380,14 @@ internal static class DuelCommandValidation
                 Target(attack.Attacker, attack.Side, DuelZone.Monster);
                 Target(attack.Defender, 1-attack.Side, DuelZone.Monster);
                 break;
+            // A redirected attack may battle a monster of the attacker's own side (Ancient Lamp).
             case RevealBattleDefenderCommand reveal:
-                Target(reveal.Attacker,1-reveal.Side,DuelZone.Monster);
+                Target(reveal.Attacker,reveal.Attacker.Side,DuelZone.Monster);
                 Target(reveal.Defender,reveal.Side,DuelZone.Monster);
                 break;
             case ResolveRevealedBattleCommand resolve:
                 Target(resolve.Attacker,resolve.Side,DuelZone.Monster);
-                Target(resolve.Defender,1-resolve.Side,DuelZone.Monster);
+                Target(resolve.Defender,resolve.Defender.Side,DuelZone.Monster);
                 break;
             case RunBattleFlipCommand runBattleFlip:
                 Target(runBattleFlip.Defender, runBattleFlip.Side, DuelZone.Monster);

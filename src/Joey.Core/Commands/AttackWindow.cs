@@ -89,10 +89,11 @@ public sealed partial class Duel
                 again.RespondsToAttack(ActivationContext(faceUpTrap, side), attack) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var faceUpTarget))
                 yield return faceUpTarget;
-        // Face-up monsters whose effect answers this attack (Kazejin).
+        // Face-up monsters whose effect answers this attack (Kazejin), or face-down ones that may (Ancient Lamp).
         for (int slot = 0; slot < 5; slot++)
-            if (Monsters[side, slot] is { } monster && !MonsterFaceDown[side, slot] &&
+            if (Monsters[side, slot] is { } monster &&
                 CardRegistry.For(monster.Id) is AttackedMonsterEffect effect &&
+                (!MonsterFaceDown[side, slot] || effect.RespondsWhileFaceDown) &&
                 !(effect.OnceWhileOnField && Modifier<MonsterEffectUsedModifier>(monster) is not null) &&
                 TryCaptureCardTarget(side, DuelZone.Monster, slot, out var faceUp) &&
                 effect.RespondsToAttack(ActivationContext(monster, side, faceUp), attack))

@@ -411,6 +411,9 @@ public abstract class AttackedMonsterEffect : EffectMonster, IAttackResponse
 {
     public virtual bool OnceWhileOnField => false;
 
+    /// <summary>Also offered while this monster is face-down (Ancient Lamp); it stays face-down.</summary>
+    public virtual bool RespondsWhileFaceDown => false;
+
     public virtual bool RespondsToAttack(EffectContext ctx, AttackView attack) =>
         ctx.SelfOnField is { FaceDown: false } self && attack.Target is { } target &&
         target.Side == self.Side && target.Slot == self.Slot;
