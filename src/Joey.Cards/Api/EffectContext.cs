@@ -18,6 +18,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>The Spell/Trap this card was linked to by <see cref="Joey.Cards.LinkSelfToSpellTrap"/>, while it is on the field.</summary>
     public FieldSpellTrap? LinkedSpellTrap { get; init; }
 
+    /// <summary>For a monster sent from the field to the Graveyard: the side whose card effect sent it, if any.</summary>
+    public int? EffectOfSide { get; init; }
+
     /// <summary>For <see cref="EffectMonster.OnAttacked"/>: the monster that attacked this card.</summary>
     public FieldMonster? BattleAttacker { get; init; }
 
@@ -239,6 +242,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);
     public EffectStep TakeControlUntilEndOfTurn(FieldMonster monster) => new TakeControlUntilEndOfTurn(monster, Owner);
     public EffectStep GiveControl(FieldMonster monster, int side) => new GiveControl(monster, side);
+    /// <summary>This card, now in its owner's Graveyard, acts in this turn's End Phase
+    /// (<see cref="CardBehavior.OnEndPhaseInGraveyard"/>) if it is still there.</summary>
+    public EffectStep ActAtEndPhaseInGraveyard() => new ActAtEndPhaseInGraveyard();
     public EffectStep DestroyAtEndOfTurn(FieldMonster monster) => new DestroyAtEndOfTurn(monster);
     public EffectStep DestroyAtEndOfTurnAfter(FieldMonster monster, int turnsLater) =>
         new DestroyAtEndOfTurn(monster) { TurnsLater = turnsLater };

@@ -127,6 +127,10 @@ public abstract class CardBehavior
     /// <summary>Its owner's Standby Phase begins while this card is in their Graveyard (<paramref name="self"/>).</summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhaseInGraveyard(EffectContext ctx, ZoneCard self) => [];
 
+    /// <summary>The End Phase of a turn in which this card asked for it with <see cref="EffectContext.ActAtEndPhaseInGraveyard"/>,
+    /// while it is still in its owner's Graveyard (<paramref name="self"/>).</summary>
+    public virtual IEnumerable<EffectStep> OnEndPhaseInGraveyard(EffectContext ctx, ZoneCard self) => [];
+
     /// <summary>This face-up Spell/Trap left the field (destroyed, returned or removed); <c>ctx.Owner</c>
     /// is the player who controlled it.</summary>
     public virtual IEnumerable<EffectStep> OnLeftField(EffectContext ctx) => [];

@@ -1405,14 +1405,16 @@
       "resourceIds": [
         1514
       ],
-      "status": "Partial",
+      "status": "Done",
       "mechanics": [
         "Queue-mode board selector and CPU, plus the App/Lab console, admit the summon through its shared producer",
         "Inherent Special Summon from hand by banishing exactly three Fiend monsters from own Graveyard, preserving normal summon allowance",
         "Revalidate hand source, distinct graveyard positions and free destination before changing zones",
-        "Queue-backed cost and face-up Special Summon, one command per occurrence, no summon before all costs are applied"
+        "Queue-backed cost and face-up Special Summon, one command per occurrence, no summon before all costs are applied",
+        "Destroyed in battle or by the opponent's card effect: in that turn's End Phase, while still in the Graveyard, it equips a face-up monster of the opponent and takes control of it while linked (CardBehavior.OnEndPhaseInGraveyard, ActAtEndPhaseInGraveyard)"
       ],
       "evidence": [
+        "src/Joey.Cards/Cards/Monsters/DarkNecrofear.cs",
         "src/Joey.App/Dialogs/BanishSummonSelectionScreen.cs",
         "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -1424,8 +1426,7 @@
         "docs/cards/c16-queued-graveyard-banish-summon.md"
       ],
       "limitations": [
-        "No End Phase equip/control, proper-summon revival gate, summon negation, or Spirit Elimination field-substitution branch. No native differential duel.",
-        "Native availability 00583050, preparation 005944D0 and primary 005906B0 not decompiled; summon cost helper 0059DEF0/00599E30/005AB640 available."
+        "Native trigger 00576F40/00577CF0 (00579790 record type 0xB), end-of-turn runner 005A4E00, availability 00583050 and primary 005906B0 (00576110, 00574990) read in the disassembly; target preparation 005944D0 not decoded (owner's pick among face-up opponent monsters, CPU takes the strongest: heuristic). Without a free Monster Zone the equip happens without the control change. A revival gate after an improper summon, summon negation and Spirit Elimination's field substitution are not modeled. Lab console on 2026-12-20; no native comparison."
       ]
     },
     {

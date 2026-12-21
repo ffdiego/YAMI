@@ -31,6 +31,9 @@ public sealed record StatModifier(int Attack, int Defense, bool UntilEndOfTurn) 
 /// <summary>The Monster Type the controller chose for this card's rule (DNA Surgery).</summary>
 public sealed record ChosenTypeModifier(int Type) : CardModifier;
 
+/// <summary>This Graveyard card acts in the End Phase of <see cref="Turn"/> (ActAtEndPhaseInGraveyard).</summary>
+public sealed record EndPhaseInGraveyardModifier(int Turn) : CardModifier;
+
 /// <summary>The Attribute the controller chose for this Equip Card (ChooseAttributes.Remember; Scroll of Bewitchment).</summary>
 public sealed record ChosenAttributeModifier(CardAttribute Attribute) : CardModifier;
 

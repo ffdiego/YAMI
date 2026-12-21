@@ -2295,3 +2295,19 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Smoke 60/60, idêntico à baseline.
   - Console (`scratch/relinq/`): absorção face para cima (2400/2000) e virada (0/0, fica virada); segunda ativação recusada no turno e no seguinte com o absorvido presente, liberada quando ele sai; atacada e atacando, a Relinquished fica, o absorvido vai ao Cemitério do dono e os dois perdem 1200; a Thousand-Eyes Restrict fica sem espelho; a trava recusa mudança de posição, Invocação-Flip e a Battle Phase do oponente (com a Relinquished no lugar, liberadas); a Armored Glass recebe a janela; o absorvido virado não é oferecido como carta baixada.
 - **Limites:** ordem de apresentação da absorção não comparada; o desenho no App de um monstro virado na zona de Magia/Armadilha não foi conferido; alvo da CPU heurístico e a previsão de batalha da CPU ignora a troca; 756 → 758/771.
+
+## C06 — 20/12/2026 — Dark Necrofear completa
+
+- **Nativo:**
+  - Gatilho: a destruição em batalha (`00576F40`) ou por efeito de carta do lado oposto (`00577CF0`), com os efeitos não negados (`0056B440`), mostra a carta (`005783C0`) e registra um pedido de fim de turno (`00579790`, tipo 0xB).
+  - Fim do turno: `005A4E00` procura o registro (`0056DA10(lado, 0xB, 0x5EA)`) e, com a carta ainda no Cemitério (`005687D0` zona 0xE), roda o primário.
+  - Disponibilidade `00583050` (carta no Cemitério, zona de Magia/Armadilha livre); primário `005906B0`: alvo do oponente face para cima, a carta sai do Cemitério (`00576110`) e é vinculada (`00574990`). O controle segue o vínculo, como na Snatch Steal.
+- **Engine:** gancho `CardBehavior.OnEndPhaseInGraveyard` e passo `ActAtEndPhaseInGraveyard` (modificador `EndPhaseInGraveyardModifier` com o turno, lido por `PhaseEffectCards` na End Phase, lado ativo primeiro); `EffectContext.EffectOfSide` para o monstro que vai ao Cemitério. Um monstro tratado como Equip deixou de bloquear a batalha (`IsTrackedBattleEquipment`).
+- **Classe:** `DarkNecrofear` em `Monsters/`; devolve o controle em `OnLeftField`.
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console (`scratch/necro/`): destruída em batalha → na End Phase o dono escolhe, a Necrofear vai à zona de Magia/Armadilha e o monstro de 2400 passa ao lado dele e ataca; a Heavy Storm do oponente a destrói e o controle volta; Raigeki do oponente dispara a escolha; o próprio Dark Hole não.
+- **Limites:** preparação de alvo `005944D0` não decodificada (alvo da CPU heurístico); sem zona de monstro livre o equipamento ocorre sem troca de controle; trava de revivência após invocação imprópria, negação de invocação e substituição pela Spirit Elimination fora; 758 → 759/771.
+

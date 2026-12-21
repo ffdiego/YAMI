@@ -563,6 +563,9 @@ public sealed partial class Duel
                     }
                     continue;
                 }
+                case ActAtEndPhaseInGraveyard:
+                    SetModifier(source, new EndPhaseInGraveyardModifier(Turn));
+                    continue;
                 case WatchDraws watch:
                 {
                     int first = Turn + 1;
@@ -1738,6 +1741,12 @@ public sealed partial class Duel
             if (Overrides(graves[active][index], nameof(CardBehavior.OnStandbyPhaseInGraveyard)) &&
                 TryCaptureCardTarget(active, DuelZone.Graveyard, index, out var at))
                 found.Add((graves[active][index], at));
+        // 005A4E00: the end-of-turn records of cards still in a Graveyard (Dark Necrofear).
+        foreach (int side in endPhase ? new[] { active, 1 - active } : [])
+            for (int index = 0; index < graves[side].Count; index++)
+                if (Modifier<EndPhaseInGraveyardModifier>(graves[side][index])?.Turn == Turn &&
+                    TryCaptureCardTarget(side, DuelZone.Graveyard, index, out var at))
+                    found.Add((graves[side][index], at));
         return found;
     }
 
@@ -1813,7 +1822,8 @@ public sealed partial class Duel
             var behavior = CardRegistry.For(card.Id);
             var context = ActivationContext(card, at.Side, at);
             var steps = (at.Zone == DuelZone.Graveyard
-                ? behavior.OnStandbyPhaseInGraveyard(context, new(at.Side, CardZone.Graveyard, slot, CardEffects.Info(card)))
+                ? endPhase ? behavior.OnEndPhaseInGraveyard(context, new(at.Side, CardZone.Graveyard, slot, CardEffects.Info(card)))
+                    : behavior.OnStandbyPhaseInGraveyard(context, new(at.Side, CardZone.Graveyard, slot, CardEffects.Info(card)))
                 : endPhase ? behavior.OnEndPhase(context) : behavior.OnStandbyPhase(context)).GetEnumerator();
             bool ended = false;
             ActionContinuationStep Next() { ended = true; return RunStandbyEffects(pending, endPhase, done); }

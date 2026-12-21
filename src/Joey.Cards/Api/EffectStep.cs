@@ -581,6 +581,10 @@ public sealed record TakeControlUntilEndOfTurn(FieldMonster Monster, int Side) :
 /// <summary>Move a monster to the first free Monster Zone of <paramref name="Side"/> for good.</summary>
 public sealed record GiveControl(FieldMonster Monster, int Side) : EffectStep;
 
+/// <summary>The executing card, in its owner's Graveyard, runs <see cref="CardBehavior.OnEndPhaseInGraveyard"/> in this
+/// turn's End Phase while it is still there (Dark Necrofear: native end-of-turn record type 0xB, 00579790 / 005A4E00).</summary>
+public sealed record ActAtEndPhaseInGraveyard : EffectStep;
+
 /// <summary>The monster is destroyed in the End Phase of this turn, if it is still on the field.</summary>
 public sealed record DestroyAtEndOfTurn(FieldMonster Monster) : EffectStep
 {

@@ -151,7 +151,7 @@ public sealed partial class Duel
                     or DuelEventKind.EquipmentAttached)
             {
                 var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Field, e.ByBattle)
-                    { Board = Board(), WasFlipped = e.WasFlipped, Destroyed = e.Destroyed, SelfOnField = e.Monster };
+                    { Board = Board(), WasFlipped = e.WasFlipped, Destroyed = e.Destroyed, SelfOnField = e.Monster, EffectOfSide = e.EffectOfSide };
                 var steps = (e.Kind switch
                 {
                     DuelEventKind.MonsterSummoned => monster.OnSummoned(ctx, e),
