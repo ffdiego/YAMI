@@ -15,15 +15,17 @@ public sealed class MorphingJar2 : FlipMonster
         int[] returned = [0, 0];
         foreach (var monster in ctx.Board.Monsters)
         {
-            // The flipped Jar itself stays and is destroyed by the battle (esgota-cartas-2 428-445: 07C of its slot, one summon per side).
-            if (ctx.SelfOnField is { } self && (self.Side, self.Slot) == (monster.Side, monster.Slot)) continue;
+            // Flipped by an attack, the Jar itself stays and is destroyed by the battle (esgota-cartas-2 428-445: 07C of its slot, one
+            // summon per side). Flip Summoned, it goes back too and counts (relinquished 862-926: seven 08F, four summons on its side).
+            if (ctx.FlippedByAttack && ctx.SelfOnField is { } self && (self.Side, self.Slot) == (monster.Side, monster.Slot)) continue;
             var back = ctx.ReturnToDeck(monster);
             yield return back;
             if (back.ToMainDeck && Summonable(monster.Card)) returned[back.Owner]++; // only the Level 4 or lower ones count (relinquished 862-926: a Level 6 returned adds nothing)
         }
-        for (int side = 0; side < 2; side++)
+        // The original's player 0 first, whoever controls the Jar (esgota-cartas-2 #432-443, relinquished #925-979).
+        foreach (int side in ctx.Board.SidesInSeatOrder)
             if (returned[side] > 0) yield return ctx.ShuffleDeck(side);
-        for (int side = 0; side < 2; side++)
+        foreach (int side in ctx.Board.SidesInSeatOrder)
             if (returned[side] > 0) yield return new ExcavateUntilMonsters(side, returned[side], Summonable);
         // Monsters Set by the effect swap zones, like after Cyber Jar (the maintainer observed it for Morphing Jar).
         for (int side = 0; side < 2; side++) yield return new ShuffleFaceDownMonsters(side);

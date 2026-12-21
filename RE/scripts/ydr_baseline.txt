@@ -7,4 +7,4 @@ exodia2 Match 1065
 exodia Match 1062
 jam Match 1358
 perdi-por-cartas Match 1179
-replaycomrelinquishe Inconclusive 987
+replaycomrelinquishe Match 1062

@@ -94,6 +94,10 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public IReadOnlyList<int> LifePoints { get; init; } = [0, 0];
     public IReadOnlyList<int> HandCounts { get; init; } = [0, 0];
     public int ActivePlayer { get; init; }
+    /// <summary>The side the original numbers as its player 0; two-sided effects visit it first (see <see cref="SidesInSeatOrder"/>).</summary>
+    public int SeatZeroSide { get; init; }
+    /// <summary>Both sides, the original's player 0 first.</summary>
+    public int[] SidesInSeatOrder => [SeatZeroSide, 1 - SeatZeroSide];
 
     /// <summary>Per side: it Normal, Flip or Special Summoned a monster this turn.</summary>
     public IReadOnlyList<bool> SummonedThisTurn { get; init; } = [false, false];

@@ -1367,3 +1367,11 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `WatchedDrawNoticeCommand` virou `AutomaticEffectNoticeCommand` (o mesmo `0x73`), emitido por `BorrowedSpellDamage` antes do dano; o envio ao Cemitério passou para depois.
 - Régua `scratch/t-a39-replaycomrelinquishe`: o intervalo 453 foi de −21 para menos de 5; sobram 302 (−18) e 533 (+157, busca da Sangan virada para baixo). Total +203, puxado pelo 533.
 - Validação: 51739 checks; 8 replays como na baseline; smoke 60/60 sem diferença da base.
+
+### A11 — 21/12/2026: relinquished fecha em Match; Morphing Jar #2 Invocado-Virado
+
+- O +157 do relinquished 533 não era a Sangan: no original ela nem estava no campo. A Morphing Jar #2 Invocada-Virada (#862) devolve os sete monstros, ela inclusive (sete `0x8F`, heads 925-931), e o lado dela cava até quatro monstros (1246, 1338, 1343, 1174). O App mantinha a Jar no campo (regra vinda do esgota-cartas-2, onde ela é virada por ataque e destruída na batalha) e embaralhava os Decks na ordem dos lados do motor, trocando as sementes `0x60` quando o turno 1 é do jogador 1 do original.
+- Agora a Jar só fica quando virada por ataque (`EffectContext.FlippedByAttack`); embaralhamentos e escavações seguem o jogador 0 do original (`Duel.SeatZeroSide`, 0 no App, ligado pelo `ydr-replay`; esgota-cartas-2 #432-443 e relinquished #876-979 mostram o jogador 0 primeiro, seja quem for o dono da Jar).
+- `ydr-replay`: o `0xAD` logo depois do `0xE6` de Invocação-Virada da mesma carta é pulado mesmo que o efeito a tenha baixado de novo; `ritual hand` para Ritual da mão (`072`, `08E` por material da mão, `0E6 … 4`, `070`); `activate monster SLOT` para `00D 19` + `072` de monstro face-up do jogador do turno (Relinquished #1038).
+- relinquished: Inconclusive 987 → **Match 1062/1062** (baseline atualizada). Régua `scratch/t-a40-replaycomrelinquishe`: +203 → +40 com 166 intervalos (eram 155); sobram 302 (−18) e 493 (−18, a sequência da Morphing Jar #2).
+- Validação: 51739 checks; 8 replays em Match; smoke 60/60 sem diferença da base.

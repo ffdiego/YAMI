@@ -112,6 +112,7 @@ public static class YdrReplayRunner
         // The engine's side 0 is the player who takes turn 1, which is native side FirstSide: native = engine ^ first.
         int first = (int)replay.FirstSide;
         var duel = Duel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
+        duel.SeatZeroSide = first; // the original's player 0, whose side its two-sided effects visit first
         var session = host?.CreateSession?.Invoke(duel, catalog, 1 ^ first) ?? new DuelConsoleSession(duel, cards: catalog);
         var scripted = new ScriptedRandom(unchecked(1979 ^ 0x4D4A3220)); // the engine's own stream, as FromOrderedDecks seeds it
         duel.UseEffectRandom(scripted);
@@ -148,6 +149,7 @@ public static class YdrReplayRunner
             reshuffledAt[1] ??= cursor;
             return null;
         };
+        (int Card, int Index)? lastFlipSummon = null;
         bool randomArmed = false; // only an activation may script a random pick, and only once
         // A random pick from a hand: the original's pick is the next 8E key (not yet used) that sits in a hand of that size.
         scripted.Provider = max =>
@@ -544,6 +546,34 @@ public static class YdrReplayRunner
                         if (!Issue(rec, $"equip hand {rec.B & 0xFF} {equipAim.A ^ first} {equipAim.B >> 8}")) goto done;
                         continue;
                     }
+                    // A Ritual Spell (relinquished #987-993): 072, then 08E for each hand material (key in the high byte), 0E6 (monster, 0, 4)
+                    // and 070 with the slot (A>>8) and position (C 0x100 defense). The engine's own command is `ritual hand ...`.
+                    if (byId.TryGetValue(rec.A, out var ritualCandidate) && RitualSearchRules.IsRitualSpell(ritualCandidate))
+                    {
+                        randomArmed = false;
+                        int ritualSide = rec.Side ^ first, spellAt = rec.B & 0xFF;
+                        var hand = duel.HandFor(ritualSide);
+                        var ahead = Lookahead(12).ToList();
+                        int e6At = ahead.FindIndex(x => x.Op == 0xE6 && x.C == 4);
+                        var p70 = e6At < 0 ? null : ahead.Skip(e6At).Where(x => x.Op == 0x70).Cast<YdrRecord?>().FirstOrDefault();
+                        int monsterAt = e6At < 0 ? -1 : Enumerable.Range(0, hand.Count).FirstOrDefault(i => i != spellAt && hand[i].Id == ahead[e6At].A, -1);
+                        var taken = new HashSet<int> { spellAt, monsterAt };
+                        var materials = new List<string>();
+                        bool mapped = monsterAt >= 0 && p70 is not null;
+                        foreach (var m in e6At < 0 ? [] : ahead.Take(e6At).Where(x => x.Op is 0x8E or 0x8F or 0x79))
+                        {
+                            int at = m.Op == 0x8E && KeyedResource(m.A) is int id
+                                ? Enumerable.Range(0, hand.Count).FirstOrDefault(i => !taken.Contains(i) && hand[i].Id == id, -1) : -1;
+                            if (at < 0) { mapped = false; break; }
+                            taken.Add(at);
+                            materials.Add($"hand {at}");
+                        }
+                        if (!mapped || materials.Count == 0) { stop = $"Ritual Summon {rec} is outside the mapped scope."; goto done; }
+                        usedPositions.Add(p70!.Value.Index);
+                        inEffect = true;
+                        if (!Issue(rec, $"ritual hand {spellAt} {monsterAt} {p70.Value.A >> 8} {(p70.Value.C == 0x100 ? "defense" : "attack")} {string.Join(' ', materials)}")) goto done;
+                        continue;
+                    }
                     // Its face-up 0CF is an anchor when the engine maps it: an ordinary Spell & Trap Zone. A target (Spiritualism,
                     // Remove Trap, MST) is picked by the card class and answered from the replay's 008.
                     bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}", own: rec.B >> 8 is >= 5 and <= 9);
@@ -578,7 +608,9 @@ public static class YdrReplayRunner
                 {
                     int flipSide = rec.Side ^ first;
                     int flipSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Monsters[flipSide, z]?.Id == rec.A && duel.MonsterFaceDown[flipSide, z], -1);
-                    if (flipSlot < 0 && op == 0xAD) continue; // already flipped by the E6 just before
+                    // Already flipped by the E6 just before (its effect may have Set the card face-down again: Morphing Jar #2).
+                    if (op == 0xAD && (flipSlot < 0 || lastFlipSummon is { } prior && prior.Card == rec.A && rec.Index - prior.Index <= 8)) continue;
+                    if (op == 0xE6) lastFlipSummon = (rec.A, rec.Index);
                     if (flipSide != duel.ActivePlayer || flipSlot < 0)
                     { divergence = new(rec.Index, "flip-summon", rec.ToString(), $"no face-down {rec.A} on side {flipSide}'s field (active side {duel.ActivePlayer})"); goto done; }
                     inEffect = true;
@@ -623,6 +655,19 @@ public static class YdrReplayRunner
                     usedPositions.Add(p70.Index);
                     inEffect = true;
                     if (!Issue(rec, $"summon-banish {handAt} {p70.A >> 8} {(p70.C == 0x100 ? "defense" : "attack")} {string.Join(' ', graveIdx)}")) goto done;
+                    continue;
+                }
+                // 00D 19 + 072 of a face-up monster of the turn player in the Main Phase: its own ignition effect (Relinquished #1038-1044,
+                // whose target comes from the 008 that follows). The engine's own command is `activate monster SLOT`.
+                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 1 && r[cursor - 1] is { Op: 0x0D, A: 19 } && duel.Phase == DuelPhase.Main &&
+                    Enumerable.Range(0, 5).Any(z => duel.Monsters[rec.Side ^ first, z]?.Id == rec.A && !duel.MonsterFaceDown[rec.Side ^ first, z]) &&
+                    (rec.Side ^ first) == duel.ActivePlayer:
+                {
+                    int ignitionSide = rec.Side ^ first;
+                    int ignitionSlot = Enumerable.Range(0, 5).First(z => duel.Monsters[ignitionSide, z]?.Id == rec.A && !duel.MonsterFaceDown[ignitionSide, z]);
+                    usedActivations.Add(rec.Index);
+                    inEffect = true;
+                    if (!Issue(rec, $"activate monster {ignitionSlot}")) goto done;
                     continue;
                 }
                 // 091 + 0E (yes) + 072 that no engine question asked for: the player activates a Set card of their own in the Main Phase

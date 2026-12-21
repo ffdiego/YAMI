@@ -211,6 +211,10 @@ public sealed partial class Duel
     public int Turn { get; private set; } = 1;
     /// <summary>Side that plays turn 1 (decided before the duel, e.g. by the App's rock-paper-scissors scene).</summary>
     public int FirstPlayer { get; private set; }
+    /// <summary>The side the original numbers as its player 0: effects that act on both sides visit it first (Morphing Jar #2 shuffles
+    /// and picks up for player 0, then player 1, whoever controls the Jar; esgota-cartas-2 #432-443, relinquished #925-979).
+    /// 0 in the App; a replay whose turn 1 belongs to the original's player 1 maps it to side 1.</summary>
+    public int SeatZeroSide { get; set; }
     private bool firstPlayerLocked;
 
     /// <summary>Sets the side that plays turn 1 when it is decided after the duel is built (the App's

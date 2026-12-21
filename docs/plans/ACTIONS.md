@@ -147,6 +147,8 @@ Status: `Em andamento`. `ydr-replay` (Joey.Lab) alimenta só as decisões e comp
 
 Compras por efeito vigiadas pela Crush Card (Pot of Greed) seguem o original desde 21/12/2026: `WatchedDrawNoticeCommand` antes da primeira compra e, depois de cada carta, olhada e destruição na mão antes da próxima (`scratch/t-a38-*`).
 
+Desde 21/12/2026 o replaycomrelinquishe também fecha em Match (1062/1062): Morphing Jar #2 Invocado-Virado volta ao Deck com os outros, os embaralhamentos/escavações seguem o jogador 0 do original (`Duel.SeatZeroSide`, `BoardView.SidesInSeatOrder`) e o `ydr-replay` mapeia `ritual hand` (`0E6 … 4` + `08E` dos materiais + `070`) e `activate monster` (`00D 19` + `072` de monstro face-up).
+
 [Histórico](history/ACTIONS.md#a11--replays-ydr-do-original-como-gabarito)
 
 ## A12 — `ydr-replay` cego dentro dos blocos de batalha/efeito
