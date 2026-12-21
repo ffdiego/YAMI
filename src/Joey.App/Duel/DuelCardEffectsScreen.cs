@@ -40,6 +40,9 @@ static partial class Game
     {
         public const int Updates = 9 + 17;
     }
+    // 0x08 on the monster an Equip Spell goes on, before its 0xB2 travel: 17 updates in all 7 samples of the probes
+    // (perdi RznMX1 182/613, esgota-cartas qgIioY 718, jam DwO58p 180, exodia k5fSE9 1042, ...). Drawn by the field pointer.
+    sealed record EquipmentPick(CardTarget Target) : CardEffect;
     sealed record ShuffleDeck(int Player) : CardEffect;
     sealed record HandRoulette(int Player, int Count) : CardEffect;
     // Use the same FIFO as card animations. A cinematic with unknown Draw
@@ -315,6 +318,7 @@ static partial class Game
                 _=>null
             };
             if(cue is { } sound)PlayDuelSound(sound);
+            if(current.Kind is EquipmentPick pick)BeginFieldPointer(pick.Target);
         }
         int remaining = current.Updates - cardEffects.ElapsedUpdates;
         int consumed = Math.Min(updates, remaining);

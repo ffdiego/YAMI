@@ -1382,3 +1382,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `DuelEventView.MonstersAtArrival` (monstros ainda no campo, ela fora, só para cartas com gatilho de chegada) e `Confirm.NeedsMonster` (sem monstro que passe no filtro, recusa sem perguntar). A Gilfer usa os dois.
 - Régua `scratch/t-a41-exodia`: 384 de −38 para dentro de 15; exodia −147 → −118, um intervalo acima de 15 (125, −17).
 - Validação: 51739 checks; 8 replays em Match; smoke 60/60 sem diferença da base.
+
+### A11 — 21/12/2026: pick do Equip e elo negado
+
+- Toda Equip Spell mostra, no original, `0x72` (20), `0x08` no monstro (17) e `0xB2` (25), nas 7 amostras dos probes; o App ia direto à viagem. Agora `EquipmentPick` aponta o monstro (pisca do campo) por 17 antes da viagem.
+- Um elo negado pelo seguinte: depois do `0x0B` do elo que nega vem `0xB1` (25) e só então o `0x79` da carta negada, nas 6 amostras (perdi 47, esgota-cartas 616/1215, jam 674, relinquished 265/578). `ShowLinkNegatedCommand` reproduz a espera antes do `DestroyCommand`; a marca `0xB1` ainda não é desenhada.
+- Régua `scratch/t-a43-*`: perdi −51 → −22 (328 resolvido); relinquished 302 resolvido (total +40 → +82, nenhum intervalo novo acima de 15); chainlink +56, jam −31, esgota-cartas +14, esgota-cartas-2 +23, exodia −118, exodia2 −74. Acima de 15 sobram perdi 352 (−82) e 512 (+19), exodia 125, exodia2 31/338 e relinquished 495 (−17 a −19).
+- Validação: 51739 checks; 8 replays em Match; smoke 60/60 sem diferença da base.

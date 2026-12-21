@@ -245,6 +245,10 @@ public static class NativeCommandPacing
     /// <summary>0xB2, a card attached as equipment (after the 0x08 pick of an Equip Spell, after Premature Burial's
     /// summon): 25 in all 12 samples of the eight probes.</summary>
     public const int EquipLinkUpdates = 25;
+    /// <summary>0xB1 marking a chain link negated by the next one: after that link's 0x0B and before the 0x79 of the negated card,
+    /// 25 updates in all 6 samples (perdi RznMX1 47, esgota-cartas qgIioY 616/1215, jam DwO58p 674, relinquished Wx9njs 265/578).
+    /// The negated link's own 0x0B later carries a 0xB1 of 1.</summary>
+    public const int LinkNegatedUpdates = 25;
     /// <summary>A random pick from a hand: 0x21 (34), then 0x08 on the picked card (17), in all 4 samples (Delinquent Duo in
     /// chainlink, esgota-cartas and replaycomrelinquishe; Lightforce Sword in exodia).</summary>
     public const int RandomHandPickUpdates = 34 + 17;

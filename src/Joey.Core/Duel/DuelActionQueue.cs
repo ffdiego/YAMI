@@ -740,7 +740,7 @@ public sealed partial class Duel
                     return new(CommandOutcome.Applied);
                 case PauseCommand:
                     return new(CommandOutcome.Applied);
-                case AutomaticEffectNoticeCommand:
+                case AutomaticEffectNoticeCommand or ShowLinkNegatedCommand:
                     return new(CommandOutcome.Applied);
                 case PickRandomFromHandCommand pick:
                     return duel.TryResolveCardTarget(pick.Target, out _, out _) ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The hand card is gone.");

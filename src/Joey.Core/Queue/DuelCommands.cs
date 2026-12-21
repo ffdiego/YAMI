@@ -741,6 +741,8 @@ internal static class DuelCommandValidation
                 break;
             case AutomaticEffectNoticeCommand notice when notice.Side is 0 or 1:
                 break;
+            case ShowLinkNegatedCommand negatedLink when negatedLink.Side is 0 or 1:
+                break;
             default:
                 throw new ArgumentException("Unknown command or invalid arguments.", nameof(command));
         }

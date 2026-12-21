@@ -33,6 +33,10 @@ public sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
 
 /// <summary>A face-up card's automatic effect notice (native 0x73): Crush Card before the effect draws it watches, Graverobber before its 2000 damage; no rules effect.</summary>
 public sealed record AutomaticEffectNoticeCommand(int Side) : DuelCommand(Side);
+
+/// <summary>A chain link negated by a later one is marked on its card (native 0xB1, 25 updates) before that card is
+/// destroyed; no rules effect.</summary>
+public sealed record ShowLinkNegatedCommand(int Side, CardTarget Target) : DuelCommand(Side);
 /// <summary>Roll the die of a card effect; the region is the source's S/T zone + 5 (native 0058CAF1 → 005B9170).</summary>
 internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
 /// <summary>Heads is call 0 (the first button, dlg 0x12C).</summary>
@@ -1585,7 +1589,7 @@ public sealed partial class Duel
             if (index < 0 || index >= links.Count || !negated.Add(index)) return [];
             var target = links[index].Target;
             return target.Zone != DuelZone.Hand && duel.TryResolveCardTarget(target, out _, out _)
-                ? [new DestroyCommand(target.Side, target)] : [];
+                ? [new ShowLinkNegatedCommand(target.Side, target), new DestroyCommand(target.Side, target)] : [];
         }
 
         public ActionContinuationStep Activate(Duel duel, CardTarget picked)

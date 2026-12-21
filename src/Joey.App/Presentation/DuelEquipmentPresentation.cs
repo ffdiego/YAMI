@@ -11,6 +11,8 @@ static partial class Game
         // Source is the revealed equipment already committed to its S/T slot.
         string? artwork=graphics.Artwork.For(equip.Card);
         if(artwork is null)return;
+        if(duel.TryCaptureCardTarget(equip.TargetSide,DuelZone.Monster,equip.TargetSlot,out var picked))
+            QueueCardEffect(new EquipmentPick(picked),NativeFieldPickUpdates);
         var source=DuelCardLayout.Center(DuelCardZone.Spell,equip.Owner==ViewPlayer,equip.SourceSlot);
         var target=DuelCardLayout.Center(DuelCardZone.Monster,equip.TargetSide==ViewPlayer,equip.TargetSlot);
         QueueCardEffect(new EquipmentTravelVisual(artwork,source,target,256*(equip.Owner^ViewPlayer)),

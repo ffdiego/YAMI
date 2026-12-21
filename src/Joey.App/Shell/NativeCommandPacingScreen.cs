@@ -40,6 +40,7 @@ static partial class Game
         // notice before a turn draw is held by DuelPhaseScreen.
         // 0x73 notice: once before effect draws watched by Crush Card (relinquished seq 444, Wx9njs 154), and Graverobber before its damage.
         AutomaticEffectNoticeCommand => NativeCommandPacing.AutomaticEffectNoticeUpdates,
+        ShowLinkNegatedCommand => NativeCommandPacing.LinkNegatedUpdates, // only the wait; the 0xB1 mark is not drawn yet
         RevealHandCardCommand { Target.Zone: DuelZone.Hand } reveal => NativeCommandPacing.HandCardShownUpdates(reveal.Side == ViewPlayer),
         _ => 0,
     };
