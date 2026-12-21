@@ -15,7 +15,9 @@ static partial class Game
     static readonly List<int> tributeZones = [];
     // The opponent's monster picked as a Tribute when Soul Exchange lent it (its zone on the opponent's side).
     static int? lentTribute;
-    static int PickedTributes => tributeZones.Count + (lentTribute is null ? 0 : 1);
+    // Hand cards picked as named Tributes (Valkyrion the Magna Warrior), by hand index.
+    static readonly List<int> handTributes = [];
+    static int PickedTributes => tributeZones.Count + handTributes.Count + (lentTribute is null ? 0 : 1);
     static string screen = "menu", search = "", error = "", message = "Select a hand card, then a monster zone.";
     static int page, selected, hand = -1, attacker = -1;
     static Duel duel = null!;

@@ -6327,9 +6327,9 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "Special Summoned by offering Alpha, Beta and Gamma the Magnet Warrior from the field; once on the field it may Tribute itself to Special Summon the three from the Graveyard (with three free zones), in the native order"
+        "Special Summoned by offering Alpha, Beta and Gamma the Magnet Warrior, each from the hand or the field, picked in that order with dlg 0xD3 before each pick (0059DF40 states 0x28/0x29); once on the field it may Tribute itself to Special Summon the three from the Graveyard (with three free zones), in the native order"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         845
       ],
@@ -6338,7 +6338,7 @@
         "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
-        "Native 005877E0 / 00580100 for the second effect. Tributes from the hand are not offered yet (the Tribute choice only picks field monsters). Console-validated in the Lab on 2026-12-04."
+        "Native 005877E0 / 00580100 for the second effect; availability 005AB3F0 and Tribute choice 0059DF40 for its own summon (the CPU prefers hand copies unless a zone must be freed). The native pays each pick at once; here the three picks are submitted together, so a hand pick stays in the hand until then. An opponent's monster lent by Soul Exchange is not offered as a named Tribute. Console-validated in the Lab on 2026-12-04 and 2026-12-20; the App picking flow is not observed side by side."
       ]
     },
     {

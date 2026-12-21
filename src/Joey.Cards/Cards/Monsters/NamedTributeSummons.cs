@@ -17,13 +17,16 @@ public sealed class GateGuardian : MonsterCard
 // Magnet Warrior", and "Gamma the Magnet Warrior" exist in the Graveyard, you can offer this card as a Tribute to
 // Special Summon these 3 monsters." The second effect is native 005877E0 (availability 00580100): Special Summons
 // allowed, three free Monster Zones, the three in the owner's Graveyard; each is summoned with the position window.
-// Only field Tributes are offered for its own summon here (hand Tributes need a hand pick in the Tribute choice).
+// Its own summon (availability 005AB3F0, Tribute choice 0059DF40 states 0x28/0x29) takes Alpha, Beta and Gamma in that
+// order, each from the hand or the own field (dlg 0xD3 before each pick); see SpecialSummonTributesFromHand.
 [CardId(845)]
 public sealed class ValkyrionTheMagnaWarrior : EffectMonster
 {
     private static readonly ushort[] Magnets = [737, 756, 800];
 
     public override IReadOnlyList<ushort> SpecialSummonTributes => Magnets;
+
+    public override bool SpecialSummonTributesFromHand => true;
 
     public override bool CanActivate(EffectContext ctx) =>
         ctx.SelfOnField is { FaceDown: false } && ctx.CanTribute && ctx.CanSpecialSummon && ctx.FreeMonsterZones >= 3 &&

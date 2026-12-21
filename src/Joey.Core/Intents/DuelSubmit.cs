@@ -50,7 +50,7 @@ public sealed partial class Duel
             case BattlePhaseIntent i: return TryQueueBattlePhaseChange(i.Enter, out message, origin);
             case EndTurnIntent: return TryQueueEndTurn(out message, origin);
             case EndTurnDiscardIntent i: return TryQueueEndTurnDiscard(i.HandIndex, out message, origin);
-            case NormalPlacementIntent i: return TryQueueNormalPlacement(i.HandIndex, i.Zone, i.FaceDown, out message, i.Tributes, origin, i.OpponentTribute);
+            case NormalPlacementIntent i: return TryQueueNormalPlacement(i.HandIndex, i.Zone, i.FaceDown, out message, i.Tributes, origin, i.OpponentTribute, i.HandTributes);
             case SpellTrapSetIntent i: return TryQueueSpellTrapSet(i.HandIndex, out message, origin);
             case ChangePositionIntent i: return TryQueueChangePosition(i.Zone, out message, origin);
             case GraveyardBanishSummonIntent i: return TryQueueGraveyardBanishSummon(i.Source, i.Slot, i.Cost, i.Defense, out message, origin);

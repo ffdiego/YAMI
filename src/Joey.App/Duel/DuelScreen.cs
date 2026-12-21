@@ -14,6 +14,7 @@ static partial class Game
     const string TributeQuestion1 = "Summoning this monster requires @31 Tribute@0. Do you wish to @2Summon@0?"; // dlg 0x01
     const string TributeQuestion2 = "Summoning this monster requires @32 Tributes@0. Do you wish to @2Summon@0?"; // dlg 0x02
     const string EquipPrompt = "Designate the monster that you wish to equip."; // dlg 0x65
+    const string NamedTributePrompt = "Tribute @2{0}@0 from either the Field or your hand."; // dlg 0xD3
     // Right-click cycles through the legal actions of the hovered hand card (Special Summon / Summon / Set, Activate / Set).
     static int handActionCycle;
     static int[] handLift = [];
@@ -239,7 +240,7 @@ static partial class Game
         handActionsWereEnabled = false;
         setHandAction = choosingTributes = choosingEquip = false;
         handActionCycle = 0;
-        tributeZones.Clear(); lentTribute = null;
+        tributeZones.Clear(); handTributes.Clear(); lentTribute = null;
         Array.Clear(handLift);
         Array.Clear(cpuHandDrop);
     }
@@ -267,6 +268,11 @@ static partial class Game
             if (action == NativeCursorAction.SpecialSummonAttack && TryStartBanishSummon(index)) return;
             if (!(action == NativeCursorAction.Set ? duel.CanSetFromHand(index) : duel.CanSummonFromHand(index))) return;
             int needed = duel.SummonTributesFor(index);
+            if (needed > 0 && Duel.NamedTributesFromHand(card))
+            {
+                StartNamedTributeChoice(index);
+                return;
+            }
             if (needed > 0)
             {
                 AskTributeQuestion(index, card, needed);
@@ -306,7 +312,7 @@ static partial class Game
         // tribute count, 005BF9A0(1, 0) at 0059E7F7); "yes" goes straight to the field pick, with no
         // caption or further prompt (dlg 0x03-0x05 are not shown there).
         bool set = setHandAction;
-        tributeZones.Clear(); lentTribute = null;
+        tributeZones.Clear(); handTributes.Clear(); lentTribute = null;
         choosingTributes = false;
         if (LoadDialogResources())
             ShowYesNoDialog(("tribute", index, card), needed == 1 ? TributeQuestion1 : TributeQuestion2,
@@ -315,10 +321,50 @@ static partial class Game
                 {
                     if (!yes) return;
                     hand = index; setHandAction = set;
-                    tributeZones.Clear(); lentTribute = null; choosingTributes = true;
+                    tributeZones.Clear(); handTributes.Clear(); lentTribute = null; choosingTributes = true;
                 });
         else
             choosingTributes = true;
+    }
+
+    /// <summary>
+    /// 0059DF40 states 0x28/0x29 (Valkyrion the Magna Warrior, no yes/no question): before each named Tribute, in its
+    /// listed order, dlg 0xD3 names it in the type-0 OK window (005BF800); a click on a copy in the hand or on the own
+    /// field (00570230 must be that monster) picks it, and the next one is asked. The native pays each pick at once; here
+    /// the picks are submitted together once all are chosen, so a hand pick stays in the hand until then.
+    /// </summary>
+    static void StartNamedTributeChoice(int index)
+    {
+        hand = index; setHandAction = false;
+        tributeZones.Clear(); handTributes.Clear(); lentTribute = null;
+        choosingTributes = true;
+        AskNextNamedTribute();
+    }
+
+    static ushort? CurrentNamedTribute() =>
+        hand >= 0 && hand < ViewHand.Count && duel.NamedTributeIds(ViewHand[hand]) is { } names && PickedTributes < names.Count
+            ? names[PickedTributes] : null;
+
+    static bool NamedTributeMode => choosingTributes && hand >= 0 && hand < ViewHand.Count && Duel.NamedTributesFromHand(ViewHand[hand]);
+
+    static void AskNextNamedTribute()
+    {
+        if (CurrentNamedTribute() is not { } id) return;
+        var card = ViewHand[hand];
+        int index = hand, step = PickedTributes;
+        string name = cards.FirstOrDefault(c => c.Id == id)?.Name ?? $"{id}";
+        message = $"Tribute {name} from either the Field or your hand.";
+        if (LoadDialogResources())
+            ShowPromptDialog(("named-tribute", card, step), NamedTributePrompt.Replace("{0}", name),
+                () => index < ViewHand.Count && ReferenceEquals(ViewHand[index], card) && PickedTributes == step, () => { });
+    }
+
+    /// <summary>A named Tribute was picked: ask the next one, or submit once all are chosen.</summary>
+    static void NamedTributePicked()
+    {
+        int needed = duel.SummonTributesFor(hand);
+        if (PickedTributes == needed) CommitHumanSummon(hand);
+        else AskNextNamedTribute();
     }
 
     /// <summary>
@@ -327,7 +373,7 @@ static partial class Game
     /// </summary>
     static void RestartTributeChoice()
     {
-        if (hand < 0 || hand >= ViewHand.Count) return;
+        if (hand < 0 || hand >= ViewHand.Count || NamedTributeMode) return;
         int needed = duel.SummonTributesFor(hand);
         if (needed > 0) AskTributeQuestion(hand, ViewHand[hand], needed);
     }
@@ -338,20 +384,20 @@ static partial class Game
         if (duel.SummonsAsSpecial(index) && LoadDialogResources())
         {
             var card = ViewHand[index];
-            int[] chosen = tributeZones.ToArray();
+            int[] chosen = tributeZones.ToArray(), fromHand = handTributes.ToArray();
             int? lent = lentTribute;
             ShowPositionDialog(("hand-special", card), card, defenseFaceDown: false,
                 () => index < ViewHand.Count && ReferenceEquals(ViewHand[index], card),
                 defense =>
                 {
                     int target = duel.FirstFreeMonsterZone(chosen);
-                    if (duel.Submit(new NormalPlacementIntent(index, target, defense, chosen, lent), out message)) ClearDuelSelection();
+                    if (duel.Submit(new NormalPlacementIntent(index, target, defense, chosen, lent, fromHand), out message)) ClearDuelSelection();
                 });
             ClearDuelSelection();
             return true;
         }
         int zone = duel.FirstFreeMonsterZone(tributeZones);
-        if (!duel.Submit(new NormalPlacementIntent(index, zone, setHandAction, tributeZones, lentTribute), out message)) return false;
+        if (!duel.Submit(new NormalPlacementIntent(index, zone, setHandAction, tributeZones, lentTribute, handTributes.ToArray()), out message)) return false;
         CommitTributeHolds();
         ClearDuelSelection();
         return true;
@@ -381,6 +427,14 @@ static partial class Game
                 next = slot;
         }
         bool overHand = next >= 0;
+        // A named Tribute from the hand (Valkyrion): a click on a copy of the asked monster picks it.
+        if (allowActions && NamedTributeMode && yesNoDialog is null && next >= 0 && next != hand &&
+            !handTributes.Contains(next) && PointerPressed(MouseButton.Left) &&
+            CurrentNamedTribute() is { } asked && visible[next].Id == asked)
+        {
+            handTributes.Add(next);
+            NamedTributePicked();
+        }
         if (choosingTributes || choosingEquip || fissureSelection is not null ||
             banishSummonChoice is not null) next = -1;
         if (next != hoverHand || (allowActions && !handActionsWereEnabled))
@@ -617,6 +671,13 @@ static partial class Game
                     {
                         // 0059DF40 case 5: a click on an already picked tribute is ignored (no toggle).
                         if (tributeZones.Contains(zone)) continue;
+                        if (NamedTributeMode)
+                        {
+                            if (CurrentNamedTribute() != monster.Id || !duel.CanTributeForSummon(player, zone)) continue;
+                            tributeZones.Add(zone);
+                            NamedTributePicked();
+                            continue;
+                        }
                         tributeZones.Add(zone);
                         int needed = duel.SummonTributesFor(hand);
                         if (PickedTributes != needed || !CommitHumanSummon(hand))

@@ -576,10 +576,11 @@ internal static class DuelCommandValidation
                 break;
             case PrepareNormalPlacementCommand prepare when prepare.Slot is >= 0 and < 5:
                 Target(prepare.Source, prepare.Side, DuelZone.Hand);
-                // A Tribute may be the opponent's monster lent by Soul Exchange; the admission checks which one.
-                if (prepare.FirstTribute is { } first) Target(first, first.Side, DuelZone.Monster);
-                if (prepare.SecondTribute is { } second) Target(second, second.Side, DuelZone.Monster);
-                foreach (var more in prepare.MoreTributes) Target(more, more.Side, DuelZone.Monster);
+                // A Tribute may be the opponent's monster lent by Soul Exchange, or a hand card for named Tributes
+                // (Valkyrion); the admission checks which one.
+                if (prepare.FirstTribute is { } first) Target(first, first.Side, DuelZone.Monster, DuelZone.Hand);
+                if (prepare.SecondTribute is { } second) Target(second, second.Side, DuelZone.Monster, DuelZone.Hand);
+                foreach (var more in prepare.MoreTributes) Target(more, more.Side, DuelZone.Monster, DuelZone.Hand);
                 break;
             case TributeCommand tribute:
                 Target(tribute.Target, tribute.Side, DuelZone.Hand, DuelZone.Monster);

@@ -193,7 +193,8 @@ public sealed partial class Duel
 
     /// <summary>Opt-in normal Summon or monster Set; all costs validated before admission.</summary>
     public bool TryQueueNormalPlacement(int index, int zone, bool faceDown, out string message,
-        IReadOnlyList<int>? tributeZones = null, ActionOrigin origin = ActionOrigin.Player, int? opponentTribute = null)
+        IReadOnlyList<int>? tributeZones = null, ActionOrigin origin = ActionOrigin.Player, int? opponentTribute = null,
+        IReadOnlyList<int>? handTributes = null)
     {
         message = "Choose a legal Normal Summon/Set and distinct tracked tributes.";
         if (primitiveActionQueue is not { IsBusy: false } queue || !CanPlaceFromHand(index, faceDown) ||
@@ -215,8 +216,9 @@ public sealed partial class Duel
             !TryCaptureCardTarget(1 - side, DuelZone.Monster, lentSlot, out _)))
             return false;
         int lentCount = opponentTribute is null ? 0 : 1;
-        if (zone is < 0 or >= 5 || slots.Length + lentCount != NormalTributesFor(side, Hand[index]) ||
-            slots.Distinct().Count() != slots.Length ||
+        int[] fromHand = handTributes?.ToArray() ?? [];
+        if (zone is < 0 or >= 5 || slots.Length + lentCount + fromHand.Length != NormalTributesFor(side, Hand[index]) ||
+            slots.Distinct().Count() != slots.Length || fromHand.Distinct().Count() != fromHand.Length ||
             (Monsters[side, zone] is not null && !slots.Contains(zone)) || ZoneBlocked(side, zone)) return false;
         var targets = new List<CardTarget>();
         foreach (int slot in slots)
@@ -231,7 +233,15 @@ public sealed partial class Duel
                 return false;
             targets.Add(lentTarget);
         }
+        foreach (int handIndex in fromHand)
+        {
+            if (handIndex == index || !TryCaptureCardTarget(side, DuelZone.Hand, handIndex, out var handTarget)) return false;
+            targets.Add(handTarget);
+        }
         if (!NamedTributesMatch(Hand[index], targets)) return false;
+        // Named Tributes are offered in their listed order (Valkyrion: Alpha, Beta, Gamma, 0059DF40).
+        if (NamedTributesFromHand(Hand[index]) && NamedTributes(Hand[index]) is { } names)
+            targets = [.. targets.OrderBy(target => TryResolveCardTarget(target, out _, out var tribute) ? names.ToList().IndexOf(tribute.Id) : 0)];
         queue.Enqueue(new PrepareNormalPlacementCommand(side, source, zone, faceDown,
             targets.Count > 0 ? targets[0] : null, targets.Count > 1 ? targets[1] : null)
         { Special = special, Defense = defense, MoreTributes = targets.Skip(2).ToArray() }, origin);
@@ -1258,6 +1268,14 @@ public sealed partial class Duel
             var batch = new List<DuelCommand>();
             foreach (var target in targets)
             {
+                // A named Tribute from the hand (Valkyrion) goes to the Graveyard with no links to plan.
+                if (target.Zone == DuelZone.Hand)
+                {
+                    if (target.Side != prepare.Side || !duel.TryResolveCardTarget(target, out _, out _))
+                        return new(CommandOutcome.Rejected, "Tribute no longer eligible.");
+                    batch.Add(new TributeCommand(target.Side, target));
+                    continue;
+                }
                 if (!duel.TryResolveCardTarget(target, out int slot, out _) ||
                     !duel.TryPlanRemovalLinks(target.Side, slot, out var links))
                     return new(CommandOutcome.Rejected, "Tribute no longer eligible.");

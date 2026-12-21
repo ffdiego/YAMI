@@ -2326,3 +2326,32 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - Console (`scratch/destiny/opp.txt`): a Board baixada é oferecida na janela da Invocação do oponente, ativada, e na End Phase dele a "I" sai do Deck.
 - **Limites:** a colocação ainda compara IDs no Core; sem comparação nativa; 759 → 764/771.
 
+## C06 — 20/12/2026 — Valkyrion the Magna Warrior: Tributos da mão
+
+- **Limitação:** a invocação própria só aceitava Alpha, Beta e Gamma no campo.
+- **Nativo:**
+  - Disponibilidade `005AB3F0`: falha com invocações especiais travadas (`005699C0(0x58A)`). Cada magneto (0x2E1, 0x2F4, 800) precisa estar no campo próprio e poder ser oferecido (`0056A140`), na mão (`0056D2C0`), ou face para cima e emprestado no campo do oponente. Também precisa sobrar uma zona (zonas livres de `0056A000` ou um Tributo de campo).
+  - Escolha `0059DF40`: o caso 0 leva a 0x34D direto ao estado 0x28, sem a pergunta sim/não. No 0x28 o humano vê o dlg 0xD3 ("Tribute %s from either the Field or your hand.") na janela OK (`005BF800`) com o nome do magneto da vez (tabela `005DCFF8`, ordem Alpha, Beta, Gamma). No 0x29 o clique precisa ser no monstro pedido (`00570230`): na mão (zona 0xB, `005700F0` + `00575AF0`) ou no campo (`00577B30`). Cada escolha é paga na hora e volta ao 0x28; depois de três, a janela de posição (`005ADBF0`).
+  - A CPU prefere a cópia da mão. Só vai ao campo quando não há zona livre e nenhum magneto posterior no campo liberaria uma.
+- **Engine:**
+  - `CardBehavior.SpecialSummonTributesFromHand`, verdadeiro na `ValkyrionTheMagnaWarrior`.
+  - `Duel.NamedTributePlan` (zonas + índices da mão, com a preferência da CPU) substitui `NamedTributeZones` na disponibilidade e na CPU.
+  - `TryQueueNormalPlacement` / `NormalPlacementIntent` ganham `HandTributes`; os Tributos nomeados seguem a ordem da lista; o Tributo da mão vai ao Cemitério pelo `TributeCommand` já usado pelo Ritual.
+  - `NamedTributesMatch` recusa Tributo da mão para qualquer outra carta.
+  - Console: `summon I SLOT hN` para um Tributo da mão.
+  - App: o dlg 0xD3 antes de cada magneto e o clique na mão ou no campo.
+- **Validação:**
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+  - Console:
+    - Alpha e Beta da mão com Gamma no campo: o Cemitério fica Alpha, Beta, Gamma e a Valkyrion entra com 3500.
+    - Os três da mão com zona livre: aceito.
+    - Os três da mão com o campo cheio: recusado.
+    - Gate Guardian com Tributo da mão: recusado.
+    - Monstro de nível 5+ com Tributo da mão: recusado.
+- **Limites:**
+  - As escolhas vão juntas no fim, não uma a uma; a carta da mão escolhida fica na mão até lá.
+  - Monstro do oponente emprestado pela Soul Exchange não é oferecido.
+  - O fluxo no App não foi exercitado lado a lado com o original.
+  - 764 → 765/771.

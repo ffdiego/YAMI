@@ -197,6 +197,10 @@ public class MonsterCard : CardBehavior
     /// (Gate Guardian); the summon goes through the Tribute choice of a Normal Summon without using it.</summary>
     public virtual IReadOnlyList<ushort> SpecialSummonTributes => [];
 
+    /// <summary>Each of <see cref="SpecialSummonTributes"/> may also come from the hand (Valkyrion the Magna Warrior):
+    /// the Tribute choice then picks them one at a time, in their listed order, each from the hand or the field.</summary>
+    public virtual bool SpecialSummonTributesFromHand => false;
+
     /// <summary>While this monster is face-up on either side, this hand monster of either player may be Special
     /// Summoned from the hand like a Toon, without using the Normal Summon (Ancient Lamp and La Jinn, summon
     /// procedure 005AAE00 with 005699C0).</summary>

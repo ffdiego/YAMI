@@ -441,7 +441,7 @@ public sealed partial class Duel
     internal bool HandSpecialSummonAllowed(int side, Card card) =>
         CardEffects.Behavior(card).SummonedFromHandOnlyWith is { } needed && !SpecialSummonsLocked(side) &&
         Enumerable.Range(0, 5).Any(zone => Spells[side, zone] is { } spell && !SpellFaceDown[side, zone] && spell.Name == needed) ||
-        NamedTributes(card) is not null && !SpecialSummonsLocked(side) && NamedTributeZones(side, card) is not null ||
+        NamedTributes(card) is not null && !SpecialSummonsLocked(side) && NamedTributePlan(side, card) is not null ||
         !SpecialSummonsLocked(side) && SummonedFromHandByFaceUpMonster(card);
 
     private bool SummonedFromHandByFaceUpMonster(Card card) =>
@@ -455,6 +455,41 @@ public sealed partial class Duel
 
     private static IReadOnlyList<ushort>? NamedTributes(Card card) =>
         CardEffects.Behavior(card) is MonsterCard { SpecialSummonTributes: { Count: > 0 } names } ? names : null;
+
+    /// <summary>The monsters this card is Special Summoned by offering, in their order (Gate Guardian), or null.</summary>
+    public IReadOnlyList<ushort>? NamedTributeIds(Card card) => NamedTributes(card);
+
+    /// <summary>Its named Tributes may also come from the hand, picked one at a time (Valkyrion the Magna Warrior).</summary>
+    public static bool NamedTributesFromHand(Card card) =>
+        CardEffects.Behavior(card) is MonsterCard { SpecialSummonTributesFromHand: true } && NamedTributes(card) is not null;
+
+    /// <summary>One way to offer this card's named Tributes now: own zones and hand indices, or null when one is missing.
+    /// Hand copies are preferred, as the native CPU pick of 0059DF40 state 0x29 does: a magnet comes from the field
+    /// only when no Monster Zone is free yet and no later magnet on the field would free one. Availability 005AB3F0
+    /// needs one copy of each in the hand or among the Tributable own monsters, and a zone left for the summon.</summary>
+    public (int[] Zones, int[] Hand)? NamedTributePlan(int side, Card card)
+    {
+        if (NamedTributes(card) is not { } names) return null;
+        if (!NamedTributesFromHand(card)) return NamedTributeZones(side, card) is { } only ? (only, []) : null;
+        var zones = new List<int>();
+        var hand = new List<int>();
+        int FieldCopy(ushort name, IEnumerable<int> taken) => Enumerable.Range(0, 5).FirstOrDefault(z => !taken.Contains(z) &&
+            Monsters[side, z]?.Id == name && CanTributeForSummon(side, z) && NamedTributeAccepted(card, side, z), -1);
+        bool freeZone = Enumerable.Range(0, 5).Any(z => Monsters[side, z] is null && !ZoneBlocked(side, z));
+        for (int i = 0; i < names.Count; i++)
+        {
+            int inHand = Enumerable.Range(0, hands[side].Count).FirstOrDefault(h =>
+                !hand.Contains(h) && hands[side][h].Id == names[i] && !ReferenceEquals(hands[side][h], card), -1);
+            int onField = FieldCopy(names[i], zones);
+            var laterTaken = onField >= 0 ? zones.Append(onField).ToList() : zones;
+            bool zoneNeeded = !freeZone && zones.Count == 0 &&
+                !names.Skip(i + 1).Any(later => FieldCopy(later, laterTaken) >= 0);
+            if (inHand >= 0 && !zoneNeeded) hand.Add(inHand);
+            else if (onField >= 0) zones.Add(onField);
+            else return null;
+        }
+        return ([.. zones], [.. hand]);
+    }
 
     /// <summary>For a monster Special Summoned by offering named monsters (Gate Guardian): one own zone holding each
     /// of them that can be Tributed, or null when one is missing.</summary>
@@ -477,17 +512,21 @@ public sealed partial class Duel
         monster.AcceptsNamedTribute(Board(), Monster(side, zone, tribute));
 
     // The chosen Tributes are exactly the named monsters (any order); always true for other monsters.
+    // A hand Tribute is accepted only for a card whose named Tributes may come from the hand.
     internal bool NamedTributesMatch(Card card, IEnumerable<CardTarget> tributes)
     {
-        if (NamedTributes(card) is not { } names) return true;
+        var names = NamedTributes(card);
+        bool fromHand = NamedTributesFromHand(card);
         var ids = new List<ushort>();
         foreach (var target in tributes)
         {
-            if (!TryResolveCardTarget(target, out int at, out var tribute) ||
+            if (target.Zone == DuelZone.Hand && !fromHand) return false;
+            if (names is null) continue;
+            if (!TryResolveCardTarget(target, out int at, out var tribute) || ReferenceEquals(tribute, card) ||
                 target.Zone == DuelZone.Monster && !NamedTributeAccepted(card, target.Side, at)) return false;
             ids.Add(tribute.Id);
         }
-        return ids.Order().SequenceEqual(names.Order());
+        return names is null || ids.Order().SequenceEqual(names.Order());
     }
 
     private int AvailableNormalTributes() =>
@@ -496,13 +535,15 @@ public sealed partial class Duel
     public bool CanSummonFromHand(int index) => CanPlaceFromHand(index, false);
 
     internal bool CanPlaceFromHand(int index, bool forSet) => CanAttemptNormalSummon(index, forSet) && HandPlayAffordable(ActivePlayer) &&
+        (NamedTributes(Hand[index]) is not null ? NamedTributePlan(ActivePlayer, Hand[index]) is not null :
         AvailableNormalTributes() >= NormalTributesFor(ActivePlayer, Hand[index]) &&
-        (NormalTributesFor(ActivePlayer, Hand[index]) > 0 || FirstFreeMonsterZone() >= 0);
+        (NormalTributesFor(ActivePlayer, Hand[index]) > 0 || FirstFreeMonsterZone() >= 0));
 
     // Read-only reason from the same normal-placement eligibility checks.
     // Does not admit a command or duplicate the summon rule in presentation.
     public bool HasInsufficientNormalSummonTributes(int index) =>
-        CanAttemptNormalSummon(index) && AvailableNormalTributes() < NormalTributesFor(ActivePlayer, Hand[index]);
+        CanAttemptNormalSummon(index) && (NamedTributes(Hand[index]) is null || NamedTributePlan(ActivePlayer, Hand[index]) is null) &&
+        AvailableNormalTributes() < NormalTributesFor(ActivePlayer, Hand[index]);
     /// <summary>Inherent Special Summon: P252 cost only. This does not grant
     /// the delayed Equip/control effect or model summon negation chains.</summary>
     public bool CanSpecialSummonByGraveyardBanish(int handIndex) =>

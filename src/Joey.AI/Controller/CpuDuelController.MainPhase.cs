@@ -131,7 +131,7 @@ public sealed partial class CpuDuelController
     {
         int summonIndex = Enumerable.Range(0, duel.Hand.Count).Where(duel.CanSummonFromHand)
             .Where(i => duel.SummonTributesFor(i) == 0 ||
-                duel.Hand[i].Attack > (duel.NamedTributeZones(Player, duel.Hand[i]) ??
+                duel.Hand[i].Attack > (duel.NamedTributePlan(Player, duel.Hand[i])?.Zones ??
                     Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
                     .OrderBy(z => duel.AttackValue(Player, z)).Take(duel.SummonTributesFor(i)))
                     .Sum(z => duel.AttackValue(Player, z)))
@@ -139,7 +139,8 @@ public sealed partial class CpuDuelController
                 (FlipUseful(duel, duel.Hand[i]) ? 1400 : 0)).ThenBy(i => i).FirstOrDefault(-1);
         if (summonIndex < 0) return null;
         var card = duel.Hand[summonIndex];
-        int[] tributes = duel.NamedTributeZones(Player, card) ?? Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
+        var named = duel.NamedTributePlan(Player, card);
+        int[] tributes = named?.Zones ?? Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
             .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(duel.SummonTributesFor(summonIndex)).ToArray();
         // A Toon goes to face-up Defense on the same weak-attacker test (native 005AE270 is not ported).
         bool set = duel.SummonsAsSpecial(summonIndex)
@@ -148,7 +149,8 @@ public sealed partial class CpuDuelController
             NormalSummonRules.DestroysAfterNormalSummon(card) ||
             card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack);
         int destination = duel.FirstFreeMonsterZone(tributes);
-        return new(set ? CpuAction.Set : CpuAction.Summon, new NormalPlacementIntent(summonIndex, destination, set, tributes),
+        return new(set ? CpuAction.Set : CpuAction.Summon, new NormalPlacementIntent(summonIndex, destination, set, tributes,
+            HandTributes: named?.Hand),
             card, TargetZone: destination, HandIndex: summonIndex);
     }
 
