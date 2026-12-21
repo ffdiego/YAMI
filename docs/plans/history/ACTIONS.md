@@ -1409,3 +1409,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Toda revelação do topo do Deck (Cyber Jar, Morphing Jar #2 e afins) dura no original `0x75` (1) + `0x20` (9) + `0xF1` (31) = 41 nas 60 amostras dos probes; o App segurava 40. A diferença de 1 por carta somava −18 no relinquished 495 (dez revelações da Morphing Jar #2).
 - Régua `scratch/t-a46-*`: relinquished sem intervalo acima de 15 (total +97); esgota-cartas +32, chainlink +66, esgota-cartas-2 +25, perdi −20 (só o 352 acima de 15). Os totais positivos sobem porque o excesso já existente em outros intervalos deixa de ser compensado.
 - Validação: build da solução; a mudança é só de apresentação no App (testes, replays e smoke não passam por ela).
+
+### A11 — 21/12/2026: troca de turno sem o quadro a mais do harness
+
+- Todas as 77 trocas de turno de três probes medem `0x03` → `0x01` (1) → `0x50` (64) → `0x61` (17) = 82; o App dava 83. O aviso e a virada já batiam; o quadro a mais era do harness: ele só emitia a compra quando o aviso de Draw acabava, e ela começava na atualização seguinte.
+- `ReplayTimingScreen.VisualsBusy` deixa o replay emitir a compra durante o aviso (o `DuelPhaseScreen` a segura admitida) e, já admitida, ela vira a compra da fila na mesma atualização em que o aviso termina.
+- Régua `scratch/t-a47-*` (8 replays em Match no App): a soma do anchor `0x03` foi de +58/+51/+30/+15 (jam, exodia, esgota-cartas, chainlink) para −2/0/0/0. Totais: chainlink +51, jam −91, esgota-cartas +2, esgota-cartas-2 +7, exodia −169, exodia2 −103, perdi −59, relinquished +59. Os totais negativos ficam mais negativos porque o viés compensava faltas em outros pontos (`0xCF`, `0xCE`, `0x7C`).
+- Validação: build da solução; a mudança é só do App (harness e aviso de Draw).

@@ -170,7 +170,11 @@ static partial class Game
             }
             watchedDrawNoticeLeft = null;
             turnDrawDue = false;
-            if (TurnDrawFromOutside) replayTurnDrawDue = ReplayTurnDrawAdmitted() || duel.CanDraw;
+            // A turn draw the replay already admitted starts in this update, as the original's 0x61 follows the Draw notice's
+            // 17 updates (0x03, 0x01 1, 0x50 64, 0x61 17: 77 of 77 turn changes in three probes); waiting for the next update
+            // cost every turn one.
+            if (TurnDrawFromOutside && ReplayTurnDrawAdmitted()) queuedTurnDraw = true;
+            else if (TurnDrawFromOutside) replayTurnDrawDue = duel.CanDraw;
             else if (duel.CanDraw)
             {
                 var origin = cpuOpponent?.Player == duel.ActivePlayer ? ActionOrigin.Cpu : ActionOrigin.Player;

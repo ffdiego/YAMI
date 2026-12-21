@@ -129,7 +129,8 @@ static partial class Game
                     : session.Queue.IsBusy || MotionBusy || PhaseBusy || CardEffectsBusy ? ActionTickResult.Continued : ActionTickResult.Idle;
             },
             OnMappedRow = (sequence, words) => mapped.Add((sequence, words)),
-            VisualsBusy = () => MotionBusy || PhaseBusy && !replayTurnDrawDue || CardEffectsBusy,
+            // The turn draw may be issued while the Draw notice runs: the phase screen holds it (admitted) until the notice ends.
+            VisualsBusy = () => MotionBusy || PhaseBusy && !replayTurnDrawDue && !turnDrawDue || CardEffectsBusy,
         };
 
         driver.Start(() =>
