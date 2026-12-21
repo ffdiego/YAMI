@@ -1492,3 +1492,9 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Totais: chainlink +110, jam +44, esgota-cartas +93, esgota-cartas-2 +40, exodia −19, exodia2 +67, perdi +77, relinquished +167.
 - Limitação: em 33 fins de turno há um efeito entre o aviso e a troca (`AddCounterCommand`, `ContinueEndPhaseCommand`). Neles, a atualização extra cai antes do efeito, e no original vem depois; a soma do intervalo é a mesma.
 - Validação: build da solução; Joey.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App; regressão do Lab e smoke não repetidos.
+
+### 21/12/2026 — CI de volta ao verde
+
+- O CI da `main` estava vermelho desde meados de dezembro. O `playability-manifest.json` citava `AttributeDialogScreen.cs`, renomeado no `16f25ed`; como a execução para no primeiro erro, outras falhas ficavam escondidas.
+- Corrigido: a referência; `test_online_intent_guard`, que lia `CpuDuelController.cs` na pasta antiga e não protegia mais nada (agora lê `src/Joey.AI/Controller/`, sem achados); `test_card_playability` e `test_publish_playability`, que dependiam de cartas ainda não implementadas na época (os estados do cenário agora são fixados no teste, com as mesmas asserções); a badge de ACTIONS.
+- **Regressão minha no `c1a10ef`:** `--check-console-startup` passou a falhar. O laço do teste não avançava o relógio que segura os comandos (`AdvanceLifePresentation`), e o piso de 18 do fim de turno depende dele. O jogo avança esse relógio a cada quadro; corrigido o laço. Os relatos da A11 de hoje não rodaram essa verificação.

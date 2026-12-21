@@ -53,7 +53,9 @@ class PublishedPlayabilityTests(unittest.TestCase):
         card = {"internalIndex": 721, "resourceId": 579,
                 "name": "Patrol Robo", "classCode": 7,
                 "properties": 7 << 20, "pack": 4}
-        rows, summary = build({"cards": [card]}, read_manifest(MANIFEST),
+        # The card is implemented today; without its manifest entry it must stay Pending.
+        manifest = {rid: entry for rid, entry in read_manifest(MANIFEST).items() if rid != card["resourceId"]}
+        rows, summary = build({"cards": [card]}, manifest,
                               read_callbacks(CATALOG), read_subtypes())
         self.assertEqual(rows[0]["subtype"], "Effect")
         self.assertEqual(rows[0]["subtypeSource"], "public-reference")

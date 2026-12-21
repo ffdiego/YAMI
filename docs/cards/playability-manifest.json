@@ -7171,7 +7171,7 @@
         "src/Joey.Cards/Cards/Traps/Earthshaker.cs",
         "src/Joey.Core/Duel/MonsterTypes.cs",
         "RE/scripts/completed/98-attribute-choice-ghidra.sh",
-        "src/Joey.App/Dialogs/AttributeDialogScreen.cs"
+        "src/Joey.App/Dialogs/IconChoiceDialogScreen.cs"
       ],
       "limitations": [
         "The human picks through the native type-5 window (V55); its vertical click box and the opening warp to icon 0 are inferred/not ported. dlg 0x108 naming the Attribute is not shown. The printed Attribute is compared (no Attribute changes exist yet). The CPU's monster order (strongest ATK first) is inferred. Lab console on 2026-12-14."

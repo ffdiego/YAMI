@@ -33,7 +33,9 @@ class OnlineIntentGuardTests(unittest.TestCase):
         self.assertEqual(direct_calls(sorted((p for p in (ROOT / "src/Joey.App").rglob("*.cs") if not {"bin", "obj"} & set(p.parts)))), [])
 
     def test_cpu_moves_go_through_submit(self):
-        self.assertEqual(direct_calls([ROOT / "src/Joey.Core/Cpu/CpuDuelController.cs"]), [])
+        controller = sorted((ROOT / "src/Joey.AI/Controller").glob("CpuDuelController*.cs"))
+        self.assertTrue(controller, "the CPU controller moved: point the guard at it")
+        self.assertEqual(direct_calls(controller), [])
 
     def test_guard_sees_a_direct_call(self):
         self.assertTrue(PRODUCER_CALL.search("duel.TryQueueEndTurn(out message);"))

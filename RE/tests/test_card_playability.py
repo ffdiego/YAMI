@@ -34,6 +34,9 @@ class CardPlayabilityTests(unittest.TestCase):
     def setUp(self):
         self.manifest = read_manifest(MANIFEST)
         self.callbacks = read_callbacks(CATALOG)
+        # The states the fixture describes, whatever the real cards have reached since: 1009 Partial, 1134 untracked.
+        self.fixed = {card: entry for card, entry in self.manifest.items() if card != 1134}
+        self.fixed[1009] = {**self.manifest[1009], "status": "Partial"}
 
     def test_catalog_evidence_is_source_limited_and_unique(self):
         # The evidence manifest grows as more card families are mapped.
@@ -62,7 +65,7 @@ class CardPlayabilityTests(unittest.TestCase):
                          ["Other", "Monster", "Monster", "Monster", "Trap", "Spell", "Other", "Other"])
 
     def test_denominators_are_pack_indices_not_callback_counts(self):
-        rows, summary = build(fixture(), self.manifest, self.callbacks)
+        rows, summary = build(fixture(), self.fixed, self.callbacks)
         union = summary["byScope"]["all-packs"]
         joey = summary["byScope"]["joey"]
         self.assertEqual(summary["totalUnfiltered"], 6)
@@ -81,7 +84,7 @@ class CardPlayabilityTests(unittest.TestCase):
         self.assertNotIn("1427", [str(r["resourceId"]) for r in rows if r["packMask"] & 7])
 
     def test_report_and_csv_are_readable_without_original_dat(self):
-        rows, summary = build(fixture(), self.manifest, self.callbacks)
+        rows, summary = build(fixture(), self.fixed, self.callbacks)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "progress"
             save(out, rows, summary)
@@ -105,7 +108,7 @@ class CardPlayabilityTests(unittest.TestCase):
     def test_manifest_is_not_auto_applied_to_plus_2000_aliases(self):
         value = fixture()
         value["cards"].append(row(7, 2342, 22, 4))
-        cards, summary = build(value, self.manifest, self.callbacks)
+        cards, summary = build(value, self.fixed, self.callbacks)
         self.assertEqual(next(r for r in cards if r["resourceId"] == 2342)["status"], "Pending")
         self.assertEqual(summary["byScope"]["joey"]["complete"], 2)
 

@@ -414,6 +414,7 @@ static partial class Game
                     {
                         AdvanceDuelPhases(elapsed);
                         AdvanceQueuedDuel();
+                        AdvanceLifePresentation(elapsed); // drives the command pacing, as in the real frame
                     }
                     AdvanceDuelPhases(elapsed);
                     if (queue.IsBusy || duel.ActivePlayer != side || duel.Turn != 3) return CombatFailed(2, side, targeted, playerInput, style);
