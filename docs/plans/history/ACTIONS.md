@@ -1467,4 +1467,4 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - O original faz os descartes da End Phase com um `0x8E` (11) logo depois do outro (chainlink bsooYP 611-620: 10 descartes, 11 de cabeça a cabeça). No App cada `EndTurnDiscardCommand` durava 11, mas o próximo vem de continuação e começava 12 depois. O `DiscardCommand` comum já ia de 11 em 11.
 - `CommandPacingHolding` segura 10 num descarte da End Phase que não é o último (`Duel.PendingEndDiscards > 0` ao completar); o último segura 11.
 - Régua `scratch/t-a55-*` (8 replays em Match no App): chainlink seq 385 +11 → +2, total +106 → +96; perdi +39 → +37; os outros não têm descarte múltiplo. Soma de |delta| por intervalo (abaixo de 15) 1463 → 1451.
-- Validação: build da solução; Joey.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App.
+- Validação: build da solução; 8 replays do App em Match. Joey.Tests: 51739 checks em 7 de 8 execuções; uma lançou exceção em `Program.cs:63` (`OnlineServerChecks`, servidor online, sem relação com o pacing). É o mesmo caso intermitente das entradas anteriores, agora localizado. Mudança só do App.
