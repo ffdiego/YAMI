@@ -205,6 +205,15 @@ static partial class Game
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
             { Console.Error.WriteLine(ex.Message); return 1; }
         }
+        else if (args.Contains("--hotseat") || args.Contains("--test-fixture"))
+        {
+            // Development only: a local duel with both sides played by hand, out of the menus since U1.
+            if (error.Length > 0) { Console.Error.WriteLine(error); return 1; }
+            useTestFixture = args.Contains("--test-fixture");
+            if (useTestFixture) useImportedDeck = false;
+            StartDebugDuel();
+            if (duelStartError.Length > 0) { Console.Error.WriteLine(duelStartError); return 1; }
+        }
         else if (onlineOptions is null && error.Length == 0 && chainReview is null && disabledChainReviewTarget is null && statusReviewCard is null && fusionReviewCard is null && generalFusionReview is null && layerFontReviewMode is null && diceReview is null && coinReview is null && altExReviewMode is null && !ReactionReviewActive && breakReviewCardPath is null && args.Contains("--duel")) StartCpuDuel();
         // Suppress routine INFO texture/cache messages, not warnings/errors.
         // Do not initialize raylib solely to configure logging in headless modes.
@@ -462,14 +471,9 @@ static partial class Game
                         Raylib.DrawTextureRec(texture, new Rectangle(0, row * 50, 400, 50),
                             new Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), enabled ? Color.White : new Color(150, 150, 150, 255));
                     }
-                    if (Button("Console lab (\u0027 / F10)", 535, 488, 240, 38) || ConsoleTogglePressed())
-                        StartConsoleLab(null);
-                    // The native "Duel" row is the duel against the CPU; the local two-player hotseat is the debug mode.
-                    if (screen == "menu" && Button("Debug - hotseat", 535, 532, 240, 42)) { useTestFixture = false; StartDebugDuel(); }
-                    bool debugMenuClicked = screen == "menu" && Button(duelDebug ? "Ocultar debug" : "Ativar debug", 535, 576, 175, 22);
-                    if (debugMenuClicked) debugOverlay.Toggle();
+                    if (ConsoleTogglePressed()) StartConsoleLab(null);
                     if (duelStartError.Length > 0) Wrap(duelStartError, 535, 475, 240, 13);
-                    if (!debugMenuClicked && screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
+                    if (screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
                     {
                         // DUEL swaps the strip for the duel menu (menu_?_d_ani*, same position in title.txt).
                         if (hover == 0) { PlayDuelSound(DuelSoundCue.Decide); duelStartError = ""; screen = "duel-menu"; }
@@ -728,13 +732,19 @@ static partial class Game
         return cardFaces.TryDraw(card, new Rectangle(x + w / 2f, y + h / 2f, width, height),
             new Vector2(width / 2f, height / 2f), degrees, tint);
     }
+    /// <summary>The right button goes back to the previous menu, as in the original.</summary>
+    static void ReturnToMenu()
+    {
+        PlayDuelSound(DuelSoundCue.Return);
+        screen = "menu";
+    }
     static void DrawCards()
     {
         Raylib.DrawTexture(graphics.Texture(@"j\list\list_bg.bmp"), 0, 0, Color.White);
         Raylib.DrawTexture(graphics.Texture(@"j\list\e_cardlistmoji2.bmp"), 205, 0, Color.White);
         bool back = Raylib.CheckCollisionPointRec(mouse, new Rectangle(692, 0, 108, 93));
         Raylib.DrawTexture(graphics.Texture(back ? @"j\list\e_back2.bmp" : @"j\list\e_back1.bmp"), 692, 0, Color.White);
-        if (back && Raylib.IsMouseButtonPressed(MouseButton.Left)) screen = "menu";
+        if (back && Raylib.IsMouseButtonPressed(MouseButton.Left) || Raylib.IsMouseButtonPressed(MouseButton.Right)) ReturnToMenu();
         int ch; while ((ch = Raylib.GetCharPressed()) > 0) if (ch >= 32 && ch < 127 && search.Length < 50) { search += (char)ch; page = selected = detailScroll = 0; }
         if (Raylib.IsKeyPressed(KeyboardKey.Backspace) && search.Length > 0) { search = search[..^1]; page = selected = detailScroll = 0; }
         Raylib.DrawRectangle(225, 85, 455, 23, Panel);

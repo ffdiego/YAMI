@@ -9,14 +9,18 @@ Ordem sugerida: U1 → U7 → U6 (primeiras opções) → U3 → U5 → U4 → U
 <a id="u1"></a>
 
 Tirar do jogo os botões e textos padrão da raylib que restaram para depuração.
-- **Menu principal:** saem "Console lab", "Debug - hotseat" e "Ativar debug".
-- **Console:** continua, mas só pela tecla (`'`, `` ` `` ou F10). Online segue fechado.
-- **Deck:** a tela atual é um inspetor provisório ("DECK INSPECTOR", "Reload", "Test fixture"); a [U4](#u4) a substitui.
-- **Duelo:** o inventário do que falta está na [V48](VISUALS.md#v48).
-- O F3 (depuração no duelo) e as telas `--review-*` não aparecem para o jogador e ficam, salvo pedido.
-- Antes de remover o hotseat, dar ao "Test fixture" e ao duelo local um caminho pelo console ou por argumento, para não perder a ferramenta.
 
-Status: `Não iniciado`.
+Feito em 21/12/2026:
+- **Menu principal:** saíram "Console lab", "Debug - hotseat" e "Ativar debug".
+- **Console:** só pela tecla (`'`, `` ` `` ou F10), no menu e no duelo. Online segue fechado.
+- **Duelos de desenvolvimento:** `--hotseat` e `--test-fixture` na linha de comando. O botão "Test fixture" saiu da tela de deck.
+
+Falta:
+- **Deck:** a tela ainda é o inspetor provisório ("DECK INSPECTOR", "Reload", "Play this deck"); a [U4](#u4) a substitui.
+- **Duelo:** o inventário do que resta está na [V48](VISUALS.md#v48).
+- O F3 (depuração no duelo) e as telas `--review-*` não aparecem para o jogador e ficam, salvo pedido.
+
+Status: `Parcial`. [Relato](history/UI.md#u1)
 
 ## U2 — Submenu Duel Mode completo
 
@@ -102,8 +106,8 @@ Status: `Não iniciado`.
 
 <a id="u7"></a>
 
-- **Botão direito volta** ao menu anterior em todas as telas, como no original. Hoje a maioria sai só por Esc, direto para o menu principal. Dentro do duelo, o botão direito já cancela escolhas e recusa ativações: sair do duelo não pode depender dele.
+- **Botão direito volta** ao menu anterior em todas as telas, como no original. Feito no Duel Mode, na Card List e no deck; faltam o 2-Player Duel e as cenas de abertura. Dentro do duelo, o botão direito já cancela escolhas e recusa ativações: sair do duelo não pode depender dele.
 - **Campo de texto:** foco, cursor, apagar, colar, repetição de tecla. Usado por U4 e U5.
 - **Carregamento de imagens:** as cartas são lidas fora do desenho e aparecem quando prontas, com um pequeno indicador girando no lugar. O `DatResourceManager` já distribui cargas entre quadros; falta usá-lo nessas telas e decodificar em outra thread (o envio à placa de vídeo continua na principal). Prioridade para a página visível.
 
-Status: `Não iniciado`.
+Status: `Parcial`.

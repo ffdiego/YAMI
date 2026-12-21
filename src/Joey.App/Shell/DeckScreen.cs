@@ -14,7 +14,7 @@ static partial class Game
         string? option = args.FirstOrDefault(a => a.StartsWith("--deck=", StringComparison.OrdinalIgnoreCase));
         deckPath = option == null ? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(archivePath))!, "deck.ydc") : option[7..];
         LoadDeck();
-        // An explicit --deck= makes the debug hotseat duel (menu "Debug - hotseat") use it; --deck-1= is the opponent's deck.
+        // An explicit --deck= makes the debug hotseat duel (--hotseat) use it; --deck-1= is the opponent's deck.
         useImportedDeck = option != null && importedDeck?.HasDuelSize == true;
         string? second = Option(args, "--deck-1=");
         if (second != null)
@@ -96,7 +96,7 @@ static partial class Game
     static void DrawDeck()
     {
         Raylib.DrawTexture(graphics.Texture(@"j\list\list_bg.bmp"), 0, 0, Color.White);
-        if (Button("< Menu", 8, 8, 100, 30)) screen = "menu";
+        if (Button("< Menu", 8, 8, 100, 30) || Raylib.IsMouseButtonPressed(MouseButton.Right)) ReturnToMenu();
         Label("DECK INSPECTOR", 225, 20, 26, Gold);
         if (Button("Reload", 680, 16, 100, 30)) LoadDeck();
         string filename = Path.GetFileName(deckPath);
@@ -106,7 +106,6 @@ static partial class Game
         {
             Wrap("Open the deck through --deck=path/to/deck.ydc, or place deck.ydc beside data.dat and press Reload.", 225, 120, 530, 20);
             Wrap(deckError, 225, 260, 530, 18);
-            if (Button("Test fixture", 600, 532, 175, 28)) { useImportedDeck = false; useTestFixture = true; StartDebugDuel(); }
             Label("Read-only deck viewer / temporary interface", 225, 540, 14, Color.Black);
             return;
         }
@@ -143,7 +142,6 @@ static partial class Game
             for (int i = 0; i < Math.Min(10, lines.Count); i++) Label(lines[i], 16, 397 + i * 18, 14, Color.Black);
         }
         if (Button("Play this deck", 225, 532, 165, 28, importedDeck.HasDuelSize)) { useImportedDeck = true; useTestFixture = false; StartDebugDuel(); }
-        if (Button("Test fixture", 600, 532, 175, 28)) { useImportedDeck = false; useTestFixture = true; StartDebugDuel(); }
         Label("Both players use the Main Deck and Fusion Monsters from List 1", 225, 590, 12, Color.Black);
     }
 }
