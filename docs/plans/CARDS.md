@@ -166,7 +166,7 @@ Status: `Parcial`. Comparar o seletor do tabuleiro com o original; efeitos pós-
 
 <a id="c17"></a>
 
-Status: `Aguardando evidência`. Dark Necrofear/Prohibition dependem de evidência; não implementar por aproximação.
+Status: `Concluído no sandbox`. Dark Necrofear completa em C06 (20/12). Prohibition completa em 21/12 pelas rotinas nativas decodificadas ([evidência](../../RE/docs/evidence/c17-prohibition.txt)): declaração na ativação (`00595F20`), isenções na resolução (`0059D370`) e checagem `0056B440` ligada a invocação, ativação, posição e ataque. Sem captura nativa; os chamadores não ligados ficam nas limitações do manifesto.
 
 [Histórico](history/CARDS.md#c17--controle-de-dark-necrofear-e-prohibition)
 

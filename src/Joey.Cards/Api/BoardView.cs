@@ -159,6 +159,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// native game checks against the hand (The Flute of Summoning Dragon 00580360).</summary>
     public Func<int, Func<CardInfo, bool>, bool> HandHas { get; init; } = (_, _) => false;
 
+    /// <summary>A side's hand cards in order (the CPU's Prohibition declaration reads the opponent's hand, 00595F20).</summary>
+    public Func<int, IReadOnlyList<CardInfo>> HandCards { get; init; } = _ => [];
+
     /// <summary>Whether this linked Equip Card could be switched to that face-up monster: a correct target for it other
     /// than the one it equips now (native 0056FC50). False for links that are not Equip Cards (Premature Burial).</summary>
     public Func<FieldSpellTrap, FieldMonster, bool> EquipFits { get; init; } = (_, _) => false;

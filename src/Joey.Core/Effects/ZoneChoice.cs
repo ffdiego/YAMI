@@ -4,7 +4,11 @@ namespace Joey.Core;
 
 /// <summary>The chooser's picks for a card-effect selection from a Deck or Graveyard.</summary>
 public sealed record ResolveZoneChoiceCommand(int Side, IReadOnlyList<CardTarget> Targets, bool FaceDownDefense = false)
-    : DuelCommand(Side);
+    : DuelCommand(Side)
+{
+    /// <summary>Picks from the game's card list (<see cref="CardZone.Catalog"/>), by list index; no occurrence.</summary>
+    public IReadOnlyList<int> CatalogIndices { get; init; } = [];
+}
 
 public sealed partial class Duel
 {
@@ -22,7 +26,7 @@ public sealed partial class Duel
     };
 
     private IReadOnlyList<Card> ZoneCards(int side, CardZone zone) =>
-        zone switch { CardZone.Graveyard => graves[side], CardZone.Hand => hands[side], CardZone.Banished => banished[side], CardZone.FusionDeck => fusionDecks[side], _ => decks[side].ToArray() };
+        zone switch { CardZone.Graveyard => graves[side], CardZone.Hand => hands[side], CardZone.Banished => banished[side], CardZone.FusionDeck => fusionDecks[side], CardZone.Catalog => Catalog.Listed, _ => decks[side].ToArray() };
 
     /// <summary>A selection opened by a card class; its answer resumes that card's effect.</summary>
     public bool UsesZoneChoice(PendingCardSelection request) =>
@@ -110,6 +114,15 @@ public sealed partial class Duel
             zoneChoiceResume is not { } resume)
             return false;
         var targets = new List<CardTarget>();
+        if (resume.Step.Zone == CardZone.Catalog)
+        {
+            if (sourceIndices.Any(index => request.EligibleCards.All(option => option.SourceIndex != index))) return false;
+            admittingCardChoice = true;
+            try { queue.Enqueue(new ResolveZoneChoiceCommand(request.Owner, []) { CatalogIndices = [.. sourceIndices] }, origin); }
+            finally { admittingCardChoice = false; }
+            message = "Selection admitted.";
+            return true;
+        }
         foreach (int index in sourceIndices)
         {
             if (request.EligibleCards.FirstOrDefault(option => option.SourceIndex == index) is not { } option ||
@@ -131,6 +144,10 @@ public sealed partial class Duel
         if (PendingCardSelection is not { Destination: CardSelectionDestination.Effect } || zoneChoiceResume is not { } resume)
             return new(CommandOutcome.Rejected, "No matching card-effect selection.");
         var chosen = new List<ZoneCard>();
+        var listed = Catalog.Listed;
+        foreach (int index in command.CatalogIndices)
+            if (resume.Step.Zone == CardZone.Catalog && index >= 0 && index < listed.Count)
+                chosen.Add(new ZoneCard(resume.Step.Side, CardZone.Catalog, index, CardEffects.Info(listed[index])));
         foreach (var target in command.Targets)
             if (TryResolveCardTarget(target, out int index, out var card))
             {

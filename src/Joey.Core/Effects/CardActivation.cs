@@ -117,6 +117,7 @@ public sealed partial class Duel
             DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
             DeckMatches = (side, filter) => decks[side].Count(card => filter(CardEffects.Info(card))),
             HandHas = (side, filter) => hands[side].Any(card => filter(CardEffects.Info(card))),
+            HandCards = side => [.. hands[side].Select(CardEffects.Info)],
             EquipFits = (equip, monster) => EquipmentFits(equip.Side, equip.Slot, monster.Side, monster.Slot),
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
             FusionDecks = [fusionDecks[0].Select(CardEffects.Info).ToArray(), fusionDecks[1].Select(CardEffects.Info).ToArray()],
@@ -502,7 +503,7 @@ public sealed partial class Duel
                     int forcedSide = force.Card.Side;
                     force.Activated = !force.Card.IsFieldSpell && SpellTrapTarget(force.Card) is { } forced &&
                         TryResolveCardTarget(forced, out _, out var forcedCard) && forcedCard.ClassCode == 21 &&
-                        !TrapsCannotBeActivated(forcedSide) &&
+                        !TrapsCannotBeActivated(forcedSide) && !Prohibited(forcedCard, true) &&
                         CardRegistry.For(forcedCard.Id) is TrapCard forcedTrap and not (EventResponseTrap or AttackResponseTrap) &&
                         forcedTrap.CanActivate(ActivationContext(forcedCard, forcedSide, forced)) &&
                         FirstTargetAvailable(forcedCard, ActivationContext(forcedCard, forcedSide, forced));
@@ -730,6 +731,9 @@ public sealed partial class Duel
                             answer ?? EffectDecisionAnswer.Decline, Turn, Life[confirm.Side], Life[confirm.Side]));
                         return RunSteps(source, steps, after);
                     }, question));
+                case ProhibitCardName prohibit:
+                    if (FindOnField(source) is not null) ApplyProhibition(source, prohibit);
+                    continue;
                 case ChooseOption chooseOption:
                 {
                     if (chooseOption.Count <= 0) { chooseOption.Chosen = 0; continue; }
@@ -1228,7 +1232,7 @@ public sealed partial class Duel
         for (int side = 0; side < 2; side++)
         for (int slot = 0; slot < 5; slot++)
         {
-            if (Spells[side, slot] is { ClassCode: 21, SpellSubtype: 1 } counter && !TrapsCannotBeActivated(side) &&
+            if (Spells[side, slot] is { ClassCode: 21, SpellSubtype: 1 } counter && !TrapsCannotBeActivated(side) && !Prohibited(counter, true) &&
                 SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var set) &&
                 CardRegistry.For(counter.Id).CanActivate(ActivationContext(counter, side, set)))
@@ -1288,7 +1292,7 @@ public sealed partial class Duel
         for (int side = 0; side < 2; side++)
         {
             for (int slot = 0; slot < 5; slot++)
-                if (Spells[side, slot] is { ClassCode: 21 } card && !TrapsCannotBeActivated(side) && SpellFaceDown[side, slot] &&
+                if (Spells[side, slot] is { ClassCode: 21 } card && !TrapsCannotBeActivated(side) && !Prohibited(card, true) && SpellFaceDown[side, slot] &&
                     spellSetTurn[side, slot] < Turn && OffersOnEvent(card, side, e) &&
                     TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
                     yield return target;
@@ -1335,7 +1339,7 @@ public sealed partial class Duel
     private IEnumerable<CardTarget> PlainTrapOffers(int side)
     {
         for (int slot = 0; slot < 5; slot++)
-            if (Spells[side, slot] is { ClassCode: 21 } card && !TrapsCannotBeActivated(side) &&
+            if (Spells[side, slot] is { ClassCode: 21 } card && !TrapsCannotBeActivated(side) && !Prohibited(card, true) &&
                 (SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn || ActivatesAgain(side, slot)) &&
                 CardRegistry.For(card.Id) is TrapCard trap and not (EventResponseTrap or AttackResponseTrap) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target) &&

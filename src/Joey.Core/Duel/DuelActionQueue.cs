@@ -154,6 +154,7 @@ public sealed partial class Duel
         if (!TryCaptureCardTarget(ActivePlayer, zone, index, out var source) ||
             !TryResolveCardTarget(source, out _, out var card))
             return false;
+        if (Prohibited(card, onField: fromSet)) return false;
         if (HasCardActivation(card)) return TryQueueCardActivation(source, out message, origin);
         if (SupportsQueuedContinuousSpell(card)) return TryQueueContinuousSpell(source,out message,origin);
         if (FieldSpellRules.Supports(card.Id))

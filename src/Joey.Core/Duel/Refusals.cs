@@ -51,7 +51,7 @@ public sealed partial class Duel
             return RefusalReason.None;
         if (side != ActivePlayer || Phase is not (DuelPhase.Main or DuelPhase.Battle))
             return RefusalReason.NotActivationTiming;
-        if (SpellTrapsLocked || card.ClassCode == 21 && TrapsCannotBeActivated(side))
+        if (SpellTrapsLocked || card.ClassCode == 21 && TrapsCannotBeActivated(side) || Prohibited(card, zone != DuelZone.Hand))
             return RefusalReason.ActivationBlockedByEffect;
         if (zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[side, slot] &&
             (card.ClassCode == 21 || card.IsQuickPlay || !SetSpellReady(side, slot)) && spellSetTurn[side, slot] >= Turn)
@@ -72,7 +72,7 @@ public sealed partial class Duel
         if (Phase == DuelPhase.Battle) return RefusalReason.SummonInBattlePhase;
         if (Phase != DuelPhase.Main || NormalSummonRules.RequiresSpecialSummon(Hand[index])) return RefusalReason.None;
         if (!NormalSummonAvailable(ActivePlayer)) return RefusalReason.NormalSummonUsed;
-        if (SummonsLocked(ActivePlayer)) return RefusalReason.SummonBlockedByEffect;
+        if (SummonsLocked(ActivePlayer) || Prohibited(Hand[index], onField: false)) return RefusalReason.SummonBlockedByEffect;
         if (HasInsufficientNormalSummonTributes(index)) return RefusalReason.TributeRequired;
         if (NormalTributesFor(ActivePlayer, Hand[index]) == 0 && FirstFreeMonsterZone() < 0) return RefusalReason.MonsterZoneFull;
         return RefusalReason.None;
@@ -86,12 +86,13 @@ public sealed partial class Duel
         if (Phase == DuelPhase.Main)
             return MonsterFaceDown[side, slot] && SummonsLocked(side) ? RefusalReason.SummonBlockedByEffect :
                 changedPosition[side, slot] ? RefusalReason.PositionAlreadyChanged :
-                IsPositionLocked(card) || PositionsLocked(side) || PositionHeldByCards(side, slot) ? RefusalReason.PositionBlockedByEffect : RefusalReason.None;
+                IsPositionLocked(card) || PositionsLocked(side) || PositionHeldByCards(side, slot) || Prohibited(card, onField: true)
+                    ? RefusalReason.PositionBlockedByEffect : RefusalReason.None;
         if (Phase != DuelPhase.Battle) return RefusalReason.None;
         if (BlockedByDefense(side, slot, card) || MonsterFaceDown[side, slot]) return RefusalReason.PositionChangeInBattlePhase;
         if (HasDeclaredAttack(side, slot) && !AllowsQueuedAttackUse(side, slot, card, declared: false))
             return RefusalReason.AlreadyAttacked;
-        if (AttackRestrictedByContinuousSpells(side, card) || CannotAttack(card))
+        if (AttackRestrictedByContinuousSpells(side, card) || CannotAttack(card) || Prohibited(card, onField: true))
             return RefusalReason.AttackBlockedByEffect;
         int cost = AttackLifeCost(side, slot, card);
         if (cost > 0 && cost >= Life[side]) return RefusalReason.NotEnoughLifePoints;

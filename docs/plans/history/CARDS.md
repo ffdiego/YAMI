@@ -2485,3 +2485,24 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - A animação 0xAE do embaralho não é modelada; o App vê só as posições novas.
   - A CPU escolhe a zona re-mirada sem preferência nativa.
   - O comportamento de Magia/Armadilha de um chapéu só foi conferido com os recursos 689 e 1062.
+
+## C17 — 21/12/2026 — Prohibition completa (771/771)
+
+- **Evidência:** `RE/docs/evidence/c17-prohibition.txt` (`0058C430`, `00595F20`, `0056B440`, `0059D370`, `005674E0`), mais leituras do SQLite (`005BDDB0` = `rand() % n`, `005BF9A0(3,-1)` = janela tipo 3 sem cancelar, `0040C940`) e textos dlg 0x91, 0x104 e 0x105.
+- **Declaração na ativação (`00595F20`):**
+  - Humano: janela 0x104 (Monster/Spell/Trap); para monstros, mais a janela 0x105 (Normal/Effect/Fusion-Ritual); depois a lista de cartas do tipo (`CardZone.Catalog`: a Card List do jogo, ordem `card_sorteng`, packs da trilogia).
+  - CPU: carta aleatória da mão do oponente, ou Monster Reborn com a mão vazia.
+  - O registro tipo 9 vale desde a declaração.
+- **Resolução (`0059D370`):** só age se a Prohibition ainda estiver no campo. As cartas equivalentes nos dois campos (viradas inclusive) e as de face no Deck ficam isentas, por ocorrência (passo `ProhibitCardName`, `ProhibitionModifier`).
+- **Checagem `0056B440`** (`Duel.Prohibited`): com a Prohibition virada para cima e não negada, a carta equivalente (`NativeAiAttributes.EquivalentResources`) não pode:
+  - ser invocada, baixada ou Invocada por Invocação-Especial da mão;
+  - ser ativada da mão.
+  - Fora das isentas, também não pode ser ativada baixada, mudar de posição, fazer Invocação-Flip nem atacar.
+  - A CPU herda tudo isso pela API legal comum. A Prohibition sair do campo retira a restrição.
+- **Sem ligação ainda** (limitação no manifesto): negação de efeito contínuo de cópia não isenta, efeitos de monstro ativados, Invocações-Especiais por efeito e Invocações-Fusão.
+- **Validação:**
+  - Console (`scratch/se/prohib.txt`): janelas, lista de 264 Normais, invocação recusada, cópia isenta ataca, cópia chegada depois não ataca, restrição sai após Mystical Space Typhoon.
+  - Duelo headless com deck aleatório (seed 3): a CPU declarou uma carta da mão do oponente.
+  - 51739 checks, 7 replays Match + replaycomrelinquishe Inconclusive 987, smoke 60/60 (965 ataques, differ 0), solução compila.
+- **Também em 21/12 (Magical Hats):** o ataque re-declarado não abre nova janela de resposta, e o caminho do App para o re-mirar do atacante não foi exercitado (acrescentado ao manifesto).
+- **Observado, não causado por esta mudança:** com `YUGIRE_RANDOM_DECK=1`, as seeds 37 (ativação rejeitada) e 3 (com o conjunto antigo: "Reserved normal placement invalidated") falham também no commit anterior.

@@ -68,6 +68,7 @@ public sealed partial class Duel
         if (TrapsCannotBeActivated(side)) yield break;
         for (int slot = 0; slot < 5; slot++)
             if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
+                !Prohibited(card, true) &&
                 CardRegistry.For(card.Id) switch
                 {
                     AttackResponseTrap response => attack is null ||

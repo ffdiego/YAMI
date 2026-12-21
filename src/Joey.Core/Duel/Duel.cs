@@ -446,6 +446,7 @@ public sealed partial class Duel
         monster.SummonsWithoutTribute(ActivationContext(card, side)) ? 0 : NormalTributes(card);
     private bool CanAttemptNormalSummon(int index, bool forSet = false) => !ActionsBlocked && Phase == DuelPhase.Main &&
         !SummonsLocked(ActivePlayer, null, forSet) && index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
+        !Prohibited(Hand[index], onField: false) &&
         (SummonsAsSpecial(index) || NormalSummonAvailable(ActivePlayer) && !NormalSummonRules.RequiresSpecialSummon(Hand[index]));
 
     /// <summary>The hand monster is summoned by its own Special Summon with Tributes (a Toon while its
@@ -454,11 +455,11 @@ public sealed partial class Duel
     public bool SummonsAsSpecial(int index) =>
         index >= 0 && index < Hand.Count && HandSpecialSummonAllowed(ActivePlayer, Hand[index]);
 
-    internal bool HandSpecialSummonAllowed(int side, Card card) =>
+    internal bool HandSpecialSummonAllowed(int side, Card card) => !Prohibited(card, onField: false) && (
         CardEffects.Behavior(card).SummonedFromHandOnlyWith is { } needed && !SpecialSummonsLocked(side) &&
         Enumerable.Range(0, 5).Any(zone => Spells[side, zone] is { } spell && !SpellFaceDown[side, zone] && spell.Name == needed) ||
         NamedTributes(card) is not null && !SpecialSummonsLocked(side) && NamedTributePlan(side, card) is not null ||
-        !SpecialSummonsLocked(side) && SummonedFromHandByFaceUpMonster(card);
+        !SpecialSummonsLocked(side) && SummonedFromHandByFaceUpMonster(card));
 
     private bool SummonedFromHandByFaceUpMonster(Card card) =>
         Enumerable.Range(0, 2).Any(owner => Enumerable.Range(0, 5).Any(slot =>
@@ -609,7 +610,7 @@ public sealed partial class Duel
           (FieldSpellRules.Supports(Hand[index].Id) ? FieldSpells[ActivePlayer] is null : FirstFreeSpellZone() >= 0));
     public bool CanActivateFromHand(int index) => !ActionsBlocked && Phase == DuelPhase.Main && !SpellTrapsLocked &&
         HandPlayAffordable(ActivePlayer) &&
-        index >= 0 && index < Hand.Count &&
+        index >= 0 && index < Hand.Count && !Prohibited(Hand[index], onField: false) &&
         (FieldSpellRules.Supports(Hand[index].Id) && !HandSpellsMustBeSet ||
         (HandSpellZone() >= 0 && ((Hand[index].ClassCode == 22 && EquipmentRules.Supports(Hand[index].Id)) ||
             (FusionRules.Supports(Hand[index]) && HasFusionCombination()) ||
@@ -653,7 +654,7 @@ public sealed partial class Duel
     public bool CanBeginBattle => !ActionsBlocked && AllowsBattlePhaseChange(enterBattle: true);
     public bool CanChangePosition(int zone) => !ActionsBlocked && Phase == DuelPhase.Main &&
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } card &&
-        !IsManualPositionLocked(ActivePlayer, zone, card) &&
+        !IsManualPositionLocked(ActivePlayer, zone, card) && !Prohibited(card, onField: true) &&
         !(MonsterFaceDown[ActivePlayer, zone] && SummonsLocked(ActivePlayer)); // Flip Summon
     public bool CanAttack(int zone) => !ActionsBlocked && Phase == DuelPhase.Battle && MayAttackInBattle(zone);
     /// <summary>The Battle Phase's ready-to-attack mark (004142C0 via 0056B730): the active player's monster may still
@@ -669,6 +670,7 @@ public sealed partial class Duel
             AllowsQueuedAttackUse(ActivePlayer, zone, attacker, declared: false)) &&
         (!CardEffects.Behavior(attacker).CannotAttackDirectly || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
         !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker) &&
+        !Prohibited(attacker, onField: true) &&
         !AttacksTooSoon(attacker) && CanPayAttackCost(ActivePlayer, zone, attacker);
     // Whether the monster could attack once its declarations are cleared by a second Battle Phase.
     private bool MayAttackInSecondBattle(int zone)

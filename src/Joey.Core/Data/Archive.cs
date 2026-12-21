@@ -10,6 +10,7 @@ public sealed class Archive : IDisposable
     private readonly FileStream stream;
     private readonly Dictionary<string, Entry> entries = new(StringComparer.OrdinalIgnoreCase);
     public IReadOnlyCollection<Entry> Entries => entries.Values;
+    public bool Contains(string name) => entries.ContainsKey(name);
     public Archive(string path)
     {
         stream = File.OpenRead(path);
@@ -110,6 +111,14 @@ public record Card(int Index, ushort Id, string Name, string Description, uint P
 public static class Catalog
 {
     private static readonly Dictionary<ushort, Card> loaded = [];
+    private static IReadOnlyList<Card> listed = [];
+
+    /// <summary>The game's card list (Card List order, trilogy packs) of the last loaded catalogue: the cards a name
+    /// declaration offers (Prohibition). Without the sort or pack tables, every loaded card.</summary>
+    public static IReadOnlyList<Card> Listed
+    {
+        get { lock (loaded) return listed; }
+    }
 
     /// <summary>A card of the last loaded catalogue, used to create tokens during a duel.</summary>
     public static Card? Find(ushort id)
@@ -139,6 +148,10 @@ public static class Catalog
         {
             loaded.Clear();
             foreach (var card in cards) loaded.TryAdd(card.Id, card);
+            listed = archive.Contains(@"bin#\card_sorteng.bin") && archive.Contains(@"bin#\card_pack.bin")
+                ? CardListResources.ForPacks(CardListResources.Sort(cards, archive.Read(@"bin#\card_sorteng.bin")),
+                    archive.Read(@"bin#\card_pack.bin")).Where(card => card.Name.Length > 0).ToList()
+                : cards;
         }
         return cards;
     }

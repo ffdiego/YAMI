@@ -371,6 +371,14 @@ public sealed record RollDie(int Side) : EffectStep
 }
 
 /// <summary>Pick one of <paramref name="Count"/> options at random (no animation); <see cref="Index"/> is 0-based.</summary>
+/// <summary>
+/// The source card forbids the declared card (Prohibition, native type-9 record 005747E0 at activation): while the source
+/// is face-up and active, cards equivalent to <see cref="Resource"/> cannot be summoned, Set as monsters, activated,
+/// change position or attack (0056B440). With <see cref="ExemptFieldCopies"/> (resolution, 0059D370), every equivalent
+/// card on either field now, face-down included, and each face-up one in a Deck, stays exempt while it is on the field.
+/// </summary>
+public sealed record ProhibitCardName(ushort Resource, bool ExemptFieldCopies) : EffectStep;
+
 public sealed record PickAtRandom(int Count) : EffectStep
 {
     public int Index { get; internal set; }
