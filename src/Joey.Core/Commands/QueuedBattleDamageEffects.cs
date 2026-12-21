@@ -65,8 +65,21 @@ public sealed partial class Duel
             if (cancelled && hands[damaged].FindIndex(card => ReferenceEquals(card, guard)) is >= 0 and int at)
                 yield return new Joey.Cards.Discard(new Joey.Cards.ZoneCard(damaged, Joey.Cards.CardZone.Hand, at, CardEffects.Info(guard)));
         }
-        queue.ScheduleContinuation(_ => RunSteps(guard, Ask().GetEnumerator(), () => cancelled ? new([]) : new(hit)));
+        queue.ScheduleContinuation(_ => ShowBeforeGuardDiscard(RunSteps(guard, Ask().GetEnumerator(), () => cancelled ? new([]) : new(hit)), () => cancelled, damaged, guard));
         return hit.OfType<DamageCommand>().ToArray();
+    }
+
+    /// <summary>Kuriboh's use is shown on the hand card before its discard (exodia2 tMUWbh 693: 0x3C, 0x72 20, 0xEA, 0x8E).</summary>
+    private ActionContinuationStep ShowBeforeGuardDiscard(ActionContinuationStep step, Func<bool> cancelled, int side, Card guard)
+    {
+        if (step.Decision is not null && step.Next is { } answered)
+            return step with { Next = answer => ShowBeforeGuardDiscard(answered(answer), cancelled, side, guard) };
+        if (cancelled() && step.Commands.Count > 0 && hands[side].FindIndex(card => ReferenceEquals(card, guard)) is >= 0 and int at &&
+            TryCaptureCardTarget(side, DuelZone.Hand, at, out var shown))
+            return step with { Commands = [new ShowCardEffectCommand(side, shown) { BeforeDiscard = true }, .. step.Commands] };
+        if (step.Commands.Count == 0 && step.Next is { } next)
+            return step with { Next = start => ShowBeforeGuardDiscard(next(start), cancelled, side, guard) };
+        return step;
     }
 
     private sealed partial class PrimitiveActionExecutor

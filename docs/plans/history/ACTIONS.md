@@ -1468,3 +1468,12 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `CommandPacingHolding` segura 10 num descarte da End Phase que não é o último (`Duel.PendingEndDiscards > 0` ao completar); o último segura 11.
 - Régua `scratch/t-a55-*` (8 replays em Match no App): chainlink seq 385 +11 → +2, total +106 → +96; perdi +39 → +37; os outros não têm descarte múltiplo. Soma de |delta| por intervalo (abaixo de 15) 1463 → 1451.
 - Validação: build da solução; 8 replays do App em Match. Joey.Tests: 51739 checks em 7 de 8 execuções; uma lançou exceção em `Program.cs:63` (`OnlineServerChecks`, servidor online, sem relação com o pacing). É o mesmo caso intermitente das entradas anteriores, agora localizado. Mudança só do App.
+
+### A11 — 21/12/2026: uso do Kuriboh antes do descarte
+
+- exodia2 tMUWbh 692-697: `0x3C` (4), `0x72` do Kuriboh (57) na mão (20), `0xEA` (1), `0x8E` (11), `0x7C`. O App não mostrava o uso; só descartava (lacuna −18).
+- `ShowBeforeGuardDiscard` põe um `ShowCardEffectCommand { BeforeDiscard = true }` antes do descarte, se o jogador aceitou. Vale nos dois caminhos do Kuriboh (batalha entre monstros e ataque direto). O App segura esse uso por 20 (`NativeActivationTimeline.QueueUpdates`), não os 36 de uma carta que sai da mão; o visual é o mesmo do uso na mão (painel de detalhe). `0xEA` (1) não é modelado.
+- Amostra única; o ataque direto não tem amostra.
+- Régua `scratch/t-a56-exodia2`: seq 338 −18 → +2, total 0 → +20. Os outros replays não têm Kuriboh.
+- Investigado sem mudança: `0xAD` do lado do Joey (virada em batalha) mede 84 a 86 nos probes, porque espera a fala em tempo real; o App dá 84, dentro da faixa.
+- Validação: build da solução; Joey.Tests 51739 checks; `replay_regression.sh` 8/8 Match; `duel_smoke.sh 1 60` 60/60 e 0 logs diferentes da base; exodia2 no App em Match.

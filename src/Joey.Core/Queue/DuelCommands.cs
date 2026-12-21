@@ -53,7 +53,12 @@ internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : 
 internal sealed record RunBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 /// <summary>A face-up monster's effect begins: no state change, only its activation is shown
 /// before the effect's own commands run.</summary>
-public sealed record ShowCardEffectCommand(int Side, CardTarget Source) : DuelCommand(Side);
+public sealed record ShowCardEffectCommand(int Side, CardTarget Source) : DuelCommand(Side)
+{
+    /// <summary>A hand card shown used where it is, right before it is discarded for its effect (Kuriboh): the plain
+    /// 20-update use, not the 36 of a hand card that comes out (exodia2 tMUWbh 693).</summary>
+    public bool BeforeDiscard { get; init; }
+}
 public sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.BattleDestruction;

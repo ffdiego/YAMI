@@ -16,7 +16,8 @@ static partial class Game
         DiscardCommand { DestroyedByEffect: true } => NativeCommandPacing.DestroyUpdates, // Crush Card's hand monsters: 0x79, 7
         DiscardCommand or EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates,
         DestroyCommand => NativeCommandPacing.DestroyUpdates,
-        ShowCardEffectCommand { Source.Zone: DuelZone.Hand } => NativeCommandPacing.HandEffectUseUpdates,
+        ShowCardEffectCommand { Source.Zone: DuelZone.Hand, BeforeDiscard: false } => NativeCommandPacing.HandEffectUseUpdates,
+        ShowCardEffectCommand { Source.Zone: DuelZone.Hand } => NativeActivationTimeline.QueueUpdates, // Kuriboh: the plain 20
         ShowCardEffectCommand { Source.Zone: DuelZone.Graveyard } show when duel.BelowGraveyardTop(show.Source) =>
             NativeCommandPacing.GraveyardEffectUseUpdates,
         SnapshotBattleRemovalCommand => NativeCommandPacing.BattleRemovalSnapshotUpdates,

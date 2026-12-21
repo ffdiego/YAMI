@@ -473,9 +473,9 @@ public sealed partial class Duel
             }
             var restAfter = removals.Skip(beforeRemoval).ToList();
             queue.EnqueueBatch(removals.Take(beforeRemoval).Where(c => c is not DamageCommand and not FinishJointDamageCommand and not ShowCardEffectCommand));
-            queue.ScheduleContinuation(_ => RunSteps(guard, Ask().GetEnumerator(), () => cancelled
+            queue.ScheduleContinuation(_ => ShowBeforeGuardDiscard(RunSteps(guard, Ask().GetEnumerator(), () => cancelled
                 ? new(restAfter)
-                : new([.. damage, new ContinueAfterResponsesCommand(p, restAfter)])));
+                : new([.. damage, new ContinueAfterResponsesCommand(p, restAfter)])), () => cancelled, damaged, guard));
         }
         else if (effect.Length == 0 && attacked is null)
         {
