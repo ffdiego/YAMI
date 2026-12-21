@@ -721,6 +721,9 @@ public sealed partial class Duel
                             Turn, before, before));
                         return RunSteps(source, steps, after);
                     }, ask));
+                case Confirm confirm when confirm.NeedsMonster is { } needed && !Board().Monsters.Any(needed):
+                    confirm.Accepted = false;
+                    continue;
                 case Confirm confirm:
                     var question = new PendingEffectDecision(++nextEffectDecisionId, confirm.Side, source,
                         EffectDecisionKind.OptionalEffect, 0, Turn)

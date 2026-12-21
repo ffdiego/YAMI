@@ -430,6 +430,10 @@ public sealed record Confirm(int Side) : EffectStep
 
     /// <summary>The CPU's answer (the native CPU often skips an optional part).</summary>
     public bool CpuAccepts { get; init; } = true;
+
+    /// <summary>Asked only while a monster on the field passes this filter when the step runs; otherwise declined without a
+    /// question (Beast of Gilfer shown used after a Dark Hole that left no monster: exodia k5fSE9 757, 0x72 and nothing else).</summary>
+    public Func<FieldMonster, bool>? NeedsMonster { get; init; }
 }
 
 /// <summary>

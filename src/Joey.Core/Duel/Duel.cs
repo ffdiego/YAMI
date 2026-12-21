@@ -865,7 +865,18 @@ public sealed partial class Duel
         {
             Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide,
             FromDeck = fromDeck, FieldSide = destroyedOnSide, Destroyed = destroyedOnSide is not null,
+            MonstersAtArrival = Overrides(card, nameof(CardBehavior.OnArrivedInGraveyard)) ? MonstersOtherThan(card) : null,
         }, card);
+
+    private List<FieldMonster> MonstersOtherThan(Card card)
+    {
+        var monsters = new List<FieldMonster>();
+        for (int side = 0; side < 2; side++)
+            for (int slot = 0; slot < 5; slot++)
+                if (Monsters[side, slot] is Card monster && !ReferenceEquals(monster, card))
+                    monsters.Add(Monster(side, slot, monster));
+        return monsters;
+    }
 
     private void SendFieldSpellToGraveyard(int owner, bool destroyed = false)
     {

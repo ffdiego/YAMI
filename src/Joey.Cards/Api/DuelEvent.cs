@@ -83,6 +83,9 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public bool WasInDefense { get; init; }
     /// <summary>The card involved, when there is one.</summary>
     public CardInfo? Card { get; init; }
+    /// <summary>For <see cref="DuelEventKind.CardSentToGraveyard"/> of a card with its own arrival trigger: the monsters still on the
+    /// field when it arrived, itself excluded (one of several destroyed at once is triggered on what remained: Beast of Gilfer).</summary>
+    public IReadOnlyList<FieldMonster>? MonstersAtArrival { get; init; }
     /// <summary>The monster on the field, for summon and Set events.</summary>
     public FieldMonster? Monster { get; init; }
     /// <summary>The Spell/Trap involved, for <see cref="DuelEventKind.EquipmentAttached"/>.</summary>

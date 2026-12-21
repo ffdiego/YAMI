@@ -1375,3 +1375,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `ydr-replay`: o `0xAD` logo depois do `0xE6` de Invocação-Virada da mesma carta é pulado mesmo que o efeito a tenha baixado de novo; `ritual hand` para Ritual da mão (`072`, `08E` por material da mão, `0E6 … 4`, `070`); `activate monster SLOT` para `00D 19` + `072` de monstro face-up do jogador do turno (Relinquished #1038).
 - relinquished: Inconclusive 987 → **Match 1062/1062** (baseline atualizada). Régua `scratch/t-a40-replaycomrelinquishe`: +203 → +40 com 166 intervalos (eram 155); sobram 302 (−18) e 493 (−18, a sequência da Morphing Jar #2).
 - Validação: 51739 checks; 8 replays em Match; smoke 60/60 sem diferença da base.
+
+### A11 — 21/12/2026: Beast of Gilfer depois do Dark Hole
+
+- No exodia (k5fSE9 749-757), o Dark Hole destrói a Beast of Gilfer primeiro; o original mostra o `0x72` dela (27) depois do `0x8F` do Dark Hole e para ali, sem pergunta: o gatilho vale pelo campo que restava quando ela chegou, e na resolução não há mais monstro. O App olhava o campo depois de todas as destruições e não mostrava nada.
+- `DuelEventView.MonstersAtArrival` (monstros ainda no campo, ela fora, só para cartas com gatilho de chegada) e `Confirm.NeedsMonster` (sem monstro que passe no filtro, recusa sem perguntar). A Gilfer usa os dois.
+- Régua `scratch/t-a41-exodia`: 384 de −38 para dentro de 15; exodia −147 → −118, um intervalo acima de 15 (125, −17).
+- Validação: 51739 checks; 8 replays em Match; smoke 60/60 sem diferença da base.
