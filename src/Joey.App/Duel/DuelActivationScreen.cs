@@ -46,7 +46,9 @@ static partial class Game
         if (origin is { } from)
         {
             activationOrigin = ToCardBounds(from);
-            activation.Enqueue(ActivationStage.Travel, NativePlacementTravel.DescriptorCommitUpdates);
+            // A Spell from the hand: 0xCF + 0x72 run 2 updates longer than the App's travel + reaction + glow in all 22
+            // samples of the eight probes (77/78 and 154/155 against 75 and 151), the summon's later effect start.
+            activation.Enqueue(ActivationStage.Travel, NativePlacementTravel.ObservedEffectStartOffset(set: false));
         }
         else if (revealFromField && card is not null)
             activation.Enqueue(ActivationStage.Reveal, NativePlacementTravel.DescriptorCommitUpdates);

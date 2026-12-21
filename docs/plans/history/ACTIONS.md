@@ -1424,3 +1424,11 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a48-*` (8 replays em Match no App): chainlink +51 → +63, jam −91 → −73, esgota-cartas +2 → +14, esgota-cartas-2 +7 → +19, exodia −169 → −145, exodia2 −103 → −75, perdi −59 → −43, relinquished +59 → +83 (soma dos módulos 541 → 515). Os positivos crescem porque a falta da invocação compensava sobras em outros pontos.
 - Aberto: ativação de Magia da mão com uso imediato (`0xCF` 57/134 + `0x72` 20, às vezes `0x0D` 1) fica 2–4 abaixo em 22 amostras; a parte antes do brilho depende da reação e da voz, e não há decomposição nativa ainda.
 - Validação: build da solução; Joey.Tests 51739 checks; 8 replays do App em Match. Mudança só do App (pacing), sem efeito no Lab nem no smoke (não executados de novo).
+
+### A11 — 21/12/2026: ativação de Magia da mão com o início de efeito da invocação
+
+- Ativação da mão com uso imediato: o original mede `0xCF` (57 do outro lado, 134 do lado do Joey, com a reação) + `0x72` (20) = 77/154, ou 78/155 com uma passada `0x0D` (1). O App dava 75/151 em todas as 22 amostras (2 a menos, mais o `0x0D`).
+- `BeginActivation` dá ao voo da mão `NativePlacementTravel.ObservedEffectStartOffset(set: false)` (comprometimento + 2, o atraso observado no início do efeito da Invocação Normal). A carta fica parada no destino nesses 2 updates; a imagem não muda.
+- Régua `scratch/t-a49-*` (8 replays em Match no App): só os 69 intervalos `0xCF` mudaram, soma −135 → +3. Totais: chainlink +63 → +85, jam −73 → −57, esgota-cartas +14 → +24, esgota-cartas-2 +19 → +27, exodia −145 → −119, exodia2 −75 → −57, perdi −43 → −17, relinquished +83 → +95 (soma dos módulos 515 → 481). Alguns intervalos que já sobravam (+4 a +11, com outros opcodes) sobem 2.
+- Inferido: o atraso de 2 pertence ao voo; o probe não decompõe o `0xCF`. A passada `0x0D` não é modelada.
+- Validação: build da solução; Joey.Tests 51739 checks; 8 replays do App em Match. Mudança só do App.
