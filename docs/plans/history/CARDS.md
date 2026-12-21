@@ -2434,3 +2434,23 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - O Bazoo não se escolhe (inferido de `00582FA0` exigir dois monstros).
   - Sem comparação nativa.
   - 767 → 768/771.
+
+## C06 — 21/12/2026 — Fake Trap
+
+- **Limitação:** sem classe; faltava o consumidor da flag 0x10 que a primária põe no elo respondido.
+- **Nativo:**
+  - Disponibilidade `0057FC70` e primária `00586B30` (`RE/docs/evidence/c-spirit-elimination-fake-trap.txt`): responde a um elo do oponente de Heavy Storm, Gryphon Wing, Harpie's Feather Duster ou Final Destiny (precisa de outra Armadilha do dono nas zonas de Magia/Armadilha) ou de Greenkappa e das cartas de alvo único (Reaper, Trap Master, Remove Trap, MST, Gust, Driving Snow, Bait Doll; precisa de uma Armadilha escolhida). Mostra cada uma dessas Armadilhas viradas para baixo (`00575160`, `00578430`, 0xF1 15, volta) e liga a flag 0x10 do elo; no alvo único destrói a si mesma (`00577880`).
+  - Consumidor: o filtro de candidatos de destruição `00576200` (`RE/docs/evidence/fake-trap-guard.txt`, chamado por `00576300`). Com a flag 0x10, uma Armadilha do oponente do controlador do elo numa zona de Magia/Armadilha não é candidata, a não ser a própria Fake Trap (flag 4).
+- **Engine:**
+  - Passo `GuardTrapsFromLink(elo, lado, substituta)`: a corrente guarda o elo e, quando ele resolve, descarta os `DestroySpellTrap` contra Armadilhas do lado (menos a substituta).
+  - `ChainLinkView.TargetSpellTraps`: as Magias/Armadilhas escolhidas na ativação do elo.
+  - Classe `FakeTrap` (`StaysFaceUpAfterResolving`): fica de face esperando o elo, que a destrói no lugar das outras; no alvo único destrói a si mesma.
+- **Validação:**
+  - Console (`scratch/se/fake.txt`, `fake2.txt`): Heavy Storm do oponente com Fake Trap encadeada destrói só a Fake Trap (Mirror Force e outra Armadilha ficam, as viradas para baixo são mostradas); MST do oponente em Mirror Force: a Fake Trap se destrói e a Mirror Force fica.
+  - 51739 checks; 8 replays como na baseline; smoke 60/60 idêntico à baseline; build da solução.
+- **Limites:**
+  - Destruidores executados fora dos passos de carta (a rota de engine da Final Destiny, efeitos FLIP fora de corrente) não são cobertos.
+  - O nativo aceita Armadilha escolhida de qualquer lado; a classe fica com as do dono (texto).
+  - O ramo do Bait Doll em carta que não é Armadilha (`0057ED20`) não foi modelado.
+  - Sem comparação nativa.
+  - 768 → 769/771.

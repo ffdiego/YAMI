@@ -231,6 +231,8 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep LockPositionsThroughNextTurn(int side) => new LockPositionsThroughNextTurn(side);
     public EffectStep PreventBattleDamageThisTurn() => new PreventBattleDamageThisTurn(Owner);
     public EffectStep BanishFieldInsteadOfGraveyardThisTurn() => new BanishFieldInsteadOfGraveyardThisTurn(Owner);
+    /// <summary>The link destroys none of this card's owner's Traps but this card (Fake Trap).</summary>
+    public EffectStep GuardTrapsFromLink(ChainLinkView link) => new GuardTrapsFromLink(link, Owner, SelfSpellTrap);
 
     /// <summary>For <see cref="CardBehavior.OnArrivedInGraveyard"/>: the event of this arrival (discard, the side whose effect did it).</summary>
     public DuelEventView? Arrival { get; init; }

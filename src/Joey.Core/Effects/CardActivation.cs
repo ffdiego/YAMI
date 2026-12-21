@@ -1075,6 +1075,9 @@ public sealed partial class Duel
                     ? [new AdvanceEquipStandbyCommand(advance.Equip.Side, ticking)] : [];
             case NegateActivation negate:
                 return openChain?.Negate(this, negate.Link) ?? [];
+            case GuardTrapsFromLink guard:
+                openChain?.Guard(guard);
+                return [];
             case Joey.Cards.Discard discard:
                 return PlanDiscard(discard.Card);
             case SendFromDeckToGraveyard sent:
@@ -1459,6 +1462,29 @@ public sealed partial class Duel
         // also inside closures), so such a link runs its card's effect again from the start: its activation steps
         // take the answers given when it was activated, the redirected pick the new monster, and are not performed again.
         private readonly HashSet<int> redirected = [];
+        // The Spell/Trap Cards each link's activation picked.
+        private readonly Dictionary<int, IReadOnlyList<FieldSpellTrap>> spellTrapTargets = [];
+        // Guarded links (Fake Trap): they destroy none of the side's Traps but the substitute.
+        private readonly Dictionary<int, GuardTrapsFromLink> guarded = [];
+
+        public void Guard(GuardTrapsFromLink guard)
+        {
+            int index = guard.Link.Number - 1;
+            if (index >= 0 && index < links.Count) guarded[index] = guard;
+        }
+
+        // 00576200: under link flag 0x10, a Trap of the guarded side in its Spell/Trap Zones is no destruction candidate,
+        // unless it is the Fake Trap itself.
+        private static IEnumerator<EffectStep> Guarded(IEnumerator<EffectStep> effect, GuardTrapsFromLink guard)
+        {
+            while (effect.MoveNext())
+            {
+                if (effect.Current is DestroySpellTrap { Card: { IsFieldSpell: false, Card.IsTrap: true } card } &&
+                    card.Side == guard.Side && !(guard.Substitute is { } fake && fake.Slot == card.Slot && fake.Card.Id == card.Card.Id))
+                    continue;
+                yield return effect.Current;
+            }
+        }
         private readonly Dictionary<int, IReadOnlyList<EffectStep>> activationAnswers = [];
 
         private static IEnumerator<EffectStep> Replayed(IEnumerable<EffectStep> effect, IReadOnlyList<EffectStep> answered,
@@ -1515,7 +1541,7 @@ public sealed partial class Duel
 
         private ChainLinkView View(int index) => new(index + 1, links[index].Target.Side,
             CardEffects.Info(links[index].Card), links[index].Target.Zone == DuelZone.Monster,
-            targets.GetValueOrDefault(index) ?? []);
+            targets.GetValueOrDefault(index) ?? []) { TargetSpellTraps = spellTrapTargets.GetValueOrDefault(index) ?? [] };
 
         /// <summary>The link a card answers: below its own link, or the last one before it joins.</summary>
         public ChainLinkView? PreviousLink(CardTarget? at)
@@ -1597,6 +1623,7 @@ public sealed partial class Duel
                 }
                 links[index] = (link, card, activation.Rest);
                 targets[index] = [.. activation.Ran.OfType<ChooseMonster>().Select(pick => pick.Chosen).OfType<FieldMonster>()];
+                spellTrapTargets[index] = [.. activation.Ran.OfType<ChooseSpellTrap>().Select(pick => pick.Chosen).OfType<FieldSpellTrap>()];
                 if (activation.Ran.OfType<ChooseMonster>().ToList() is [{ IgnoresShield: false, Chosen: not null } single])
                 {
                     targetPicks[index] = single;
@@ -1673,6 +1700,7 @@ public sealed partial class Duel
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             if (redirected.Contains(index) && rest is not null && ReferenceEquals(effect, rest) && targetPicks[index].Chosen is { } newTarget)
                 effect = Replayed(linkSteps[index]?.Invoke() ?? steps(card, link), activationAnswers[index], targetPicks[index], newTarget);
+            if (guarded.TryGetValue(index, out var guard)) effect = Guarded(effect, guard);
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone is not (DuelZone.Monster or DuelZone.FieldSpell) && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)

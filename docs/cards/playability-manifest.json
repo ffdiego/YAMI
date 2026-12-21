@@ -7376,6 +7376,29 @@
       "limitations": [
         "Native primary 00591890 and the consumers 0057DE30, 005807F0, 00580D60, 00582FA0, 00583240, 0057CE80, 00588830, 00594F00, 005AB640 and 0059DF40 cases 0x32/0x37 decoded. Not shown: the Spirit Elimination card display (00578400) before dlg 0x50. Under it the CPU does not use Bazoo, Soul Release or Skull Lair (their native branches have no CPU pick); the CPU still makes the inherent summons, weakest monsters first (native picks are random). The inherent summon's costs leave together after the choice, not one per click. Bazoo excludes itself (inferred from 00582FA0 needing two monsters). Lab console on 2026-12-21; no native comparison."
       ]
+    },
+    {
+      "id": "trap.fake-trap",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Chain response to an opponent's link that destroys the owner's Traps: Heavy Storm, Gryphon Wing, Harpie's Feather Duster, Final Destiny (another own Trap in the Spell/Trap Zones) or Greenkappa, Reaper of the Cards, Trap Master, Remove Trap, Mystical Space Typhoon, Gust, Driving Snow, Bait Doll (a picked own Trap)",
+        "Shows each affected face-down Trap (RevealSetCard), then the answered link destroys none of the owner's Traps in the Spell/Trap Zones but Fake Trap (step GuardTrapsFromLink; ChainLinkView.TargetSpellTraps); on a single-target link Fake Trap destroys itself at once, otherwise it waits face-up and the link destroys it"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        689
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/FakeTrap.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "RE/docs/evidence/c-spirit-elimination-fake-trap.txt",
+        "RE/docs/evidence/fake-trap-guard.txt",
+        "docs/plans/history/CARDS.md"
+      ],
+      "limitations": [
+        "Native availability 0057FC70, primary 00586B30 and the destruction filter 00576200 (link flag 0x10) decoded. The guard drops the link's DestroySpellTrap steps; a destroyer the engine runs outside card steps (Final Destiny's engine route, flip effects outside a chain) is not covered. Native 0057FC70 accepts a picked Trap of either side; the class keeps the text's own Traps. Bait Doll's non-Trap branch (0057ED20) is not modeled. Lab console on 2026-12-21; no native comparison."
+      ]
     }
   ]
 }

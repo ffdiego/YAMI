@@ -265,6 +265,10 @@ public sealed record Tribute(FieldMonster Monster) : EffectStep;
 /// <summary>Negate the activation of a chain link and destroy its card: the link does not resolve.</summary>
 public sealed record NegateActivation(ChainLinkView Link) : EffectStep;
 
+/// <summary>When <see cref="Link"/> resolves, it destroys none of <see cref="Side"/>'s Trap Cards in the Spell/Trap Zones
+/// except <see cref="Substitute"/> (Fake Trap: native link flag 0x10, read by the destruction filter 00576200).</summary>
+public sealed record GuardTrapsFromLink(ChainLinkView Link, int Side, FieldSpellTrap? Substitute) : EffectStep;
+
 /// <summary>Discard a card from the hand to the Graveyard.</summary>
 public sealed record Discard(ZoneCard Card) : EffectStep;
 
