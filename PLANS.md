@@ -215,7 +215,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **U3 — Layout widescreen.** Status: `Não iniciado`. Área lógica larga para U4 e U5; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
 - [ ] **U4 — Deck Construction.** Status: `Não iniciado`. Interface próxima da original, busca por nome e decks em texto na pasta do usuário. [Detalhes](docs/plans/UI.md#u4)
 - [ ] **U5 — Card List.** Status: `Não iniciado`. A busca já funciona em caixa provisória; falta o campo próprio, o layout largo e o carregamento. [Detalhes](docs/plans/UI.md#u5)
-- [ ] **U6 — Options.** Status: `Não iniciado`. Velocidade, gráficos, tela cheia (F11) e comportamento do Joey, com as escolhas salvas. [Detalhes](docs/plans/UI.md#u6)
+- [ ] **U6 — Options.** Status: `Parcial`. Velocidade 0,5×/1×, Joey (completo, sem voz, sem reações) e tela cheia (F11), salvas em `user/options.json`. Faltam 1,5× (E8) e as opções gráficas. [Detalhes](docs/plans/UI.md#u6)
 - [ ] **U7 — Componentes comuns.** Status: `Parcial`. Botão direito volta, campo de texto e carregamento de cartas com indicador. [Detalhes](docs/plans/UI.md#u7)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)

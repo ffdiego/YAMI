@@ -13,7 +13,9 @@ namespace Joey.LookAndFeel.Enhanced;
 public class EnhancedLookAndFeel : DuelLookAndFeel
 {
     public override string Name => "Enhanced";
-    public override double Speed => 2.0;
+    public override double Speed => SpeedOverride;
+    /// <summary>Speed multiplier over Classic; 2.0 matches <see cref="FastLookAndFeel"/>.</summary>
+    public double SpeedOverride { get; init; } = 2.0;
     public override bool PlayJoeyVoice => !MuteJoey;
 
     /// <summary>App flag --mute-joey together with --enhanced.</summary>

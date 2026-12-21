@@ -30,8 +30,10 @@ static partial class Game
     // original with -speedy and step update by update. --classic (30 updates/s) and --instant are explicit opt-ins.
     // --enhanced is a resource profile and wins over the timing profiles: it is already Fast and
     // honours --mute-joey; --instant is reported as ignored instead of silently dropping the HD faces.
-    static DuelLookAndFeel SelectPresentationStyle(string[] args)
+    static DuelLookAndFeel SelectPresentationStyle(string[] args, PlayerOptions? options = null)
     {
+        bool mute = args.Contains("--mute-joey") || options?.Joey == JoeyBehavior.NoVoice;
+        double savedSpeed = args.Contains("--fast") ? 2 : 2 * (options?.DuelSpeed ?? 1); // the look and feel counts from Classic = 1
         if (args.Contains("--enhanced"))
         {
             if (args.Contains("--instant"))
@@ -41,12 +43,14 @@ static partial class Game
                 ArtworkDirectory = Option(args, "--hd-art=") ?? HdArtworkStore.DefaultDirectory,
                 SpriteOverlayDirectory = Option(args, "--data-overlay=") ?? "data",
                 CardTemplateDirectory = Option(args, "--card-template=") ?? CardTemplate.DefaultDirectory,
-                MuteJoey = args.Contains("--mute-joey"),
+                MuteJoey = mute,
+                SpeedOverride = savedSpeed,
             };
         }
         return args.Contains("--instant") ? new InstantLookAndFeel()
-            : args.Contains("--classic") ? (args.Contains("--mute-joey") ? new SilentLookAndFeel() : new DuelLookAndFeel())
-            : args.Contains("--mute-joey") ? new SilentLookAndFeel { SpeedOverride = 2.0 }
+            : args.Contains("--classic") || savedSpeed == 1
+                ? mute ? new SilentLookAndFeel() : new DuelLookAndFeel()
+            : mute ? new SilentLookAndFeel { SpeedOverride = 2.0 }
             : new FastLookAndFeel();
     }
 
@@ -169,6 +173,7 @@ static partial class Game
             Console.WriteLine($"Card List: {orderedCards.Count} entries (include unused: {includeUnused})");
             InitializeDeck(args, path);
             duelUserDir = Option(args, "--user-dir=") ?? "user";
+            LoadPlayerOptions(args);
             duelDeckChooser = DuelDeckChooser.FromArgs(archive, cards, duelUserDir, args);
             dataArchivePath = path;
         }
@@ -354,12 +359,14 @@ static partial class Game
         // Online: connect once the window exists, so that the lobby can show the connection's progress.
         if (onlineOptions is not null) StartOnline(onlineOptions);
         float onlineExitDelay = 3;
+        ApplyFullscreen();
         while (!Raylib.WindowShouldClose() && !quit)
         {
             if (onlineExitCode is not null && (onlineExitDelay -= Raylib.GetFrameTime()) <= 0) quit = true;
             if (replayDriver is not null && !replayDriver.BeginFrame()) break;
             // Native order: Joey's opening, then rock-paper-scissors (0045E670), then the duel.
             if (screen == "duel" && pendingJanken) BeginLiveJanken();
+            if (Raylib.IsKeyPressed(KeyboardKey.F11)) ToggleFullscreen();
             const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1]) : DuelSoundAssets.Music(screen));
@@ -466,10 +473,9 @@ static partial class Game
                     int hover = menu.Hit(mouse.X, mouse.Y);
                     for (int row = 0; row < 5; row++)
                     {
-                        bool enabled = row is 0 or 1 or 2 or 4;
-                        var texture = graphics.Texture(enabled && hover == row ? MenuResources.Highlight : MenuResources.Normal);
+                        var texture = graphics.Texture(hover == row ? MenuResources.Highlight : MenuResources.Normal);
                         Raylib.DrawTextureRec(texture, new Rectangle(0, row * 50, 400, 50),
-                            new Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), enabled ? Color.White : new Color(150, 150, 150, 255));
+                            new Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), Color.White);
                     }
                     if (ConsoleTogglePressed()) StartConsoleLab(null);
                     if (duelStartError.Length > 0) Wrap(duelStartError, 535, 475, 240, 13);
@@ -479,6 +485,7 @@ static partial class Game
                         if (hover == 0) { PlayDuelSound(DuelSoundCue.Decide); duelStartError = ""; screen = "duel-menu"; }
                         if (hover == 1) screen = "deck";
                         if (hover == 2) screen = "cards";
+                        if (hover == 3) { PlayDuelSound(DuelSoundCue.Decide); screen = "options"; }
                         if (hover == 4) quit = true;
                     }
                 }
@@ -515,6 +522,7 @@ static partial class Game
                     DrawDuel();
                 }
                 else if (screen == "deck") DrawDeck();
+                else if (screen == "options") DrawOptions();
                 else if (screen == "online") DrawOnlineLobby();
             }
 

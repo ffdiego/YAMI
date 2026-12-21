@@ -93,14 +93,21 @@ Status: `Não iniciado`.
 <a id="u6"></a>
 
 Tela nova, sem seguir a original: as opções dela pouco interessam aqui.
-- **Velocidade do duelo:** 0,5×, 1× e 1,5× ([E8](ENHANCEMENTS.md#e8)).
-- **Gráficos:** animações 3D ([E9](ENHANCEMENTS.md#e9), [E11](ENHANCEMENTS.md#e11)); shaders e partículas ([E10](ENHANCEMENTS.md#e10)); interpolação ([V61](VISUALS.md#v61)); tela cheia, também pela tecla F11.
-- **Comportamento do Joey:** reações completas, reações sem voz ou sem reações. Já existem a persona completa, a `NoReactionsPersona` e `--mute-joey`. As reações dinâmicas ([E7](ENHANCEMENTS.md#e7)) entrariam aqui. Confirmar se o pedido inclui também a dificuldade da CPU.
-- Volume de música, efeitos e voz não foi pedido; sugestão, por ser o que mais se espera desta tela.
-- As escolhas ficam salvas na pasta do usuário. Argumentos da linha de comando valem só para aquela execução.
-- Cada opção aparece quando a função existir. Tela cheia, velocidade 0,5×/1× e reações do Joey podem vir primeiro.
 
-Status: `Não iniciado`.
+Feito em 21/12/2026 (`OptionsScreen.cs`):
+- **Velocidade do duelo:** 0,5× (normal) e 1× (speedy). A de 1,5× espera a [E8](ENHANCEMENTS.md#e8).
+- **Joey:** completo, sem voz ou sem reações durante o duelo. Abertura e resultado continuam nos três casos.
+- **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor).
+- As escolhas ficam em `user/options.json`. A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
+
+Falta:
+- **Gráficos:** animações 3D ([E9](ENHANCEMENTS.md#e9), [E11](ENHANCEMENTS.md#e11)), shaders e partículas ([E10](ENHANCEMENTS.md#e10)), interpolação ([V61](VISUALS.md#v61)) e reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
+- Escolher o Enhanced pela tela: hoje só por `--enhanced`, porque os recursos são carregados na abertura.
+- Confirmar se o comportamento do Joey inclui a dificuldade da CPU.
+- Volume de música, efeitos e voz: não foi pedido; sugestão.
+- A pasta `user/` é relativa a onde o jogo é aberto. Definir a pasta do usuário junto com a [U4](#u4).
+
+Status: `Parcial`. [Relato](history/UI.md#u6)
 
 ## U7 — Componentes comuns
 

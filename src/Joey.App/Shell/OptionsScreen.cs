@@ -1,0 +1,140 @@
+using System.Numerics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Joey.Core;
+using Joey.LookAndFeel;
+using Raylib_cs;
+
+/// <summary>How the opponent's character behaves at the table.</summary>
+enum JoeyBehavior { Full, NoVoice, NoReactions }
+
+/// <summary>The player's choices (U6), saved in <c>options.json</c> of the user directory. The speed is on the player's
+/// scale: 0.5 = normal (Classic, 30 updates/s), 1 = speedy (Fast, 60 updates/s).</summary>
+sealed record PlayerOptions
+{
+    public double DuelSpeed { get; init; } = 1;
+    public bool Fullscreen { get; init; }
+    public JoeyBehavior Joey { get; init; } = JoeyBehavior.Full;
+}
+
+// U6: the Options screen. Not the original's: its options are of little use here (maintainer, 21/12/2026).
+static partial class Game
+{
+    static PlayerOptions playerOptions = new();
+    static string[] startupArgs = [];
+    static readonly double[] duelSpeeds = [0.5, 1];
+    static readonly JsonSerializerOptions optionsJson = new()
+    { WriteIndented = true, PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
+
+    static string PlayerOptionsPath => Path.Combine(duelUserDir, "options.json");
+
+    /// <summary>Runs that measure or check must not depend on what the player saved.</summary>
+    static bool IgnoresPlayerOptions(string[] args) => args.Any(a => a is "--duel-headless" or "--duel-console" ||
+        a.StartsWith("--check-") || a.StartsWith("--review-") || a.StartsWith("--duel-script=") || a.StartsWith("--replay-timing="));
+
+    static void LoadPlayerOptions(string[] args)
+    {
+        startupArgs = args;
+        if (IgnoresPlayerOptions(args)) return;
+        try
+        {
+            if (File.Exists(PlayerOptionsPath))
+                playerOptions = JsonSerializer.Deserialize<PlayerOptions>(File.ReadAllText(PlayerOptionsPath), optionsJson) ?? new();
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        { Console.Error.WriteLine("[options] cannot read " + PlayerOptionsPath + ": " + ex.Message); }
+        if (!duelSpeeds.Contains(playerOptions.DuelSpeed) || !Enum.IsDefined(playerOptions.Joey))
+        {
+            Console.Error.WriteLine("[options] unknown value in " + PlayerOptionsPath + "; using the defaults.");
+            playerOptions = new() { Fullscreen = playerOptions.Fullscreen };
+        }
+        ApplyPlayerOptions();
+    }
+
+    static void ChangePlayerOptions(PlayerOptions options)
+    {
+        playerOptions = options;
+        ApplyPlayerOptions();
+        SavePlayerOptions();
+    }
+
+    static void SavePlayerOptions()
+    {
+        if (IgnoresPlayerOptions(startupArgs)) return;
+        try
+        {
+            Directory.CreateDirectory(duelUserDir);
+            File.WriteAllText(PlayerOptionsPath, JsonSerializer.Serialize(playerOptions, optionsJson));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { Console.Error.WriteLine("[options] cannot save " + PlayerOptionsPath + ": " + ex.Message); }
+    }
+
+    /// <summary>The command line wins over the saved options, for that run only.</summary>
+    static void ApplyPlayerOptions()
+    {
+        presentation.SetStyle(SelectPresentationStyle(startupArgs, playerOptions));
+        aiReactionsDisabled = startupArgs.Contains("--disable-ai-reactions") || playerOptions.Joey == JoeyBehavior.NoReactions;
+    }
+
+    static void ApplyFullscreen()
+    {
+        if (Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode) != playerOptions.Fullscreen) Raylib.ToggleBorderlessWindowed();
+    }
+
+    /// <summary>F11, on any screen. The style is left alone: during a duel, SetStyle would clear the cue in progress.</summary>
+    static void ToggleFullscreen()
+    {
+        playerOptions = playerOptions with { Fullscreen = !playerOptions.Fullscreen };
+        SavePlayerOptions();
+        ApplyFullscreen();
+    }
+
+    static void DrawOptions()
+    {
+        Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
+        if (graphics.Menu is { } menu) // the title is the menu's own OPTIONS plank
+            Raylib.DrawTextureRec(graphics.Texture(MenuResources.Highlight), new Rectangle(0, 150, 400, 50),
+                new Vector2(menu.Buttons.X, 312), Color.White);
+        Raylib.DrawRectangle(90, 372, 620, 176, new Color(16, 20, 28, 215));
+
+        var options = playerOptions;
+        OptionRow(388, "Duel speed", ["0.5x (normal)", "1x (speedy)"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
+            pick => options = options with { DuelSpeed = duelSpeeds[pick] });
+        OptionRow(428, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
+            pick => options = options with { Joey = (JoeyBehavior)pick });
+        OptionRow(468, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
+            pick => options = options with { Fullscreen = pick == 1 });
+        OptionText("Right click: back", 110, 516, new Color(170, 176, 186, 255));
+
+        if (options != playerOptions)
+        {
+            PlayDuelSound(DuelSoundCue.Decide);
+            ChangePlayerOptions(options);
+            ApplyFullscreen();
+        }
+        if (Raylib.IsMouseButtonPressed(MouseButton.Right)) ReturnToMenu();
+    }
+
+    static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick)
+    {
+        OptionText(label, 110, y + 4, Color.White);
+        int x = 300;
+        for (int i = 0; i < choices.Length; i++)
+        {
+            int width = (int)OptionTextSize(choices[i]).X + 20;
+            var box = new Rectangle(x, y, width, 28);
+            bool hover = Raylib.CheckCollisionPointRec(mouse, box);
+            if (i == current) Raylib.DrawRectangleRec(box, Gold);
+            else if (hover) Raylib.DrawRectangleRec(box, new Color(80, 92, 110, 255));
+            OptionText(choices[i], x + 10, y + 4, i == current ? new Color(24, 20, 10, 255) : Color.White);
+            if (hover && i != current && PointerPressed(MouseButton.Left)) pick(i);
+            x += width + 8;
+        }
+    }
+
+    static Font OptionFont => duelTheme.DialogTextFont() ?? Raylib.GetFontDefault();
+    static Vector2 OptionTextSize(string text) => Raylib.MeasureTextEx(OptionFont, text, NativeDialogText.FontSize, 0);
+    static void OptionText(string text, int x, int y, Color color) =>
+        Raylib.DrawTextEx(OptionFont, text, new(x, y), NativeDialogText.FontSize, 0, color);
+}
