@@ -85,7 +85,8 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public SetAsideRandomFromHand SetAsideRandomFromHand(int side, int returnOnTurn) => new(side, returnOnTurn);
     public ReturnHandCardToDeck ReturnHandCardToDeck(ZoneCard card) => new(card);
     public ReturnToDeck ReturnToDeck(FieldMonster monster) => new(monster);
-    public ReturnToDeck ReturnToOpponentDeck(FieldMonster monster) => new(monster) { ToOpponentDeck = true };
+    public ReturnToDeck ReturnToOpponentDeck(FieldMonster monster, bool faceUp = false) =>
+        new(monster) { ToOpponentDeck = true, FaceUp = faceUp };
     public PreventAttack PreventAttack(FieldMonster target, bool whileSourceFaceUp = false) => new(target, whileSourceFaceUp);
     public HalveAttack HalveAttack(FieldMonster target) => new(target);
 

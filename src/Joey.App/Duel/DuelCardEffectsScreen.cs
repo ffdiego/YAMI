@@ -422,7 +422,10 @@ static partial class Game
             int deck = VisibleDeckCount(player);
             if (cardEffects.Current?.Kind is ShuffleDeck shuffle && shuffle.Player == player)
                 deck = NativePileStack.ShuffleCount(deck, cardEffects.ElapsedUpdates);
-            DrawPile(NativeDuelLayout.DeckBounds(near), deck, "DECK", near, null);
+            // A card lying face-up on top of the Deck (Parasite Paracide) shows on the pile, as in the original
+            // (jam replay under Proton); while a draw is still travelling the Core top is no longer the pile's top.
+            DrawPile(NativeDuelLayout.DeckBounds(near), deck, "DECK", near,
+                VisibleDeckCount(player) == duel.DeckCount(player) ? duel.FaceUpDeckTop(player) : null);
             // V46: the Fusion Deck is the third pile object (region 0C), face down, without a count.
             DrawPile(NativeDuelLayout.FusionDeckBounds(near), duel.FusionDeck(player).Count, "FUSION", near, null,
                 printCount: false);

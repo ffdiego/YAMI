@@ -212,6 +212,8 @@ public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelComm
 {
     /// <summary>The monster goes to the other player's Deck (Parasite Paracide).</summary>
     public bool ToOpponentDeck { get; init; }
+    /// <summary>The monster lies face-up in that Deck (Parasite Paracide).</summary>
+    public bool FaceUp { get; init; }
     public RemovalCause Cause => RemovalCause.ReturnToDeck;
 }
 public sealed record ReturnToHandCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand

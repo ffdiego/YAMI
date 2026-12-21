@@ -941,7 +941,7 @@ public sealed partial class Duel
                     return null;
                 back.Owner = back.ToOpponentDeck ? 1 - back.Monster.Side : OwnerOr(monster, back.Monster.Side);
                 back.ToMainDeck = !FusionRules.IsFusionMonster(monster);
-                return new([new ReturnToDeckCommand(back.Monster.Side, returning) { ToOpponentDeck = back.ToOpponentDeck }, .. links], resume);
+                return new([new ReturnToDeckCommand(back.Monster.Side, returning) { ToOpponentDeck = back.ToOpponentDeck, FaceUp = back.FaceUp }, .. links], resume);
             case PickUpTopCard pickUp:
             {
                 if (decks[pickUp.Side].Count == 0) return new([], resume);

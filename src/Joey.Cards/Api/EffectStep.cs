@@ -459,6 +459,8 @@ public sealed record ReturnToDeck(FieldMonster Monster) : EffectStep
 {
     /// <summary>Put it in the other player's Deck instead (Parasite Paracide).</summary>
     public bool ToOpponentDeck { get; init; }
+    /// <summary>It lies face-up in the Deck (Parasite Paracide): the Deck pile shows it while it is on top.</summary>
+    public bool FaceUp { get; init; }
     public int Owner { get; internal set; }
     public bool ToMainDeck { get; internal set; }
 }

@@ -182,6 +182,22 @@ public sealed partial class Duel
         ? hands[player].AsReadOnly() : throw new ArgumentOutOfRangeException(nameof(player));
     public IReadOnlyList<Card> Graveyard(int player) => graves[player].AsReadOnly();
     public int DeckCount(int player) => decks[player].Count;
+
+    // Cards put face-up into a Deck (Parasite Paracide); an entry counts only while the card is still in a Deck.
+    private readonly HashSet<Card> faceUpInDeck = new(ReferenceEqualityComparer.Instance);
+
+    internal void MarkFaceUpInDeck(Card card, bool faceUp)
+    {
+        faceUpInDeck.RemoveWhere(entry => !decks[0].Contains(entry) && !decks[1].Contains(entry));
+        if (faceUp) faceUpInDeck.Add(card);
+        else faceUpInDeck.Remove(card);
+    }
+
+    /// <summary>The top card of the Deck when it lies face-up there, else null. The original's Deck pile (0043C980)
+    /// draws its top card face-up then: a Parasite Paracide shuffled to the top shows on the pile until it is drawn
+    /// (jam replay under Proton, 21/12/2026).</summary>
+    public Card? FaceUpDeckTop(int player) =>
+        decks[player].TryPeek(out var top) && faceUpInDeck.Contains(top) ? top : null;
     public Card?[,] Monsters { get; } = new Card?[2, 5];
     public Card?[,] Spells { get; } = new Card?[2, 5];
     // One dedicated field-spell zone per player; at most one is face-up.

@@ -835,7 +835,7 @@ public sealed partial class Duel
                     return ShuffleFaceDownMonsters(shuffleField.Side);
                 case ReturnToDeckCommand returnDeck:
                     return returnDeck.Target.Zone == DuelZone.Hand
-                        ? ReturnHandToDeck(returnDeck.Target) : ReturnMonsterToDeck(returnDeck.Target, returnDeck.ToOpponentDeck);
+                        ? ReturnHandToDeck(returnDeck.Target) : ReturnMonsterToDeck(returnDeck.Target, returnDeck.ToOpponentDeck, returnDeck.FaceUp);
                 case ReturnToHandCommand bounce:
                     if (duel.queuedEndReturn == bounce.Target)
                     {
@@ -1465,7 +1465,7 @@ public sealed partial class Duel
         }
 
         // A card class's ReturnToDeck step; its equipment links were planned with it.
-        private CommandResult ReturnMonsterToDeck(CardTarget target, bool toOpponentDeck = false)
+        private CommandResult ReturnMonsterToDeck(CardTarget target, bool toOpponentDeck = false, bool faceUp = false)
         {
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
@@ -1476,6 +1476,7 @@ public sealed partial class Duel
             {
                 var rest = duel.decks[owner].ToArray(); duel.decks[owner].Clear(); duel.decks[owner].Enqueue(card);
                 foreach (var c in rest) duel.decks[owner].Enqueue(c);
+                duel.MarkFaceUpInDeck(card, faceUp);
             }
             return new(CommandOutcome.Applied);
         }

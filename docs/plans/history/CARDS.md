@@ -2384,3 +2384,27 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
   - A espada do ataque no App não é re-mirada (como na Dreamsprite).
   - Sem captura nativa de uma batalha dentro do mesmo lado.
   - 765 → 766/771.
+
+## C06 — 21/12/2026 — Parasite Paracide de face no Deck
+
+- **Limitação:** a carta entrava no Deck como qualquer outra, e a pilha sempre mostrava o verso.
+- **Nativo:**
+  - Captura: `native_replay_play.py jam.ydr --seconds 1500 --shots 2` (sessão `scratch/proton-capture.PO9wqA`).
+    - A Paracide virada no Main Phase 2 do turno 37 (comando `0x72 762 8705`, t≈458,1) entra no Deck de baixo e, depois do embaralhamento, aparece **de face no topo da pilha** (18 cartas, t≈459,9 e 462,1).
+    - Some ao ser comprada (`0x8072 762 8735`, t≈464,5).
+    - A outra Paracide do turno 35, embaralhada fora do topo, não aparece: a pilha mostra o verso.
+  - Estático: a pilha (`0043C980`, descompilada em `RE/docs/evidence/deck-pile-draw.txt`) desenha o topo como objeto de carta (`00418EF0`).
+- **Engine:**
+  - `ReturnToDeck.FaceUp` (com `ctx.ReturnToOpponentDeck(self, faceUp: true)` na Paracide) e `ReturnToDeckCommand.FaceUp`.
+  - O Core guarda quais cartas estão viradas para cima no Deck (`MarkFaceUpInDeck`); uma entrada só vale enquanto a carta continua num Deck.
+  - `Duel.FaceUpDeckTop(lado)` devolve a carta do topo quando ela está virada para cima.
+  - No App, `DrawPile` do Deck desenha essa carta de face quando a contagem visível é a do Core (sem compra em voo).
+- **Validação:**
+  - App no mesmo replay (`app_replay_timing.sh` + screenshots): a pilha de baixo mostra a Paracide de face com 18 cartas. O recorte da pilha difere do original em ~2/255 em média (o fundo do tabuleiro).
+  - 51739 checks.
+  - 8 replays como na baseline.
+  - Smoke 60/60, idêntico à baseline.
+- **Limites:**
+  - O quadro exato em que ela aparece de face depois do embaralhamento não foi cronometrado.
+  - A face da carta durante a viagem da compra não foi observada.
+  - 766 → 767/771.

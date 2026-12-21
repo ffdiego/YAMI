@@ -13,7 +13,7 @@ public sealed class ParasiteParacide : FlipMonster
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         if (ctx.SelfOnField is not { } self) yield break;
-        yield return ctx.ReturnToOpponentDeck(self);
+        yield return ctx.ReturnToOpponentDeck(self, faceUp: true);
         yield return ctx.ShuffleDeck(ctx.Opponent);
     }
 

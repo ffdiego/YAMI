@@ -180,6 +180,7 @@ public sealed partial class Duel
                 return new(CommandOutcome.Rejected,"No reserved hand return.");
             duel.hands[target.Side].RemoveAt(index);
             duel.decks[target.Side].Enqueue(card);
+            duel.MarkFaceUpInDeck(card, false);
             return new(CommandOutcome.Applied);
         }
     }

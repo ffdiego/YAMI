@@ -3755,7 +3755,7 @@
       "mechanics": [
         "FLIP: goes face-up into the opponent's Deck and the Deck is shuffled; when its new owner draws it, it is Special Summoned on that player's field in face-up Defense and deals 1000 damage to them; while face-up, that side's face-up monsters are treated as Insect"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         762
       ],
@@ -3764,7 +3764,7 @@
         "src/Joey.Core/Duel/DrawnCardEffects.cs"
       ],
       "limitations": [
-        "The card is not shown face-up in the Deck; no native comparison (no replay draws it). New hook CardBehavior.OnDrawn."
+        "Lies face-up in the Deck (ReturnToDeck.FaceUp, Duel.FaceUpDeckTop): the Deck pile shows it on top, matching the original on the jam replay under Proton (21/12/2026, deck pile crop within ~2/255 mean difference). The exact frame it turns face-up after the shuffle and the draw travel face were not timed. New hook CardBehavior.OnDrawn."
       ]
     },
     {
