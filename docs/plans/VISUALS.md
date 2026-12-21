@@ -682,3 +682,31 @@ Limitações:
 - `chinka.txt` tem uma linha vazia entre chinka4 e chinka_mark1; os índices 4 e 5 = mark1 e mark2 supõem que o carregador a pula, como os demais manifestos portados.
 - No App, as marcas aparecem quando o comando começa, porque o Core bloqueia as zonas nesse momento; não se sabe quando o original chama `00569FC0`.
 - Falta a comparação de pixels.
+
+## V61 — Interpolação das animações na taxa do monitor
+
+<a id="v61"></a>
+
+Status: `Não iniciado` (aberto em 21/12/2026, pedido do mantenedor). Desenhar o movimento entre dois updates, na taxa do monitor, sem mudar a fila, as durações nem a ordem.
+
+Decisões do mantenedor (21/12/2026):
+- **Só o visual muda.** A fila continua rodando como hoje. A cadência das ações tem 60 fps como base, qualquer que seja a taxa do monitor.
+- **O ritmo atual do perfil Fast (o equivalente ao `-speedy`) é o estado base.**
+- **Opção futura:** um modo mais dramático, com mais tempo entre os acontecimentos. É ajuste de cadência, separado da interpolação, e não faz parte da primeira entrega.
+
+Estado atual (lido no código):
+- A janela usa `SetTargetFPS(60)` (`Program.cs`). O Fast e o Enhanced fazem 60 updates/s, cerca de um por quadro; o Classic faz 30, e cada update aparece por dois quadros. As poses usam contadores inteiros. Um voo de carta tem 8 updates.
+- `AdvanceQueuedDuel` dá uma passada do scheduler por quadro desenhado. Subir o fps sem separar os dois aceleraria a fila, e os pisos de `NativeCommandPacing` calibrados na A11 perderiam a validade.
+- `PresentationTickClock` já guarda a fração do update em `remainder`, mas não a expõe.
+
+Etapas propostas:
+1. Separar o passo fixo de 60 Hz (fila, pacing e relógios de apresentação) do desenho, que passa a seguir a taxa do monitor. Com o monitor a 60 Hz, nada muda.
+2. Dar ao desenho a fração entre o último passo e o próximo. Ela é só leitura: nenhuma regra, espera ou som depende dela.
+3. Interpolar as poses contínuas, uma por vez: voo de cartas, mão, ataque, giro e virada, viagens ao Cemitério. Efeitos quadro a quadro (sprites) e contadores discretos seguem em updates inteiros.
+
+Critérios de pronto:
+- `app_replay_timing.sh` com o mesmo tempo por comando de antes, nos 8 replays, com a interpolação ligada e desligada.
+- Mesma duração em segundos com a janela a 60, 120 e 144 fps.
+- Interpolação desligável, para comparar com o original update a update.
+
+Em aberto: em quais perfis ela vem ligada (só Enhanced, ou também Fast e Classic).
