@@ -1461,3 +1461,10 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Relinquished seq 406 (Cyber Jar: compra, 4 embaralhamentos, saída da Batalha): o original mede 164 e o App 177. Os embaralhamentos e a saída batem. Instrumentação por quadro (`XPF`, desfeita): entre `FinishFieldRemovalCommand` (14638) e `OfferPhaseTrapsCommand` (14647) não há visual ativo; são 3 passadas de continuação e 3 janelas opcionais `ActivateCard` recusadas pelo replay, 2 quadros cada.
 - A causa é o contrato do App de uma passada do scheduler por quadro (`AdvanceQueuedDuel`, A03.1). O mesmo contrato dá o +1 de toda compra do turno (`BeginStandbyPhaseCommand` vem de continuação) e o +2 do ataque com janela de resposta recusada. As calibrações de Set (32), Invocação Normal (46) e saída da Batalha (19) descontam esse quadro.
 - Não alterado: mudar o número de passadas por quadro é decisão de arquitetura (Core × apresentação) e exige recalibrar as constantes acima. Fica para o mantenedor.
+
+### A11 — 21/12/2026: descartes da End Phase sem a passada a mais
+
+- O original faz os descartes da End Phase com um `0x8E` (11) logo depois do outro (chainlink bsooYP 611-620: 10 descartes, 11 de cabeça a cabeça). No App cada `EndTurnDiscardCommand` durava 11, mas o próximo vem de continuação e começava 12 depois. O `DiscardCommand` comum já ia de 11 em 11.
+- `CommandPacingHolding` segura 10 num descarte da End Phase que não é o último (`Duel.PendingEndDiscards > 0` ao completar); o último segura 11.
+- Régua `scratch/t-a55-*` (8 replays em Match no App): chainlink seq 385 +11 → +2, total +106 → +96; perdi +39 → +37; os outros não têm descarte múltiplo. Soma de |delta| por intervalo (abaixo de 15) 1463 → 1451.
+- Validação: build da solução; Joey.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App.

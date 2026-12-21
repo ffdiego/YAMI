@@ -75,6 +75,10 @@ static partial class Game
         // 0x0D and the 0x54 notice follow with the phase's own end (exodia2 tMUWbh 577-584).
         if (pacedSequence == command.Sequence && command.Command is ChangeBattlePhaseCommand { EnterBattle: false } && !duel.IsMainPhase2)
             pacedMinimum = Math.Min(pacedMinimum, NativeCommandPacing.BattleEndPassUpdates);
+        // End Phase discards: each 0x8E (11) follows the last at once; the App starts the next one from a continuation, a
+        // pass later (chainlink bsooYP 611-620, 10 discards 11 apart): one that is not the last holds 10.
+        if (pacedSequence == command.Sequence && command.Command is EndTurnDiscardCommand && duel.PendingEndDiscards > 0)
+            pacedMinimum = Math.Min(pacedMinimum, NativeCommandPacing.DiscardUpdates - 1);
         return pacedSequence == command.Sequence && result.Outcome == CommandOutcome.Applied && pacedUpdates < pacedMinimum;
     }
 
