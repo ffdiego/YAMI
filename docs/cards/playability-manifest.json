@@ -297,7 +297,7 @@
         1007
       ],
       "evidence": [
-        "src/Joey.Core/Rules/LifePointSpellRules.cs",
+        "src/Joey.Cards/Cards/Spells/LifePointSpells.cs",
         "archive/card-tests/LifePointSpellChecks.cs"
       ],
       "limitations": []
@@ -318,7 +318,7 @@
         1315
       ],
       "evidence": [
-        "src/Joey.Core/Rules/LifePointSpellRules.cs",
+        "src/Joey.Cards/Cards/Spells/LifePointSpells.cs",
         "archive/card-tests/LifePointSpellChecks.cs"
       ],
       "limitations": []
@@ -338,7 +338,7 @@
         1065
       ],
       "evidence": [
-        "src/Joey.Core/Rules/DrawSpellRules.cs",
+        "src/Joey.Cards/Cards/Spells/DrawSpells.cs",
         "src/Joey.Core/Duel/Duel.cs",
         "archive/card-tests/DrawSpellChecks.cs"
       ],
@@ -1628,8 +1628,7 @@
         "Spend the exact occurrence to own Graveyard, then HealCommand +400 LP"
       ],
       "evidence": [
-        "src/Joey.Core/Rules/LifePointSpellRules.cs",
-        "src/Joey.Core/Commands/QueuedLifePointSpells.cs",
+        "src/Joey.Cards/Cards/Spells/LifePointSpells.cs",
         "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/TimedEquipmentAndQueuedLpChecks.cs",
         "docs/cards/c05-queued-blue-medicine.md"
@@ -1653,7 +1652,7 @@
         "Adjudicate victory or draw after both damage commands finish"
       ],
       "evidence": [
-        "src/Joey.Core/Rules/LifePointSpellRules.cs",
+        "src/Joey.Cards/Cards/Spells/LifePointSpells.cs",
         "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/TimedEquipmentAndQueuedLpChecks.cs",
         "RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
@@ -2192,7 +2191,7 @@
         "Destroy each face-up monster with a live modeled equipment link on either side; destroy linked equipment separately"
       ],
       "evidence": [
-        "src/Joey.Core/Rules/MonsterWipeRules.cs",
+        "src/Joey.Cards/Cards/Spells/WipeSpells.cs",
         "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/QueuedMonsterWipeChecks.cs",
         "docs/cards/c02-eternal-rest.md"
