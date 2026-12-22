@@ -33,7 +33,7 @@ internal static class LinkedRevival
 // face-up Attack Position, and equip it with this card. When this card is destroyed, the monster is
 // also destroyed." Availability 00581C90 also needs more than 800 Life Points; the preparation
 // 0057C5C0 pays them on activation.
-[CardId(1160)]
+[CardId(1160), Limited(1)]
 public sealed class PrematureBurial : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.LifePoints[ctx.Owner] > 800 && LinkedRevival.CanActivate(ctx);
@@ -55,7 +55,7 @@ public sealed class PrematureBurial : SpellCard
 // "Select 1 monster from your Graveyard and Special Summon it in face-up Attack Position. When this
 // card is destroyed or removed from the field, the summoned monster is destroyed. If the summoned
 // monster is destroyed, this card is also destroyed."
-[CardId(1095)]
+[CardId(1095), Limited(1)]
 public sealed class CallOfTheHaunted : TrapCard
 {
     public override bool CanActivate(EffectContext ctx) => LinkedRevival.CanActivate(ctx);

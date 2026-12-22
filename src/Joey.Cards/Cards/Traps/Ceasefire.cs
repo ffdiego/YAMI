@@ -3,7 +3,7 @@ namespace Joey.Cards;
 // "Flip all face-down Monster Cards on the field face-up (Flip Effects are not activated).
 // Inflict 500 points of Direct Damage to your opponent's Life Points for each Effect
 // Monster Card on the field."
-[CardId(1150)]
+[CardId(1150), Limited(1)]
 public sealed class Ceasefire : TrapCard
 {
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)

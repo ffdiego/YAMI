@@ -7,7 +7,7 @@ namespace Joey.Cards;
 // case 0x3F0, each entry checked by 00568BD0); the primary 005886C0 summons it to the activating
 // player's field through 005ADB10 (position window 0xF7). The monster keeps its owner: when it leaves
 // the field it goes to its owner's Graveyard, hand or Deck.
-[CardId(1008)]
+[CardId(1008), Limited(1)]
 public sealed class MonsterReborn : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) =>

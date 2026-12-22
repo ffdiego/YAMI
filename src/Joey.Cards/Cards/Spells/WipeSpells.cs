@@ -19,8 +19,8 @@ public abstract class MonsterWipe(bool bothSides, Func<FieldMonster, bool> match
 /// <summary>"Destroys all face-up <Type> monsters on the field."</summary>
 public abstract class TypeElimination(int type) : MonsterWipe(true, monster => !monster.FaceDown && monster.Card.MonsterType == type);
 
-[CardId(335)] public sealed class DarkHole() : MonsterWipe(true, monster => true);
-[CardId(336)] public sealed class Raigeki() : MonsterWipe(false, monster => true);
+[CardId(335), Limited(1)] public sealed class DarkHole() : MonsterWipe(true, monster => true);
+[CardId(336), Limited(1)] public sealed class Raigeki() : MonsterWipe(false, monster => true);
 [CardId(652)] public sealed class WarriorElimination() : TypeElimination(15);
 [CardId(659)] public sealed class StainStorm() : TypeElimination(7);
 [CardId(661)] public sealed class EradicatingAerosol() : TypeElimination(10);
@@ -46,6 +46,6 @@ public abstract class SpellTrapWipe(bool bothSides, bool toHand) : SpellCard
         Targets(ctx).Select(card => toHand ? (EffectStep)ctx.ReturnToHand(card) : ctx.Destroy(card)).ToList();
 }
 
-[CardId(671)] public sealed class HarpiesFeatherDuster() : SpellTrapWipe(bothSides: false, toHand: false);
-[CardId(1061)] public sealed class HeavyStorm() : SpellTrapWipe(bothSides: true, toHand: false);
+[CardId(671), Limited(1)] public sealed class HarpiesFeatherDuster() : SpellTrapWipe(bothSides: false, toHand: false);
+[CardId(1061), Limited(1)] public sealed class HeavyStorm() : SpellTrapWipe(bothSides: true, toHand: false);
 [CardId(1080)] public sealed class GiantTrunade() : SpellTrapWipe(bothSides: true, toHand: true);

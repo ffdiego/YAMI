@@ -2,7 +2,7 @@ namespace Joey.Cards;
 
 // "FLIP: Both you and your opponent discard all cards in your hands and draw 5 cards from
 // your respective Decks."
-[CardId(590)]
+[CardId(590), Limited(2)]
 public sealed class MorphingJar : FlipMonster
 {
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx) =>

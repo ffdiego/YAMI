@@ -1,7 +1,7 @@
 namespace Joey.Cards;
 
 // "When an opponent's monster declares an attack: Destroy all your opponent's Attack Position monsters."
-[CardId(1056)]
+[CardId(1056), Limited(1)]
 public sealed class MirrorForce : AttackResponseTrap
 {
     public override IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack) =>

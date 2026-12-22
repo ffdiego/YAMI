@@ -5,7 +5,7 @@ namespace Joey.Cards;
 // and remove them from play. The Decks are then shuffled."
 // Native 0058C080 (0x485): the card is picked on activation; the Flip check is table 00567620,
 // here the card's FLIP effect. The CPU prefers the opponent's monsters.
-[CardId(1157)]
+[CardId(1157), Limited(2)]
 public sealed class NoblemanOfCrossout : SpellCard
 {
     public override bool TargetsOneMonster => true;

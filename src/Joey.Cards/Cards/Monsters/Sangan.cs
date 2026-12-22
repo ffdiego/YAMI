@@ -2,7 +2,7 @@ namespace Joey.Cards;
 
 // "When this card is sent from the field to the Graveyard, move 1 monster with an
 // ATK of 1500 or less from your Deck to your hand. Your Deck is then shuffled."
-[CardId(47)]
+[CardId(47), Limited(1)]
 public sealed class Sangan : EffectMonster
 {
     public override IEnumerable<EffectStep> OnSentToGraveyard(EffectContext ctx) =>

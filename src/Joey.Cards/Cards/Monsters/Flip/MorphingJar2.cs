@@ -4,7 +4,7 @@ namespace Joey.Cards;
 // You and your opponent then pick up cards until you both have the same number of Monster
 // Cards (Level 4 or lower) that were returned to each Deck. Special Summon the monsters on
 // the field in face-down Defense Position. Any other cards picked up are discarded to the Graveyard."
-[CardId(1163)]
+[CardId(1163), Limited(2)]
 public sealed class MorphingJar2 : FlipMonster
 {
     private static bool Summonable(CardInfo card) =>

@@ -68,7 +68,13 @@ public sealed class DuelDeckChooser
         foreach (string folder in new[] { userDeckDirectory, PresetDirectory })
         foreach (string file in DeckFiles(folder).OrderBy(_ => random.Next()))
         {
-            try { return Resolve(file, Load(file)); }
+            try
+            {
+                var deck = Load(file);
+                // A hand-edited file may pass a copy limit: the duel accepts it, the player is told.
+                foreach (string problem in DeckRules.Problems(deck, catalog)) Console.Error.WriteLine($"[deck] {file}: {problem}");
+                return Resolve(file, deck);
+            }
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
             { Console.Error.WriteLine($"[deck] skipping {file}: {ex.Message}"); }
         }

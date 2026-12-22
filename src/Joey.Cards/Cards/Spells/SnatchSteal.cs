@@ -6,7 +6,7 @@ namespace Joey.Cards;
 // activation (00579CE0 + Lord of D.'s filter 0056C510) and the primary 005899A0 links this card to it as
 // equipment (00574990). Control lasts while the link does: when this card leaves the field the monster
 // goes back to the opponent; when the monster leaves, the link destroys this card.
-[CardId(1068)]
+[CardId(1068), Limited(1)]
 public sealed class SnatchSteal : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.FreeMonsterZones > 0 && Targets(ctx).Any();

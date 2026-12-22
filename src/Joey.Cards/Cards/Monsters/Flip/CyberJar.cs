@@ -6,7 +6,7 @@ namespace Joey.Cards;
 // rest of the cards picked up are placed in the players' hands."
 // Native order (chainlink replay 141-188): the destructions, then per card a show (075/020) and either a 061 (hand) or
 // the Special Summon (070); the turn player's Deck first.
-[CardId(1106)]
+[CardId(1106), Limited(1)]
 public sealed class CyberJar : FlipMonster
 {
     private static bool Summonable(CardInfo card) =>

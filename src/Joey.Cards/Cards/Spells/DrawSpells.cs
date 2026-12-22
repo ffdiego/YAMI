@@ -1,7 +1,7 @@
 namespace Joey.Cards;
 
 // "Draw 2 cards from your Deck."
-[CardId(1010)]
+[CardId(1010), Limited(1)]
 public sealed class PotOfGreed : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.DeckCount(ctx.Owner) >= 2;
@@ -10,7 +10,7 @@ public sealed class PotOfGreed : SpellCard
 }
 
 // "Draw 1 card from your Deck. Your opponent gains 1000 Life Points."
-[CardId(1065)]
+[CardId(1065), Limited(1)]
 public sealed class UpstartGoblin : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.DeckCount(ctx.Owner) >= 1;

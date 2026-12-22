@@ -61,6 +61,7 @@ Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para
 Diferenças em relação ao original:
 - A mala mostra o catálogo inteiro, sem cartas bloqueadas. O limite é o de cópias por carta, com o selo vermelho do original.
 - **Sem opção Forbidden Cards** (mantenedor, 22/12/2026): as cartas são sempre permitidas. Ficam os limites que o original aplica nesse estado: 1 cópia das 7 "proibidas" e das 28 limitadas, 2 das 3 semilimitadas, 3 das demais. [Lista e evidência](../../RE/docs/research/joey-native-banlist.md).
+  - Pronto: `[Limited(n)]` na classe da carta, `CardLimits` e `DeckRules` (tamanhos do deck e cópias). Duas artes da mesma carta somam no limite (decisão nossa; não observado no original). Um deck em texto fora das regras gera aviso no console e ainda pode ser jogado; a tela vai mostrar e impedir.
 - Export e Import viram salvar e abrir decks em texto, com a lista dos arquivos.
 - No layout largo, a gaveta fica sempre aberta, sem cobrir o deck.
 

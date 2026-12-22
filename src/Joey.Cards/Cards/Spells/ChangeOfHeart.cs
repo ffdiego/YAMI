@@ -2,7 +2,7 @@ namespace Joey.Cards;
 
 // "Select and control 1 opposing monster (regardless of position) on the field until the end of your turn."
 // The monster is picked on activation; it needs a free Monster Zone on resolution.
-[CardId(1027)]
+[CardId(1027), Limited(1)]
 public sealed class ChangeOfHeart : SpellCard
 {
     public override bool TargetsOneMonster => true;

@@ -2,7 +2,7 @@ namespace Joey.Cards;
 
 // "As long as this card remains face-up on the field, all Trap Cards cannot be activated. The effects
 // of all face-up Trap Cards are also negated."
-[CardId(751)]
+[CardId(751), Limited(1)]
 public sealed class Jinzo : EffectMonster
 {
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
@@ -51,7 +51,7 @@ public sealed class LordOfD : EffectMonster
 // "As long as this card remains face-up on the field, negate the effects of all Spell Cards. Pay 700 Life
 // Points during each of your Standby Phases. If you cannot, this card is destroyed."
 // Spells can still be activated, but their effects do nothing; face-up Spells (Equip and Continuous) stop acting.
-[CardId(1154)]
+[CardId(1154), Limited(1)]
 public sealed class ImperialOrder : TrapCard
 {
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.NegateSpellEffects)];

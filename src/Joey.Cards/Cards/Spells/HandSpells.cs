@@ -2,7 +2,7 @@ namespace Joey.Cards;
 
 // "Both players must discard their entire hands and draw the same number of cards that they
 // discarded from their respective Decks."
-[CardId(1221)]
+[CardId(1221), Limited(1)]
 public sealed class CardDestruction : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.HandCount(ctx.Opponent) > 0;
@@ -22,7 +22,7 @@ public sealed class CardDestruction : SpellCard
 }
 
 // "Draw 3 cards from your Deck, then discard any 2 cards from your hand."
-[CardId(968)]
+[CardId(968), Limited(1)]
 public sealed class GracefulCharity : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.DeckCount(ctx.Owner) >= 3;
@@ -38,7 +38,7 @@ public sealed class GracefulCharity : SpellCard
 }
 
 // "Pay 1000 Life Points to look at your opponent's hand. Select 1 card and discard it to the Graveyard."
-[CardId(1070)]
+[CardId(1070), Limited(1)]
 public sealed class Confiscation : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) =>
@@ -58,7 +58,7 @@ public sealed class Confiscation : SpellCard
 
 // "Pay 1000 Life Points. Randomly select and discard 1 card from your opponent's hand. Your
 // opponent then selects and discards another card from his/her hand."
-[CardId(1071)]
+[CardId(1071), Limited(1)]
 public sealed class DelinquentDuo : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) =>
@@ -94,7 +94,7 @@ public sealed class FusionSage : SpellCard
 }
 
 // "Look at your opponent's hand, then select 1 card and return it to his/her Deck. The Deck is then shuffled."
-[CardId(1077)]
+[CardId(1077), Limited(1)]
 public sealed class TheForcefulSentry : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.HandCount(ctx.Opponent) > 0;

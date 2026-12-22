@@ -3,7 +3,7 @@ namespace Joey.Cards;
 // "Counting from your opponent's turn, none of your opponent's monsters can attack for 3 turns of his/her own.
 // When this card is activated, opponent's face-down monsters at that time are turned face-up, but remain in
 // Defense Position. Any effects the monsters may have are immediately activated."
-[CardId(347)]
+[CardId(347), Limited(1)]
 public sealed class SwordsOfRevealingLight : SpellCard
 {
     // The CPU plays it when the opponent's strongest monster beats its own.

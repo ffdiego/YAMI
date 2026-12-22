@@ -6,7 +6,7 @@ namespace Joey.Cards;
 // 0x80 dlg 0x2B for the human, 0x7F the Deck list (0040C940 mode 0xB), 0x7D the opponent picks among the 5
 // (005BCFE0), 0x7C the human owner is told the pick (dlg 0x108), 0x7B it goes to the hand, 0x7A the other 4 go to the
 // Graveyard (00578BB0), 100 the Deck is shuffled (command 0x60).
-[CardId(1081)]
+[CardId(1081), Limited(1)]
 public sealed class PainfulChoice : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.DeckCount(ctx.Owner) >= 5;

@@ -2,7 +2,7 @@ namespace Joey.Cards;
 
 // "During your Standby Phase, if a "Sinister Serpent" exists in your Graveyard, you can return
 // the "Sinister Serpent" to your hand."
-[CardId(474)]
+[CardId(474), Limited(1)]
 public sealed class SinisterSerpent : EffectMonster
 {
     public override IEnumerable<EffectStep> OnStandbyPhaseInGraveyard(EffectContext ctx, ZoneCard self)

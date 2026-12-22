@@ -218,3 +218,9 @@ Próximos ganchos e passos entram junto com as famílias que os usarem
 `dotnet build YugiRE.sln`, `RE/scripts/duel_smoke.sh` (duelos CPU contra CPU,
 DAT local) e, quando houver, o teste de infraestrutura do passo novo. Não é
 necessário teste por carta.
+
+## Limite de cópias no deck
+
+`[Limited(1)]` ou `[Limited(2)]` ao lado do `[CardId]` diz quantas cópias o deck pode ter; sem a anotação, 3.
+Carta sem classe própria (partes do Exodia, United We Stand, Mage Power) é anotada por ID em `CardLimits`:
+`[Limited(1, 16, 17)]`. Só a montagem de deck consulta (`DeckRules`); o duelo nunca.

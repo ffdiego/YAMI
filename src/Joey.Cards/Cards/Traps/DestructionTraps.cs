@@ -3,7 +3,7 @@ namespace Joey.Cards;
 // "Destroy 1 face-up Monster Card and inflict Direct Damage equal to the destroyed card's ATK to the Life Points of
 // both you and your opponent." The ATK is read before the destruction. The CPU targets the opponent's strongest
 // face-up monster whose ATK it can survive.
-[CardId(939)]
+[CardId(939), Limited(1)]
 public sealed class RingOfDestruction : TrapCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.Monsters.Any(monster => !monster.FaceDown);
