@@ -100,16 +100,16 @@ Status: `Não iniciado`.
 Tela nova, sem seguir a original: as opções dela pouco interessam aqui.
 
 Feito em 21/12/2026 (`OptionsScreen.cs`):
-- **Velocidade do duelo:** 0,5× (normal) e 1× (speedy). A de 1,5× espera a [E8](ENHANCEMENTS.md#e8).
+- **Velocidade do duelo:** 0,5× (normal), 1× (speedy) e 1,5× ([E8](ENHANCEMENTS.md#e8)).
+- **Movimento das cartas:** original ou suave ([V61](VISUALS.md#v61)).
 - **Joey:** completo, sem voz ou sem reações durante o duelo (confirmado pelo mantenedor; a dificuldade não entra aqui). Abertura e resultado continuam nos três casos.
 - **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor).
-- As escolhas ficam em `user/options.json`. A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
+- As escolhas ficam em `options.json`, na pasta do usuário: `user/` ao lado do executável ou, se ela não aceitar gravação, `%appdata%/YugiRE` (`UserDirectory`; `--user-dir=` muda). A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
 
 Falta:
-- **Gráficos:** animações 3D ([E9](ENHANCEMENTS.md#e9), [E11](ENHANCEMENTS.md#e11)), shaders e partículas ([E10](ENHANCEMENTS.md#e10)), interpolação ([V61](VISUALS.md#v61)) e reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
+- **Gráficos:** animações 3D ([E9](ENHANCEMENTS.md#e9), [E11](ENHANCEMENTS.md#e11)), shaders e partículas ([E10](ENHANCEMENTS.md#e10)) e reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
 - Escolher o Enhanced pela tela: hoje só por `--enhanced`, porque os recursos são carregados na abertura.
 - Volume de música, efeitos e voz: não foi pedido; sugestão.
-- A pasta `user/` é relativa a onde o jogo é aberto. Definir a pasta do usuário junto com a [U4](#u4).
 
 Status: `Parcial`. [Relato](history/UI.md#u6)
 

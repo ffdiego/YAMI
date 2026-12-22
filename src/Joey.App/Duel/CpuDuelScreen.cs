@@ -255,8 +255,10 @@ static partial class Game
     {
         if (flight is not { } f) return;
         static CardBounds Bounds(Rectangle rect) => new((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height);
-        var pose=NativePlacementTravel.Sample(Bounds(f.Origin),Bounds(f.Destination),
-            f.Player==ViewPlayer,f.Defense,f.Hidden,NativePlacementTravel.MotionSampleUpdate(travelUpdate),effectCosine);
+        // The flight waits while a Joey reaction plays (AdvanceCpuDuel): nothing to interpolate then.
+        var pose=SmoothTravel(travelUpdate,liveReaction is null ? travelClock : null,update=>
+            NativePlacementTravel.Sample(Bounds(f.Origin),Bounds(f.Destination),
+                f.Player==ViewPlayer,f.Defense,f.Hidden,update,effectCosine));
         DrawPlacementTravelCard(f.Card,pose);
     }
 

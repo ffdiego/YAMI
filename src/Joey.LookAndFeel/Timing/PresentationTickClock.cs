@@ -5,6 +5,9 @@ public sealed class PresentationTickClock
 {
     private double remainder;
 
+    /// <summary>Part of the next update already elapsed, from 0 to just under 1 (V61: drawing between updates).</summary>
+    public double Fraction => remainder / TimeSpan.TicksPerSecond;
+
     public int Advance(TimeSpan elapsed, DuelLookAndFeel style)
     {
         if (elapsed < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(elapsed));

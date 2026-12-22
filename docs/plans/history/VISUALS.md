@@ -1925,3 +1925,11 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
 - O mantenedor sugeriu que o apontador das zonas bloqueadas seria um sprite sobre o slot. O ECX do `00449780` é `DAT_005F3244`, o objeto do campo. O Draw `00449850`, achado pela vtable lida no EXE (`005DB060`) e decompilado no bundle `ghidra-visual-20261121T162418Z`, desenha o desabamento persistente (chinka1..4) e o apontador (chinka_mark2/1 girando).
 - **Conferido** em capturas do `chainlink-replay` sob Xvfb; o JSON de tempo fecha nos mesmos 12529 frames. Suíte com 51832 verificações.
 - Pendentes: o índice dos marks depende do carregador pular a linha vazia do `chinka.txt`; o momento da máscara no original.
+
+### 21/12/2026 — V61 passo fixo e viagens de carta interpoladas (com E8 e a pasta do usuário)
+
+- O duelo avança em passos fixos, separados do quadro desenhado; entre dois passos, as cartas em viagem são desenhadas entre dois updates. Velocidade 1,5× com passo de 90 Hz.
+- **Conferido** no `chainlink-replay`: com 1, 2 e 3 desenhos por passo, o tempo de todos os comandos é idêntico ao da régua `t-a59` (12585 passos). A 1,5×, mesma sequência de comandos. Capturas quadro a quadro de uma compra e de idas ao Cemitério: avanço contínuo, sem recuo.
+- **Testes:** `SmoothMotionChecks` (0,5×, 1× e 1,5× a 30, 60, 75, 120, 144, 165 e 240 fps dão a mesma duração; oscilação, engasgo, amostra nativa na fração 0) e `UserDirectoryChecks`. Suíte com 51767 verificações.
+- Duelo local e abertura contra a CPU abertos a 1,5× com movimento suave sob Xvfb, sem erro.
+- **Não conferido:** monitor acima de 60 Hz, uso de GPU, uma partida inteira jogada à mão.

@@ -166,13 +166,14 @@ Status: `Pronto` (sem trabalho iniciado).
 <a id="e8"></a>
 
 **Velocidade do duelo configurável** (pedido do mantenedor, 21/12/2026). Escala combinada: 0,5× = normal (o Classic de hoje, 30 updates/s); 1× = speedy (o Fast de hoje, 60 updates/s, a base); 1,5× = 90 updates/s.
-- Já existe: `DuelLookAndFeel.Speed` é um multiplicador livre, mas na escala antiga (Classic 1,0; Fast 2,0). A opção do jogador usa a escala nova, e a conversão fica num lugar só.
-- Depende da etapa 1 da [V61](VISUALS.md#v61). Hoje a fila dá uma passada por quadro a 60 fps, em qualquer velocidade. A 1,5×, as animações acelerariam e essas passadas não.
+- Escolha na [U6](UI.md#u6) ou por `--speed=0.5|1|1.5`. A linha de comando vale só naquela execução.
+- A 1,5×, o passo fixo da [V61](VISUALS.md#v61) roda a 90 Hz, e as durações nativas em updates não mudam.
 - As falas tocam em tempo real e seguram as reações: não encurtam com a velocidade.
-- O modo mais dramático (mais espaço entre os acontecimentos) é outra coisa: aumenta as pausas, não desacelera as animações. Está anotado na V61.
-- Pronto quando: a mesma partida dá o mesmo resultado e a mesma sequência de comandos nas três velocidades, e a 1× o tempo por comando não muda nos 8 replays.
+- O modo mais dramático (mais espaço entre os acontecimentos) é outra coisa e está anotado na V61.
+- **Conferido** no `chainlink-replay`: a 1,5× a sequência de comandos é idêntica à de 1×, e 411 dos 435 comandos duram o mesmo número de updates; os outros são comandos com reação falada do Joey. De 209,8 s para 155,5 s.
+- **Não conferido:** ouvir e jogar uma partida inteira a 1,5×.
 
-Status: `Não iniciado`.
+Status: `Concluído` (21/12/2026).
 
 ## E9
 

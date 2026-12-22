@@ -687,26 +687,20 @@ Limitações:
 
 <a id="v61"></a>
 
-Status: `Não iniciado` (aberto em 21/12/2026, pedido do mantenedor). Desenhar o movimento entre dois updates, na taxa do monitor, sem mudar a fila, as durações nem a ordem.
+Status: `Parcial` (21/12/2026). Desenhar o movimento entre dois updates, na taxa do monitor, sem mudar a fila, as durações nem a ordem.
 
 Decisões do mantenedor (21/12/2026):
-- **Só o visual muda.** A fila continua rodando como hoje. A cadência das ações tem 60 fps como base, qualquer que seja a taxa do monitor.
-- **O ritmo atual do perfil Fast (o equivalente ao `-speedy`) é o estado base.**
-- **Opção futura:** um modo mais dramático, com mais tempo entre os acontecimentos. É ajuste de cadência, separado da interpolação, e não faz parte da primeira entrega.
+- **Só o visual muda.** A fila continua rodando como antes, com 60 fps como base da cadência, qualquer que seja o monitor.
+- **O ritmo do perfil Fast (o equivalente ao `-speedy`) é o estado base.**
+- **Opção futura:** um modo mais dramático, com mais tempo entre os acontecimentos. É ajuste de cadência, separado da interpolação.
 
-Estado atual (lido no código):
-- A janela usa `SetTargetFPS(60)` (`Program.cs`). O Fast e o Enhanced fazem 60 updates/s, cerca de um por quadro; o Classic faz 30, e cada update aparece por dois quadros. As poses usam contadores inteiros. Um voo de carta tem 8 updates.
-- `AdvanceQueuedDuel` dá uma passada do scheduler por quadro desenhado. Subir o fps sem separar os dois aceleraria a fila, e os pisos de `NativeCommandPacing` calibrados na A11 perderiam a validade.
-- `PresentationTickClock` já guarda a fração do update em `remainder`, mas não a expõe.
+Feito:
+- **Passo fixo** (`PresentationStepClock`, `DuelMotionSteps.cs`): `AdvanceDuelFrame` roda em passos de 1/60 s (1/90 s a 1,5×), separados do quadro desenhado. Um quadro pode ter nenhum, um ou até 3 passos; o atraso além disso é descartado. A 60 fps, a oscilação da tela é absorvida: sempre um passo por quadro.
+- **Correção de um diagnóstico:** a fila já dava duas passadas por atualização em qualquer velocidade. O que limitava a 60 atualizações por segundo era cada animação avançar no máximo uma por quadro desenhado.
+- **Interpolação** das viagens de carta: colocação, compra e descarte, ativação e revelação, Cemitério e troca de controle. A fração 0 é exatamente a amostra nativa. A largura é misturada com sinal, para a carta fechar e abrir ao virar.
+- **Opção "Card motion"** (Original ou Smooth) na [U6](UI.md#u6). Sem escolha, só o Enhanced vem suave. Com Smooth, a janela segue a taxa do monitor (até 360); com Original, 60 fps.
+- `--replay-timing` aceita `--timing-draws=N`, com N desenhos por passo e a interpolação ligada.
 
-Etapas propostas:
-1. Separar o passo fixo de 60 Hz (fila, pacing e relógios de apresentação) do desenho, que passa a seguir a taxa do monitor. Com o monitor a 60 Hz, nada muda.
-2. Dar ao desenho a fração entre o último passo e o próximo. Ela é só leitura: nenhuma regra, espera ou som depende dela.
-3. Interpolar as poses contínuas, uma por vez: voo de cartas, mão, ataque, giro e virada, viagens ao Cemitério. Efeitos quadro a quadro (sprites) e contadores discretos seguem em updates inteiros.
-
-Critérios de pronto:
-- `app_replay_timing.sh` com o mesmo tempo por comando de antes, nos 8 replays, com a interpolação ligada e desligada.
-- Mesma duração em segundos com a janela a 60, 120 e 144 fps.
-- Interpolação desligável, para comparar com o original update a update.
-
-Em aberto: em quais perfis ela vem ligada (só Enhanced, ou também Fast e Classic).
+Falta:
+- Interpolar ataque, giro e virada no campo, reacomodação da mão e avisos de fase. Efeitos quadro a quadro seguem em updates inteiros.
+- Conferir num monitor real de 120 ou 144 Hz.

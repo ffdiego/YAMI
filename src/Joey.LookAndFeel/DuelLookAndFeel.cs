@@ -69,8 +69,9 @@ public class DuelLookAndFeel
 public class FastLookAndFeel : DuelLookAndFeel
 {
     public override string Name => "Fast";
-    public override double Speed => 2.0;
-
+    /// <summary>2.0 is the calibrated base (60 updates/s); 3.0 is the player's 1.5x.</summary>
+    public double SpeedOverride { get; init; } = 2.0;
+    public override double Speed => SpeedOverride;
 }
 
 /// <summary>Visual effects without character voice cues (voice playback is future UI integration).</summary>

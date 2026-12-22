@@ -818,10 +818,10 @@ static partial class Game
             SynchronizeHand(player, VisibleHand(player), hoverUpdates);
         AdvanceCpuDuel(frameElapsed);
         // The scheduler pacing was calibrated with one passage per 60 FPS frame at Classic's 30 updates/s, i.e. two
-        // passages per update. Keep two per update at any profile rate (Fast: two per frame); with one, every
+        // passages per update. Keep two per update at any profile rate (Fast: two per step); with one, every
         // two-passage handoff cost a whole extra update under Fast (A11, 14/12/2026).
         int passages = online is null && presentation.Style.PlayAnimations
-            ? Math.Max(1, (int)Math.Round(presentation.Style.UpdatesPerSecond / DuelLookAndFeel.ClassicUpdatesPerSecond)) : 1;
+            ? Math.Max(1, (int)Math.Round(2 * presentation.Style.UpdatesPerSecond / PresentationStepClock.StepsPerSecond(presentation.Style))) : 1;
         for (int passage = 0; passage < passages; passage++) AdvanceQueuedDuel();
         AdvanceConsoleLab();
         return hoverUpdates;
@@ -829,11 +829,7 @@ static partial class Game
 
     static void DrawDuel()
     {
-        // A replay-timing run draws fixed 1/60 s frames so that the count of frames is the time.
-        TimeSpan frameElapsed = replayFrameElapsed ?? VisualReviewTiming.Elapsed(
-            TimeSpan.FromSeconds(Raylib.GetFrameTime()), presentation.Style,
-            visualReviewPaused, visualReviewStep);
-        int hoverUpdates = AdvanceDuelFrame(frameElapsed);
+        TimeSpan frameElapsed = AdvanceDuelSteps(out int hoverUpdates);
         var pendingOwner = CpuDuelController.PendingOwner(duel);
         var fusion = duel.PendingFusionSummon;
         bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null || fusion is not null;

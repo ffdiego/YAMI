@@ -49,6 +49,7 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | --- | --- |
 | `--duel` | Abre direto o duelo contra a CPU (`YUGIRE_DUEL_SEED` fixa a seed). |
 | `--classic`, `--instant` | Metade da velocidade ou sem animação; o padrão é Fast (igual ao original em `-speedy`). |
+| `--speed=0.5\|1\|1.5`, `--user-dir=DIR` | Velocidade do duelo só nesta execução; pasta das opções e dos decks (padrão: `user/` ao lado do executável). |
 | `--hotseat`, `--test-fixture` | Desenvolvimento: duelo local com os dois lados na mão (aceita `--deck=`, `--deck-1=`), ou o mesmo com mãos cheias de cartas de teste. |
 | `--mute-joey` | Joey sem bustos e sem voz. |
 | `--disable-ai-reactions` | Sem as reações da persona (Joey) durante o duelo: sem busto, fala nem pausa. Mantém o perfil de velocidade e os bustos de abertura e de resultado. |
@@ -58,7 +59,7 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | `--duel-headless` | Duelo CPU × CPU sem janela, para regressão. |
 | `--online=ws://HOST:5180/ws [--name=] [--room=] [--deck=]` | Duelo online contra outro jogador no `Joey.Server`, com o deck de `--deck=` ou um aleatório. |
 | `--online-cpu`, `--persona=`, `--online-exit`, `--online-trace=ARQ` | Online: a CPU joga o assento local; persona do assento; sai ao fim (código 0 sem divergência); grava cada mensagem do protocolo. |
-| `--replay-timing=X.ydr [--timing-out=out.json]` | Toca um replay do original e grava o tempo de cada comando. |
+| `--replay-timing=X.ydr [--timing-out=out.json] [--timing-draws=N]` | Toca um replay do original e grava o tempo de cada comando. |
 | `--duel-theme=DIR`, `--duel-board-dat=`, `--duel-back-dat=` | Tema, tabuleiro e verso de carta alternativos. |
 | `--check-data`, `--check-deck`, `--check-graphics`, `--check-console-startup` | Verificações sem jogar (o CI usa a última). |
 | `--inspect-visual-dat`, `--inspect-voice-dat` | Inventário dos recursos visuais e de voz. |

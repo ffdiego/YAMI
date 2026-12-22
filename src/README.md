@@ -151,7 +151,7 @@ Nenhum áudio é exportado do DAT.
   (`j\file\cpu_*.ydc` e `j\file\ful_*.ydc`, tabela de `CpuDeckSelection`, VA 0044BBE0).
   Sem progressão de campanha no sandbox, o sorteio é uniforme entre todos.
 - **Jogador**: um `.ydc` aleatório de `user/decks/` (pasta criada automaticamente,
-  relativa ao diretório atual; `--user-dir=` muda a pasta `user/`). Sem deck válido lá,
+  ao lado do executável, ou em `%appdata%/YugiRE` sem permissão de escrita; `--user-dir=` muda a pasta `user/`). Sem deck válido lá,
   usa um deck da CPU.
 - **Forçar**: `--player-deck=` e `--cpu-deck=` aceitam caminho de `.ydc` ou nome de deck
   da CPU (ex.: `--cpu-deck=ful_3exo`).

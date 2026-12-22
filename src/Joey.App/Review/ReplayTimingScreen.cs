@@ -2,6 +2,7 @@ using Raylib_cs;
 using System.Text.Json;
 using Joey.Core;
 using Joey.Lab;
+using Joey.LookAndFeel;
 
 // Presentation timing of an original replay (.ydr) through the App's real action gate and real frame loop.
 // Joey.Lab's YdrReplayRunner feeds the decisions on a worker thread; the window's main loop renders one frame
@@ -66,15 +67,15 @@ static partial class Game
         }
         if (timingShot?.Split(':') is not [var kind, var list] || cardEffects.Current is not { } effect ||
             effect.Kind.GetType().Name != kind || !list.Split(',').Contains(cardEffects.ElapsedUpdates.ToString()) ||
-            !timingShotsTaken.Add($"{effect.GetHashCode()}:{cardEffects.ElapsedUpdates}") || timingShotsTaken.Count > 12) return;
-        Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-{kind}-{cardEffects.ElapsedUpdates}"));
+            !timingShotsTaken.Add($"{effect.GetHashCode()}:{cardEffects.ElapsedUpdates}:{replayDraw}") || timingShotsTaken.Count > 12) return;
+        Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-{kind}-{cardEffects.ElapsedUpdates}-{replayDraw}"));
     }
 
     static ReplayDriver StartReplayTiming(string[] args, string replayPath, string outPath)
     {
         var driver = new ReplayDriver();
         var style = SelectPresentationStyle(args);
-        var elapsed = TimeSpan.FromTicks(166_667); // 1/60 s
+        var elapsed = PresentationStepClock.StepElapsed(PresentationStepClock.StepsPerSecond(style)); // 1/60 s; 1/90 at 1.5x
         replayFrameElapsed = elapsed;
         long frame = 0;
         int traceSeen = 0;
@@ -168,7 +169,7 @@ static partial class Game
                 reachedRecord = report.NextRecord,
                 profile = style.Name,
                 updatesPerSecond = style.UpdatesPerSecond,
-                framesPerSecond = 60,
+                framesPerSecond = PresentationStepClock.StepsPerSecond(style),
                 totalFrames = frame,
                 commands,
                 // Presentation RNG draws of the reactions (frame, selector); see reactionDraws.

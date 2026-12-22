@@ -33,7 +33,9 @@ static partial class Game
     static DuelLookAndFeel SelectPresentationStyle(string[] args, PlayerOptions? options = null)
     {
         bool mute = args.Contains("--mute-joey") || options?.Joey == JoeyBehavior.NoVoice;
-        double savedSpeed = args.Contains("--fast") ? 2 : 2 * (options?.DuelSpeed ?? 1); // the look and feel counts from Classic = 1
+        double savedSpeed = args.Contains("--fast") ? 2 : 2 * (
+            double.TryParse(Option(args, "--speed="), System.Globalization.CultureInfo.InvariantCulture, out double speed) &&
+                duelSpeeds.Contains(speed) ? speed : options?.DuelSpeed ?? 1); // the look and feel counts from Classic = 1
         if (args.Contains("--enhanced"))
         {
             if (args.Contains("--instant"))
@@ -50,8 +52,8 @@ static partial class Game
         return args.Contains("--instant") ? new InstantLookAndFeel()
             : args.Contains("--classic") || savedSpeed == 1
                 ? mute ? new SilentLookAndFeel() : new DuelLookAndFeel()
-            : mute ? new SilentLookAndFeel { SpeedOverride = 2.0 }
-            : new FastLookAndFeel();
+            : mute ? new SilentLookAndFeel { SpeedOverride = savedSpeed }
+            : new FastLookAndFeel { SpeedOverride = savedSpeed };
     }
 
     // --enhanced (not the native presentation): the logical 800x600 scene is drawn into a canvas
@@ -172,7 +174,7 @@ static partial class Game
             Console.WriteLine($"Read {archive.Entries.Count} archive entries and {cards.Count} card records from {path}");
             Console.WriteLine($"Card List: {orderedCards.Count} entries (include unused: {includeUnused})");
             InitializeDeck(args, path);
-            duelUserDir = Option(args, "--user-dir=") ?? "user";
+            duelUserDir = Option(args, "--user-dir=") ?? UserDirectory.Default();
             LoadPlayerOptions(args);
             duelDeckChooser = DuelDeckChooser.FromArgs(archive, cards, duelUserDir, args);
             dataArchivePath = path;
@@ -332,7 +334,7 @@ static partial class Game
             Raylib.CloseWindow();
             return 1;
         }
-        Raylib.SetExitKey(KeyboardKey.Null); Raylib.SetTargetFPS(60);
+        Raylib.SetExitKey(KeyboardKey.Null); ApplyFrameRate();
         // For the entire lifetime of an initialized DAT application, the
         // window uses ONE original YGA cursor. Hide the operating-system
         // pointer once at the window level, not inside the duel renderer.
@@ -352,6 +354,7 @@ static partial class Game
         ReplayDriver? replayDriver = null;
         if (error.Length == 0 && Option(args, "--replay-timing=") is { } timingReplay)
         {
+            if (int.TryParse(Option(args, "--timing-draws="), out int draws) && draws > 0) replayDrawsPerStep = draws;
             replayDriver = StartReplayTiming(args, timingReplay, Option(args, "--timing-out=") ?? "scratch/replay-timing.json");
             screen = "duel";
             pendingJanken = false;
@@ -363,10 +366,11 @@ static partial class Game
         while (!Raylib.WindowShouldClose() && !quit)
         {
             if (onlineExitCode is not null && (onlineExitDelay -= Raylib.GetFrameTime()) <= 0) quit = true;
-            if (replayDriver is not null && !replayDriver.BeginFrame()) break;
+            if (replayDriver is not null && replayDraw == 0 && !replayDriver.BeginFrame()) break;
             // Native order: Joey's opening, then rock-paper-scissors (0045E670), then the duel.
             if (screen == "duel" && pendingJanken) BeginLiveJanken();
             if (Raylib.IsKeyPressed(KeyboardKey.F11)) ToggleFullscreen();
+            ApplyFrameRate(); // the window may have moved to another monitor
             const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1]) : DuelSoundAssets.Music(screen));
@@ -557,7 +561,7 @@ static partial class Game
             DrawClickFeedback(origin, scale);
             if (useNativeCursor) DrawWindowCursor(scale);
             Raylib.EndDrawing();
-            replayDriver?.EndFrame();
+            if (replayDriver is not null && (replayDraw = (replayDraw + 1) % replayDrawsPerStep) == 0) replayDriver.EndFrame();
         }
         duelAudio = null;
         duelSoundsQueued = false;

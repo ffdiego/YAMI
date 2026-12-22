@@ -25,6 +25,20 @@ public static class NativePlacementTravel
     public static int MotionSampleUpdate(int elapsedUpdates) =>
         Math.Clamp(elapsedUpdates, 0, CardTravel.Updates);
 
+    /// <summary>V61, not native: the pose between two consecutive samples. The width is signed while it is blended
+    /// (negative = face down), so the card closes and opens instead of switching sides half open.</summary>
+    public static NativePlacementTravelSample Between(NativePlacementTravelSample from, NativePlacementTravelSample to,
+        double fraction)
+    {
+        if (fraction <= 0) return from;
+        static int Signed(NativePlacementTravelSample pose) => pose.FaceDown ? -pose.FaceWidthFixed16 : pose.FaceWidthFixed16;
+        int width = CardTravel.Between(Signed(from), Signed(to), fraction);
+        return new(CardTravel.Between(from.Portrait, to.Portrait, fraction),
+            CardTravel.Between(from.AngleIndex, to.AngleIndex, fraction),
+            CardTravel.Between(from.FaceProgress, to.FaceProgress, fraction),
+            Math.Abs(width), width == 0 ? to.FaceDown : width < 0);
+    }
+
     // 91 (Windows trace): position, size and angle remain fixed; only
     // face changes 0 -> 256 by 32, followed by descriptor commit.
     public static NativePlacementTravelSample SampleFieldReveal(CardBounds portrait,bool nearSide,

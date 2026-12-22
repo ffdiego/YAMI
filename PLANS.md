@@ -166,7 +166,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V58 — Embaralhamento da mão (0xC6).** Status: `Parcial`. O modo 5 dos objetos de carta da mão (`00406060`, `00418B60`, `00418EF0`) desenhado nos 32 updates: as cartas vão ao espelho de x=525 e descem (perto) ou sobem (longe) uma altura pelo cosseno, e trocam para a nova ordem no contador 0x100. Conferido no `chainlink-replay` sob Xvfb. Próximo: comparação de pixels com o original. [Detalhes](docs/plans/VISUALS.md#v58)
 - [ ] **V59 — Apontador da carta escolhida no campo (0x08).** Status: `Parcial`. O `00404460` põe o objeto da carta no modo 1 (contador 0x100, 16 updates); o Draw `00418EF0` a acende dois updates sim, dois não, com segundo blit aditivo a 0x40 e a moldura de seleção. Desenhado e conferido no `jam` sob Xvfb (Tribute to the Doomed). As zonas bloqueadas ficaram na V60. Falta a comparação de pixels. [Detalhes](docs/plans/VISUALS.md#v59)
 - [ ] **V60 — Ground Collapse no tabuleiro (chinka).** Status: `Parcial`. O objeto do campo (`00449330`, Draw `00449850`) desenha o desabamento nas Zonas de Monstro bloqueadas (chinka1→4, contador de 3 bits até 7, máscara de `00569FC0`/`00569E10`) e o apontador do `0x08` com 0x10000 (chinka_mark2/1 girando −4/−8 por `005F2FB4`, nos updates com `c & 2`). Conferido no `chainlink-replay` sob Xvfb. Falta: o momento em que o original monta a máscara (no App as marcas surgem no início do comando) e a comparação de pixels. [Detalhes](docs/plans/VISUALS.md#v60)
-- [ ] **V61 — Interpolação das animações na taxa do monitor.** Status: `Não iniciado`. Só o desenho muda: a fila e a cadência das ações seguem na base de 60 fps, com o ritmo do Fast como estado base. Próximo: separar o passo fixo de 60 Hz do desenho. Opção futura: modo mais dramático, com mais tempo entre os acontecimentos. [Detalhes](docs/plans/VISUALS.md#v61)
+- [ ] **V61 — Interpolação das animações na taxa do monitor.** Status: `Parcial`. Passo fixo de 60 Hz separado do desenho; viagens de carta interpoladas (opção "Card motion"). Próximo: ataque, giro no campo e mão. Opção futura: modo mais dramático. [Detalhes](docs/plans/VISUALS.md#v61)
 
 ## Trilha AI
 
@@ -201,7 +201,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E5 — Faces com template de carta impressa.** Status: `Concluído`. `card-template fetch` (kooriookami/yugioh-card fixado, WOFF→OTF, cache local); layout inglês do card maker; frame procedural sem o cache. [Detalhes](docs/plans/ENHANCEMENTS.md#e5)
 - [x] **E6 — F4 alterna Enhanced/clássico.** Status: `Concluído`. Só recursos (overlay pausado, faces, canvas); relógio intacto; cache com variante `#classic`; exige partida com `--enhanced`. [Detalhes](docs/plans/ENHANCEMENTS.md#e6)
 - [ ] **E7 — Reações dinâmicas.** Status: `Pronto`. Reações sem congelar o jogo, em quadros menores num lado do campo; permitiria os dois personas online. [Detalhes](docs/plans/ENHANCEMENTS.md#e7)
-- [ ] **E8 — Velocidade do duelo configurável.** Status: `Não iniciado`. 0,5× = normal, 1× = speedy (base), 1,5×. Depende da etapa 1 da V61. [Detalhes](docs/plans/ENHANCEMENTS.md#e8)
+- [x] **E8 — Velocidade do duelo configurável.** Status: `Concluído`. 0,5× = normal, 1× = speedy (base), 1,5×; na tela de opções ou `--speed=`. [Detalhes](docs/plans/ENHANCEMENTS.md#e8)
 - [ ] **E9 — Viradas em 3D.** Status: `Não iniciado`. Cartas e botões de fase como geometria 3D da raylib, com a mesma duração. [Detalhes](docs/plans/ENHANCEMENTS.md#e9)
 - [ ] **E10 — Iluminação e partículas leves.** Status: `Não iniciado`. Shaders pequenos e desligáveis; começar pelo brilho ao ativar e medir o custo. [Detalhes](docs/plans/ENHANCEMENTS.md#e10)
 - [ ] **E11 — Animações extras de ativação e batalha.** Status: `Não iniciado`. Magia sobe virando para a câmera; cartas grandes na batalha e a destruída se despedaça. Depende da E9. [Detalhes](docs/plans/ENHANCEMENTS.md#e11)
@@ -215,7 +215,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **U3 — Layout widescreen.** Status: `Não iniciado`. Área lógica larga para U4 e U5; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
 - [ ] **U4 — Deck Construction.** Status: `Não iniciado`. Interface próxima da original, busca por nome e decks em texto na pasta do usuário. [Detalhes](docs/plans/UI.md#u4)
 - [ ] **U5 — Card List.** Status: `Não iniciado`. A busca já funciona em caixa provisória; falta o campo próprio, o layout largo e o carregamento. [Detalhes](docs/plans/UI.md#u5)
-- [ ] **U6 — Options.** Status: `Parcial`. Velocidade 0,5×/1×, Joey (completo, sem voz, sem reações) e tela cheia (F11), salvas em `user/options.json`. Faltam 1,5× (E8) e as opções gráficas. [Detalhes](docs/plans/UI.md#u6)
+- [ ] **U6 — Options.** Status: `Parcial`. Velocidade (0,5×, 1×, 1,5×), Joey, movimento suave e tela cheia (F11), salvos na pasta do usuário. Faltam 3D e shaders (E9–E11). [Detalhes](docs/plans/UI.md#u6)
 - [ ] **U7 — Componentes comuns.** Status: `Parcial`. Botão direito volta, campo de texto e carregamento de cartas com indicador. [Detalhes](docs/plans/UI.md#u7)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)

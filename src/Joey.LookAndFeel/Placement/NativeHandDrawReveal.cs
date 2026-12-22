@@ -25,4 +25,14 @@ public static class NativeHandDrawReveal
             FaceDown: update < FaceMidpointUpdate,
             HorizontalScale: scale);
     }
+
+    /// <summary>V61, not native: the reveal between this update and the next one, closing and opening the card.</summary>
+    public static NativeHandDrawFrame FromUpdate(int update, bool nearSide, double fraction)
+    {
+        var from = FromUpdate(update, nearSide);
+        if (fraction <= 0 || update >= CardTravel.Updates) return from;
+        static double Signed(NativeHandDrawFrame frame) => frame.FaceDown ? -frame.HorizontalScale : frame.HorizontalScale;
+        double scale = Signed(from) + (Signed(FromUpdate(update + 1, nearSide)) - Signed(from)) * fraction;
+        return new(scale < 0, Math.Abs(scale));
+    }
 }

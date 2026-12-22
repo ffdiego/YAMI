@@ -9,11 +9,13 @@ using Raylib_cs;
 enum JoeyBehavior { Full, NoVoice, NoReactions }
 
 /// <summary>The player's choices (U6), saved in <c>options.json</c> of the user directory. The speed is on the player's
-/// scale: 0.5 = normal (Classic, 30 updates/s), 1 = speedy (Fast, 60 updates/s).</summary>
+/// scale: 0.5 = normal (Classic, 30 updates/s), 1 = speedy (Fast, 60 updates/s), 1.5 = 90 updates/s.</summary>
 sealed record PlayerOptions
 {
     public double DuelSpeed { get; init; } = 1;
     public bool Fullscreen { get; init; }
+    /// <summary>V61: draw between updates at the monitor's rate. Unset: only with --enhanced.</summary>
+    public bool? SmoothMotion { get; init; }
     public JoeyBehavior Joey { get; init; } = JoeyBehavior.Full;
 }
 
@@ -22,7 +24,7 @@ static partial class Game
 {
     static PlayerOptions playerOptions = new();
     static string[] startupArgs = [];
-    static readonly double[] duelSpeeds = [0.5, 1];
+    static readonly double[] duelSpeeds = [0.5, 1, 1.5];
     static readonly JsonSerializerOptions optionsJson = new()
     { WriteIndented = true, PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
 
@@ -96,16 +98,18 @@ static partial class Game
         if (graphics.Menu is { } menu) // the title is the menu's own OPTIONS plank
             Raylib.DrawTextureRec(graphics.Texture(MenuResources.Highlight), new Rectangle(0, 150, 400, 50),
                 new Vector2(menu.Buttons.X, 312), Color.White);
-        Raylib.DrawRectangle(90, 372, 620, 176, new Color(16, 20, 28, 215));
+        Raylib.DrawRectangle(90, 372, 620, 210, new Color(16, 20, 28, 215));
 
         var options = playerOptions;
-        OptionRow(388, "Duel speed", ["0.5x (normal)", "1x (speedy)"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
+        OptionRow(388, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
         OptionRow(428, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
             pick => options = options with { Joey = (JoeyBehavior)pick });
-        OptionRow(468, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
+        OptionRow(468, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
+            pick => options = options with { SmoothMotion = pick == 1 });
+        OptionRow(508, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
-        OptionText("Right click: back", 110, 516, new Color(170, 176, 186, 255));
+        OptionText("Right click: back", 110, 550, new Color(170, 176, 186, 255));
 
         if (options != playerOptions)
         {

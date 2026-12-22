@@ -106,14 +106,14 @@ static partial class Game
             if (step.Kind == ActivationStage.Travel)
             {
                 // CF uses the same 00418B60 interpolation as hand placement.
-                var pose=NativePlacementTravel.Sample(activationOrigin,portrait,activationNearSide,
-                    false,false,NativePlacementTravel.MotionSampleUpdate(activation.ElapsedUpdates),effectCosine);
+                var pose=SmoothTravel(activation.ElapsedUpdates,ActivationTravelClock,update=>
+                    NativePlacementTravel.Sample(activationOrigin,portrait,activationNearSide,false,false,update,effectCosine));
                 DrawPlacementTravelCard(card,pose);
             }
             else if (step.Kind == ActivationStage.Reveal)
             {
-                var pose=NativePlacementTravel.SampleFieldReveal(portrait,activationNearSide,
-                    NativePlacementTravel.MotionSampleUpdate(activation.ElapsedUpdates),effectCosine);
+                var pose=SmoothTravel(activation.ElapsedUpdates,ActivationTravelClock,update=>
+                    NativePlacementTravel.SampleFieldReveal(portrait,activationNearSide,update,effectCosine));
                 DrawPlacementTravelCard(card,pose);
             }
             else DrawDuelCard(card, DuelCardLayout.InTransit(portrait, activationNearSide, false, false));

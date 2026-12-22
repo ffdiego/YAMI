@@ -86,6 +86,8 @@ if (historicalCards) QueuedGoblinAttackForceChecks.Run(Check);
 if (historicalCards) GraveyardArrivalRuleChecks.Run(Check);
 if (historicalCards) DestinyBoardChecks.Run(Check);
 LookAndFeelChecks.Run(Check);
+SmoothMotionChecks.Run(Check);
+UserDirectoryChecks.Run(Check);
 NativeYesNoDialogChecks.Run(Check);
 NativeCoinCallDialogChecks.Run(Check);
 NativeDiscardCountDialogChecks.Run(Check);

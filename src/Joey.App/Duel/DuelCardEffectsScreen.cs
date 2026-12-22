@@ -569,12 +569,12 @@ static partial class Game
                 DrawHandTransfer(transfer);
                 break;
             case ControlTravel control:
-                DrawPlacementTravelCard(control.Transfer.Card, NativePlacementTravel.Sample(control.From, control.To,
-                    NativePlacementTravel.MotionSampleUpdate(cardEffects.ElapsedUpdates), effectCosine));
+                DrawPlacementTravelCard(control.Transfer.Card, SmoothTravel(cardEffects.ElapsedUpdates, CardEffectTravelClock,
+                    update => NativePlacementTravel.Sample(control.From, control.To, update, effectCosine)));
                 break;
             case GraveyardTravel travel:
-                var pose = NativePlacementTravel.Sample(travel.From, travel.To,
-                    NativePlacementTravel.MotionSampleUpdate(cardEffects.ElapsedUpdates), effectCosine);
+                var pose = SmoothTravel(cardEffects.ElapsedUpdates, CardEffectTravelClock,
+                    update => NativePlacementTravel.Sample(travel.From, travel.To, update, effectCosine));
                 DrawPlacementTravelCard(travel.Card, pose);
                 break;
             case SetPlacement placement:
@@ -832,13 +832,14 @@ static partial class Game
             ? PileTravelBounds(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(move.Player))
             : PileTravelBounds(NativeDuelLayout.GraveBounds(near), VisibleGraveCount(move.Player));
         var bounds = CardTravel.Sample(move.FromDeck ? pile : handSlot, move.FromDeck ? handSlot : pile,
-            cardEffects.ElapsedUpdates);
+            cardEffects.ElapsedUpdates, UpdateFraction(CardEffectTravelClock));
         if (move.FromDeck && near)
         {
             // 00418B60 interpolates the face and orientation over eight
             // native update steps. Cosine scaling previews 00418EF0;
             // the source table and blending are not verified yet.
-            var reveal = NativeHandDrawReveal.FromUpdate(cardEffects.ElapsedUpdates, nearSide: true);
+            var reveal = NativeHandDrawReveal.FromUpdate(cardEffects.ElapsedUpdates, nearSide: true,
+                UpdateFraction(CardEffectTravelClock));
             float width = Math.Max(1f, (float)(bounds.Width * reveal.HorizontalScale));
             float left = bounds.X + (bounds.Width - width) / 2f;
             DrawFieldCard(move.Card,
