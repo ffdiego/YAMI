@@ -29,12 +29,9 @@ namespace Joey.Core;
 [JsonDerivedType(typeof(FieldSpellActivationIntent), "fieldSpellActivation")]
 [JsonDerivedType(typeof(MonsterEffectIntent), "monsterEffect")]
 [JsonDerivedType(typeof(HandMonsterEffectIntent), "handMonsterEffect")]
-[JsonDerivedType(typeof(TargetedMonsterSpellIntent), "targetedMonsterSpell")]
-[JsonDerivedType(typeof(PaidTargetedMonsterSpellIntent), "paidTargetedMonsterSpell")]
 [JsonDerivedType(typeof(EquipmentAtIntent), "equipmentAt")]
 [JsonDerivedType(typeof(EquipmentIntent), "equipment")]
 [JsonDerivedType(typeof(ZoneSpellIntent), "zoneSpell")]
-[JsonDerivedType(typeof(RaigekiFromHandIntent), "raigekiFromHand")]
 [JsonDerivedType(typeof(AttackIntent), "attack")]
 [JsonDerivedType(typeof(DirectAttackIntent), "directAttack")]
 [JsonDerivedType(typeof(TargetedAttackIntent), "targetedAttack")]
@@ -84,14 +81,11 @@ public sealed record ActivationIntent(int Index, bool FromSet) : DuelIntent;
 public sealed record FieldSpellActivationIntent(DuelZone Zone, int Index) : DuelIntent;
 public sealed record MonsterEffectIntent(int Slot) : DuelIntent;
 public sealed record HandMonsterEffectIntent(int Index) : DuelIntent;
-public sealed record TargetedMonsterSpellIntent(CardTarget Source, CardTarget Target) : DuelIntent;
-public sealed record PaidTargetedMonsterSpellIntent(CardTarget Source, CardTarget Cost, CardTarget Target) : DuelIntent;
 public sealed record EquipmentAtIntent(DuelZone SourceZone, int Index, int TargetPlayer, int TargetZone) : DuelIntent;
 public sealed record EquipmentIntent(CardTarget Source, CardTarget Target) : DuelIntent;
-public enum ZoneSpellFamily { DeckSearch, Draw, LifePoints, MonsterWipe, SpellTrapWipe }
+public enum ZoneSpellFamily { DeckSearch, Draw, LifePoints }
 /// <summary>The spell producers that take only a source zone and index, one per family.</summary>
 public sealed record ZoneSpellIntent(ZoneSpellFamily Family, DuelZone SourceZone, int Index) : DuelIntent;
-public sealed record RaigekiFromHandIntent(int Index) : DuelIntent;
 
 // Battle.
 /// <summary>Attack with <paramref name="AttackerSlot"/>; a negative <paramref name="DefenderSlot"/> attacks directly.</summary>

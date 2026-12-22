@@ -80,8 +80,6 @@ public sealed partial class Duel
             case FieldSpellActivationIntent i: return TryQueueFieldSpellActivation(i.Zone, i.Index, out message, origin);
             case MonsterEffectIntent i: return TryQueueMonsterEffect(i.Slot, out message, origin);
             case HandMonsterEffectIntent i: return TryQueueHandMonsterEffect(i.Index, out message, origin);
-            case TargetedMonsterSpellIntent i: return TryQueueTargetedMonsterSpell(i.Source, i.Target, out message, origin);
-            case PaidTargetedMonsterSpellIntent i: return TryQueueTargetedMonsterSpell(i.Source, i.Cost, i.Target, out message, origin);
             case EquipmentAtIntent i: return TryQueueEquipment(i.SourceZone, i.Index, i.TargetPlayer, i.TargetZone, out message, origin);
             case EquipmentIntent i: return TryQueueEquipment(i.Source, i.Target, out message, origin);
             case ZoneSpellIntent i:
@@ -90,11 +88,8 @@ public sealed partial class Duel
                     ZoneSpellFamily.DeckSearch => TryQueueDeckSearchSpell(i.SourceZone, i.Index, out message, origin),
                     ZoneSpellFamily.Draw => TryQueueDrawSpell(i.SourceZone, i.Index, out message, origin),
                     ZoneSpellFamily.LifePoints => TryQueueLifePointSpell(i.SourceZone, i.Index, out message, origin),
-                    ZoneSpellFamily.MonsterWipe => TryQueueMonsterWipe(i.SourceZone, i.Index, out message, origin),
-                    ZoneSpellFamily.SpellTrapWipe => TryQueueSpellTrapWipe(i.SourceZone, i.Index, out message, origin),
                     _ => Refuse(out message, "Unknown spell family."),
                 };
-            case RaigekiFromHandIntent i: return TryQueueRaigekiFromHand(i.Index, out message);
             case AttackIntent i: return TryQueueAttack(i.AttackerSlot, i.DefenderSlot, out message, origin);
             case DirectAttackIntent i: return TryQueueDirectAttack(i.Slot, out message, origin);
             case TargetedAttackIntent i: return TryQueueTargetedAttack(i.AttackerSlot, i.DefenderSlot, out message, origin);

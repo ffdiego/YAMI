@@ -74,7 +74,6 @@ public sealed partial class Duel
     private Random effectRandom = new(1979);
     /// <summary>Last P082/P088 deck-effect audit (sandbox, not native transcript).</summary>
     public DuelDeckFlowResult? LastDeckFlow { get; private set; }
-    public MonsterWipeResult? LastMonsterWipe { get; private set; }
     // Keep Graveyard choices behind a complete board wipe or Fusion transaction.
     private bool deferringFieldRemovalTriggers;
     private readonly int[,] spellSetTurn = new int[2, 5];
@@ -416,6 +415,9 @@ public sealed partial class Duel
         return duel;
     }
 
+    // Spells dealt to the sandbox hand besides Equip, Field and LP Spells: field wipes and Remove Trap.
+    private static readonly ushort[] SandboxHandSpells = [335, 336, 652, 659, 661, 662, 663, 1036, 1037, 671, 1061, SpellTrapTargetRules.RemoveTrap];
+
     public Duel(IEnumerable<Card> cards) : this()
     {
         var all = cards.Where(c => c.Name.Length > 0).ToList();
@@ -435,8 +437,7 @@ public sealed partial class Duel
         }
         var spells = all.Where(c => EquipmentRules.Supports(c.Id) ||
             LifePointSpellRules.Supports(c.Id) || FieldSpellRules.Supports(c.Id) ||
-            (c.ClassCode == 22 && (MonsterWipeRules.Scope(c.Id) is not null ||
-                SpellTrapWipeRules.Supports(c.Id) || SpellTrapTargetRules.Supports(c.Id))))
+            c.ClassCode == 22 && SandboxHandSpells.Contains(c.Id))
             .OrderBy(c => c.Id == 300 ? 1 : 0).ToList();
         // Fixed reproducible fixture; both players have an opening hand and a small deck.
         for (int p = 0; p < 2; p++)
@@ -626,11 +627,7 @@ public sealed partial class Duel
         (HandSpellZone() >= 0 && ((Hand[index].ClassCode == 22 && EquipmentRules.Supports(Hand[index].Id)) ||
             (FusionRules.Supports(Hand[index]) && HasFusionCombination()) ||
             Hand[index].Id == 0x593 || LifePointSpellRules.Supports(Hand[index].Id) ||
-            (DrawSpellRules.Effect(Hand[index]) is { } draw && DeckCount(ActivePlayer) >= draw.Cards) ||
-            (Hand[index].ClassCode == 22 && SpellTrapWipeRules.Supports(Hand[index].Id) &&
-                HasSpellTrapWipeTargets(Hand[index].Id)) ||
-            (Hand[index].ClassCode == 22 && MonsterWipeRules.Targets(
-                Hand[index].Id, ActivePlayer, Monsters, MonsterFaceDown).Count > 0))));
+            DrawSpellRules.Effect(Hand[index]) is { } draw && DeckCount(ActivePlayer) >= draw.Cards)));
     private static bool SummonedInDefense(Card monster) =>
         CardEffects.Behavior(monster) is MonsterCard { SummonedInDefense: true };
 
@@ -777,15 +774,10 @@ public sealed partial class Duel
     private static bool IsDestinyBoardPiece(Card card) =>
         card.Id == DestinyBoardRules.BoardResourceId || DestinyBoardRules.IsMessage(card.Id);
 
-    private bool HasSpellTrapWipeTargets(ushort resourceId, int sourceZone = -1)
-    {
-        int caster = ActivePlayer;
-        return SpellTrapWipeRules.CountOnSide(1 - caster, Spells, FieldSpells) > 0 ||
-            SpellTrapWipeRules.HitsOwnSide(resourceId) &&
-            SpellTrapWipeRules.CountOnSide(caster, Spells, FieldSpells, sourceZone) > 0;
-    }
 
 
+    private bool SpellTrapRemovalLinkMatches(int side, DuelZone zone, int slot, Card card) =>
+        zone == DuelZone.FieldSpell || equipment.Where(e => e.Owner == side && e.SourceZone == slot).All(e => ReferenceEquals(e.Card, card));
 
     private void DestroySpellTrapCard(int owner, int zone, bool banish = false)
     {

@@ -154,7 +154,6 @@ public static class YdrDecisionComparer
             FusionGateIntent => "activate Fusion Gate",
             FusionSummonIntent i => Fusion(duel, side, i.DeckIndex, i.Materials.Select(part => (part.Zone == FusionMaterialZone.Field, part.Index))),
             BeginFusionSelectionIntent i => "activate " + At(i.Zone, i.Index),
-            TargetedMonsterSpellIntent i => "activate " + Of(i.Source),
             EquipmentIntent i => "activate " + Of(i.Source),
             RitualSummonIntent i => "activate " + Of(i.Spell),
             GraveyardBanishSummonIntent i => "summon " + Of(i.Source),

@@ -39,9 +39,9 @@ internal static class ActionQueueRemovalChecks
                 duel.MonsterDestroyed += events.Add;
                 var gate = new Gate();
                 var queue = duel.CreatePrimitiveActionQueue(delayed ? gate : null);
-                bool admitted = duel.TryQueueRaigekiFromHand(1, out _);
+                bool admitted = duel.TryQueueActivation(1, false, out _);
                 check(admitted && duel.Hand.Count == 2 && duel.Graveyard(caster).Count == 0 &&
-                    duel.Monsters[opponent, 0] is not null && !duel.TryQueueRaigekiFromHand(0, out _),
+                    duel.Monsters[opponent, 0] is not null && !duel.TryQueueActivation(0, false, out _),
                     $"A02 Raigeki P{caster}: admission is nonmutating and blocks further admission");
                 bool capturedFirst = duel.TryCaptureCardTarget(caster, DuelZone.Hand, 0, out var first);
                 bool capturedSecond = duel.TryCaptureCardTarget(caster, DuelZone.Hand, 1, out var second);
@@ -50,18 +50,16 @@ internal static class ActionQueueRemovalChecks
                 check(capturedFirst && capturedSecond && first != second && capturedLeft && capturedRight && left != right,
                     $"A02 P{caster}: repeated catalogue copies have independent occurrence IDs");
                 queue.Tick(); // activation only
-                check(duel.Hand.Count == 2 && events.Count == 0 && queue.PendingCount == 4,
-                    $"A02 P{caster}: activation emits source movement plus three destroys");
-                queue.Tick(); // spent spell movement
-                check(duel.Hand.Count == 1 && duel.Graveyard(caster).Single() == raigeki &&
+                check(events.Count == 0 && duel.Hand.Count == 1 &&
                     duel.TryCaptureCardTarget(caster, DuelZone.Hand, 0, out var survivor) && survivor == first,
-                    $"A02 P{caster}: only selected Raigeki is spent");
+                    $"A02 P{caster}: only the selected Raigeki leaves the hand, before any destruction");
                 if (delayed)
                 {
                     for (int i = 0; i < 3; i++)
                     {
                         gate.Release = false;
-                        queue.Tick(); queue.Tick(); queue.Tick();
+                        for (int tick = 0; tick < 20 && events.Count == i; tick++) queue.Tick();
+                        queue.Tick(); queue.Tick();
                         check(events.Count == i + 1 && duel.PendingCardSelection is null &&
                             duel.Graveyard(opponent).Count == i + 1,
                             $"A02 P{caster}: destruction {i + 1} applied once, no premature choice");
@@ -75,7 +73,6 @@ internal static class ActionQueueRemovalChecks
                 check(duel.Monsters[caster, 0] == normal && events.Count == 3 &&
                     Enumerable.Range(0, 5).All(i => duel.Monsters[opponent, i] is null) &&
                     duel.Graveyard(opponent).SequenceEqual([normal, sangan, normal]) &&
-                    duel.LastMonsterWipe is { TotalDestroyed: 3, DestroyedFaceDown: 1 } &&
                     duel.PendingCardSelection is { EffectResourceId: 47 } choice && choice.Owner == opponent,
                     $"A02 P{caster}: real wipe preserves own field, then exposes Sangan search");
                 var wipeTrace = queue.Trace.ToArray();

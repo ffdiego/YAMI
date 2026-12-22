@@ -12,7 +12,7 @@ public static class StarterDeck
         (1338, 1), (539, 1),
         (Joey.Cards.DiceSpellEffects.GracefulDice, 1),
         (FusionRules.Polymerization, 1), (FusionRules.FusionGate, 1),
-        (SpellTrapWipeRules.HarpiesFeatherDuster, 1),
+        (671, 1),                              // Harpie's Feather Duster
         (SpellTrapTargetRules.MysticalSpaceTyphoon, 1),
         (300, 1), (1002, 2), (1056, 1),        // Sword, Trap Hole, Mirror Force
         (1447, 1), (1092, 1), (1090, 1), (1177, 1), // A10 card classes: Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua
@@ -37,7 +37,6 @@ public static class StarterDeck
             {
                 21 => Duel.HasCardActivation(card),
                 22 => Duel.HasCardActivation(card) || LifePointSpellRules.Supports(id) || EquipmentRules.Supports(id) ||
-                    SpellTrapWipeRules.Supports(id) || SpellTrapTargetRules.Supports(id) ||
                     DrawSpellRules.Effect(card) is not null || FusionRules.Supports(card) || id == FusionRules.FusionGate ||
                     id == Joey.Cards.DiceSpellEffects.GracefulDice,
                 _ => card.IsMonster && card.Level is >= 1 and <= 4 && !NormalSummonRules.RequiresSpecialSummon(card)

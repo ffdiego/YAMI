@@ -8,7 +8,7 @@ public sealed record DuelConsoleResult(bool Success, string Message, bool Enqueu
 /// The host must opt in and drive Queue.Tick; parsing never mutates duel state.</summary>
 public sealed partial class DuelConsoleSession
 {
-    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE|mSLOT [..] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | decision ID option N | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | help";
+    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE|mSLOT [..] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | decision ID option N | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | help";
     private readonly Duel duel;
     private readonly Dictionary<ushort, Card> catalog;
     private string[]? baseline;
@@ -411,7 +411,7 @@ public sealed partial class DuelConsoleSession
 
     private DuelConsoleResult ExecuteActivation(string[] words)
     {
-        const string usage = "Expected activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT], activate monster SLOT or activate field.";
+        const string usage = "Expected activate hand|set INDEX, activate monster SLOT or activate field.";
         if (words.Length == 3 && words[1] == "monster" && Index(words[2], out int monsterSlot))
         {
             bool started = duel.TryQueueMonsterEffect(monsterSlot, out string effectMessage, ActionOrigin.Console);
@@ -437,39 +437,8 @@ public sealed partial class DuelConsoleSession
             return new(accepted, detail, accepted);
         }
 
-        if (words.Length is not (5 or 6) || !Side(words[3], out int side))
-            return new(false, usage);
-        DuelZone targetZone;
-        int slot = 0;
-        switch (words[4])
-        {
-            case "field" when words.Length == 5: targetZone = DuelZone.FieldSpell; break;
-            case "spell" when words.Length == 6 && Slot(words[5], out slot): targetZone = DuelZone.SpellTrap; break;
-            case "monster" when words.Length == 6 && Slot(words[5], out slot): targetZone = DuelZone.Monster; break;
-            default: return new(false, usage);
-        }
-
-        DuelZone sourceZone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
-        if (!duel.TryCaptureCardTarget(duel.ActivePlayer, sourceZone, index, out var source) ||
-            !duel.TryCaptureCardTarget(side, targetZone, slot, out var target))
-            return new(false, "Choose a tracked source and target.");
-
-        bool enqueued;
-        string message;
-        if (targetZone == DuelZone.Monster)
-        {
-            var card = fromSet ? duel.Spells[duel.ActivePlayer, index] : duel.Hand[index];
-            message = "Activate without a target; the monster is chosen afterwards (select-flip SIDE SLOT).";
-            enqueued = card is not null && TargetedMonsterSpellRules.Supports(card) &&
-                duel.TryQueueTargetedMonsterSpell(source, target, out message, ActionOrigin.Console);
-        }
-        else
-        {
-            // Spell/Trap targets are picked by the card class after `activate hand|set INDEX` (select-flip SIDE st SLOT).
-            enqueued = false;
-            message = "Activate without a target; the Spell/Trap target is chosen afterwards (select-flip).";
-        }
-        return new(enqueued, message, enqueued);
+        // Targets are picked by the card class after the activation (select-flip SIDE SLOT, select-flip SIDE st SLOT).
+        return new(false, "Activate without a target; it is chosen afterwards (select-flip).");
     }
 
     private DuelConsoleResult ReadHandChoices()

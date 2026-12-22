@@ -26,49 +26,14 @@ internal static class CpuDuelChecks
         return true;
     }
 
-    private static void QueuedFissure(Action<bool, string> check)
-    {
-        foreach (int side in new[] { 0, 1 })
-        foreach (bool fromSet in new[] { false, true })
-        {
-            Card fissure = Spell(TargetedMonsterSpellRules.Fissure);
-            Card?[] enemy = [Monster(24, 700), Monster(24, 700), Monster(1351, 900), Monster(24, 100), null];
-            var duel = Duel.FromPartialObservation(side, [fissure], side == 0 ? Slots() : enemy,
-                side == 0 ? enemy : Slots(), 8000, side0Deck: [Monster(24)], side1Deck: [Monster(24)]);
-            duel.MonsterFaceDown[1 - side, 3] = true;
-            duel.DefensePosition[1 - side, 3] = true;
-            if (fromSet) check(TurnFixture.SetFromHand(duel, 0, out _), "C12 Fissure fixture Set");
-            check(DrawThroughQueue(duel), "C12 Fissure fixture draw before Main");
-            var queue = duel.Actions;
-            int baseline = queue.Trace.Count;
-            var cpu = new CpuDuelController(side);
-            check(duel.TryCaptureCardTarget(1 - side, DuelZone.Monster, 0, out var first) &&
-                duel.TryCaptureCardTarget(1 - side, DuelZone.Monster, 1, out var second) &&
-                first.Occurrence != second.Occurrence, "C12 Fissure has two tracked minimum occurrences");
-
-            check(cpu.Step(duel) is { Status: CpuStepStatus.Acted, Action: CpuAction.Selection } &&
-                queue.IsBusy && duel.Graveyard(side).Count == 0 && duel.Monsters[1 - side, 0] is not null,
-                "C12 CPU chooses tied Fissure target without mutating during admission");
-            var entry = queue.Trace.Skip(baseline).Single(e => e.Stage == ActionTraceStage.Admitted).Entry;
-            var presentation = duel.DescribeActionPresentation(entry.Command);
-            check(entry.Origin == ActionOrigin.Cpu && presentation is { Kind: ActionPresentationKind.Activate } &&
-                presentation.Source.Zone == (fromSet ? DuelZone.SpellTrap : DuelZone.Hand) &&
-                presentation.SourceIndex == 0 && presentation.DestinationSlot == 0,
-                "C12 activation presentation reads the same Fissure source for UI and CPU");
-            for (int tick = 0; tick < 40 && queue.IsBusy; tick++) queue.Tick();
-            check(!queue.IsBusy && queue.Fault is null && duel.Monsters[1 - side, 0] is null &&
-                duel.Monsters[1 - side, 1] is not null && duel.Monsters[1 - side, 2] is not null &&
-                duel.Monsters[1 - side, 3] is not null && duel.Graveyard(side).Single().Id == fissure.Id,
-                "C12 CPU resolves exactly the chosen minimum through Fissure queue");
-        }
-    }
-
     private sealed class FixedSpellGate : IPresentationGate
     {
         public bool CanAdvance => true;
         public bool Release { get; set; }
         public bool CanComplete(QueuedDuelCommand command, CommandResult result) => Release;
     }
+
+    private const ushort Feather = 671, Storm = 1061, Trunade = 1080, Raigeki = 336, EternalRest = 655;
 
     private static void QueuedFixedSpells(Action<bool, string> check)
     {
@@ -78,8 +43,8 @@ internal static class CpuDuelChecks
         {
             338, 345, LifePointSpellRules.BlueMedicine, LifePointSpellRules.TremendousFire,
             DrawSpellRules.PotOfGreed, DrawSpellRules.UpstartGoblin,
-            SpellTrapWipeRules.HarpiesFeatherDuster, SpellTrapWipeRules.HeavyStorm,
-            SpellTrapWipeRules.GiantTrunade
+            Feather, Storm,
+            Trunade
         })
         {
             int enemy = 1 - side;
@@ -110,8 +75,8 @@ internal static class CpuDuelChecks
                 "C12 UI query uses tracked legality without mutation");
             // One Set card is not worth Harpie's Feather Duster to Joey, nor Giant Trunade with nothing to gain
             // from it, nor a Set Heavy Storm that counts itself against that card (I03).
-            bool unwanted = id is SpellTrapWipeRules.HarpiesFeatherDuster or SpellTrapWipeRules.GiantTrunade ||
-                id == SpellTrapWipeRules.HeavyStorm && fromSet;
+            bool unwanted = id is Feather or Trunade ||
+                id == Storm && fromSet;
             check(NativeCpuWishes.Wants(duel, side, spell) != unwanted, "I03 CPU wish for the fixed spell");
             bool admitted = unwanted
                 ? duel.TryQueueActivation(0, fromSet, out _, ActionOrigin.Cpu)
@@ -146,7 +111,7 @@ internal static class CpuDuelChecks
                     duel.Life[enemy] == 8000 + draw.OpponentLifeGain,
                     "C12 draw spell keeps ordered draws and opponent heal");
             else
-                check(duel.Spells[enemy, 0] is null && (id == SpellTrapWipeRules.GiantTrunade
+                check(duel.Spells[enemy, 0] is null && (id == Trunade
                     ? duel.HandFor(enemy).Single().Id == trap.Id && duel.Graveyard(enemy).Count == 0
                     : duel.Graveyard(enemy).Single().Id == trap.Id && duel.HandFor(enemy).Count == 0),
                     "C12 S/T wipe preserves return vs destruction");
@@ -155,8 +120,8 @@ internal static class CpuDuelChecks
         foreach (bool set in new[] { false, true })
         {
             var zone = set ? DuelZone.SpellTrap : DuelZone.Hand;
-            foreach (ushort id in new ushort[] { DrawSpellRules.PotOfGreed, MonsterWipeRules.Raigeki,
-                MonsterWipeRules.EternalRest, SpellTrapWipeRules.HarpiesFeatherDuster, SpellTrapWipeRules.GiantTrunade })
+            foreach (ushort id in new ushort[] { DrawSpellRules.PotOfGreed, Raigeki,
+                EternalRest, Feather, Trunade })
             {
                 var duel = State(0, [Spell(id)]);
                 if (set) check(TurnFixture.SetFromHand(duel, 0, out _), "C12 unavailable source fixture Set");
@@ -167,7 +132,7 @@ internal static class CpuDuelChecks
                     !queue.IsBusy && duel.Graveyard(0).Count == 0,
                     "C12 no legal deck or targets: query and dispatcher both reject");
             }
-            var wipe = State(0, [Spell(MonsterWipeRules.Raigeki)], enemy: Monster(24));
+            var wipe = State(0, [Spell(Raigeki)], enemy: Monster(24));
             if (set) check(TurnFixture.SetFromHand(wipe, 0, out _), "C12 Raigeki fixture Set");
             var wipeQueue = wipe.CreatePrimitiveActionQueue();
             check(wipe.CanQueueFixedSpellActivation(zone, 0) &&
@@ -175,7 +140,7 @@ internal static class CpuDuelChecks
                 "C12 App fixed monster wipe admits without early removal");
             for (int tick = 0; tick < 100 && wipeQueue.IsBusy; tick++) wipeQueue.Tick();
             check(!wipeQueue.IsBusy && wipe.Monsters[1, 0] is null &&
-                wipe.Graveyard(0).Single().Id == MonsterWipeRules.Raigeki,
+                wipe.Graveyard(0).Single().Id == Raigeki,
                 "C12 App monster wipe uses existing typed destruction");
         }
     }

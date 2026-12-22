@@ -29,6 +29,9 @@ public abstract class TypeElimination(int type) : MonsterWipe(true, monster => !
 [CardId(1036)] public sealed class LastDayOfWitch() : TypeElimination(18);
 [CardId(1037)] public sealed class ExileOfTheWicked() : TypeElimination(3);
 
+// "Destroys all monsters on the field equipped with Equip Cards." 0056D5C0 counts what is equipped to the monster, as for Maha Vailo.
+[CardId(655)] public sealed class EternalRest() : MonsterWipe(true, monster => !monster.FaceDown && monster.EquipCount > 0);
+
 // "Destroys / Returns all <your opponent's> Spell and Trap Cards on the field", the Field
 // Spell included; the activated card itself is the resolving link and stays out.
 public abstract class SpellTrapWipe(bool bothSides, bool toHand) : SpellCard

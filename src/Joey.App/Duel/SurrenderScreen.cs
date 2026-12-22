@@ -15,7 +15,7 @@ static partial class Game
         CanPlayTurn && CanPlayMainOrBattle && CpuDuelController.PendingOwner(duel) is null && duel.PendingEndDiscards == 0 &&
         queuedDuel?.PendingDecision is null && duel.PendingCardChoice is null && !GraveyardBrowseOpen &&
         yesNoDialog is null && positionDialog is null && coinCallDialog is null && !choosingTributes && !choosingEquip &&
-        queuedEquipChoice is null && banishSummonChoice is null && ritualBoardChoice is null && fissureSelection is null;
+        queuedEquipChoice is null && banishSummonChoice is null && ritualBoardChoice is null;
 
     static bool OverOwnDeck => Hit(ToRectangle(NativeDuelLayout.DeckBounds(true)));
 

@@ -31,6 +31,9 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
     /// <summary>A token: it vanishes instead of going to a hand, Deck or Graveyard.</summary>
     public bool IsToken { get; init; }
 
+    /// <summary>Face-up Equip Cards linked to it, the monsters among them included.</summary>
+    public int EquipCount { get; init; }
+
     /// <summary>Monsters it holds as Equip Cards taken with <see cref="EffectContext.AbsorbMonster"/>, face-up or face-down
     /// (Relinquished's link, native type 5, read by 0056D560).</summary>
     public int AbsorbedMonsters { get; init; }

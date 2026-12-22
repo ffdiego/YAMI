@@ -45,7 +45,7 @@ public sealed partial class Duel
     // The intents that play a card from the hand (the gate 00570A10 / 0057EAC0).
     private bool PlaysFromHand(DuelIntent intent) => intent switch
     {
-        NormalPlacementIntent or SpellTrapSetIntent or RaigekiFromHandIntent => true,
+        NormalPlacementIntent or SpellTrapSetIntent => true,
         ActivationIntent i => !i.FromSet,
         BeginFusionSelectionIntent i => i.Zone == DuelZone.Hand,
         FieldSpellActivationIntent i => i.Zone == DuelZone.Hand,
@@ -54,8 +54,6 @@ public sealed partial class Duel
         GraveyardBanishSummonIntent i => i.Source.Zone == DuelZone.Hand,
         RitualSummonIntent i => i.Spell.Zone == DuelZone.Hand,
         BeginRitualSummonIntent i => i.Spell.Zone == DuelZone.Hand,
-        TargetedMonsterSpellIntent i => i.Source.Zone == DuelZone.Hand,
-        PaidTargetedMonsterSpellIntent i => i.Source.Zone == DuelZone.Hand,
         EquipmentIntent i => i.Source.Zone == DuelZone.Hand,
         _ => false,
     };
@@ -74,13 +72,8 @@ public sealed partial class Duel
         ActivateHandManipulationSpellCommand c => c.Source,
         ActivateDeckSearchSpellCommand c => c.Source,
         ActivateLifePointSpellCommand c => c.Source,
-        ActivateSpellTrapWipeCommand c => c.Source,
         PrepareFieldSpellActivationCommand c => c.Source,
         ActivateContinuousSpellCommand c => c.Source,
-        ActivateMonsterWipeCommand c => c.Source,
-        ActivateDiscardMonsterSpellCommand c => c.Source,
-        ActivateConditionalMonsterSpellCommand c => c.Source,
-        ActivateRaigekiCommand c => c.Source,
         _ => null,
     };
 }

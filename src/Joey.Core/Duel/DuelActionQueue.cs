@@ -48,75 +48,13 @@ public sealed partial class Duel
                 (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()))
         { AdmissionPrelude = HandPlayCostPrelude, ChoiceOpen = () => EffectPaused };
 
-    /// <summary>
-    /// Opt-in legal hand activation for Raigeki only. No mutation at admission.
-    /// The source and live target snapshot are revalidated in the executor.
-    /// </summary>
-    public bool TryQueueRaigekiFromHand(int index, out string message)
-    {
-        message = "Choose Raigeki in hand.";
-        if (index < 0 || index >= Hand.Count || Hand[index].Id != MonsterWipeRules.Raigeki)
-            return false;
-        return TryQueueMonsterWipe(DuelZone.Hand, index, out message);
-    }
-
-    /// <summary>Opt-in activation of supported non-targeting monster wipe spells.</summary>
-    public bool TryQueueMonsterWipe(DuelZone sourceZone, int index, out string message,
-        ActionOrigin origin = ActionOrigin.Player)
-    {
-        message = "Choose a supported monster wipe with eligible tracked targets and an idle Main Phase.";
-        if (primitiveActionQueue is not { IsBusy: false } queue || ActionsBlocked ||
-            PendingEndDiscards != 0 || sourceZone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
-            !TryCaptureCardTarget(ActivePlayer, sourceZone, index, out var source) ||
-            !CanAdmitQueuedMonsterWipe(source))
-            return false;
-        queue.Enqueue(new ActivateMonsterWipeCommand(ActivePlayer, source), origin);
-        message = "Monster wipe admitted.";
-        return true;
-    }
-
-    private bool CanAdmitQueuedMonsterWipe(CardTarget source) =>
-        CanResolveQueuedMonsterWipe(source, out _, out var targets) &&
-        targets.All(t => CanQueueMonsterRemoval(t.Player, t.Zone) &&
-            TryCaptureCardTarget(t.Player, DuelZone.Monster, t.Zone, out _));
-
-    private bool CanResolveQueuedMonsterWipe(CardTarget source, out Card spell,
-        out IReadOnlyList<MonsterWipeTarget> targets)
-    {
-        spell = null!;
-        targets = [];
-        if (ActivePlayer != source.Side || Phase != DuelPhase.Main ||
-            !TryResolveCardTarget(source, out int index, out spell) || spell.ClassCode != 22 ||
-            !MonsterWipeRules.SupportsLegacyPilot(spell.Id))
-            return false;
-        if (source.Zone == DuelZone.Hand)
-        {
-            if (HandSpellZone() < 0) return false;
-        }
-        else if (source.Zone == DuelZone.SpellTrap)
-        {
-            if (!SpellFaceDown[source.Side, index] || !SetSpellReady(source.Side, index) ||
-                equipment.Any(e => e.Owner == source.Side && e.SourceZone == index)) return false;
-        }
-        else return false;
-        targets = spell.Id == MonsterWipeRules.EternalRest
-            ? MonsterWipeRules.EquippedTargets(source.Side, Monsters, MonsterFaceDown,
-                (player, slot, monster) => equipment.Any(e => e.TargetPlayer == player && e.Card.ClassCode == 22 &&
-                    e.TargetZone == slot && ReferenceEquals(e.TargetCard, monster) &&
-                    ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) &&
-                    !SpellFaceDown[e.Owner, e.SourceZone]))
-            : MonsterWipeRules.Targets(spell.Id, source.Side, Monsters, MonsterFaceDown);
-        return targets.Count != 0;
-    }
-
     /// <summary>Existing fixed-effect executors; no target or cost selection at admission.</summary>
     public static bool SupportsQueuedFixedSpell(Card card) => HasCardActivation(card) || FieldSpellRules.Supports(card.Id) ||
         SupportsQueuedContinuousSpell(card) || card.ClassCode == 21 &&
         (DrawSpellRules.SupportsQueued(card) || LifePointSpellRules.SupportsQueued(card)) ||
         card.ClassCode == 22 &&
         (DrawSpellRules.SupportsQueued(card) || DeckSearchSpellRules.Filter(card.Id) is not null ||
-         LifePointSpellRules.SupportsQueued(card.Id) || MonsterWipeRules.SupportsQueued(card.Id) ||
-         SpellTrapWipeRules.SupportsQueued(card.Id) || IsHandManipulationSpell(card));
+         LifePointSpellRules.SupportsQueued(card.Id) || IsHandManipulationSpell(card));
 
     /// <summary>Read-only UI/CPU admission query. Reuses the same source and target
     /// validators as the producer; does not reserve, spend or enqueue a card.</summary>
@@ -137,11 +75,7 @@ public sealed partial class Duel
             return CanResolveQueuedDrawSpell(source, out _);
         if (DeckSearchSpellRules.Filter(card.Id) is not null)
             return CanResolveDeckSearchSpell(source, out _);
-        if (LifePointSpellRules.SupportsQueued(card))
-            return CanResolveQueuedLifePointSpell(source, out _);
-        if (MonsterWipeRules.SupportsQueued(card.Id))
-            return CanAdmitQueuedMonsterWipe(source);
-        return TryPlanSpellTrapWipe(source, out _, out _);
+        return CanResolveQueuedLifePointSpell(source, out _);
     }
 
     /// <summary>Dispatch to the single C12 producer for each supported activation family.</summary>
@@ -167,30 +101,7 @@ public sealed partial class Duel
             return TryQueueDrawSpell(zone, index, out message, origin);
         if (DeckSearchSpellRules.Filter(card.Id) is not null)
             return TryQueueDeckSearchSpell(zone, index, out message, origin);
-        if (LifePointSpellRules.SupportsQueued(card))
-            return TryQueueLifePointSpell(zone, index, out message, origin);
-        if (MonsterWipeRules.SupportsQueued(card.Id))
-            return TryQueueMonsterWipe(zone, index, out message, origin);
-        if (SpellTrapWipeRules.SupportsQueued(card.Id))
-            return TryQueueSpellTrapWipe(zone, index, out message, origin);
-        if (card.Id == TargetedMonsterSpellRules.Fissure)
-        {
-            // For a unique legal minimum no caller choice is necessary.
-            // A tie requires the explicit occurrence API; never use slot order.
-            var choices = QueuedTargetedMonsterSpellCandidates(source);
-            if (choices.Count == 1)
-            {
-                int enemy = 1-source.Side;
-                int minimum = AttackValue(enemy,choices[0].Zone);
-                int tied = Enumerable.Range(0,5).Count(z => Monsters[enemy,z] is not null &&
-                    !MonsterFaceDown[enemy,z] && AttackValue(enemy,z) == minimum);
-                if (tied == 1)
-                    return TryQueueTargetedMonsterSpell(source,choices[0].Target,out message,origin);
-            }
-            message = choices.Count == 0 ? "No eligible face-up opponent monster." :
-                "Choose one of the tied minimum-ATK monsters explicitly.";
-        }
-        return false;
+        return LifePointSpellRules.SupportsQueued(card) && TryQueueLifePointSpell(zone, index, out message, origin);
     }
 
     /// <summary>Opt-in normal Summon or monster Set; all costs validated before admission.</summary>
@@ -304,20 +215,6 @@ public sealed partial class Duel
 
     private sealed partial class PrimitiveActionExecutor(Duel duel) : IDuelCommandExecutor
     {
-        private sealed class Wipe(int caster, ushort resourceId, CardTarget source, IEnumerable<CardTarget> targets, bool monsterWipe = true)
-        {
-            public int Caster { get; } = caster;
-            public ushort ResourceId { get; } = resourceId;
-            public CardTarget Source { get; } = source;
-            public bool SourceSpent { get; set; }
-            public bool MonsterWipe { get; } = monsterWipe;
-            public HashSet<int> BoardReturned { get; } = [];
-            public HashSet<CardTarget> Targets { get; } = new(targets);
-            public int[] Counts { get; } = [0, 0];
-            public int FaceDown { get; set; }
-        }
-
-        private Wipe? wipe;
         private bool finishScheduled;
         private bool deckOutDrawing;
         private PrepareNormalPlacementCommand? placement;
@@ -327,10 +224,6 @@ public sealed partial class Duel
         private bool drawSpellSourceSpent;
         private CardTarget? searchSpellSource;
         private bool searchSpellSourceSpent;
-        private sealed record TargetedMonsterSpellReservation(CardTarget Source, CardTarget? Cost, CardTarget Target, ushort ResourceId);
-        private TargetedMonsterSpellReservation? targetedMonsterSpell;
-        private bool targetedMonsterSpellPaid;
-        private bool targetedMonsterSpellSpent;
         private CardTarget? fieldActivationSource;
         private readonly Queue<CardTarget> fieldReplacementTargets=new();
         private bool fieldActivationFailed;
@@ -419,8 +312,6 @@ public sealed partial class Duel
                 return DestroyQueuedSpellTrap(linkedEquip.Target);
             if (command is FinishFieldRemovalCommand)
                 return FinishRemoval(followups);
-            if (command is ResolveTargetedMonsterSpellCommand resolveDiscardSpell)
-                return ResolveTargetedMonsterSpell(resolveDiscardSpell, followups);
             if (command is FinishRitualSummonCommand finishRitual)
                 return FinishRitualSummon(finishRitual);
             if (ritualSummon is { } ritual && !ritualSpellSpent &&
@@ -429,23 +320,6 @@ public sealed partial class Duel
             if (command is FinishNormalPlacementCommand finish)
                 return FinishPlacement(finish, followups);
             if (command is FinishCardDestructionCommand cardDestruction) return FinishCardDestruction(cardDestruction);
-            // An unspent source cancels the entire reserved wipe, including linked consequences.
-            if (wipe is { SourceSpent: false } pendingWipe &&
-                (command is not SendToGraveyardCommand sendSource || sendSource.Target != pendingWipe.Source))
-                return new(CommandOutcome.Skipped, "Wipe source was not spent.");
-            // The cost must succeed before spending the spell. Recheck the
-            // complete reservation before payment; after payment do not refund
-            // just because the target disappears before resolution.
-            if (targetedMonsterSpell is { } paidSpell)
-            {
-                if (command is DiscardCommand pay && pay.Target == paidSpell.Cost &&
-                    !duel.TryPlanTargetedMonsterSpell(paidSpell.Source,paidSpell.Cost,paidSpell.Target))
-                    return new(CommandOutcome.Skipped, "Reserved activation changed before payment.");
-                if (command is SendToGraveyardCommand spend && spend.Target == paidSpell.Source &&
-                    (!targetedMonsterSpellPaid || paidSpell.Cost is null &&
-                     !duel.TryPlanTargetedMonsterSpell(paidSpell.Source,null,paidSpell.Target)))
-                    return new(CommandOutcome.Skipped, "Payment or activation condition not satisfied.");
-            }
             // Reserved battle removal consequences can finish after lethal battle damage.
             bool finishBattleRemovalEffect = duel.queuedBattlePostRemovalEffects.TryPeek(out var expectedBattleEffect) &&
                 ReferenceEquals(expectedBattleEffect, command);
@@ -456,7 +330,7 @@ public sealed partial class Duel
             if (command is not DrawCommand) deckOutDrawing = false;
             // Admitted mandatory batches still finish after Exodia or lethal damage.
             if (duel.LegacyActionsBlocked && !(duel.GameOver &&
-                ((command is DrawCommand && deckOutDrawing) || finishMandatoryDrawEffect || finishBattleRemovalEffect || (command is ShuffleDeckCommand reservedShuffle && reservedDeckSearchOwner == reservedShuffle.Side && deckSearchMoved) || wipe is not null || placement is not null || linkedRemovalBatch)))
+                ((command is DrawCommand && deckOutDrawing) || finishMandatoryDrawEffect || finishBattleRemovalEffect || (command is ShuffleDeckCommand reservedShuffle && reservedDeckSearchOwner == reservedShuffle.Side && deckSearchMoved) || placement is not null || linkedRemovalBatch)))
                 return new(CommandOutcome.Rejected, "Duel has ended or a legacy decision is pending.");
 
             if (duel.HasQueuedEndDiscard && command is not EndTurnDiscardCommand)
@@ -609,10 +483,6 @@ public sealed partial class Duel
                     return ActivateHandManipulation(handSpell,followups);
                 case ActivateDrawSpellCommand drawSpell:
                     return ActivateDrawSpell(drawSpell, followups);
-                case ActivateDiscardMonsterSpellCommand paidSpellActivation:
-                    return ActivateDiscardMonsterSpell(paidSpellActivation, followups);
-                case ActivateConditionalMonsterSpellCommand conditionalSpell:
-                    return ActivateConditionalMonsterSpell(conditionalSpell, followups);
                 case ActivateDeckSearchSpellCommand searchSpell:
                     return ActivateDeckSearchSpell(searchSpell, followups);
                 case OpenDeckSearchSpellCommand openSearch:
@@ -625,12 +495,6 @@ public sealed partial class Duel
                     return ApplyFieldActivation(fieldActivate, followups);
                 case ActivateContinuousSpellCommand continuous:
                     return duel.ApplyContinuousSpell(continuous);
-                case ActivateSpellTrapWipeCommand spellTrapWipe:
-                    return ActivateSpellTrapWipe(spellTrapWipe.Source, followups);
-                case ActivateMonsterWipeCommand monsterWipe:
-                    return ActivateMonsterWipe(monsterWipe.Source, followups);
-                case ActivateRaigekiCommand activate:
-                    return ActivateMonsterWipe(activate.Source, followups, requireRaigeki: true);
                 case PrepareRitualSummonCommand prepareRitual:
                     return PrepareRitualSummon(prepareRitual, followups);
                 case BeginRitualSummonCommand beginRitual:
@@ -778,8 +642,6 @@ public sealed partial class Duel
                     return BanishFromSource(banish.Target);
                 case DiscardCommand discard:
                     var discarded = SendHandToGraveyard(discard.Target, discard: true);
-                    if (targetedMonsterSpell is { } reservedSpell && reservedSpell.Cost == discard.Target)
-                        targetedMonsterSpellPaid = discarded.Outcome == CommandOutcome.Applied;
                     if (discarded.Outcome == CommandOutcome.Applied && cardDestructionDiscards is { } counts)
                         counts[discard.Side]++;
                     return discarded;
@@ -859,16 +721,12 @@ public sealed partial class Duel
                 handBatch.SourceSpent = result.Outcome == CommandOutcome.Applied;
             if (drawSpellSource == target) drawSpellSourceSpent = result.Outcome == CommandOutcome.Applied;
             if (searchSpellSource == target) searchSpellSourceSpent = result.Outcome == CommandOutcome.Applied;
-            if (targetedMonsterSpell is { } paidSpell && paidSpell.Source == target)
-                targetedMonsterSpellSpent = result.Outcome == CommandOutcome.Applied;
-            if (wipe is { } current && current.Source == target)
-                current.SourceSpent = result.Outcome == CommandOutcome.Applied;
             return result;
         }
 
         private CommandResult PrepareFieldActivation(PrepareFieldSpellActivationCommand command,IActionCommandSink followups)
         {
-            if(fieldActivationSource is not null || wipe is not null || finishScheduled ||
+            if(fieldActivationSource is not null || finishScheduled ||
                 followups is not IActionBatchSink {PendingCount:0} queue ||
                 !duel.TryPlanFieldActivation(command.Source,out var replaced))
                 return new(CommandOutcome.Rejected,"Field activation no longer legal.");
@@ -916,74 +774,6 @@ public sealed partial class Duel
             var result=new CommandResult(CommandOutcome.Applied);
             return command.Source.Zone==DuelZone.Hand?result with
             {Placement=new(command.Source,card.Id,index,DuelZone.FieldSpell,0,false,false,0)}:result;
-        }
-
-        private CommandResult ActivateDiscardMonsterSpell(ActivateDiscardMonsterSpellCommand activate, IActionCommandSink followups)
-        {
-            if (targetedMonsterSpell is not null || wipe is not null || finishScheduled ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Discard-cost spell needs isolated activation.");
-            if (!duel.TryPlanTargetedMonsterSpell(activate.Source,activate.Cost,activate.Target))
-                return new(CommandOutcome.Rejected, "Source, cost or target no longer legal.");
-            targetedMonsterSpell = new(activate.Source,activate.Cost,activate.Target,TargetedMonsterSpellRules.TributeToTheDoomed);
-            targetedMonsterSpellPaid = targetedMonsterSpellSpent = false;
-            queue.EnqueueBatch([new DiscardCommand(activate.Side,activate.Cost),
-                new SendToGraveyardCommand(activate.Side,activate.Source),
-                new ResolveTargetedMonsterSpellCommand(activate.Side,activate.Source,activate.Target)]);
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ActivateConditionalMonsterSpell(ActivateConditionalMonsterSpellCommand activate, IActionCommandSink followups)
-        {
-            if (targetedMonsterSpell is not null || wipe is not null || finishScheduled ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Conditional spell needs isolated activation.");
-            if (!duel.TryPlanTargetedMonsterSpell(activate.Source,null,activate.Target) ||
-                !duel.TryResolveCardTarget(activate.Source,out _,out var spell))
-                return new(CommandOutcome.Rejected, "Source, condition or target no longer legal.");
-            targetedMonsterSpell = new(activate.Source,null,activate.Target,spell.Id);
-            targetedMonsterSpellPaid = true; // no payment required
-            targetedMonsterSpellSpent = false;
-            queue.EnqueueBatch([new SendToGraveyardCommand(activate.Side,activate.Source),
-                new ResolveTargetedMonsterSpellCommand(activate.Side,activate.Source,activate.Target)]);
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ResolveTargetedMonsterSpell(ResolveTargetedMonsterSpellCommand resolve, IActionCommandSink followups)
-        {
-            if (targetedMonsterSpell is not { } reserved || reserved.Source != resolve.Source ||
-                reserved.Target != resolve.Target)
-                return new(CommandOutcome.Rejected, "No matching targeted spell reservation.");
-            bool paid = targetedMonsterSpellPaid && targetedMonsterSpellSpent;
-            targetedMonsterSpell = null;
-            targetedMonsterSpellPaid = targetedMonsterSpellSpent = false;
-            if (!paid || duel.LegacyActionsBlocked)
-                return new(CommandOutcome.Skipped, "Unpaid, unspent or blocked spell.");
-            if (followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Isolated destruction required.");
-            // Independent resolution clause, not an activation cost. It
-            // still applies when the selected monster has become ineligible.
-            bool skipDraw = reserved.ResourceId == TargetedMonsterSpellRules.OfferingsToTheDoomed;
-            if (skipDraw) duel.ScheduleNextDrawPhaseSkip(reserved.Source.Side);
-            if (!duel.IsMonsterSpellChoice(reserved.ResourceId,reserved.Source.Side,resolve.Target))
-                return skipDraw ? new(CommandOutcome.Applied, "Next Draw Phase skipped; target no longer eligible.") :
-                    new(CommandOutcome.Skipped, "Selected occurrence or effect criterion no longer valid.");
-            if (reserved.ResourceId == Joey.Cards.ControlEffects.ChangeOfHeart)
-            {
-                queue.Enqueue(new TransferMonsterControlCommand(resolve.Side, resolve.Target, resolve.Side, duel.Turn));
-                return new(CommandOutcome.Applied);
-            }
-            if (Joey.Cards.PositionAndRemovalEffects.DesiredDefense(reserved.ResourceId) is bool defense)
-            {
-                queue.Enqueue(new ChangePositionByFlipCommand(resolve.Target.Side, resolve.Target, defense,
-                    FromPositionSpell: true));
-                return new(CommandOutcome.Applied);
-            }
-            // Existing standalone DestroyMonster reserves live linked
-            // consequences at execution, and opens deferred triggers only
-            // after those commands drain. No replacement is selected.
-            queue.Enqueue(new DestroyCommand(resolve.Target.Side,resolve.Target));
-            return new(CommandOutcome.Applied);
         }
 
         private CommandResult ActivateDeckSearchSpell(ActivateDeckSearchSpellCommand activate, IActionCommandSink followups)
@@ -1089,9 +879,8 @@ public sealed partial class Duel
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Set spell occurrence gone.");
             bool fixedSpell = card.ClassCode == 22 && (LifePointSpellRules.SupportsQueued(card.Id) ||
-                DrawSpellRules.SupportsQueued(card) || MonsterWipeRules.SupportsQueued(card.Id) ||
-                DeckSearchSpellRules.Filter(card.Id) is not null || SpellTrapWipeRules.SupportsQueued(card.Id) ||
-                TargetedMonsterSpellRules.Supports(card) ||
+                DrawSpellRules.SupportsQueued(card) ||
+                DeckSearchSpellRules.Filter(card.Id) is not null ||
                 handManipulation?.Source == target && IsHandManipulationSpell(card) ||
                 ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card));
             bool ownMainTrap = HasCardActivation(card) &&
@@ -1115,71 +904,6 @@ public sealed partial class Duel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ActivateSpellTrapWipe(CardTarget source, IActionCommandSink followups)
-        {
-            if (wipe is not null || finishScheduled ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Spell/Trap wipe requires an isolated activation.");
-            if (!duel.TryResolveCardTarget(source, out _, out _))
-                return new(CommandOutcome.Skipped, "Wipe source occurrence gone.");
-            if (!duel.TryPlanSpellTrapWipe(source, out var spell, out var targets))
-                return new(CommandOutcome.Rejected, "Spell/Trap wipe no longer legal.");
-
-            var context = new CommandPlan();
-            context.SendToGraveyard(source);
-            if (SpellTrapWipeRules.ReturnsToHand(spell.Id))
-                queue.EnqueueBatch([.. context.Commands, .. targets.Select(t => (DuelCommand)new ReturnToHandCommand(t.Side, t))]);
-            else
-            {
-                foreach (var target in targets) context.Destroy(target);
-                queue.EnqueueBatch(context.Commands);
-            }
-            wipe = new(source.Side, spell.Id, source, targets, monsterWipe: false);
-            ScheduleFinish(source.Side, followups);
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ActivateMonsterWipe(CardTarget source, IActionCommandSink followups, bool requireRaigeki = false)
-        {
-            if (wipe is not null || finishScheduled ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Monster wipe requires an isolated activation.");
-            if (!duel.TryResolveCardTarget(source, out _, out _))
-                return new(CommandOutcome.Skipped, "Wipe source occurrence gone.");
-            if (!duel.CanResolveQueuedMonsterWipe(source, out var spell, out var snapshot) ||
-                (requireRaigeki && spell.Id != MonsterWipeRules.Raigeki))
-                return new(CommandOutcome.Rejected, "Monster wipe no longer legal.");
-            return TryReserveMonsterWipe(source, spell.Id, snapshot, queue)
-                ? new(CommandOutcome.Applied)
-                : new(CommandOutcome.Rejected, "Untracked occurrence or linked equipment.");
-        }
-
-        private bool TryReserveMonsterWipe(CardTarget source, ushort resourceId,
-            IReadOnlyList<MonsterWipeTarget> snapshot, IActionBatchSink queue)
-        {
-            var targets = new List<CardTarget>();
-            var context = new CommandPlan();
-            context.SendToGraveyard(source);
-            var plans = new Dictionary<CardTarget, DuelCommand[]>();
-            foreach (var item in snapshot)
-            {
-                if (!duel.TryPlanRemovalLinks(item.Player, item.Zone, out var links) ||
-                    !duel.TryCaptureCardTarget(item.Player, DuelZone.Monster, item.Zone, out var target))
-                    return false;
-                targets.Add(target);
-                plans.Add(target, links);
-                context.Destroy(target, links);
-            }
-            // Use the existing sandbox target order, not an invented visual order.
-            // Each actual movement receives its own command. No spell/monster
-            // movement happens in this activation producer.
-            queue.EnqueueBatch(context.Commands);
-            foreach (var pair in plans) plannedLinks.Add(pair.Key, pair.Value);
-            wipe = new(source.Side, resourceId, source, targets);
-            ScheduleFinish(source.Side, queue);
-            return true;
-        }
-
         private static CardTarget[] Tributes(PrepareNormalPlacementCommand command) =>
             new CardTarget?[] { command.FirstTribute, command.SecondTribute }
                 .OfType<CardTarget>().Concat(command.MoreTributes).ToArray();
@@ -1199,7 +923,7 @@ public sealed partial class Duel
 
         private CommandResult PreparePlacement(PrepareNormalPlacementCommand prepare, IActionCommandSink followups)
         {
-            if (placement is not null || wipe is not null || finishScheduled ||
+            if (placement is not null || finishScheduled ||
                 followups is not IActionBatchSink { PendingCount: 0 } queue)
                 return new(CommandOutcome.Rejected, "Normal placement requires an isolated batch.");
             if (!duel.TryResolveCardTarget(prepare.Source, out _, out var card))
@@ -1345,7 +1069,7 @@ public sealed partial class Duel
 
         private CommandResult MovePosition(CardTarget target, bool flip, bool? defense, IActionCommandSink followups)
         {
-            if (placement is not null || wipe is not null || finishScheduled ||
+            if (placement is not null || finishScheduled ||
                 followups is not IActionBatchSink { PendingCount: 0 })
                 return new(CommandOutcome.Rejected, "Position change requires an isolated action.");
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
@@ -1494,29 +1218,12 @@ public sealed partial class Duel
 
         private CommandResult ReturnQueuedSpellTrap(CardTarget target)
         {
-            if (wipe is not { MonsterWipe: false, SourceSpent: true } current ||
-                !current.Targets.Contains(target))
-            {
-                // A card class's ReturnSpellTrapToHand step (no Destiny Board cascade).
-                if (!duel.TryResolveCardTarget(target, out int ownSlot, out var own))
-                    return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
-                if (!duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, ownSlot, own))
-                    return new(CommandOutcome.Rejected, "Spell/Trap link changed.");
-                duel.ReturnSpellTrapCardToOwnerHand(target.Side, target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : ownSlot);
-                return new(CommandOutcome.Applied);
-            }
-            if (!SpellTrapWipeRules.ReturnsToHand(current.ResourceId))
-                return new(CommandOutcome.Rejected, "Not a reserved return target.");
+            // A card class's ReturnSpellTrapToHand step (no Destiny Board cascade).
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
-            int zone = target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : slot;
-            if (card.ClassCode is not (21 or 22) || !duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, slot, card))
-                return new(CommandOutcome.Rejected, "Spell/Trap return no longer eligible.");
-            if (card.Id == DestinyBoardRules.BoardResourceId && !duel.IsSpellTrapFaceDown(target.Side, zone) &&
-                DestinyBoardRules.HasActiveBoard(target.Side, duel.Spells, duel.SpellFaceDown))
-                current.BoardReturned.Add(target.Side);
-            duel.ReturnSpellTrapCardToOwnerHand(target.Side, zone);
-            current.Targets.Remove(target);
+            if (!duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, slot, card))
+                return new(CommandOutcome.Rejected, "Spell/Trap link changed.");
+            duel.ReturnSpellTrapCardToOwnerHand(target.Side, target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : slot);
             return new(CommandOutcome.Applied);
         }
 
@@ -1820,16 +1527,10 @@ public sealed partial class Duel
                 queue.EnqueueBatch(links);
                 linkedRemovalBatch = true;
             }
-            bool hidden = duel.MonsterFaceDown[target.Side, slot];
             duel.deferringFieldRemovalTriggers = true;
             try { duel.RemoveMonster(target.Side, slot, queueLinkedConsequences: true,
                 removalCause: cause, banish: banish); }
             finally { duel.deferringFieldRemovalTriggers = false; }
-            if (wipe is { } current && current.Targets.Remove(target))
-            {
-                current.Counts[target.Side]++;
-                if (hidden) current.FaceDown++;
-            }
             ScheduleFinish(target.Side, followups);
             return new(CommandOutcome.Applied);
         }
@@ -1837,15 +1538,13 @@ public sealed partial class Duel
         private CommandResult DestroyQueuedSpellTrap(CardTarget target,
             RemovalCause cause = RemovalCause.LinkedCleanup, bool banish = false)
         {
-            bool reserved = wipe is { MonsterWipe: false, SourceSpent: true } current &&
-                current.Targets.Contains(target);
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
-            if (!reserved && cause == RemovalCause.LinkedCleanup && CardRegistry.For(card.Id).OutlivesUndestroyedMonster &&
+            if (cause == RemovalCause.LinkedCleanup && CardRegistry.For(card.Id).OutlivesUndestroyedMonster &&
                 !duel.equipment.Any(link => ReferenceEquals(link.Card, card)))
                 return new(CommandOutcome.Skipped, "The card outlives a monster that was not destroyed.");
 
-            // Outside a reserved wipe: a linked equipment or a card class's DestroySpellTrap step.
+            // A linked equipment or a card class's DestroySpellTrap step.
             // Limitation: no Destiny Board cascade for a standalone destruction.
             if (!duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, slot, card))
                 return new(CommandOutcome.Rejected, "Spell/Trap link changed.");
@@ -1860,7 +1559,6 @@ public sealed partial class Duel
             duel.DestroySpellTrapCard(target.Side, removedZone, banish);
             if (directEffect)
                 duel.SpellTrapDestroyed?.Invoke(new(target.Side, removedZone, card, wasHidden));
-            if (reserved) wipe!.Targets.Remove(target);
             return new(CommandOutcome.Applied);
         }
 
@@ -1879,16 +1577,6 @@ public sealed partial class Duel
             finishScheduled = false;
             linkedRemovalBatch = false;
             plannedLinks.Clear();
-            if (wipe is { } current)
-            {
-                if (current.SourceSpent)
-                {
-                    if (current.MonsterWipe)
-                        duel.LastMonsterWipe = new(current.ResourceId, current.Caster,
-                            current.Counts[0], current.Counts[1], current.FaceDown);
-                }
-                wipe = null;
-            }
             return new(CommandOutcome.Applied);
         }
     }

@@ -45,9 +45,6 @@ static partial class Game
             : index is >= 0 and < 5 ? duel.Spells[ViewPlayer, index] : null;
         if (card is null || queuedDuel is null) return card is not null && duel.CanBeginQueuedFusionSelection(zone, index);
         if (RitualSearchRules.IsRitualSpell(card)) return CanStartRitualBoardChoice(zone, index);
-        if (TargetedMonsterSpellRules.UsesBoardSelection(card))
-            return duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var source) &&
-                duel.QueuedTargetedMonsterSpellCandidates(source).Count != 0;
         // A face-up Equip Spell whose effect can be used again (Magical Labyrinth) activates first.
         if (zone == DuelZone.SpellTrap && !duel.SpellFaceDown[ViewPlayer, index] && Duel.SupportsQueuedFixedSpell(card) &&
             duel.CanQueueFixedSpellActivation(zone, index)) return true;
@@ -55,28 +52,6 @@ static partial class Game
         if (Duel.SupportsQueuedFixedSpell(card)) return duel.CanQueueFixedSpellActivation(zone, index);
         return duel.CanBeginQueuedFusionSelection(zone, index);
     }
-
-    static (CardTarget Source, IReadOnlyList<QueuedTargetedMonsterSpellCandidate> Choices, int Turn)? fissureSelection;
-
-    static void StartQueuedFissure(int index, bool fromSet)
-    {
-        ClearDuelSelection();
-        var zone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
-        Card? card = fromSet ? duel.Spells[ViewPlayer, index] : index < ViewHand.Count ? ViewHand[index] : null;
-        if (duel.Submit(new ActivationIntent(index, fromSet), out message)) return;
-        if (!duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var source))
-            return;
-        var choices = duel.QueuedTargetedMonsterSpellCandidates(source);
-        if (choices.Count == 0) return;
-        void Begin() => fissureSelection = (source, choices, duel.Turn);
-        if (card is null || !TargetPromptPending(("board-target", source), card,
-                () => duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var current) && current == source, Begin))
-            Begin();
-    }
-
-    static bool IsFissureTarget(int player, int zone) =>
-        fissureSelection is { } selection && duel.TryCaptureCardTarget(player, DuelZone.Monster, zone, out var target) &&
-        selection.Choices.Any(choice => choice.Target == target);
 
     static bool IsQueuedEquip(Card card) => Duel.IsQueuedEquipCard(card);
 
@@ -233,7 +208,6 @@ static partial class Game
     static void ClearDuelSelection()
     {
         hand = attacker = hoverHand = hoverCpuHand = -1;
-        fissureSelection = null;
         queuedEquipChoice = null;
         banishSummonChoice = null;
         ritualBoardChoice = null;
@@ -291,11 +265,6 @@ static partial class Game
             StartQueuedEquipChoice(DuelZone.Hand, index);
         else if (action == NativeCursorAction.Activate)
         {
-            if (queuedDuel is not null && TargetedMonsterSpellRules.UsesBoardSelection(card))
-            {
-                StartQueuedFissure(index, fromSet: false);
-                return;
-            }
             if (queuedDuel is not null && IsQueuedFixedSpell(card))
             {
                 if (TryQueuedFixedSpell(DuelZone.Hand, index, out message)) ClearDuelSelection();
@@ -435,7 +404,7 @@ static partial class Game
             handTributes.Add(next);
             NamedTributePicked();
         }
-        if (choosingTributes || choosingEquip || fissureSelection is not null ||
+        if (choosingTributes || choosingEquip ||
             banishSummonChoice is not null) next = -1;
         if (next != hoverHand || (allowActions && !handActionsWereEnabled))
         {
@@ -567,14 +536,12 @@ static partial class Game
                     if (Hit(fieldRect) && CanHighlightSpell(player, SpellTrapTargetRules.FieldZone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
                 }
-                if (own && duel.FieldSpellFaceDown[player] && !blockInput && fissureSelection is null &&
-                    queuedEquipChoice is null &&
+                if (own && duel.FieldSpellFaceDown[player] && !blockInput && queuedEquipChoice is null &&
                     PointerPressed(MouseButton.Left) && Hit(fieldRect))
                 {
                     duel.Submit(new FieldSpellActivationIntent(DuelZone.FieldSpell, 0), out message);
                 }
-                else if (!blockInput && fissureSelection is null &&
-                    queuedEquipChoice is null && Hit(fieldRect) && duel.CanUseFusionGate(player))
+                else if (!blockInput && queuedEquipChoice is null && Hit(fieldRect) && duel.CanUseFusionGate(player))
                 {
                     // The original offers this through the Activate cursor (GlobalCursorScreen), with no caption.
                     if (PointerPressed(MouseButton.Left) && duel.Submit(new FusionGateIntent(player), out message))
@@ -603,7 +570,6 @@ static partial class Game
                         ? own && (IsRitualPick(DuelZone.Monster, zone) ||
                             Hit(monsterRect) && ritual.At(DuelZone.Monster, zone) is not null)
                         : Hit(monsterRect) && !IsJoeySpeaking() &&
-                            (fissureSelection is null || IsFissureTarget(player, zone)) &&
                             (queuedEquipChoice is null || IsQueuedEquipTarget(player, zone)))
                         DrawFieldSelectionFrame(geometry, own);
                     // The Core may have flipped an enemy defender logically
@@ -651,16 +617,6 @@ static partial class Game
                     monsterPositionRequest = monsterPositionRequest == zone ? -1 : zone;
                 if (blockInput || queuedEquipChoice is not null ||
                     !PointerPressed(MouseButton.Left)) continue;
-                if (fissureSelection is { } fissure)
-                {
-                    if (Hit(monsterRect) && IsFissureTarget(player, zone) &&
-                        duel.TryCaptureCardTarget(player, DuelZone.Monster, zone, out var target))
-                    {
-                        duel.Submit(new TargetedMonsterSpellIntent(fissure.Source, target), out message);
-                        ClearDuelSelection();
-                    }
-                    continue;
-                }
                 if (Hit(monsterRect))
                 {
                     if (duel.PendingCardChoice is { } cardChoice)
@@ -726,8 +682,6 @@ static partial class Game
                 {
                     if (queuedDuel is not null && RitualSearchRules.IsRitualSpell(setSpell))
                         TryStartRitualBoardChoice(DuelZone.SpellTrap, zone);
-                    else if (queuedDuel is not null && TargetedMonsterSpellRules.UsesBoardSelection(setSpell))
-                        StartQueuedFissure(zone, fromSet: true);
                     // A face-up Equip Spell whose effect can be used again (Magical Labyrinth) activates first.
                     else if (queuedDuel is not null && !duel.SpellFaceDown[player, zone] && IsQueuedFixedSpell(setSpell) &&
                              TryQueuedFixedSpell(DuelZone.SpellTrap, zone, out message)) { }
@@ -850,8 +804,7 @@ static partial class Game
         DrawPhasePanel(turnInput && queuedEquipChoice is null &&
             banishSummonChoice is null && ritualBoardChoice is null);
 
-        if (fissureSelection is { } fissure && fissure.Turn != duel.Turn ||
-            queuedEquipChoice is { } equipChoice &&
+        if (queuedEquipChoice is { } equipChoice &&
                 (equipChoice.Turn != duel.Turn || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||
             banishSummonChoice is { } banishChoice &&

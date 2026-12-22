@@ -47,15 +47,15 @@ internal static class ActionPresentationGateChecks
                 }
                 check(!queue.IsBusy,"A03 gate drains");
             }
-            check(d.TryQueueRaigekiFromHand(0,out _),"A03 activation admitted");
+            check(d.TryQueueActivation(0,false,out _),"A03 activation admitted");
             queue.Tick();
-            check(d.Hand.Count == 2 && d.Monsters[1,0] is not null &&
+            check(d.Hand.Count == 1 && d.Spells[0,0] == spell && d.Monsters[1,0] is not null &&
                   gate.Started.SequenceEqual([ActionPresentationKind.Activate]),
-                  "A03 preview begins before source spend/destruction");
+                  "A03 preview begins before the destruction");
             if(style.PlayAnimations)
             {
                 for(int i=0;i<3;i++) queue.Tick();
-                check(d.Hand.Count == 2 && d.Monsters[1,0] is not null && gate.Started.Count == 1,
+                check(d.Hand.Count == 1 && d.Spells[0,0] == spell && d.Monsters[1,0] is not null && gate.Started.Count == 1,
                     "A03 stalled preview does not repeat or resolve effect");
             }
             Drain();

@@ -95,10 +95,6 @@ public sealed partial class CpuDuelController
                 ? new(CpuAction.Spell, new ActivationIntent(index, false), card, HandIndex: index, FieldOwner: Player) : null;
         if (duel.CanQueueFixedSpellActivation(zone, index) && (always || wish == true || WantsFixedSpell(duel, zone, index, card)))
             return new(CpuAction.Spell, new ActivationIntent(index, zone == DuelZone.SpellTrap));
-        // The first target of the engine's own order; it passes the same legality checks as a player's choice.
-        if (TargetedMonsterSpellRules.UsesBoardSelection(card) && duel.TryCaptureCardTarget(Player, zone, index, out var source) &&
-            duel.QueuedTargetedMonsterSpellCandidates(source).FirstOrDefault() is { } target)
-            return new(CpuAction.Selection, new TargetedMonsterSpellIntent(source, target.Target));
         if (duel.CanQueueDeckSearchSpell(zone, index))
             return new(CpuAction.Selection, new ZoneSpellIntent(ZoneSpellFamily.DeckSearch, zone, index));
         if (zone == DuelZone.Hand && duel.CanBeginQueuedFusionSelection(zone, index))
@@ -126,7 +122,7 @@ public sealed partial class CpuDuelController
         return null;
     }
 
-    // Stands in for the native functions not read yet: LP and draw Spells, Spell/Trap removal and the card's own rule.
+    // Stands in for the native functions not read yet: LP and draw Spells and the card's own rule.
     private bool WantsFixedSpell(Duel duel, DuelZone zone, int index, Card card)
     {
         var lp = LifePointSpellRules.SupportsQueued(card) ? duel.ResolveQueuedLifePoints(card.Id, Player) : null;
@@ -134,7 +130,6 @@ public sealed partial class CpuDuelController
             card.ClassCode == 22 && HandManipulationEffects.For(card.Id) is not null ||
             duel.ShouldPlayAttackRestrictionSpell(Player, card) ||
             duel.CpuWantsToActivate(card, Player, zone, index) ||
-            ShouldClearSpellTraps(duel, card.Id, excludedSlot: zone == DuelZone.SpellTrap ? index : -1) ||
             DrawSpellRules.QueuedEffect(card) is { } draw && duel.DeckCount(Player) > draw.Cards ||
             DrawSpellRules.IsCardDestruction(card) && duel.DeckCount(1 - Player) < duel.HandFor(1 - Player).Count;
     }

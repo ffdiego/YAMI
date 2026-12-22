@@ -263,15 +263,9 @@ internal sealed record ResolveHandManipulationCommand(int Side, PendingCardSelec
 internal sealed record ActivateDeckSearchSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record OpenDeckSearchSpellCommand(int Side, CardTarget Source, ushort ResourceId) : DuelCommand(Side);
 internal sealed record ActivateLifePointSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record ActivateSpellTrapWipeCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record PrepareFieldSpellActivationCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateFieldSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateContinuousSpellCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side);
-internal sealed record ActivateMonsterWipeCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record ActivateDiscardMonsterSpellCommand(int Side, CardTarget Source, CardTarget Cost, CardTarget Target) : DuelCommand(Side);
-internal sealed record ActivateConditionalMonsterSpellCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-internal sealed record ResolveTargetedMonsterSpellCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-internal sealed record ActivateRaigekiCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record FinishFieldRemovalCommand(int Side) : DuelCommand(Side);
 internal sealed record PrepareNormalPlacementCommand(int Side, CardTarget Source, int Slot, bool FaceDown,
     CardTarget? FirstTribute, CardTarget? SecondTribute) : DuelCommand(Side)
@@ -544,28 +538,6 @@ internal static class DuelCommandValidation
                 break;
             case ActivateContinuousSpellCommand continuous when continuous.Slot is >=0 and <5:
                 Target(continuous.Source,continuous.Side,DuelZone.Hand,DuelZone.SpellTrap);
-                break;
-            case ActivateSpellTrapWipeCommand spellTrapWipe:
-                Target(spellTrapWipe.Source, spellTrapWipe.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case ActivateMonsterWipeCommand monsterWipe:
-                Target(monsterWipe.Source, monsterWipe.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case ActivateDiscardMonsterSpellCommand paidSpell when paidSpell.Source != paidSpell.Cost:
-                Target(paidSpell.Source, paidSpell.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                Target(paidSpell.Cost, paidSpell.Side, DuelZone.Hand);
-                Target(paidSpell.Target, paidSpell.Target.Side, DuelZone.Monster);
-                break;
-            case ActivateConditionalMonsterSpellCommand conditionalSpell:
-                Target(conditionalSpell.Source, conditionalSpell.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                Target(conditionalSpell.Target, conditionalSpell.Target.Side, DuelZone.Monster);
-                break;
-            case ResolveTargetedMonsterSpellCommand paidResolution:
-                Target(paidResolution.Source, paidResolution.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                Target(paidResolution.Target, paidResolution.Target.Side, DuelZone.Monster);
-                break;
-            case ActivateRaigekiCommand activate:
-                Target(activate.Source, activate.Side, DuelZone.Hand);
                 break;
             case PrepareNormalPlacementCommand prepare when prepare.Slot is >= 0 and < 5:
                 Target(prepare.Source, prepare.Side, DuelZone.Hand);

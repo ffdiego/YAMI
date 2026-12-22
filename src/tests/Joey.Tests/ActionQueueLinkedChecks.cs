@@ -47,18 +47,17 @@ internal static class ActionQueueLinkedChecks
                 var gate = new Gate();
                 var (d, q) = State(delayed ? gate : null);
                 int setupTrace = q.Trace.Count;
-                check(d.TryQueueRaigekiFromHand(0, out _), "A02 admits Raigeki with tracked linked effects");
+                check(d.TryQueueActivation(0, false, out _), "A02 admits Raigeki with tracked linked effects");
                 if (delayed)
                 {
-                    q.Tick(); q.Tick(); q.Tick(); // activation, source, first monster
+                    for (int i = 0; i < 20 && d.Monsters[1, 0] is not null; i++) q.Tick(); // activation, then the first monster
                     check(d.Monsters[1, 0] is null && d.Spells[0, 0] == sword &&
                         d.Life[1] == life && d.Monsters[1, 1] == immortal,
                         "A02 linked equip has not moved before monster gate");
                     q.Tick();
                     check(d.Spells[0, 0] == sword, "A02 waiting does not execute equip removal");
                     gate.Release = true;
-                    q.Tick(); // complete monster
-                    q.Tick(); // destroy equip
+                    for (int i = 0; i < 5 && d.Spells[0, 0] is not null; i++) q.Tick(); // complete the monster, destroy the equip
                     check(d.Spells[0, 0] is null && d.EquipmentCards.Count == 0 &&
                         d.Life[1] == life && d.Monsters[1, 1] == immortal,
                         "A02 equip destruction is a separate command");
@@ -78,6 +77,21 @@ internal static class ActionQueueLinkedChecks
             var gated = Run(true);
             check(immediate.Queue.Trace.SequenceEqual(gated.Queue.Trace), "A02 linked commands trace is gate independent");
         }
+
+        // Eternal Rest destroys the equipped monsters of both sides, whatever the number of Equip Cards, and nothing else.
+        var rest = new Card(655, 655, "Eternal Rest", "", 22u << 20);
+        var resting = Duel.FromPartialObservation(0, [rest, sword, sword, sword], Slots(normal, normal), Slots(normal, normal), 8000, equipmentContextResolved: true);
+        var restQueue = resting.ConfigureActionQueue();
+        check(!resting.CanQueueFixedSpellActivation(DuelZone.Hand, 0), "Eternal Rest needs an equipped monster");
+        foreach (int side in new[] { 0, 0, 1 })
+        {
+            resting.TryQueueEquipment(DuelZone.Hand, 1, side, 0, out _, ActionOrigin.Test);
+            Drain(restQueue);
+        }
+        check(resting.EquipmentCards.Count == 3 && resting.TryQueueActivation(0, false, out _), "Eternal Rest activates");
+        Drain(restQueue);
+        check(resting.Monsters[0, 0] is null && resting.Monsters[1, 0] is null && resting.Monsters[0, 1] is not null && resting.Monsters[1, 1] is not null &&
+            resting.EquipmentCards.Count == 0 && resting.Graveyard(0).Count == 5, "Eternal Rest destroys the equipped monsters only");
 
         foreach (var answer in new[] { EffectDecisionAnswer.Accept, EffectDecisionAnswer.Decline })
         {
@@ -106,7 +120,7 @@ internal static class ActionQueueLinkedChecks
         var sangan = Monster(47);
         var search = Duel.FromPartialObservation(0, [raigeki], Slots(), Slots(sangan), 8000, side1Deck: [normal]);
         var sq = search.CreatePrimitiveActionQueue();
-        search.TryQueueRaigekiFromHand(0, out _);
+        search.TryQueueActivation(0, false, out _);
         Drain(sq);
         bool blocked = false;
         try { sq.Enqueue(new DrawCommand(0)); } catch (InvalidOperationException) { blocked = true; }

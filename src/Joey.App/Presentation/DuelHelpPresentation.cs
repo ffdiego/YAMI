@@ -66,7 +66,7 @@ static partial class Game
 
     // A click that started nothing: no command, choice or selection followed it.
     static bool ClickStartedNothing() =>
-        queuedDuel?.IsBusy != true && fissureSelection is null &&
+        queuedDuel?.IsBusy != true &&
         queuedEquipChoice is null && ritualBoardChoice is null && duel.PendingCardChoice is null &&
         duel.PendingFusionSummon is null;
 
@@ -105,8 +105,7 @@ static partial class Game
     // or computes legality from hidden card identity.
     static (NativeHelpTarget Target, CardPoint Center)? InvalidHelpFocus()
     {
-        bool monsterChoice = fissureSelection is not null || queuedEquipChoice is not null;
-        if (!monsterChoice) return null;
+        if (queuedEquipChoice is null) return null;
 
         for (int side = 0; side < 2; side++)
         {
@@ -123,7 +122,7 @@ static partial class Game
                 if (Hit(ZoneBounds(side, slot, false)) &&
                     duel.TryCaptureCardTarget(side, DuelZone.Monster, slot, out _))
                 {
-                    if (IsFissureTarget(side, slot) || IsQueuedEquipTarget(side, slot))
+                    if (IsQueuedEquipTarget(side, slot))
                         return null;
                     return (new NativeHelpTarget((ushort)((slot << 1) | side)),
                         DuelCardLayout.Center(DuelCardZone.Monster, near, slot));

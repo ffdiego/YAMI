@@ -190,6 +190,7 @@ public sealed partial class Duel
             SpecialSummoned = Modifier<SpecialSummonedModifier>(monster) is not null,
             Owner = OwnerOr(monster, side),
             IsToken = IsToken(monster),
+            EquipCount = equipment.Count(e => CountsAsEquipOf(e, monster)),
             AbsorbedMonsters = AbsorbedLinks(monster).Count(),
         };
 

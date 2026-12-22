@@ -914,6 +914,14 @@ Com MST, De-Spell, Remove Trap e Spiritualism como classes, o caminho legado est
 - 8 replays como na baseline.
 - Smoke 60/60 idêntico.
 
+### A10.22 — Eternal Rest como classe; três famílias antigas apagadas (22/12/2026)
+
+- **Eternal Rest** (655) era a última carta no caminho antigo de destruição em massa. Agora é uma `MonsterWipe` com `FieldMonster.EquipCount`: conta o que está equipado ao monstro, como a Maha Vailo (`0057AAA0` chama `0056D5C0`, a mesma contagem). O oponente passa a poder responder em corrente.
+- **Core, apagado:** `MonsterWipeRules`, `SpellTrapWipeRules`, `QueuedSpellTrapWipes.cs`, `QueuedTargetedMonsterSpells.cs`, a reserva `Wipe` da fila, o piloto `TryQueueRaigekiFromHand` e os seis comandos deles.
+- **Intents, apagadas:** `TargetedMonsterSpellIntent`, `PaidTargetedMonsterSpellIntent`, `RaigekiFromHandIntent` e duas famílias de `ZoneSpellIntent`. Eram inalcançáveis.
+- **App e console:** saiu a seleção provisória de alvo (`fissureSelection`); `activate` não recebe mais alvo.
+- **Validação:** 51987 checks, 8 replays em `Match`, 117 duelos da demonstração até o fim com as mesmas decisões, 60 de 60 duelos de fumaça.
+
 ## A11 — Replays `.ydr` do original como gabarito
 
 Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../../../RE/docs/29-replay-ydr.md))

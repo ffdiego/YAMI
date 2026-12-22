@@ -78,18 +78,6 @@ public sealed partial class Duel
             case ActivateLifePointSpellCommand lp:
                 target = lp.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
-            case ActivateMonsterWipeCommand wipe:
-                target = wipe.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
-            case ActivateSpellTrapWipeCommand spellWipe:
-                target = spellWipe.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
-            case ActivateConditionalMonsterSpellCommand conditional:
-                target = conditional.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
-            case ActivateRaigekiCommand activation:
-                target = activation.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
             case RevealResponseActivationCommand { Source.Zone: DuelZone.Monster } quick:
                 target = quick.Source; kind = ActionPresentationKind.Flip;
                 destination = DuelZone.Monster; slot = -1; break;
