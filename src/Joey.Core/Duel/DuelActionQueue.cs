@@ -331,10 +331,6 @@ public sealed partial class Duel
         private TargetedMonsterSpellReservation? targetedMonsterSpell;
         private bool targetedMonsterSpellPaid;
         private bool targetedMonsterSpellSpent;
-        private ActivateFinalDestinyCommand? finalDestinyPayment;
-        private int finalDestinyPaid;
-        private bool finalDestinyFailed;
-        private bool finalDestinySpent;
         private CardTarget? fieldActivationSource;
         private readonly Queue<CardTarget> fieldReplacementTargets=new();
         private bool fieldActivationFailed;
@@ -423,8 +419,6 @@ public sealed partial class Duel
                 return DestroyQueuedSpellTrap(linkedEquip.Target);
             if (command is FinishFieldRemovalCommand)
                 return FinishRemoval(followups);
-            if (command is ResolveFinalDestinyCommand finalDestinyResolve)
-                return ResolveFinalDestiny(finalDestinyResolve,followups);
             if (command is ResolveTargetedMonsterSpellCommand resolveDiscardSpell)
                 return ResolveTargetedMonsterSpell(resolveDiscardSpell, followups);
             if (command is FinishRitualSummonCommand finishRitual)
@@ -451,23 +445,6 @@ public sealed partial class Duel
                     (!targetedMonsterSpellPaid || paidSpell.Cost is null &&
                      !duel.TryPlanTargetedMonsterSpell(paidSpell.Source,null,paidSpell.Target)))
                     return new(CommandOutcome.Skipped, "Payment or activation condition not satisfied.");
-            }
-            if (finalDestinyPayment is { } finalPayment)
-            {
-                if (command is DiscardCommand finalDiscard)
-                {
-                    var remaining = finalPayment.Costs.Skip(finalDestinyPaid).ToArray();
-                    if (finalDestinyFailed || remaining.Length==0 || remaining[0]!=finalDiscard.Target ||
-                        !duel.CanPayFinalDestiny(finalPayment.Source,remaining))
-                    {
-                        finalDestinyFailed=true;
-                        return new(CommandOutcome.Skipped,"Reserved discard payment changed.");
-                    }
-                }
-                if (command is SendToGraveyardCommand finalSpend && finalSpend.Target == finalPayment.Source &&
-                    (finalDestinyFailed || finalDestinyPaid != FinalDestinyCost ||
-                     !duel.IsFinalDestinySource(finalPayment.Source)))
-                    return new(CommandOutcome.Skipped,"Final Destiny's complete cost was not paid.");
             }
             // Reserved battle removal consequences can finish after lethal battle damage.
             bool finishBattleRemovalEffect = duel.queuedBattlePostRemovalEffects.TryPeek(out var expectedBattleEffect) &&
@@ -642,8 +619,6 @@ public sealed partial class Duel
                     return OpenDeckSearchSpell(openSearch);
                 case ActivateLifePointSpellCommand lp:
                     return ActivateLifePointSpell(lp, followups);
-                case ActivateFinalDestinyCommand finalDestiny:
-                    return ActivateFinalDestiny(finalDestiny,followups);
                 case PrepareFieldSpellActivationCommand fieldPrepare:
                     return PrepareFieldActivation(fieldPrepare,followups);
                 case ActivateFieldSpellCommand fieldActivate:
@@ -803,11 +778,6 @@ public sealed partial class Duel
                     return BanishFromSource(banish.Target);
                 case DiscardCommand discard:
                     var discarded = SendHandToGraveyard(discard.Target, discard: true);
-                    if (finalDestinyPayment is not null)
-                    {
-                        if (discarded.Outcome==CommandOutcome.Applied) finalDestinyPaid++;
-                        else finalDestinyFailed=true;
-                    }
                     if (targetedMonsterSpell is { } reservedSpell && reservedSpell.Cost == discard.Target)
                         targetedMonsterSpellPaid = discarded.Outcome == CommandOutcome.Applied;
                     if (discarded.Outcome == CommandOutcome.Applied && cardDestructionDiscards is { } counts)
@@ -884,7 +854,6 @@ public sealed partial class Duel
 
         private CommandResult ObserveFixedSpellSpend(CardTarget target, CommandResult result)
         {
-            if (finalDestinyPayment?.Source == target) finalDestinySpent = result.Outcome == CommandOutcome.Applied;
             if (ritualSummon?.Spell == target) ritualSpellSpent = result.Outcome == CommandOutcome.Applied;
             if (handManipulation is { } handBatch && handBatch.Source == target)
                 handBatch.SourceSpent = result.Outcome == CommandOutcome.Applied;
@@ -947,45 +916,6 @@ public sealed partial class Duel
             var result=new CommandResult(CommandOutcome.Applied);
             return command.Source.Zone==DuelZone.Hand?result with
             {Placement=new(command.Source,card.Id,index,DuelZone.FieldSpell,0,false,false,0)}:result;
-        }
-
-        private CommandResult ActivateFinalDestiny(ActivateFinalDestinyCommand activate,IActionCommandSink followups)
-        {
-            if (finalDestinyPayment is not null || wipe is not null || finishScheduled ||
-                followups is not IActionBatchSink { PendingCount:0 } queue ||
-                !duel.CanPayFinalDestiny(activate.Source,activate.Costs) ||
-                !duel.TryPlanFinalDestinyField(activate.Source,out _,out var targets,out _) || targets.Length==0)
-                return new(CommandOutcome.Rejected,"Final Destiny requires a legal field and five distinct hand costs.");
-            finalDestinyPayment=activate;
-            finalDestinyPaid=0;
-            finalDestinyFailed=finalDestinySpent=false;
-            queue.EnqueueBatch([.. activate.Costs.Select(t => (DuelCommand)new DiscardCommand(activate.Side,t)),
-                new SendToGraveyardCommand(activate.Side,activate.Source),
-                new ResolveFinalDestinyCommand(activate.Side,activate.Source)]);
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ResolveFinalDestiny(ResolveFinalDestinyCommand resolve,IActionCommandSink followups)
-        {
-            if (finalDestinyPayment is not { } payment || payment.Source != resolve.Source)
-                return new(CommandOutcome.Rejected,"No matching field wipe payment.");
-            bool paid=finalDestinyPaid==FinalDestinyCost&&!finalDestinyFailed&&finalDestinySpent;
-            finalDestinyPayment=null;
-            finalDestinyPaid=0;
-            finalDestinyFailed=finalDestinySpent=false;
-            if (!paid || duel.LegacyActionsBlocked)
-                return new(CommandOutcome.Skipped,"Field wipe cost or source spend incomplete.");
-            if (wipe is not null || finishScheduled ||
-                followups is not IActionBatchSink { PendingCount:0 } queue ||
-                !duel.TryPlanFinalDestinyField(resolve.Source,out var commands,out var targets,out var plans))
-                return new(CommandOutcome.Rejected,"Field wipe occurrences or links invalid.");
-            // Non-targeting effect: snapshot the field after successful
-            // payment, not at admission. Equipment appears only once.
-            queue.EnqueueBatch(commands);
-            foreach(var pair in plans) plannedLinks.Add(pair.Key,pair.Value);
-            wipe=new(resolve.Side,FinalDestiny,resolve.Source,targets,monsterWipe:false){SourceSpent=true};
-            ScheduleFinish(resolve.Side,followups);
-            return new(CommandOutcome.Applied);
         }
 
         private CommandResult ActivateDiscardMonsterSpell(ActivateDiscardMonsterSpellCommand activate, IActionCommandSink followups)
@@ -1162,7 +1092,7 @@ public sealed partial class Duel
                 DrawSpellRules.SupportsQueued(card) || MonsterWipeRules.SupportsQueued(card.Id) ||
                 DeckSearchSpellRules.Filter(card.Id) is not null || SpellTrapWipeRules.SupportsQueued(card.Id) ||
                 TargetedMonsterSpellRules.Supports(card) ||
-                handManipulation?.Source == target && IsHandManipulationSpell(card) || card.Id == FinalDestiny ||
+                handManipulation?.Source == target && IsHandManipulationSpell(card) ||
                 ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card));
             bool ownMainTrap = HasCardActivation(card) &&
                 (card.ClassCode == 21 ? duel.CanActivateOwnMainTrap(target, slot) : duel.CanActivateOwnSpell(target, slot)) ||

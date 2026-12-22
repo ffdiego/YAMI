@@ -73,7 +73,7 @@ O cliente envia **intents**, um para cada produtor público que o jogador, a CPU
 | --- | --- |
 | Turno/fase | `TurnDraw`, `BattlePhase(enter)`, `EndTurn`, `EndTurnDiscard(hand)` |
 | Colocação | `NormalPlacement(hand, zone, faceDown, tributes)`, `SpellTrapSet(hand)`, `ChangePosition(zone)`, `GraveyardBanishSummon`, `FusionSummon`, `RitualSummon` |
-| Ativação | `Activation(index, fromSet)`, `FieldSpellActivation`, `MonsterEffect(zone)`, `TargetedMonsterSpell`, `TargetedSpellTrap`, `Equipment`, `DeckSearch`, `DeckSearchSpell`, `DrawSpell`, `LifePointSpell`, `MonsterWipe`, `SpellTrapWipe`, `RaigekiFromHand`, `FinalDestiny` |
+| Ativação | `Activation(index, fromSet)`, `FieldSpellActivation`, `MonsterEffect(zone)`, `TargetedMonsterSpell`, `TargetedSpellTrap`, `Equipment`, `DeckSearch`, `DeckSearchSpell`, `DrawSpell`, `LifePointSpell`, `MonsterWipe`, `SpellTrapWipe`, `RaigekiFromHand` |
 | Batalha | `Attack(source, target?)` (encaminha `TryQueueAttack`, direto ou com alvo) |
 | Respostas | `Decision(id, accept/decline, choice?)` → `ActionQueue.SubmitDecision`; `CardChoice` / `DeclineCardChoice`; `HandSelection`; `SpellTrapChoice`; `ZoneChoice`; `FusionSelection` |
 

@@ -12,25 +12,6 @@ decompilation tables and exact instruction windows. Script 30 updated;
 its previous eight addresses are also absent in v3. No native order
 or full availability inferred from missing bodies.
 
-Card rule: discard five cards as cost, destroy all field cards.
-Historical reference: https://www.goatformat.com/rulings3.html
-Admission: own Main, Hand/free S/T slot or unlinked Set, five distinct
-other tracked hand occurrences, at least one other field occurrence
-(conservative empty-field legality). No legacy or arbitrary auto-choice.
-Use QueuedFinalDestinyCosts and TryQueueFinalDestiny; immutable five
-occurrences survive hand index shifts. Activation reserves five
-DiscardCommands, source spend and resolution. Recheck remaining cost
-and source before each payment; stop on invalidity, no refund of
-already applied movements. Resolution only after all five payments
-and successful source spend. Snapshot at resolution, not activation.
-Reuse existing monster removal planning, linked equipment cleanup,
-deferred searches, and reserved S/T wipe. Monster order is sandbox
-order, then remaining S/T including FIELD; each equipment destroyed
-once. Source not destroyed twice, unselected hand preserved. No full
-chain, cost-trigger/replacement or protection rules asserted.
-
-Tests: both controllers, Hand/Set, five duplicates with distinct IDs,
-exact count, source exclusion, payment order, destruction gate, hidden
-monster, both fields/traps, linked equipment deduplication, preserved
-unselected card, stale source before/during payment, insufficient cost and deferred Sangan search.
-Done bounded headless after CI; no UI/CPU or Verified.
+Desde 22/12/2026 é a classe `FinalDestiny` (`src/Joey.Cards/Cards/Spells/WipeSpells.cs`): cinco descartes escolhidos na ativação e a
+destruição de tudo, o lado do jogador da vez primeiro (`00589970`, máscara `0x7FF07FF` de `00576940`). Antes só os testes a alcançavam;
+agora o jogador e a CPU a usam (`005B5100`, quando está atrás). `BattleStatChecks.cs` cobre o custo e o campo vazio no fim.

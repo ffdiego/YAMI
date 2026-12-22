@@ -33,7 +33,6 @@ namespace Joey.Core;
 [JsonDerivedType(typeof(PaidTargetedMonsterSpellIntent), "paidTargetedMonsterSpell")]
 [JsonDerivedType(typeof(EquipmentAtIntent), "equipmentAt")]
 [JsonDerivedType(typeof(EquipmentIntent), "equipment")]
-[JsonDerivedType(typeof(FinalDestinyIntent), "finalDestiny")]
 [JsonDerivedType(typeof(ZoneSpellIntent), "zoneSpell")]
 [JsonDerivedType(typeof(RaigekiFromHandIntent), "raigekiFromHand")]
 [JsonDerivedType(typeof(AttackIntent), "attack")]
@@ -89,7 +88,6 @@ public sealed record TargetedMonsterSpellIntent(CardTarget Source, CardTarget Ta
 public sealed record PaidTargetedMonsterSpellIntent(CardTarget Source, CardTarget Cost, CardTarget Target) : DuelIntent;
 public sealed record EquipmentAtIntent(DuelZone SourceZone, int Index, int TargetPlayer, int TargetZone) : DuelIntent;
 public sealed record EquipmentIntent(CardTarget Source, CardTarget Target) : DuelIntent;
-public sealed record FinalDestinyIntent(CardTarget Source, IReadOnlyList<CardTarget> Costs) : DuelIntent;
 public enum ZoneSpellFamily { DeckSearch, Draw, LifePoints, MonsterWipe, SpellTrapWipe }
 /// <summary>The spell producers that take only a source zone and index, one per family.</summary>
 public sealed record ZoneSpellIntent(ZoneSpellFamily Family, DuelZone SourceZone, int Index) : DuelIntent;

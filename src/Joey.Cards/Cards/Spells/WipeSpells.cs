@@ -49,3 +49,30 @@ public abstract class SpellTrapWipe(bool bothSides, bool toHand) : SpellCard
 [CardId(671), Limited(1)] public sealed class HarpiesFeatherDuster() : SpellTrapWipe(bothSides: false, toHand: false);
 [CardId(1061), Limited(1)] public sealed class HeavyStorm() : SpellTrapWipe(bothSides: true, toHand: false);
 [CardId(1080)] public sealed class GiantTrunade() : SpellTrapWipe(bothSides: true, toHand: true);
+
+// "Discard 5 cards from your hand to destroy all the cards on the field." The preparation 0057D7C0 discards the five; the primary
+// 00589970 destroys both sides (mask 0x7FF07FF of 00576940): the turn player's first, monsters, Spell/Trap Cards and Field Spell.
+[CardId(1067)]
+public sealed class FinalDestiny : SpellCard
+{
+    private const int Cost = 5;
+
+    public override bool CanActivate(EffectContext ctx) => ctx.Board.HandCount(ctx.Owner) - (ctx.SelfSpellTrap is null ? 1 : 0) >= Cost &&
+        (ctx.Board.Monsters.Count > 0 || SpellTraps(ctx).Any());
+
+    public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
+    {
+        var cost = ctx.ChooseDiscards(card => true, min: Cost, max: Cost, card => card.IsMonster ? -card.Attack : -5000) with { ExcludeSource = true };
+        yield return cost.OnActivation();
+        foreach (var card in cost.Chosen) yield return ctx.Discard(card).OnActivation();
+        var board = ctx.Board;
+        foreach (int side in board.SidesInTurnOrder)
+        {
+            foreach (var monster in board.MonstersOf(side)) yield return ctx.Destroy(monster);
+            foreach (var card in SpellTraps(ctx).Where(card => card.Side == side)) yield return ctx.Destroy(card);
+        }
+    }
+
+    private static IEnumerable<FieldSpellTrap> SpellTraps(EffectContext ctx) =>
+        ctx.Board.SpellTraps.Where(card => !(ctx.SelfSpellTrap is { } self && !card.IsFieldSpell && (card.Side, card.Slot) == (self.Side, self.Slot)));
+}

@@ -267,12 +267,6 @@ internal sealed record ActivateSpellTrapWipeCommand(int Side, CardTarget Source)
 internal sealed record PrepareFieldSpellActivationCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateFieldSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateContinuousSpellCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side);
-internal sealed record ActivateFinalDestinyCommand(int Side, CardTarget Source, CardTarget First,
-    CardTarget Second, CardTarget Third, CardTarget Fourth, CardTarget Fifth) : DuelCommand(Side)
-{
-    public CardTarget[] Costs => [First,Second,Third,Fourth,Fifth];
-}
-internal sealed record ResolveFinalDestinyCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateMonsterWipeCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateDiscardMonsterSpellCommand(int Side, CardTarget Source, CardTarget Cost, CardTarget Target) : DuelCommand(Side);
 internal sealed record ActivateConditionalMonsterSpellCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
@@ -541,15 +535,6 @@ internal static class DuelCommandValidation
                 break;
             case ActivateLifePointSpellCommand lp:
                 Target(lp.Source, lp.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case ActivateFinalDestinyCommand finalDestiny:
-                Target(finalDestiny.Source,finalDestiny.Side,DuelZone.Hand,DuelZone.SpellTrap);
-                if(finalDestiny.Costs.Distinct().Count()!=5 || finalDestiny.Costs.Contains(finalDestiny.Source))
-                    throw new ArgumentException("Invalid Final Destiny costs.");
-                foreach(var payment in finalDestiny.Costs) Target(payment,finalDestiny.Side,DuelZone.Hand);
-                break;
-            case ResolveFinalDestinyCommand finalDestinyResolve:
-                Target(finalDestinyResolve.Source,finalDestinyResolve.Side,DuelZone.Hand,DuelZone.SpellTrap);
                 break;
             case PrepareFieldSpellActivationCommand fieldPrepare:
                 Target(fieldPrepare.Source,fieldPrepare.Side,DuelZone.Hand,DuelZone.FieldSpell);

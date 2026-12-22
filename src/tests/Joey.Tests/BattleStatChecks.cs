@@ -51,6 +51,22 @@ internal static class BattleStatChecks
             check(changed && duel.AttackValue(0, 0) == 1000 && duel.DefenseValue(0, 0) == 800, $"{card.Name} changes one monster until the end of the turn");
         }
 
+        // Final Destiny: five discards, then both sides of the field, the Equip Card with its monster included.
+        Card destiny = Of(1067, 22);
+        Card[] costs = [.. Enumerable.Range(30, 5).Select(id => Monster((ushort)id, 100, 100))];
+        var ended = Table(0, [destiny, .. costs, Monster(40, 100, 100)], Monster(3, 1000, 800), Monster(4, 1200, 800), DuelPhase.Main, reinforcements);
+        ended.Submit(new ActivationIntent(0, false), out _, ActionOrigin.Test);
+        for (int tick = 0; tick < 400 && (ended.Actions.IsBusy || ended.PendingCardSelection is not null); tick++)
+        {
+            if (ended.PendingCardSelection is { } list) ended.Submit(new ZoneChoiceIntent([.. list.EligibleCards.Take(list.MinSelections).Select(card => card.SourceIndex)]), out _, ActionOrigin.Test);
+            if (ended.Actions.PendingDecision is { } request) ended.Actions.SubmitDecision(request.Id, EffectDecisionAnswer.Decline);
+            ended.Actions.Tick();
+        }
+        check(ended.HandFor(0).Count == 1 && ended.Monsters.Cast<Card?>().All(card => card is null) && ended.Spells.Cast<Card?>().All(card => card is null) &&
+            ended.Graveyard(0).Count == 8 && ended.Graveyard(1).Count == 1, "Final Destiny discards five cards and destroys the whole field");
+        check(!Table(0, [destiny, .. costs.Take(4)], Monster(3, 1000, 800), Monster(4, 1200, 800), DuelPhase.Main).CanQueueFixedSpellActivation(DuelZone.Hand, 0),
+            "Final Destiny needs five other cards in the hand");
+
         // Asked at the declaration and again in the battle step: each answer still counts for the damage.
         foreach (var moment in new[] { ActivationPromptEvent.BattleDeclared, ActivationPromptEvent.BattleStep })
         {

@@ -57,7 +57,6 @@
     <Compile Remove="QueuedMorphingJar2Checks.cs" />
     <Compile Remove="QueuedRitualSearchChecks.cs" />
     <Compile Remove="QueuedSameNameRecruitmentChecks.cs" />
-    <Compile Remove="QueuedSpellTrapWipeChecks.cs" />
     <Compile Remove="QueuedStandbyLifeChecks.cs" />
     <Compile Remove="QueuedTargetedSpellTrapChecks.cs" />
     <Compile Remove="RevivalJamDecisionChecks.cs" />

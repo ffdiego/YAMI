@@ -2496,19 +2496,15 @@
         1067
       ],
       "mechanics": [
-        "Queue-only Hand/Set with five distinct other hand occurrences as explicit cost",
-        "After five DiscardCommands and source spend, snapshot both fields and destroy all monsters, S/T and FIELD, including hidden cards; linked equipment exactly once"
+        "Discard five other cards as the cost, then destroy every card on both sides, the turn player's first"
       ],
       "evidence": [
-        "src/Joey.Core/Commands/QueuedFinalDestiny.cs",
-        "src/Joey.Core/Duel/DuelActionQueue.cs",
-        "src/Joey.Core/Queue/DuelCommands.cs",
-        "src/tests/Joey.Tests/QueuedSpellTrapWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/WipeSpells.cs",
+        "src/tests/Joey.Tests/BattleStatChecks.cs",
         "docs/cards/c02-final-destiny.md"
       ],
       "limitations": [
-        "Bounded headless sandbox after CI; no general chains, discard-trigger/replacement rules, native empty-field legality, UI/CPU or native comparison.",
-        "P144 preparation 0057D7C0 confirms count five; primary 00589970 and availability 005813D0 absent in v3."
+        "No native capture: cost from the preparation 0057D7C0, targets from the primary 00589970 (mask 0x7FF07FF)."
       ]
     },
     {
