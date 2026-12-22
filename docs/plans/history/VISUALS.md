@@ -1940,4 +1940,4 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
 - Movimento seguro por uma espera (voz da Invocação-Virada, reação do Joey) não é interpolado.
 - **Conferido:** `chainlink-replay` e `esgota-cartas-2` com 2 desenhos por passo, tempos idênticos aos da régua. Capturas do ataque e de uma virada quadro a quadro; durante a espera da voz, 0 pixels de diferença entre os dois desenhos do passo. Suíte com 51770 verificações.
 - Os outros 6 replays estavam em execução no momento do commit.
-- Atualização: `perdi-por-cartas`, `jam` e `exodia` também fecharam com 2 desenhos por passo e tempos idênticos (5 de 8 até aqui).
+- Atualização (22/12/2026): os 8 replays fecharam em Match com 2 desenhos por passo e a interpolação ligada, com o tempo de todos os comandos idêntico ao da régua `t-a59`.
