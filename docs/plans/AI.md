@@ -27,6 +27,8 @@ dotnet run --project src/Joey.Lab -c Release -- ydr-decisions --dat ../passion/d
 
 Nos oito replays: **317 de 686 decisões iguais (46%)**; outras 56 (8%) o Joey tomou mais tarde no mesmo turno.
 
+Nessa primeira medida:
+
 | Decisão do Joey | Iguais | O que a nossa quis no lugar |
 | --- | --- | --- |
 | encerrar o turno | 70/152 | ativar carta 57, mudar posição 16 |
@@ -39,6 +41,10 @@ Nos oito replays: **317 de 686 decisões iguais (46%)**; outras 56 (8%) o Joey t
 | ativar | 27/37 | outra ativação 6 |
 
 Poucas cartas concentram as ativações que o Joey não faz: Graceful Dice 44, Change of Heart 38, Skull Lair 31, Forced Requisition 14. Uma decisão errada se repete a cada passo do turno, porque o replay não a executa; por isso o número de causas é bem menor que o de divergências.
+
+**Depois da ordem do original (22/12/2026): 435 de 686 (63%)**, mais 54 (8%) só em outra ordem. As [etapas do turno, as listas de cartas e a regra dos Sets](../../RE/docs/research/ai-turn-order-2026-12-22.md) foram lidas no executável (`NativeCpuActivations`, `NativeCpuWishes`); nada foi ajustado por tentativa. Encerrar o turno: 115/152; invocar: 54/80; baixar: 58/86.
+
+O que mais falta, em ordem: escolher atacante e alvo (50 divergências), postura e mudança de posição (cerca de 45), invocar ou baixar (cerca de 30).
 
 Limites: compara a carta, a ação, o alvo do ataque e a fase; a zona escolhida, os tributos e as respostas dentro de efeitos ficam de fora. Os oito replays servem para ajuste; ainda não há um conjunto separado de validação.
 

@@ -23,6 +23,8 @@ Limite: equivalência com o original continua fora de escopo (I01/I03).
 
 <a id="i03"></a>
 
+**22/12/2026 — Ordem do turno e listas de ativação do original.** A Main Phase da CPU segue as etapas nativas; de 317 para 435 decisões iguais em 686. 60 de 60 duelos de fumaça terminam (1096 ataques). Os logs de fumaça de antes (`scratch/i02/smoke-base`) deixam de servir de base, porque a CPU joga diferente. Suíte com 51847 verificações; os testes históricos, desligados por padrão, já falhavam antes ("Piercing damage precedes a supported battle FLIP").
+
 **22/12/2026 — Comparador sobre os replays do original.** `YdrDecisionComparer` e o comando `ydr-decisions` do Lab; o executor de replays ganhou o aviso `OnDecision`. Os oito replays continuam em Match. Nenhuma decisão da CPU mudou nesta fatia. Suíte com 51847 verificações.
 
 ## I06

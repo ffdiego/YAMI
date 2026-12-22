@@ -108,8 +108,15 @@ internal static class CpuDuelChecks
                 queue.Trace.Count == baseline && duel.Graveyard(side).Count == 0 &&
                 duel.DeckCount(side) == 4 && duel.Life.All(lp => lp == 8000),
                 "C12 UI query uses tracked legality without mutation");
-            var step = new CpuDuelController(side).Step(duel);
-            check(step is { Status: CpuStepStatus.Acted, Action: CpuAction.Spell, Card: null, HandIndex: null } &&
+            // One Set card is not worth Harpie's Feather Duster to Joey, nor Giant Trunade with nothing to gain
+            // from it, nor a Set Heavy Storm that counts itself against that card (I03).
+            bool unwanted = id is SpellTrapWipeRules.HarpiesFeatherDuster or SpellTrapWipeRules.GiantTrunade ||
+                id == SpellTrapWipeRules.HeavyStorm && fromSet;
+            check(NativeCpuWishes.Wants(duel, side, spell) != unwanted, "I03 CPU wish for the fixed spell");
+            bool admitted = unwanted
+                ? duel.TryQueueActivation(0, fromSet, out _, ActionOrigin.Cpu)
+                : new CpuDuelController(side).Step(duel) is { Status: CpuStepStatus.Acted, Action: CpuAction.Spell, Card: null, HandIndex: null };
+            check(admitted &&
                 queue.IsBusy && !duel.CanQueueFixedSpellActivation(zone, 0) &&
                 duel.Graveyard(side).Count == 0 && duel.DeckCount(side) == 4 &&
                 duel.Spells[enemy, 0] is not null && duel.Life.All(lp => lp == 8000),
@@ -194,7 +201,7 @@ internal static class CpuDuelChecks
         check(empty.Winner == 0 && cpu.Step(empty).Status == CpuStepStatus.GameOver,
             "Queued deck-out completes once");
 
-        foreach (int opponentLife in new[] { 1000, 1001 })
+        foreach (int opponentLife in new[] { 999, 1000 }) // 005B4910: only below his own LP + 500
         {
             var fire = State(1, [Spell(LifePointSpellRules.TremendousFire)], deck: [weak]);
             fire.Life[0] = opponentLife;
@@ -203,10 +210,10 @@ internal static class CpuDuelChecks
             var queue = fire.Actions;
             var action = cpu.Step(fire);
             for (int tick = 0; tick < 15 && queue.IsBusy; tick++) queue.Tick();
-            check(opponentLife == 1000
+            check(opponentLife == 999
                 ? action.Action == CpuAction.Spell && fire.IsDraw
                 : action.Action == CpuAction.Summon && fire.Life[1] == 500 && fire.Graveyard(1).Count == 0,
-                "CPU: Tremendous Fire can tie the duel and is skipped when only its own damage is lethal");
+                "CPU: Tremendous Fire can tie the duel and is skipped from his LP + 500 on");
         }
 
         var direct = State(1, [], own: strong, phase: DuelPhase.Battle);
