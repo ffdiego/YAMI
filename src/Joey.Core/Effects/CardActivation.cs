@@ -1004,7 +1004,7 @@ public sealed partial class Duel
                     !TryPlanRemovalLinks(back.Monster.Side, back.Monster.Slot, out var links, toGraveyard: false))
                     return null;
                 back.Owner = back.ToOpponentDeck ? 1 - back.Monster.Side : OwnerOr(monster, back.Monster.Side);
-                back.ToMainDeck = !FusionRules.IsFusionMonster(monster);
+                back.ToMainDeck = !FusionRules.IsFusionMonster(monster) && !IsToken(monster); // 0058C4C5 counts neither
                 return new([new ReturnToDeckCommand(back.Monster.Side, returning) { ToOpponentDeck = back.ToOpponentDeck, FaceUp = back.FaceUp }, .. links], resume);
             case PickUpTopCard pickUp:
             {

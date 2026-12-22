@@ -32,7 +32,7 @@ Status: `Concluído`. Taxonomia local concluída: 264 sem efeito, 433 fila/respo
 
 <a id="c02"></a>
 
-Status: `Pronto`. Selecionar famílias independentes de risco baixo/médio (C18) com produtor na fila.
+Status: `Concluído` (22/12/2026). Todas as cartas do catálogo têm classe (771/771).
 
 [Histórico](history/CARDS.md#c02--lotes-triviais-por-família)
 
@@ -40,7 +40,7 @@ Status: `Pronto`. Selecionar famílias independentes de risco baixo/médio (C18)
 
 <a id="c03"></a>
 
-Status: `Parcial`. Priorizar gatilhos independentes com comandos disponíveis. Dano de batalha depende de A06/A07.
+Status: `Concluído` (22/12/2026). Todos os monstros de efeito têm classe (771/771).
 
 [Histórico](history/CARDS.md#c03--monstros-de-efeito-restantes-193-effect)
 
@@ -48,7 +48,7 @@ Status: `Parcial`. Priorizar gatilhos independentes com comandos disponíveis. D
 
 <a id="c04"></a>
 
-Status: `Parcial`. Equipamentos P025 completos (C04.7, C04.8); resta migrar fluxos legados de mão (C12).
+Status: `Concluído` (22/12/2026). Equipamentos completos; o caminho antigo saiu com o C12.
 
 [Histórico](history/CARDS.md#c04--equipamentos-p025)
 
@@ -56,7 +56,7 @@ Status: `Parcial`. Equipamentos P025 completos (C04.7, C04.8); resta migrar flux
 
 <a id="c05"></a>
 
-Status: `Parcial`. Ampliar efeitos independentes de LP pela triagem C18; dano por armadilha e FLIP depende do gatilho na fila.
+Status: `Concluído` (22/12/2026). Curas e danos são classes (`LifePointSpells.cs`).
 
 [Histórico](history/CARDS.md#c05--curasdanos-adicionais-em-tabelas-de-efeitos)
 
@@ -64,7 +64,7 @@ Status: `Parcial`. Ampliar efeitos independentes de LP pela triagem C18; dano po
 
 <a id="c06"></a>
 
-Status: `Em andamento`. Armadilhas normais por classe (A10.2) e respostas a ataque (A10.3) janela genérica de eventos (A10.4) e escolhas com pausa (A10.5) eventos de invocação/Set (A10.6), recrutadores (A10.7), Ceasefire/Kunai (A10.8) e armadilhas normais oferecidas no turno do oponente (A10.9). Janela nativa investigada: evento registrado → gate `00597A00` (há carta ativável?) → uma pergunta → rearme para corrente. Unificação, etapas 1 e 2: Trap Hole, Torrential Tribute, Mirror Force, Magic Cylinder e Negate Attack como classes, e as janelas legadas de invocação e de ataque foram removidas. Corrente: perguntas e ordem nativas (`005BAFD0`/`005BAAB0`) e resolução do último elo para o primeiro. Os elos ficam virados no campo até resolver e só então vão ao cemitério. Os números de elo (V23) aparecem. Magias rápidas entram como elos: velocidade e subtipo vêm do DAT; `EventResponseSpell` responde da mão (posta face-up como elo) ou Set; primeira carta, Sebek's Blessing. A ativação na Main Phase de cartas com classe é o primeiro elo: o oponente pode encadear, e a carta vai ao cemitério depois de resolver. O MST e Offerings viraram classes com alvo na ativação (`.OnActivation()`), antes da pergunta de corrente. Efeitos de ignição de monstro viram elos (Hysteric Fairy, Amazon Archer). Respostas à ativação de magia (contra-ataque e Maryokutai) anulam o elo. As magias de alvo e de destruição em massa saíram do caminho legado (Change of Heart, Stop Defense, Block Attack, wipes); novos passos genéricos: controle, destruição na End Phase, efeito uma vez por turno. Cartas contínuas ficam face-up; ganchos de Standby no campo e no Cemitério (curadores, Sinister Serpent, Minor Goblin Official, Unfriendly Amazon). Cartas face-up proíbem ataques (Gravity Bind, Insect Barrier, Messenger of Peace); magias de mão viraram classes (Card Destruction, Graceful Charity, Confiscation, Delinquent Duo, Fusion Sage, The Forceful Sentry); gancho `OnDuelEvent` e evento de ganho de LP (Fire Princess, Mysterious Puppeteer); Toon World, Burning Land, Deal of Phantom; passo de pular a Standby (Solomon's Lawbook); Graceful Dice com passo `RollDie`; turno de invocação por monstro (Vengeful Bog Spirit); bônus contínuo `StatBonus` (Aqua Chorus, Insect Queen parcial). Feitos em 30/11: regras de campo com fonte (Jinzo, Royal Decree, Royal Command), Field Spells como classes, evento de compra (Appropriate, Solemn Wishes), Card of Safe Return e Time Machine (cartas do replay de correntes). Também em 30/11: gatilhos simultâneos formam corrente (LIFO, replay do mantenedor conferido), Mirror Wall, custo de ataque (Panther Warrior, Dark Elf, Toll, tributo da Insect Queen), banir do campo (Noblemen, V40), fichas (DAT 1920-1923) e a ficha de fim de turno da Insect Queen. Trava de invocação genérica (turno e regra de campo `CannotSummon`) com Scapegoat, Dark Magic Curtain, Multiply e Jam Breeding Machine; Toons (invocação especial da mão com Toon World, regras de ataque e destruição quando a Toon World sai); Crimson Sentry, Forgiving Maiden e Lady Panther; Skull Dice, Blind Destruction e Mask of Restrict (regra `CannotTribute`); Bombardment Beetle; Lord of D. (regra `ShieldTypeFromTargeting`), Premature Burial e Call of the Haunted (passo `EquipSelf`), Aqua Spirit e Garuda (gancho `OnEndPhase`), The Flute of Summoning Dragon e Chimera (passo `SpecialSummonAskingPosition`, janela V42). Monster Reborn como classe, escolhendo nos dois cemitérios (`ChooseFromBothGraveyards`). Mask of Brutality (manutenção na Standby) e Sword of Dragon's Soul (destruição no fim da Battle Phase) e Mask of the Accursed (`LinkedMonster` no campo), Ekibyo Drakmord e Nightmare's Steelcage (contagem de turnos `TurnsOf`, `StaysFaceUpAfterResolving`), Gearfried (evento `EquipmentAttached`) Dragonic Attack (parcial: falta tratar como Dragon), Imperial Order, Emperor's Holiday e Infinite Dismissal. Time Wizard (passo `CallCoinToss`), Snatch Steal e Dust Tornado (passo `SetFromHand`). Em 04/12: Eatgaboon e House of Adhesive Tape (base `SummonTrapHole`, com Trap Hole), Seven Tools of the Bandit, Horn of Heaven, Call of the Grave, Anti Raigeki e White Hole (base `NamedSpellAnswer`). Próximo: Fairy Guardian (exige saber quem mandou a carta ao cemitério); Mystic Probe, Metal Detector e World Suppression (precisam de negação de cartas contínuas/de campo pelo turno); pendente de decisão: janela nativa do Fusion Deck (Cyber-Stein).
+Status: `Concluído` (22/12/2026). Armadilhas, respostas e correntes pela API de classes, com as janelas do original; 771/771. Divergências novas entram por [I07](AI.md#i07).
 
 Estado em 11/12/2026: Jam Defender (Armadilha Contínua oferecida de novo a cada ataque), Tailor of the Fickle e
 Collected Power (`MoveEquipment`, `BoardView.EquipFits`, só Equip Spells; a CPU só usa quando ganha), Painful Choice
@@ -86,7 +86,7 @@ declaração; a nativa vem no cálculo de dano) e Fairy's Hand Mirror (`ChainLin
 
 <a id="c07"></a>
 
-Status: `Parcial`. Integrar gatilhos já implementados à fila em C12; novos efeitos depois.
+Status: `Concluído` (22/12/2026). Gatilhos de Cemitério, de batalha e FLIP pela fila.
 
 [Histórico](history/CARDS.md#c07--gatilhos-de-cemitériobatalha-e-refinamento-de-flip)
 
@@ -94,7 +94,7 @@ Status: `Parcial`. Integrar gatilhos já implementados à fila em C12; novos efe
 
 <a id="c08"></a>
 
-Status: `Pronto`. Fusion/Extra Deck, tokens, controle e seleção >5; depois de C12.
+Status: `Concluído` (22/12/2026). Fusões voltam ao Fusion Deck, monstros tomados voltam ao Deck do dono e tokens somem sem contar (`0058C4C5`).
 
 [Histórico](history/CARDS.md#c08--ampliar-morphing-jar-2)
 
@@ -102,7 +102,7 @@ Status: `Pronto`. Fusion/Extra Deck, tokens, controle e seleção >5; depois de 
 
 <a id="c09"></a>
 
-Status: `Parcial`. Revisar restrições, interações e efeito próprio de Relinquished após o gate C12.1. Produtores UI/CPU de Ritual já feitos pertencem a C09, não ao C12.
+Status: `Concluído` (22/12/2026). Rituais e os efeitos de Relinquished prontos; o ritual da Relinquished foi conferido num replay.
 
 [Histórico](history/CARDS.md#c09--rituais-p269)
 
@@ -110,7 +110,7 @@ Status: `Parcial`. Revisar restrições, interações e efeito próprio de Relin
 
 <a id="c10"></a>
 
-Status: `Pronto`. Confirmar migração das fusões existentes em C12; novos efeitos depois.
+Status: `Concluído` (22/12/2026). Fusões completas, com substitutos e Fusion Gate.
 
 [Histórico](history/CARDS.md#c10--fusões-restantes)
 
@@ -118,7 +118,7 @@ Status: `Pronto`. Confirmar migração das fusões existentes em C12; novos efei
 
 <a id="c11"></a>
 
-Status: `Pronto`. Exodia, Relinquished, Destiny Board, Scapegoat e condições especiais; ampliação após C12.
+Status: `Concluído` (22/12/2026). Exodia, Relinquished, Destiny Board e Scapegoat prontos.
 
 [Histórico](history/CARDS.md#c11--casos-emblemáticos)
 

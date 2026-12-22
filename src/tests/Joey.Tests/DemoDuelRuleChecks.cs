@@ -213,6 +213,14 @@ internal static class DemoDuelRuleChecks
         var shuffled = stolen.Actions.Trace.Where(entry => entry.Stage == ActionTraceStage.Executed).Select(entry => entry.Entry.Command).OfType<ShuffleHandCommand>().Select(command => command.Side);
         check(stolen.HandFor(1).Count == 1 && stolen.HandFor(0).Count == 1 && shuffled.Order().SequenceEqual([0, 1]), "Demo: Penguin Soldier shuffles the hand of each card's owner");
 
+        // 0058C4C5: a token sent back by Morphing Jar #2 leaves no card in the Deck and brings no monster.
+        const ushort jar = 1163, sheep = 1922;
+        var herd = Table(0, [], Row(Monster(jar, 800, 700), Monster(sheep, 0)), Row(Monster(14, 1900)), DuelPhase.Main);
+        herd.MonsterFaceDown[0, 0] = herd.DefensePosition[0, 0] = true;
+        Play(herd, new ChangePositionIntent(0), jar);
+        check(Enumerable.Range(0, 5).Count(z => herd.Monsters[0, z] is not null) == 1 && Enumerable.Range(0, 5).Count(z => herd.Monsters[1, z] is not null) == 1 &&
+            herd.DeckCount(0) == 3 && !herd.DeckSnapshot(0).Any(card => card.Id == sheep), "Demo: Morphing Jar #2 gives nothing for a token");
+
         // 005A8090: the Standby Phase goes card by card (1797952121 #361-369: Mask of Dispel, Blast Sphere, then the cost of Mask of Brutality).
         ushort[] standby = [1420, 735, 1417, 1441];
         check(standby.OrderBy(Joey.Cards.TurnPhaseEffects.StandbyPlace).SequenceEqual(new ushort[] { 1441, 1417, 735, 1420 }) &&

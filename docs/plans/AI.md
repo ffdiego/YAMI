@@ -4,6 +4,8 @@ Objetivo: reproduzir as decisões do joey_pc.exe, não criar uma CPU mais forte.
 
 ## I01
 
+Status: `Concluído` (22/12/2026). Os 165 duelos da demonstração são o corpus: a IA do original dos dois lados, com o estado antes de cada decisão ([I07](#i07)).
+
 Capturar snapshots antes de decisões reais: fingerprint, duelo/turno/fase, jogador, zonas/ocorrências, opções legais, flags/histórico, informações ocultas acessíveis à CPU e RNG quando observáveis. Capturar escolha e vínculo com trace de ações. Guardar JSONL/SQLite privados; publicar schema, resumos e fixtures sanitizadas. Contexto insuficiente é inconclusivo.
 
 ## I02
@@ -18,6 +20,8 @@ Status: `Concluído` (17/12/2026). Projeto `src/Joey.AI`, organizado por pastas:
 `Decide(duel)` só lê o duelo e devolve escolhas ordenadas (`DuelIntent`); `Step(duel)` as submete por `Duel.Submit(..., ActionOrigin.Cpu)`, passando à seguinte quando a regra recusa. O Core expõe consultas internas por `InternalsVisibleTo Joey.AI`. Ficam no Core os módulos que a própria regra usa (`NativeAiAttributes`, `NativeAiCombat`) e a seleção de decks da CPU. [Relato](history/AI.md#i02)
 
 ## I03
+
+Status: `Concluído` (22/12/2026). `ydr-decisions` compara jogadas, respostas, escolhas, sim ou não e posições; 1123/1124 nos oito replays.
 
 **Primeira medida (22/12/2026):** os replays do original (`.ydr`) guardam cada decisão do Joey. O `YdrReplayRunner` os reproduz e, em cada uma, `YdrDecisionComparer` pergunta à nossa CPU o que ela faria no mesmo estado, sem agir.
 
@@ -55,6 +59,8 @@ Limites: compara a carta, a ação, o alvo do ataque e a fase; a zona escolhida,
 Plano original: comparar decisões independentes do mesmo snapshot, incluindo alvo, ordem e RNG/empates conhecidos. Relatar acertos, divergências, inconclusivos, cobertura por tipo e primeira divergência. Separar corpus de ajuste e validação. Métrica AI = decisões equivalentes / comparáveis, reportar denominador e gaps.
 
 ## I04
+
+Status: `Concluído` (22/12/2026). Cada rodada de [I07](#i07) mede a CPU em duelos novos antes de usar as diferenças.
 
 Executar IA vs IA headless com decks/ordem/RNG controlados e comparar decisões e ações. Separar divergência de regra de escolha. Reusar corpus em CARDS/ACTIONS. Não declarar equivalência integral com registros desconhecidos.
 

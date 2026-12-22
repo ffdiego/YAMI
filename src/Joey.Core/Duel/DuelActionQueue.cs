@@ -979,7 +979,8 @@ public sealed partial class Duel
                 return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
             duel.ClearMonsterSlot(target.Side, slot, removeEquipment: false);
             int owner = toOpponentDeck ? 1 - target.Side : duel.OwnerOr(card, target.Side);
-            if (FusionRules.IsFusionMonster(card)) duel.fusionDecks[owner].Add(card);
+            if (IsToken(card)) { } // it goes nowhere
+            else if (FusionRules.IsFusionMonster(card)) duel.fusionDecks[owner].Add(card);
             else // A monster returned to a Deck goes in at the top before the seeded shuffle (Parasite Paracide: jam replay 841; Morphing Jar #2: esgota-cartas-2 428-469)
             {
                 var rest = duel.decks[owner].ToArray(); duel.decks[owner].Clear(); duel.decks[owner].Enqueue(card);
