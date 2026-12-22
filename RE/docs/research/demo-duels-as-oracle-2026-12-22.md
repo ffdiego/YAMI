@@ -38,8 +38,9 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | 43 gravados depois disso, com escolhas, sim ou não e posições | 4166 de 4168 (99,95%), 42 deles até o fim |
 | 41 gravados em seguida, sem nenhum ajuste vindo dos 43 | 4080 de 4087 (99,83%), 40 deles até o fim |
 | 49 gravados depois de corrigir esses | 4600 de 4602 (99,96%), 48 deles até o fim |
+| 52 gravados com os 49 ainda sem uso | 4864 de 4870 (99,88%), 51 deles até o fim |
 
-As três últimas linhas, juntas, são a medida da CPU: **12846 de 12857 (99,91%)** em 133 duelos, cada leva medida antes de qualquer ajuste a ela. Os 27 anteriores mostraram ainda o
+As quatro últimas linhas, juntas, são a medida da CPU: **17710 de 17727 (99,90%)** em 185 duelos, cada leva medida antes de qualquer ajuste a ela. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 
@@ -47,8 +48,8 @@ Depois da rodada seguinte de correções, os 72 duelos vão até o fim com todas
 Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo aconteceu depois com os 45 seguintes (4571 de 4571) e
 com os 48 seguintes (4653 de 4653). Nos 43 últimos não havia o que corrigir no Joey nem no motor: as duas diferenças eram do leitor de
 replays (1797957928, 74–87: a carta invocada age logo depois da resposta à invocação dela). Os 41 seguintes mostraram duas regras: Card
-of Safe Return e The Last Warrior from Another Planet, abaixo. Os 49 últimos mostraram outras duas (ataque cancelado e
-Blast Sphere em corrente). Com todas, os 298 duelos gravados vão até o fim, com 30050 de 30051.
+of Safe Return e The Last Warrior from Another Planet, abaixo. Os 49 seguintes mostraram outras duas (ataque cancelado e
+Blast Sphere em corrente), e os 52 últimos, as duas da Morphing Jar #2. Com todas, os 350 duelos gravados vão até o fim, com 35000 de 35001.
 
 ## Regras do motor corrigidas
 
@@ -91,13 +92,15 @@ Blast Sphere em corrente). Com todas, os 298 duelos gravados vão até o fim, co
 | Um ataque direto cancelado só pode ser declarado de novo se for o próximo ataque; se outro monstro ataca antes, ele está gasto | 1797963271, 429–455 |
 | O efeito da Blast Sphere e da Kiseitai atacadas viradas para baixo é o primeiro elo de uma corrente, ainda no passo de batalha | 1797965240, 198–211 |
 | O bônus de um Equipamento só entra quando ele resolve (`0xB2`), não enquanto a corrente está aberta; destruído nela, nunca chega | 1797925032, 152–167 (sem `0xB2`), contra as que resolvem |
+| Morphing Jar #2 atacada só fica em campo se a batalha a destrói; viva, volta ao Deck e conta como os outros monstros | `0058C4C5`; 1797966459, 223–272 |
+| Só o último evento (ou grupo de eventos, `00579810`/`00579890`) espera uma janela: um evento novo toma o lugar do anterior. Invocações do FLIP de um monstro que a batalha destrói não abrem pergunta | `00598590`; 1797967414, 380–433 |
 | Jowgen só ativa com um monstro Invocado por Invocação-Especial em campo | `0059DD90` |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
 fim do turno abrem para qualquer Armadilha.
 
-Da CPU, na mesma leva: ela encadeia sobre o efeito de um monstro dela (não sobre uma Magia ou Armadilha dela), e usa só a Fusion Gate dela.
-Nos 298 duelos, as nove reutilizações são da própria carta, e em 1797964852, 175, ela ignora a do oponente com uma fusão possível.
+Da CPU, nas duas últimas levas: ela vira todos os atacantes antes do próximo efeito (1797967786, 476–499); encadeia sobre o efeito de um monstro dela (não sobre uma Magia ou Armadilha dela), e usa só a Fusion Gate dela.
+Nos 298 primeiros duelos, as nove reutilizações são da própria carta, e em 1797964852, 175, ela ignora a do oponente com uma fusão possível.
 
 O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é perguntada.
 

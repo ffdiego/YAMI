@@ -32,8 +32,14 @@ public sealed partial class CpuDuelController
     /// <summary>The turn whose stage 1 is over: he does not go back to its list (Giant Trunade) after summoning.</summary>
     private int openedTurn = -1;
 
+    /// <summary>The turn in which he is turning his attackers (stage 3): he turns them all before the next effect (demo duel 1797967786
+    /// #476-499: Karate Man, turned up second, acts after the fifth).</summary>
+    private int turningAttackers = -1;
+
     private CpuChoice? DecideBeforeBattle(Duel duel, NativeCpuSummons summons)
     {
+        if (turningAttackers == duel.Turn && DecidePositionChange(duel, summons, summons.Outlook()) is { } another) return another;
+        turningAttackers = -1;
         if (openedTurn != duel.Turn && duel.NormalSummonAvailable(Player) && DecideActivation(duel, NativeCpuActivations.BeforeSummon) is { } opening) return opening;
         // 005B6360, Thunder Dragon: then he starts over with the list.
         for (int i = 0; openedTurn != duel.Turn && duel.NormalSummonAvailable(Player) && i < duel.Hand.Count; i++)
@@ -52,7 +58,11 @@ public sealed partial class CpuDuelController
             if (DecideFieldSummon(duel, summons, attackOnly: true) is { } strongest) return strongest;
         }
         if (DecideMonsterEffect(duel, summons) is { } second) return second;
-        if (DecidePositionChange(duel, summons, battle) is { } position) return position;
+        if (DecidePositionChange(duel, summons, battle) is { } position)
+        {
+            turningAttackers = duel.Turn;
+            return position;
+        }
         // Joey enters the Battle Phase only to attack: with no attack planned he ends the turn from Main Phase 1,
         // skipping the Battle Phase and Main Phase 2 (005B7A50; maintainer's observation of the original, 09/12/2026).
         if (!duel.CanBeginBattle || !PlannedAttacks(duel).Any()) return null;

@@ -254,6 +254,17 @@ internal static class DemoDuelRuleChecks
         check(Enumerable.Range(0, 5).Count(z => herd.Monsters[0, z] is not null) == 1 && Enumerable.Range(0, 5).Count(z => herd.Monsters[1, z] is not null) == 1 &&
             herd.DeckCount(0) == 3 && !herd.DeckSnapshot(0).Any(card => card.Id == sheep), "Demo: Morphing Jar #2 gives nothing for a token");
 
+        // 1797966459 #223-272, 1797967414 #380: an attacked Morphing Jar #2 the battle does not destroy goes back to the Deck too; one it
+        // destroys stays, and its summons open no window, since the battle's own event comes after them.
+        foreach (bool dies in new[] { false, true })
+        {
+            var flippedJar = Table(1, [], Row(Monster(jar, 800, 700)), Row(Monster(14, dies ? 1900 : 600)), DuelPhase.Battle, theirSets: Row(Trap(torrential)));
+            flippedJar.MonsterFaceDown[0, 0] = flippedJar.DefensePosition[0, 0] = true;
+            var windows = Play(flippedJar, new AttackIntent(0, 0));
+            check(flippedJar.Graveyard(0).Any(card => card.Id == jar) == dies && Enumerable.Range(0, 5).Any(zone => flippedJar.Monsters[0, zone] is not null && flippedJar.MonsterFaceDown[0, zone]) != dies &&
+                windows.Contains(torrential) != dies, $"Demo: Morphing Jar #2 attacked and {(dies ? "destroyed" : "alive")}");
+        }
+
         // 005ABA3E, 1797961569 #184: Card of Safe Return answers a monster of its controller's Graveyard, not one of the opponent's.
         const ushort safeReturn = 1429, reborn = 1008;
         foreach (bool mineToRevive in new[] { true, false })

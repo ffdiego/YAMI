@@ -21,9 +21,6 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>For a monster sent from the field to the Graveyard: the side whose card effect sent it, if any.</summary>
     public int? EffectOfSide { get; init; }
 
-    /// <summary>For <see cref="FlipMonster.OnFlip"/>: the card was flipped face-up by an attack (it is still in that battle).</summary>
-    public bool FlippedByAttack { get; init; }
-
     /// <summary>For <see cref="EffectMonster.OnAttacked"/>: the monster that attacked this card.</summary>
     public FieldMonster? BattleAttacker { get; init; }
 

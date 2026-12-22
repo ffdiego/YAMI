@@ -15,9 +15,10 @@ public sealed class MorphingJar2 : FlipMonster
         int[] returned = [0, 0];
         foreach (var monster in ctx.Board.Monsters)
         {
-            // Flipped by an attack, the Jar itself stays and is destroyed by the battle (esgota-cartas-2 428-445: 07C of its slot, one
-            // summon per side). Flip Summoned, it goes back too and counts (relinquished 862-926: seven 08F, four summons on its side).
-            if (ctx.FlippedByAttack && ctx.SelfOnField is { } self && (self.Side, self.Slot) == (monster.Side, monster.Slot)) continue;
+            // Destroyed by the battle that flipped it, the Jar itself stays and goes to the Graveyard (esgota-cartas-2 428-445: 07C of its
+            // slot, one summon per side). Otherwise it goes back too and counts: Flip Summoned (relinquished 862-926: seven 08F, four
+            // summons on its side) or alive after the attack (demo duel 1797966459 #223-272).
+            if (ctx.DestroyedByBattle && ctx.SelfOnField is { } self && (self.Side, self.Slot) == (monster.Side, monster.Slot)) continue;
             var back = ctx.ReturnToDeck(monster);
             yield return back;
             if (back.ToMainDeck) returned[back.Owner]++; // whatever its Level (0058C4C5)

@@ -200,6 +200,10 @@ public sealed partial class Duel
                 continue;
             if (e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: false })
                 destroyWindowAsked.UnionWith(EventResponders(e));
+            // Only the last event waits for a window (00598590 replaces the one before): the battle still has to destroy the monster whose
+            // FLIP summoned this one, and that takes its place (demo duel 1797967414 #380-433, Morphing Jar #2).
+            if (e is { Kind: DuelEventKind.MonsterSummoned, SpecialSummon: true } && queuedBattleReveal is { FlipOpened: true } && queuedBattleRemoved[1] is not null)
+                continue;
             if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.CardSentToGraveyard) || e is { Kind: DuelEventKind.CardSentToGraveyard, FieldSide: not null })
                 OfferEventResponses(e, followups, e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: true } ? ResolveDeclaredRevivals : null);
         }

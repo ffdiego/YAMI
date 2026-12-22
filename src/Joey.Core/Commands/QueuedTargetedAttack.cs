@@ -259,7 +259,7 @@ public sealed partial class Duel
             followups.Enqueue(finish);
             return new(CommandOutcome.Applied);
         }
-        var steps = flipper.OnFlip(FieldContext(card, command.Side, slot) with { FlippedByAttack = true }).GetEnumerator();
+        var steps = flipper.OnFlip(FieldContext(card, command.Side, slot) with { DestroyedByBattle = MarkedByBattle(card) }).GetEnumerator();
         followups.ScheduleContinuation(_ => RunSteps(card, steps, () => new([finish])));
         return new(CommandOutcome.Applied);
     }
