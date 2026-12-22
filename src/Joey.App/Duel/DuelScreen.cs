@@ -931,6 +931,7 @@ static partial class Game
             DrawAttackAim();
         DrawAttackCue();
         DrawSpellActivation();
+        DrawLights();
         DrawLifeFloatingDigits();
         DrawPhaseNotice();
         DrawLiveHelp(hoverUpdates, actionInput && !joeySpeaking && hoverCpuHand < 0 &&

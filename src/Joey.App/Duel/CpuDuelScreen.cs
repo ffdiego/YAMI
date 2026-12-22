@@ -1,5 +1,6 @@
 using Joey.Core;
 using Joey.LookAndFeel;
+using Joey.LookAndFeel.Enhanced.Motion;
 using Raylib_cs;
 using System.Numerics;
 
@@ -273,6 +274,8 @@ static partial class Game
     {
         var cell=pose.Portrait;
         int width=(int)((long)cell.Width*pose.FaceWidthFixed16>>16);
+        if(TryDrawTurningCard(card,new(cell.X+cell.Width/2,cell.Y+cell.Height/2),cell.Width,cell.Height,
+            pose.FaceProgress/256f,pose.AngleIndex*(360f/512),pose.AngleIndex*(360f/512)))return;
         if(width<=0)return;
         bool mini=NativeCardRaster.IsNativeMiniDestination(cell.Width,cell.Height);
         Texture2D texture;
@@ -453,10 +456,13 @@ static partial class Game
 
     static void AdvanceCpuDuel(TimeSpan elapsed)
     {
-        if (attackCue is not null)
+        if (attackCue is { } blow)
         {
+            int before = attackUpdates;
             // The 0x33 opcode releases one update after the sword's last sample (33 measured).
             attackUpdates += Math.Min(NativeAttackFrame.Updates + 1, attackClock.Advance(elapsed, presentation.Style));
+            if (before < NativeAttackFrame.ImpactStartUpdate && attackUpdates >= NativeAttackFrame.ImpactStartUpdate)
+                AddLight(LightBurst.Impact, new Rectangle(blow.Target.X, blow.Target.Y, 0, 0));
             if (attackUpdates >= NativeAttackFrame.Updates + 1) attackCue = null;
         }
         // A Joey reaction in CF case 0 (Set) plays before the card leaves the hand.

@@ -69,6 +69,10 @@ public sealed class NativeFieldPoseTransition
     }
 
     public float Degrees => Angle * 90f / 0x80;
+    /// <summary>The card's rotation where it lies face-up and where it lies face-down; both ends when the face changes.</summary>
+    public (float FaceUp, float FaceDown) EndDegrees =>
+        (toFaceDown ? fromAngle * 90f / 0x80 : toAngle * 90f / 0x80, toFaceDown ? toAngle * 90f / 0x80 : fromAngle * 90f / 0x80);
+    public bool TurnsOver => fromFaceDown != toFaceDown;
     public bool ShowsBack => Face > 0x80;
 
     public float WidthScale

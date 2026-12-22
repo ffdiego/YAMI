@@ -202,8 +202,8 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E6 — F4 alterna Enhanced/clássico.** Status: `Concluído`. Só recursos (overlay pausado, faces, canvas); relógio intacto; cache com variante `#classic`; exige partida com `--enhanced`. [Detalhes](docs/plans/ENHANCEMENTS.md#e6)
 - [ ] **E7 — Reações dinâmicas.** Status: `Pronto`. Reações sem congelar o jogo, em quadros menores num lado do campo; permitiria os dois personas online. [Detalhes](docs/plans/ENHANCEMENTS.md#e7)
 - [x] **E8 — Velocidade do duelo configurável.** Status: `Concluído`. 0,5× = normal, 1× = speedy (base), 1,5×; na tela de opções ou `--speed=`. [Detalhes](docs/plans/ENHANCEMENTS.md#e8)
-- [ ] **E9 — Viradas em 3D.** Status: `Não iniciado`. Cartas e botões de fase como geometria 3D da raylib, com a mesma duração. [Detalhes](docs/plans/ENHANCEMENTS.md#e9)
-- [ ] **E10 — Iluminação e partículas leves.** Status: `Não iniciado`. Shaders pequenos e desligáveis; começar pelo brilho ao ativar e medir o custo. [Detalhes](docs/plans/ENHANCEMENTS.md#e10)
+- [x] **E9 — Viradas em 3D.** Status: `Concluído`. A carta tomba apoiada na mesa; o Flip Summon, pela diagonal. [Detalhes](docs/plans/ENHANCEMENTS.md#e9)
+- [ ] **E10 — Iluminação e partículas leves.** Status: `Parcial`. Faixa de luz e partículas, sem shader. Falta medir o custo numa placa de vídeo real. [Detalhes](docs/plans/ENHANCEMENTS.md#e10)
 - [ ] **E11 — Animações extras de ativação e batalha.** Status: `Não iniciado`. Magia sobe virando para a câmera; cartas grandes na batalha e a destruída se despedaça. Depende da E9. [Detalhes](docs/plans/ENHANCEMENTS.md#e11)
 
 ## Trilha UI
@@ -211,11 +211,11 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 > Menus, telas fora do duelo e opções. Criada em 21/12/2026. [Detalhes](docs/plans/UI.md)
 
 - [ ] **U1 — Remover a UI provisória da raylib.** Status: `Parcial`. Menus, decks e lista de cartas limpos; console só na tecla. Restam sobras do duelo (V48). [Detalhes](docs/plans/UI.md#u1)
-- [ ] **U2 — Submenu Duel Mode completo.** Status: `Parcial`. As quatro opções e as estrelas contra o Joey funcionam. Falta confirmar com o mantenedor quanto vale um Match em estrelas. [Detalhes](docs/plans/UI.md#u2)
+- [x] **U2 — Submenu Duel Mode completo.** Status: `Concluído`. As quatro opções e as estrelas contra o Joey funcionam. Um Match vale uma estrela. [Detalhes](docs/plans/UI.md#u2)
 - [x] **U3 — Layout widescreen.** Status: `Concluído`. Deck Construction e Card List até 16:9; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
 - [x] **U4 — Deck Construction.** Status: `Concluído`. Montar, buscar, salvar e abrir decks em texto, limites, deck dos duelos e giro da carta. [Detalhes](docs/plans/UI.md#u4)
 - [x] **U5 — Card List.** Status: `Concluído`. Busca por nome, total de cartas na placa, transparências e carregamento HD em segundo plano. [Detalhes](docs/plans/UI.md#u5)
-- [ ] **U6 — Options.** Status: `Parcial`. Velocidade (0,5×, 1×, 1,5×), Joey, movimento suave e tela cheia (F11), salvos na pasta do usuário. Faltam 3D e shaders (E9–E11). [Detalhes](docs/plans/UI.md#u6)
+- [ ] **U6 — Options.** Status: `Parcial`. Velocidade (0,5×, 1×, 1,5×), Joey, movimento suave e tela cheia (F11), salvos na pasta do usuário. Viradas em 3D e efeitos de luz também. Falta a E11. [Detalhes](docs/plans/UI.md#u6)
 - [ ] **U7 — Componentes comuns.** Status: `Parcial`. Campo de texto e carregamento de cartas com indicador prontos; botão direito volta nos menus. Falta nas cenas de abertura e no 2-Player. [Detalhes](docs/plans/UI.md#u7)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)

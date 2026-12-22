@@ -87,6 +87,8 @@ if (historicalCards) GraveyardArrivalRuleChecks.Run(Check);
 if (historicalCards) DestinyBoardChecks.Run(Check);
 LookAndFeelChecks.Run(Check);
 SmoothMotionChecks.Run(Check);
+TurningCardChecks.Run(Check);
+SparkFieldChecks.Run(Check);
 UserDirectoryChecks.Run(Check);
 UiControlChecks.Run(Check);
 JoeyDeckChecks.Run(Check);

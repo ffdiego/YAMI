@@ -80,8 +80,10 @@ static partial class Game
             flipSummonReactionPending && liveReaction is not null ? null : fieldPoseClock));
         string? resource = motion.ShowsBack ? DatGraphics.MiniCardBack : graphics.Artwork.MiniFor(monster);
         if (resource is null) return false;
-        var texture = graphics.Texture(resource);
         var center = DuelCardLayout.Center(DuelCardZone.Monster, player == ViewPlayer, zone);
+        if (motion.TurnsOver && TryDrawTurningCard(monster, new(center.X, center.Y), DuelCardLayout.MiniWidth, DuelCardLayout.MiniHeight,
+                1 - motion.Face / 256f, motion.EndDegrees.FaceUp, motion.EndDegrees.FaceDown)) return true;
+        var texture = graphics.Texture(resource);
         float width = DuelCardLayout.MiniWidth * motion.WidthScale, height = DuelCardLayout.MiniHeight;
         Raylib.DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, texture.Height),
             new Rectangle(center.X, center.Y, width, height), new Vector2(width / 2f, height / 2f),

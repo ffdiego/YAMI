@@ -179,26 +179,34 @@ Status: `Concluído` (21/12/2026).
 
 <a id="e9"></a>
 
-**Viradas em 3D** (ideia do mantenedor, 21/12/2026). Virada de cartas e dos botões de fase como geometria 3D, com perspectiva, no lugar da versão atual.
-- Hoje a virada de carta estreita a largura da imagem pelo cosseno, e os botões de fase usam quadros prontos do DAT (`NativePhaseTurnFlip`).
-- A raylib já tem câmera e malhas 3D, sem dependência nova. A carta é um retângulo com frente e verso; o botão, uma peça fina com as duas faces.
-- Mesma duração da virada original: troca só o desenho. Fica melhor com a V61, porque a virada de carta tem 8 updates.
-- Só no Enhanced; o F4 volta à versão original.
+**Viradas em 3D: feito** (22/12/2026; `TurningCard`, `TurningCardScreen.cs`). A carta vira em perspectiva, nos mesmos updates do original.
+- **A mesa é sólida** (mantenedor): a carta não gira em torno do próprio centro. Ela se ergue com a borda ou o canto mais baixo sempre apoiado na mesa, e a sombra encosta nesse ponto.
+- **Três movimentos, uma regra** (mantenedor): a virada é meia volta em torno de uma reta da mesa, a média entre a posição inicial e a final.
+  - Carta em pé (magia, armadilha): tomba sobre a borda lateral.
+  - Monstro que só vira, em defesa: tomba sobre a borda de baixo, ainda deitado.
+  - Flip Summon: tomba pelo canto, na diagonal, e já chega em pé, em ataque.
+  - Mudar de posição sem virar continua sendo o giro plano do original.
+- Vale para as cartas na mesa e para as que viram viajando da mão. No Enhanced, a face é a HD (antes, a virada mostrava a miniatura do DAT).
+- **Botões de fase:** ficam com os nove quadros do original, que já mostram a placa girando dentro da moldura.
+- Ligado no Enhanced; nas Options ("Card turns") pode ser ligado também no Classic. F4 mostra o original.
+- Sem shader: a carta é desenhada em células pequenas. A altura do olho, a inclinação e a sombra são escolhas nossas.
 
-Status: `Não iniciado`.
+Status: `Concluído`. [Relato](history/UI.md#e9)
 
 ## E10
 
 <a id="e10"></a>
 
-**Iluminação e partículas leves** (ideia do mantenedor, 21/12/2026). Um toque de luz nas cartas e algumas partículas, sem deixar o jogo pesado nem exigir recursos novos.
-- A raylib carrega shaders GLSL (`LoadShader`, `BeginShaderMode`) escritos em texto e compilados pela placa de vídeo. O App ainda não usa nenhum. Um shader pequeno por carta custa pouco.
-- Candidatos, do mais simples ao mais elaborado: brilho que varre a carta ao ativar ou invocar; luz que segue o cursor na carta em destaque; faíscas e poeira em invocação, ataque e destruição; reflexo leve de acordo com a inclinação, junto com a E9.
-- Limites: texturas geradas em código, teto fixo de partículas, desligável. Se o shader não compilar, a carta é desenhada como hoje.
-- Medir o tempo por quadro antes e depois, também em GPU integrada.
-- Primeiro passo sugerido: só o brilho ao ativar, para avaliar aparência e custo.
+**Iluminação e partículas leves: primeira parte feita** (22/12/2026; `SparkField`, `LightEffectsScreen.cs`).
+- **Faixa de luz** que atravessa a carta ao ser ativada (logo depois do clarão original) ou invocada.
+- **Partículas:** pontos que sobem da carta ativada, poeira em volta da invocada, faíscas no impacto do ataque e brasas na destruição. No máximo 320, com fim em menos de um segundo.
+- Luz somada sobre a mesa pronta, com texturas geradas no início. **Sem shader:** não há o que falhar ao compilar.
+- Nada no duelo espera por eles; seguem a velocidade e a pausa.
+- Ligado no Enhanced; nas Options ("Light effects") pode ser ligado também no Classic. F4 desliga.
 
-Status: `Não iniciado`.
+Falta, se valer a pena: luz que segue o cursor na carta em destaque, reflexo conforme a inclinação durante a virada (E9) e a medida do custo numa placa de vídeo real, inclusive integrada.
+
+Status: `Parcial`. [Relato](history/UI.md#e10)
 
 ## E11
 

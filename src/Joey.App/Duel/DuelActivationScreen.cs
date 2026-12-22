@@ -1,5 +1,6 @@
 using Joey.Core;
 using Joey.LookAndFeel;
+using Joey.LookAndFeel.Enhanced.Motion;
 using Raylib_cs;
 using System.Numerics;
 
@@ -77,6 +78,8 @@ static partial class Game
         // One observable Update per Draw. In CF the move cue precedes the
         // first travel update; 72 requests magic_active on its first Update.
         // Do not cross stages in one catch-up batch or consume their cues.
+        if (activation.ElapsedUpdates==0 && step.Kind == ActivationStage.Glow)
+            AddLight(LightBurst.Activation, ToRectangle(DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(activationBounds))));
         if (activation.ElapsedUpdates==0)
             PlayDuelSound(step.Kind switch
             {

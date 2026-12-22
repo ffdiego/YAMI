@@ -101,6 +101,15 @@ public class CardFaceRenderer : IDisposable
         return false;
     }
 
+    /// <summary>The composed face as a texture, upside down as every render target; asks for it when it is not ready.</summary>
+    public bool TryTexture(Card card, out Texture2D texture)
+    {
+        bool ready = faces.TryGetValue(card.Id, out var entry);
+        if (ready) entry!.LastUsed = frame; else Request(card);
+        texture = ready ? entry!.Target.Texture : default;
+        return ready;
+    }
+
     /// <summary>Queues a face without drawing it (the next page of a list).</summary>
     public void Request(Card card)
     {

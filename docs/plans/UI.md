@@ -31,7 +31,7 @@ A aparência fica como está ([V53](VISUALS.md#v53)). As opções passam a ser q
   - No máximo três duelos; um empate gasta um. Termina com vantagem de dois, ou no terceiro.
   - Quadro do placar depois de cada duelo e quadrados ao lado dos LP. Quem perdeu escolhe quem começa o seguinte; depois de um empate, jokenpô.
   - Tela Card Swap entre os duelos. O número de cartas de cada deck precisa ser o mesmo do começo. Vale só para aquela partida: o deck salvo não muda.
-  - **Estrelas (escolha nossa, a confirmar):** a partida inteira vale uma estrela. Desistir no meio perde só aquele duelo, como no original, mas partida encerrada por desistência não tira estrela.
+  - **Estrelas (escolha nossa):** a partida inteira vale uma estrela. Desistir no meio perde só aquele duelo, como no original, mas partida encerrada por desistência não tira estrela.
   - Joey não troca cartas.
 - **Replay Mode: feito** (21/12/2026; `DuelRecording`, `ReplayLibrary`, `ReplayScreen.cs`):
   - Todo duelo terminado contra o Joey fica guardado como "Last duel" ou "Last match - duel N". Depois de um Single Duel vem a pergunta do original, "Would you like to save the duel as replay data?", para dar um nome.
@@ -46,7 +46,7 @@ A aparência fica como está ([V53](VISUALS.md#v53)). As opções passam a ser q
   - O placar fica em `progress.json`, na pasta do usuário. Não contam: duelo em que o console foi aberto, `--cpu-deck=`, online e duelo abandonado no meio.
   - A progressão original, por sequência de resultados, continua em `CpuDifficultyProgression`, sem uso.
 
-Status: `Parcial`. [Relato](history/UI.md#u2)
+Status: `Concluído`. [Relato](history/UI.md#u2)
 
 ## U3 — Layout widescreen
 
@@ -136,11 +136,13 @@ Feito em 21/12/2026 (`OptionsScreen.cs`):
 - **Velocidade do duelo:** 0,5× (normal), 1× (speedy) e 1,5× ([E8](ENHANCEMENTS.md#e8)).
 - **Movimento das cartas:** original ou suave ([V61](VISUALS.md#v61)).
 - **Joey:** completo, sem voz ou sem reações durante o duelo (confirmado pelo mantenedor; a dificuldade não entra aqui). Abertura e resultado continuam nos três casos.
+- **Virada das cartas:** original ou 3D ([E9](ENHANCEMENTS.md#e9)).
+- **Efeitos de luz:** desligados ou ligados ([E10](ENHANCEMENTS.md#e10)).
 - **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor).
 - As escolhas ficam em `options.json`, na pasta do usuário: `user/` ao lado do executável ou, se ela não aceitar gravação, `%appdata%/YugiRE` (`UserDirectory`; `--user-dir=` muda). A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
 
 Falta:
-- **Gráficos:** animações 3D ([E9](ENHANCEMENTS.md#e9), [E11](ENHANCEMENTS.md#e11)), shaders e partículas ([E10](ENHANCEMENTS.md#e10)) e reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
+- **Gráficos:** animações extras ([E11](ENHANCEMENTS.md#e11)) e reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
 - Escolher o Enhanced pela tela: hoje só por `--enhanced`, porque os recursos são carregados na abertura.
 - Volume de música, efeitos e voz: não foi pedido; sugestão.
 

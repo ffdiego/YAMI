@@ -16,6 +16,10 @@ sealed record PlayerOptions
     public bool Fullscreen { get; init; }
     /// <summary>V61: draw between updates at the monitor's rate. Unset: only with --enhanced.</summary>
     public bool? SmoothMotion { get; init; }
+    /// <summary>E9: cards turn over in perspective. Unset: only with --enhanced.</summary>
+    public bool? Turns3D { get; init; }
+    /// <summary>E10: light and specks around the cards. Unset: only with --enhanced.</summary>
+    public bool? Lights { get; init; }
     public JoeyBehavior Joey { get; init; } = JoeyBehavior.Full;
     /// <summary>The deck of the duels (<see cref="SavedDeck.Id"/>), the last one opened or saved in Deck Construction.</summary>
     public string? Deck { get; init; }
@@ -100,18 +104,22 @@ static partial class Game
         if (graphics.Menu is { } menu) // the title is the menu's own OPTIONS plank
             Raylib.DrawTextureRec(graphics.Texture(MenuResources.Highlight), new Rectangle(0, 150, 400, 50),
                 new Vector2(menu.Buttons.X, 312), Color.White);
-        Raylib.DrawRectangle(90, 372, 620, 210, new Color(16, 20, 28, 215));
+        Raylib.DrawRectangle(90, 366, 620, 226, new Color(16, 20, 28, 215));
 
         var options = playerOptions;
-        OptionRow(388, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
+        OptionRow(370, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
-        OptionRow(428, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
+        OptionRow(403, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
             pick => options = options with { Joey = (JoeyBehavior)pick });
-        OptionRow(468, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
+        OptionRow(436, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
             pick => options = options with { SmoothMotion = pick == 1 });
-        OptionRow(508, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
+        OptionRow(469, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
+            pick => options = options with { Turns3D = pick == 1 });
+        OptionRow(502, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
+            pick => options = options with { Lights = pick == 1 });
+        OptionRow(535, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
-        UiText("Right click: back", 110, 550, new Color(170, 176, 186, 255));
+        UiText("Right click: back", 540, 568, new Color(170, 176, 186, 255));
 
         if (options != playerOptions)
         {

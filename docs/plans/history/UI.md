@@ -36,6 +36,21 @@
 - **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
 - **Não conferido:** uma partida inteira jogada à mão até o resultado.
 
+<a id="e10"></a>
+
+### 22/12/2026 — E10 luz e partículas
+
+- **Conferido:** ativação, invocação e Flip Summon do replay `jam`, quadro a quadro, no App com os efeitos ligados nas Options; limites e duração das partículas (`SparkFieldChecks`). Suíte com 51842 verificações.
+- **Não conferido:** impacto de ataque e destruição em captura; custo por quadro numa placa de vídeo real (o Xvfb desenha por software).
+
+<a id="e9"></a>
+
+### 22/12/2026 — E9 virada das cartas em 3D
+
+- Primeira versão girava a carta pelo centro; o mantenedor apontou que ela precisa respeitar a mesa e que há casos diferentes (ataque, defesa e só virar). Refeita com o eixo pela média das posições.
+- **Conferido:** começo e fim idênticos ao original em sete combinações, nenhum ponto abaixo da mesa e sombra no ponto de apoio (`TurningCardChecks`); quadros do replay `jam` no Enhanced (Flip Summon e virada em defesa); tempos do replay `esgota-cartas-2` no Enhanced iguais aos do Fast sem o efeito (11947 quadros).
+- **Não conferido:** virada de magia Set e de carta vinda da mão em captura; aparência em movimento numa tela real.
+
 <a id="u3"></a>
 
 ### 21/12/2026 — U3 telas largas

@@ -1,5 +1,6 @@
 using Joey.Core;
 using Joey.LookAndFeel;
+using Joey.LookAndFeel.Enhanced.Motion;
 using Raylib_cs;
 
 static partial class Game
@@ -113,6 +114,7 @@ static partial class Game
         ResetFieldPointer();
         ResetSetCardReveal();
         ResetZoneCollapse();
+        ResetLights();
         duel.MonsterPositionChanged += BeginFieldPoseTransition;
         lastSignatureCandidate = null;
         lastDestinyBoardCandidate = null;
@@ -294,6 +296,21 @@ static partial class Game
         }
     }
 
+    static void LightCardEffect(CardEffect kind)
+    {
+        void At(LightBurst burst, int player, int zone, DuelCardZone cardZone = DuelCardZone.Monster) => AddLight(burst,
+            ToRectangle(DuelCardLayout.BoardPortrait(DuelCardLayout.Center(cardZone, player == ViewPlayer, zone))));
+        switch (kind)
+        {
+            case NormalSummonPlacement summon: At(LightBurst.Summon, summon.Player, summon.Zone); break;
+            case SpecialSummonPlacement { Summon: { FaceDownDefense: false } special }: At(LightBurst.Summon, special.Player, special.Zone); break;
+            case Destruction { Monster: var lost }: At(LightBurst.Shatter, lost.Player, lost.Zone); break;
+            case BreakDestruction { Target: var target }:
+                At(LightBurst.Shatter, target.Side, target.FieldZone % 5, target.FieldZone < 5 ? DuelCardZone.Monster : target.FieldZone < 10 ? DuelCardZone.Spell : DuelCardZone.Field);
+                break;
+        }
+    }
+
     static void AdvanceCardEffects(TimeSpan elapsed)
     {
         if (cardEffects.Current is not { } current) return;
@@ -319,6 +336,7 @@ static partial class Game
             };
             if(cue is { } sound)PlayDuelSound(sound);
             if(current.Kind is EquipmentPick pick)BeginFieldPointer(pick.Target);
+            LightCardEffect(current.Kind);
         }
         int remaining = current.Updates - cardEffects.ElapsedUpdates;
         int consumed = Math.Min(updates, remaining);
