@@ -3,6 +3,7 @@
 [![ACTIONS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYugiRE%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Factions.json)](PLANS.md#itens-da-trilha-actions)
 [![CARDS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYugiRE%2Fmain%2Fdocs%2Fcards%2Fbadges%2Fall-packs.json)](docs/cards/PLAYABILITY.md)
 [![VISUALS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYugiRE%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Fvisual.json)](docs/architecture/VISUAL_COVERAGE.md)
+[![AI](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYugiRE%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Fai.json)](docs/plans/AI.md#i07)
 
 Reimplementação de **Yu-Gi-Oh! Power of Chaos: Joey the Passion** em C# / .NET 10 com raylib. O jogo roda
 com os recursos originais lidos do `data.dat` da sua cópia; nenhum arquivo do jogo acompanha o repositório.
@@ -124,13 +125,14 @@ O modo online está pausado, mas a base está pronta e testada
 
 ## 📊 Progresso
 
-As badges acompanham as três frentes do [PLANS.md](PLANS.md):
+As badges acompanham quatro frentes do [PLANS.md](PLANS.md):
 
 - **ACTIONS:** marcos concluídos da trilha de ações (fila de comandos e scheduler). Não mede porcentagem de regras.
 - **CARDS:** cartas jogáveis (Done+Verified) entre as 771 dos três jogos, com Partial contado à parte ([painel](docs/cards/PLAYABILITY.md)).
 - **VISUALS:** funções Draw nativas com implementação em C#. Mede cobertura de implementação, não fidelidade comprovada ([relatório](docs/architecture/VISUAL_COVERAGE.md)).
+- **AI:** decisões do Joey original que a nossa CPU repete, em duelos novos, medidos antes de qualquer ajuste a eles ([como se mede](docs/plans/AI.md#i07)).
 
-Os denominadores de ACTIONS e VISUALS crescem quando novos marcos ou rotinas são identificados; as três
+Os denominadores de ACTIONS e VISUALS crescem quando novos marcos ou rotinas são identificados; as quatro
 porcentagens não são comparáveis entre si.
 
 ## 🗂️ Organização

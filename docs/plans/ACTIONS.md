@@ -87,7 +87,7 @@ Status: `Concluído`. Trace comparável compra → invocação → ataque → da
 
 <a id="a06"></a>
 
-Status: `Parcial`. Batalha por lista de bloqueio (todas as cartas atacam); Ladybug em batalha pela fila. Próximo: rota de batalha dos 7 FLIPs restantes e efeitos após dano (Drill Bug, Kycoo); coordenar C12.
+Status: `Parcial`. Batalha por lista de bloqueio (todas as cartas atacam); Ladybug em batalha pela fila. FLIPs e efeitos após dano já passam pela fila. Próximo: trocar o OU de `Pending*` (`LegacyActionsBlocked`) pelo estado do comando ativo.
 
 [Histórico](history/ACTIONS.md#a06--quebrar-duel-em-motor--fila)
 
@@ -111,7 +111,7 @@ Status: `Parcial`. Modifiers genéricos por instância (ataque, ATK/DEF, trava d
 
 <a id="a09"></a>
 
-Status: `Parcial`. Trace C# registra cálculo de batalha por ocorrência. Comparar atributos nativos e C# em pares explícitos e validar um duelo real equivalente. O original roda no Linux via Proton (mantenedor, 28/11/2026); adaptar o roteiro de captura antes de exigir Windows.
+Status: `Concluído` (22/12/2026). O cenário equivalente veio dos replays: o `ydr-replay` repete duelos reais do original e compara colocações, dano, LP e batalhas. Os 8 replays e 51 dos 72 duelos da demonstração fecham até o fim; o App toca os replays pela mesma fila (A11). Os que param seguem em [I07](AI.md#i07).
 
 [Histórico](history/ACTIONS.md#a09--comparar-combate-em-condição-equivalente-e-apresentar-o-trace-no-app)
 

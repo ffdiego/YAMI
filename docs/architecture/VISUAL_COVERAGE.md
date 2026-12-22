@@ -5,7 +5,7 @@ Denominador: **rotinas Draw nativas distintas identificadas** em
 compartilhada por várias famílias conta uma vez. Funções Draw ainda
 desconhecidas não entram no denominador, que poderá aumentar.
 
-**Implementadas (inclusive parciais): 34/41 (82.93%).**
+**Implementadas (inclusive parciais): 36/41 (87.80%).**
 **Validadas no Joey original: 0/41.**
 
 Partial indica um componente visual C# relacionado, mas divergências
@@ -47,13 +47,13 @@ desconhecido ainda não entram neste denominador. Ver
 | `004531C0` | Indicador de corrente desativada | Partial | `src/Joey.App/Presentation/DuelDisabledChainPresentation.cs` |
 | `0043DBE0` | Remoção / exclusão | Partial | `src/Joey.App/Presentation/DuelExclusionPresentation.cs` |
 | `004870B0` | Sacrifício | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
-| `00457520` | Moeda | Pending | — |
+| `00457520` | Moeda | Partial | `src/Joey.App/Presentation/DuelRandomBankPresentation.cs` |
 | `00456B90` | Dado | Partial | `src/Joey.App/Presentation/DuelRandomBankPresentation.cs` |
 | `00454010` | Exodia | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
 | `004584C0` | Vija | Pending | — |
 | `00455FF0` | Layerfont A | Pending | — |
 | `00456360` | Layerfont B | Pending | — |
-| `00414DC0` | Invocação signature | Pending | — |
+| `00414DC0` | Invocação signature | Partial | `src/Joey.App/Joey/SummonCutInScreen.cs` |
 | `00415840` | Busto de abertura | Partial | `src/Joey.App/Joey/LiveOpeningBust.cs` |
 | `00416260` | Busto de resultado | Partial | `src/Joey.App/Joey/LiveResultBust.cs` |
 | `00416BC0` | Busto de reação | Partial | `src/Joey.App/Joey/LiveActivationReaction.cs` |

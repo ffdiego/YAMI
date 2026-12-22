@@ -16,7 +16,7 @@ O trabalho está organizado em quatro trilhas em [`PLANS.md`](../../PLANS.md), c
 
 **Testes históricos de cartas:** consultar somente por divergência concreta; não ler, executar, atualizar ou manter compatibilidade por obrigação. Retirar do runner/CI e, por fatias, da compilação; preservar baseline. Não criar novos testes individuais. Preservar infraestrutura, scheduler e visual. Validação principal por duelos diferenciais: mesmas decisões, condições iniciais e RNG, ações normalizadas e checkpoints, primeira divergência e gaps. AI usa snapshots pré-decisão nativos; não exigir duelo inteiro para comparar escolha.
 
-**Badges das quatro frentes:** ACTIONS mede marcos A numerados com `[x]` e status `Concluído` no PLANS.md; ao editar a trilha, executar `python RE/scripts/publish_actions_progress.py`. CARDS mede Done+Verified no catálogo de 771 cartas e exibe Partial separadamente; VISUALS mede Draw implementadas inclusive Partial, não fidelidade. AI mede decisões equivalentes / comparáveis com corpus e lacunas; publicar quando houver comparador. Manter geradores existentes consistentes.
+**Badges das quatro frentes:** ACTIONS mede marcos A numerados com `[x]` e status `Concluído` no PLANS.md; ao editar a trilha, executar `python RE/scripts/publish_actions_progress.py`. CARDS mede Done+Verified no catálogo de 771 cartas e exibe Partial separadamente; VISUALS mede Draw implementadas inclusive Partial, não fidelidade. AI mede decisões iguais às do original em duelos que não serviram de ajuste: medir com `ydr-decisions --both` em duelos novos, atualizar `docs/architecture/ai-decision-score.json` e executar `python RE/scripts/publish_ai_decisions.py`. Manter geradores existentes consistentes.
 
 ## Motor orientado a comandos e console (ACTIONS)
 

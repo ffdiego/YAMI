@@ -172,7 +172,8 @@
     {
       "address": "00457520",
       "family": "Moeda",
-      "status": "Pending"
+      "status": "Partial",
+      "client": "src/Joey.App/Presentation/DuelRandomBankPresentation.cs"
     },
     {
       "address": "00456B90",
@@ -204,7 +205,8 @@
     {
       "address": "00414DC0",
       "family": "Invocação signature",
-      "status": "Pending"
+      "status": "Partial",
+      "client": "src/Joey.App/Joey/SummonCutInScreen.cs"
     },
     {
       "address": "00415840",
