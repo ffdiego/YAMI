@@ -140,6 +140,9 @@ Status: `Parcial`. [Relato](history/UI.md#u6)
 
 <a id="u7"></a>
 
+- **Sair do duelo** (mantenedor, 22/12/2026): só no próprio turno e pelo próprio deck. O primeiro clique troca o cursor por "Surrender"; o segundo abre "Do you surrender ?" (dlg 7); tirar o mouse do deck recomeça. Desistir volta ao submenu e não custa estrela. Online, o servidor dá a partida ao oponente.
+  - Esc não sai mais do duelo nem do jokenpô. Continua valendo no duelo de desenvolvimento, depois de uma falha e com a conexão perdida.
+- **Esc pula a fala do Joey** antes do duelo (segue para o jokenpô) e depois dele (volta ao submenu).
 - **Botão direito volta** ao menu anterior em todas as telas, como no original. Feito no Duel Mode, na Card List e no deck; faltam o 2-Player Duel e as cenas de abertura. Dentro do duelo, o botão direito já cancela escolhas e recusa ativações: sair do duelo não pode depender dele.
 - **Campo de texto** (`TextFieldModel`, `TextField`): cursor, clique, setas, Home/End, apagar letra ou palavra (Ctrl), colar e repetição de tecla. Usado pela U5; servirá à U4.
 - **Carregamento de cartas:** as imagens originais não precisam de espera, porque uma página de 50 sai em cerca de 1 ms. O peso está nas faces HD do Enhanced, cerca de 8 ms por JPEG. Eles agora são decodificados em segundo plano, com prioridade para o que está na tela, e a página seguinte é adiantada. Enquanto isso, a carta original aparece com um pequeno indicador girando.

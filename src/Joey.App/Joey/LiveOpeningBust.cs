@@ -51,6 +51,14 @@ static partial class Game
         liveOpeningClock.Reset();
     }
 
+    /// <summary>Ends Joey's greeting, spoken to the end or cut by Escape: rock-paper-scissors comes next.</summary>
+    static void SkipLiveOpeningBust()
+    {
+        ResetLiveOpeningBust();
+        openingJustEnded=true;
+        screen="duel";
+    }
+
     static void DrawLiveOpeningBust()
     {
         if(liveOpeningBank is not { } bank || liveOpeningPlayback is not { } playback)
@@ -76,12 +84,7 @@ static partial class Game
                 // One Update/Draw per host frame, WAV at normal rate.
                 DrawOpeningBustLayers(bank.Sample(playback.Counter,playback.Variant));
                 playback.CompleteNativeDraw();
-                if(!playback.Active)
-                {
-                    ResetLiveOpeningBust();
-                    openingJustEnded=true;
-                    screen="duel";
-                }
+                if(!playback.Active) SkipLiveOpeningBust();
             }
             else DrawOpeningBustLayers(bank.Sample(playback.Counter,playback.Variant));
         }

@@ -39,7 +39,7 @@ static partial class Game
 
         // The CPU duel replaces the replay decision with acknowledgement of the result.
         if (liveCpuResult && bannerWasReady && !ConsoleCapturesInput && !visualReviewPaused &&
-            (Raylib.IsKeyPressed(KeyboardKey.Enter) || PointerPressed(MouseButton.Left)))
+            (Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.Escape) || PointerPressed(MouseButton.Left)))
             BeginLiveResultBust(duel.IsDraw ? 3 : duel.Winner == ViewPlayer ? 1 : 2);
     }
 }

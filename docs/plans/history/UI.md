@@ -35,3 +35,9 @@
 - 58 decks exportados em texto com nomes temáticos; `DeckSpec` lê nomes que começam com número, distingue artes ("Kuriboh 2") e grava.
 - **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
 - **Não conferido:** uma partida inteira jogada à mão até o resultado.
+
+### 22/12/2026 — U7 desistir pelo deck e pular as falas
+
+- Dois cliques no próprio deck, com o cursor e a pergunta do jogo; Esc deixa de abandonar o duelo e passa a pular as falas do Joey.
+- **Conferido** sob Xvfb, em duelo contra a CPU: Esc na abertura leva ao jokenpô; cursor "Surrender" depois do primeiro clique e normal de novo ao sair do deck; pergunta no segundo clique; "yes" volta ao submenu com as mesmas estrelas e sem gravar placar.
+- **Não conferido:** Esc na fala depois do resultado (já existia) e desistência online.

@@ -873,6 +873,7 @@ static partial class Game
             queuedEquipChoice is null && banishSummonChoice is null &&
             ritualBoardChoice is null && !choosingTributes && !choosingEquip && duel.PendingEndDiscards == 0)
             TryOpenGraveyardBrowse();
+        ReadSurrender();
         if (GraveyardBrowseOpen) actionInput = choiceInput = false;
         // The direct-attack prompt (0xDF) is modal: the field takes no clicks meanwhile.
         if (yesNoDialog is not null || positionDialog is not null || coinCallDialog is not null) actionInput = false;

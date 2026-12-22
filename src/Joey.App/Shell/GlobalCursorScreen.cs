@@ -38,6 +38,7 @@ static partial class Game
         // Set card the Core lists as legal for this response (its CanActivate).
         if (screen == "duel" && !ConsoleCapturesInput && CanActivateResponseCardUnderPointer())
             return NativeDuelCursor.CursorSprite(NativeCursorAction.Activate, pressed);
+        if (surrenderArmed && CanSurrender && OverOwnDeck) return NativeDuelCursor.CursorSprite(NativeCursorAction.Surrender, pressed);
         if (screen == "duel" && !ConsoleCapturesInput && !visualReviewPaused &&
             !MotionBusy && !PhaseBusy && !cpuBlocked &&
             CanPlayTurn && CanPlayMainOrBattle &&

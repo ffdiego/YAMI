@@ -403,21 +403,13 @@ static partial class Game
             {
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape))
                 {
-                    ResetLiveOpeningBust();
-                    ResetLiveJanken();
-                    LeaveOnline();
-                    screen = "menu";
+                    SkipLiveOpeningBust();
                 }
                 else DrawLiveOpeningBust();
             }
             else if (screen == "janken")
             {
-                if (Raylib.IsKeyPressed(KeyboardKey.Escape))
-                {
-                    ResetLiveJanken();
-                    screen = "menu";
-                }
-                else DrawLiveJanken();
+                DrawLiveJanken();
             }
             else if (screen == "result-bust")
             {
@@ -512,9 +504,8 @@ static partial class Game
                 if (screen == "duel" && online is null) ReadDuelConsoleToggle();
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape) && !ConsoleCapturesInput)
                 {
-                    StopLiveActivationReaction();
-                    LeaveOnline();
-                    screen = "menu";
+                    if (screen != "duel") { LeaveOnline(); screen = "menu"; }
+                    else if (EscapeLeavesDuel) LeaveDuel("menu");
                 }
                 if (screen == "cards") DrawCards();
                 else if (screen == "duel")
