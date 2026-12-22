@@ -232,7 +232,7 @@ public sealed partial class Duel
             watchedDrawsChecked = true;
             return new([.. shown, .. commands.Skip(following)], next);
         });
-        return new([.. commands.Take(first), new AutomaticEffectNoticeCommand(side)], _ => DrawAt(first));
+        return new([.. commands.Take(first), new AutomaticEffectNoticeCommand(side, DrawWatcher(side, Turn)!)], _ => DrawAt(first));
     }
 
     private List<DuelCommand> ShowLastDrawn(int side)
@@ -247,8 +247,9 @@ public sealed partial class Duel
         return shown;
     }
 
-    /// <summary>Whether a Crush Card watches the given player's draws on the given turn (the presentation shows its notice
-    /// before that turn's draw).</summary>
+    /// <summary>The Crush Card that watches the given player's draws on the given turn; the presentation shows it before that turn's draw.</summary>
+    public Card? DrawWatcher(int side, int turn) => drawWatches.FirstOrDefault(w => w.Victim == side && turn >= w.FirstTurn && turn <= w.LastTurn).Source;
+
     public bool TurnDrawWatched(int side, int turn) => drawWatches.Any(w => w.Victim == side && turn >= w.FirstTurn && turn <= w.LastTurn);
 
     // Crush Card: the cards just drawn are looked at; each monster with enough ATK is destroyed, then the hand is shuffled

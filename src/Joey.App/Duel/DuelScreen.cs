@@ -810,6 +810,7 @@ static partial class Game
         bool effectsCouldAdvance = CanPlayCardEffects;
         liveReactionScene = unchecked(liveReactionScene + (uint)hoverUpdates);
         if (!AdvanceLiveActivationReaction(frameElapsed)) AdvanceSpellActivation(frameElapsed);
+        AdvanceSpiritMessages(frameElapsed);
         if (effectsCouldAdvance) AdvanceCardEffects(frameElapsed);
         AdvanceDeferredFlipGlow();
         AdvancePendingDamageReaction();
@@ -933,6 +934,8 @@ static partial class Game
             DrawAttackAim();
         DrawAttackCue();
         DrawSpellActivation();
+        DrawAutomaticNotice();
+        DrawSpiritMessages();
         DrawLights();
         DrawLifeFloatingDigits();
         ReadDuelLayoutKey();
@@ -962,6 +965,7 @@ static partial class Game
         DrawGraveyardBrowse(canBrowseGraveyard);
         DrawLiveActivationReaction();
         DrawDuelResultNotice(frameElapsed);
+        DrawOpponentMoveNotice(hoverUpdates);
         DrawOnlineNotice();
         DrawSummonCutIn();
         DrawDuelOpening();

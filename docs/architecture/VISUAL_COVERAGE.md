@@ -5,7 +5,7 @@ Denominador: **rotinas Draw nativas distintas identificadas** em
 compartilhada por várias famílias conta uma vez. Funções Draw ainda
 desconhecidas não entram no denominador, que poderá aumentar.
 
-**Implementadas (inclusive parciais): 36/41 (87.80%).**
+**Implementadas (inclusive parciais): 40/41 (97.56%).**
 **Validadas no Joey original: 0/41.**
 
 Partial indica um componente visual C# relacionado, mas divergências
@@ -37,7 +37,7 @@ desconhecido ainda não entram neste denominador. Ver
 | `0044FA10` | Invocação normal | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
 | `00450100` | Invocação especial | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
 | `004505D0` | Ativação no campo | Partial | `src/Joey.App/Duel/DuelActivationScreen.cs` |
-| `00450AD0` | Ativação alternativa | Pending | — |
+| `00450AD0` | Ativação alternativa | Partial | `src/Joey.App/Duel/DuelNoticeScreen.cs` |
 | `00451980` | Abertura | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
 | `00451E60` | Resultado do duelo | Partial | `src/Joey.App/Duel/DuelResultScreen.cs` |
 | `004524F0` | Fusão | Partial | `src/Joey.App/Presentation/DuelFusionPresentation.cs` |
@@ -50,14 +50,14 @@ desconhecido ainda não entram neste denominador. Ver
 | `00457520` | Moeda | Partial | `src/Joey.App/Presentation/DuelRandomBankPresentation.cs` |
 | `00456B90` | Dado | Partial | `src/Joey.App/Presentation/DuelRandomBankPresentation.cs` |
 | `00454010` | Exodia | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
-| `004584C0` | Vija | Pending | — |
+| `004584C0` | Vija | Partial | `src/Joey.App/Duel/DuelSpiritMessageScreen.cs` |
 | `00455FF0` | Layerfont A | Pending | — |
-| `00456360` | Layerfont B | Pending | — |
+| `00456360` | Layerfont B | Partial | `src/Joey.App/Duel/OnlineDuelScreen.cs` |
 | `00414DC0` | Invocação signature | Partial | `src/Joey.App/Joey/SummonCutInScreen.cs` |
 | `00415840` | Busto de abertura | Partial | `src/Joey.App/Joey/LiveOpeningBust.cs` |
 | `00416260` | Busto de resultado | Partial | `src/Joey.App/Joey/LiveResultBust.cs` |
 | `00416BC0` | Busto de reação | Partial | `src/Joey.App/Joey/LiveActivationReaction.cs` |
-| `00444490` | Saída do banner de resultado | Pending | — |
+| `00444490` | Saída do banner de resultado | Partial | `src/Joey.App/Duel/DuelResultScreen.cs` |
 | `0043FCE0` | Caixa de sim/não | Partial | `src/Joey.App/Dialogs/EffectDecisionScreen.cs` |
 | `00460640` | Pedra, papel e tesoura | Partial | `src/Joey.App/Shell/JankenScreen.cs` |
 

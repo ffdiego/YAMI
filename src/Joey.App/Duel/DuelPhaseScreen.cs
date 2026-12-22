@@ -159,11 +159,12 @@ static partial class Game
             // Online, the own draw waits until the server's check of the last move has arrived.
             if (!TurnDrawFromOutside && duel.CanDraw && !OnlineInputOpen) return;
             // Crush Card watching this draw: its 0x73 notice (35) plays after the Draw notice (0x50), before the 0x61
-            // (replaycomrelinquishe Wx9njs, 7 samples). Only the wait is reproduced; the notice is not drawn yet.
+            // (replaycomrelinquishe Wx9njs, 7 samples).
             if (watchedDrawNoticeLeft is null && presentation.Style.PlayAnimations && duel.TurnDrawWatched(duel.ActivePlayer, duel.Turn))
             {
                 watchedDrawNoticeLeft = NativeCommandPacing.AutomaticEffectNoticeUpdates;
                 watchedDrawNoticeClock.Reset();
+                BeginAutomaticNotice(duel.DrawWatcher(duel.ActivePlayer, duel.Turn));
             }
             if (watchedDrawNoticeLeft > 0)
             {

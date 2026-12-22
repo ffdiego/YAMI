@@ -306,6 +306,11 @@ sealed class DatGraphics : IDisposable
         return Texture(name, intensity);
     }
 
+    /// <summary>The pixels of a .yga sprite with their own alpha, for a drawing put together on the CPU.</summary>
+    public NativeYgaSprite ReadSprite(string name) => NativeYgaSprite.Decode(
+        (archive ?? throw new InvalidOperationException("No DAT open")).Read(name),
+        static (data, size) => Archive.Decode(data, size), YgaTransparencyMode.SourceAlpha);
+
     private Texture2D Texture(string name, int fieldIntensity, bool cornerKey = false)
     {
         string cacheKey = cornerKey ? name + "#corner-key" :
@@ -318,7 +323,8 @@ sealed class DatGraphics : IDisposable
             var sprite = NativeYgaSprite.Decode(
                 (archive ?? throw new InvalidOperationException("No DAT open")).Read(name),
                 static (data, size) => Archive.Decode(data, size),
-                NativeDuelCursor.UsesSourceAlpha(name) || NativePhaseNoticeResources.UsesSourceAlpha(name) || NativeSummonCutIn.UsesSourceAlpha(name)
+                NativeDuelCursor.UsesSourceAlpha(name) || NativePhaseNoticeResources.UsesSourceAlpha(name) || NativeSummonCutIn.UsesSourceAlpha(name) ||
+                    name.StartsWith(NativeVijaResources.Prefix + "vija_", StringComparison.OrdinalIgnoreCase)
                     ? YgaTransparencyMode.SourceAlpha
                     : name.Equals(ShuffleFrameEnglish, StringComparison.OrdinalIgnoreCase)
                         // The frame's inside is black at alpha 102 (nibble 6): a dark see-through panel, not a hole.
@@ -472,7 +478,7 @@ sealed class DatGraphics : IDisposable
         }
     }
 
-    unsafe Image ReadImage(string name, int fieldIntensity = NativeFieldAttributeFrame.ActiveOpacity, bool cornerKey = false)
+    public unsafe Image ReadImage(string name, int fieldIntensity = NativeFieldAttributeFrame.ActiveOpacity, bool cornerKey = false)
     {
         byte[] bytes = (archive ?? throw new InvalidOperationException("No DAT open")).Read(name);
         BitmapInfo info;

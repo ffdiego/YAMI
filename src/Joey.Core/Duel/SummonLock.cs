@@ -56,8 +56,9 @@ public sealed partial class Duel
 
     private int spellTrapLockUntilTurn = -1;
 
-    /// <summary>Spells taken from the opponent's Graveyard for the turn (Graverobber): the card, who holds it, the turn.</summary>
-    internal readonly List<(Card Card, int Borrower, int Turn)> borrowedCards = [];
+    /// <summary>Spells taken from the opponent's Graveyard for the turn (Graverobber): the card, who holds it, the turn and the
+    /// card that took it.</summary>
+    internal readonly List<(Card Card, int Borrower, int Turn, Card Lender)> borrowedCards = [];
 
     /// <summary>The borrower takes 2000 damage once the borrowed Spell has been used (Graverobber, relinquished 801-804). Natively the
     /// Graverobber's 0x73 notice (35) comes first, then 0x43 2000, and the used Spell's 0x8F to the Graveyard only afterwards
@@ -66,16 +67,16 @@ public sealed partial class Duel
     {
         int at = borrowedCards.FindIndex(b => ReferenceEquals(b.Card, used));
         if (at < 0) yield break;
-        int borrower = borrowedCards[at].Borrower;
+        var (_, borrower, _, lender) = borrowedCards[at];
         borrowedCards.RemoveAt(at);
-        yield return new AutomaticEffectNoticeCommand(borrower);
+        yield return new AutomaticEffectNoticeCommand(borrower, lender);
         yield return new DamageCommand(borrower, 2000);
     }
 
     /// <summary>At the end of the turn an unused borrowed Spell goes back to its owner's Graveyard.</summary>
     private void ReturnBorrowedSpells()
     {
-        foreach (var (card, borrower, _) in borrowedCards.ToList())
+        foreach (var (card, borrower, _, _) in borrowedCards.ToList())
         {
             int at = hands[borrower].FindIndex(held => ReferenceEquals(held, card));
             if (at >= 0)

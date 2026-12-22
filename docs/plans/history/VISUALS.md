@@ -625,6 +625,8 @@ V24.4: Affect integrado ao duelo: projeção de vínculos reais pelo Core, equip
 
 <a id="v25"></a>
 
+**22/12/2026 — O aviso no duelo.** `AutomaticEffectNoticeCommand` leva a carta e o App desenha o `00450AD0` durante os 35 updates que já esperava: carta grande a meia escala no centro (525,300), brilho e som. O mesmo aviso antes da compra vigiada pela Crush Card e na devolução da Lightforce Sword. Conferido em filme com a Graverobber.
+
 Bundle 18 recebido: NativeAlternativeActivationTimeline.Sample porta carta grande, escala/fade e glow herdado; revisão --review-alternative=ID,CATEGORY com DAT. Integração A03 e comparação pendentes.
   NativeAlternativeActivationTimeline: -128, passo 16, 33 Updates, som em entrada zero, centro 525/300, camada 0x110; rotas brutas 72/73/1E (índices 48/49/18; coleta 29). Produtores e [auditoria](../../../RE/docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md). [Contrato](../../../RE/docs/research/native-alternative-activation-exclusion-2026-11-24.md).
 
@@ -703,6 +705,8 @@ Modelo Draw +4 módulo 256, modo 5/7, âncora 788/588, intensidade por C; revis�
 
 <a id="v28"></a>
 
+**22/12/2026 — No duelo online.** O texto desce do topo quando o outro jogador pensa por mais de 56 updates e volta quando a jogada chega. Conferido com dois Apps num servidor local.
+
 Modelo Draw de entrada/saída condicionado a 005BDAD0/0044BA10, modo 3; revisão isolada, dimensão/compositor provisórios. Roteiro 19, mesmo contrato.
 
 ## V29 — Ajuda (0045E4A0)
@@ -757,6 +761,8 @@ de 10, 13, 14, 15, 16 e 21; ordem nativa entre motivos (inferida); captura nativ
 ## V30 — Vija / Destiny Board (004584C0)
 
 <a id="v30"></a>
+
+**22/12/2026 — O espírito no duelo.** `NativeVijaTimeline` ligado aos eventos da Destiny Board. A máscara das letras usa o canal azul como opacidade, por cima das cores que correm e da névoa. O resultado espera o F-I-N-A-L terminar. Conferido em filme do duelo inteiro. O App não mostra o F quando a própria Destiny Board é ativada: não há evidência disso.
 
 NativeVijaContract porta inicialização e predicado virtual +4 para ambos os modos; NativeVijaResources preserva manifesto e parâmetros de atlas. Roteiro 20 recebido: NativeVijaTimeline porta ordem dos passes, centros, fade, scratch e deformação por linha, 97/177 Draws. Máscara +98/remap e renderer ainda pendentes; não bloquear A03. [Contrato](../../../RE/docs/research/native-vija-selection-origins-2026-11-24.md). Roteiro 20 recebido: centros estáticos V11 em NativeSelectionOrigin; descritor D requer ajuste X vivo, sem assumir zero. Ver [handoff](../../../RE/docs/research/pending-bundles-handoff-2026-11-24.md).
 

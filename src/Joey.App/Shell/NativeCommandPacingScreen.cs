@@ -64,10 +64,17 @@ static partial class Game
         pacedMinimum = presentation.Style.PlayAnimations ? NativeCommandMinimum(command.Command, resolvedSpellDeparture) : 0;
         pacedUpdates = 0;
         pacedClock.Reset();
+        BeginAutomaticNotice(command.Command switch
+        {
+            AutomaticEffectNoticeCommand notice => notice.Card,
+            ReturnSetAsideCommand back => duel.SetAsideReturnedBy(back.Side),
+            _ => null,
+        });
     }
 
     static void AdvanceCommandPacing(TimeSpan elapsed)
     {
+        AdvanceAutomaticNotice(elapsed);
         if (pacedSequence is not null && pacedUpdates < pacedMinimum)
             pacedUpdates += Math.Min(pacedMinimum - pacedUpdates, pacedClock.Advance(elapsed, presentation.Style));
     }
@@ -92,6 +99,7 @@ static partial class Game
     {
         pacedSequence = null;
         pacedCommand = previousPacedCommand = null;
+        StopAutomaticNotice();
         pacedMinimum = pacedUpdates = 0;
         pacedClock.Reset();
     }

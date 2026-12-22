@@ -85,6 +85,6 @@ Kaiba e Yugi: outra classe `IDuelPersona` e outro mapa de assets quando o .dat e
 Medir a CPU e o motor nos duelos que o original joga sozinho na demonstração, com a IA dele dos dois lados. São decisões que
 ninguém usou para ajustar, e dá para gerar quantas quiser. [Como gerar e o que já mostrou](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md).
 
-Status: `Em andamento` (22/12/2026). Em 27 duelos gravados depois das correções, sem ajuste: **2017 de 2037 decisões iguais (99,0%)**.
-Com o que eles mostraram, 8051 de 8052 nos 80 duelos (72 da demonstração e os oito replays), todos seguidos até o fim. Próximo:
-medir de novo em duelos que nada ajustou.
+Status: `Em andamento` (22/12/2026). Em 45 duelos gravados depois das correções, sem ajuste: **4124 de 4141 decisões iguais (99,6%)**.
+Os 80 duelos anteriores (72 da demonstração e os oito replays) vão todos até o fim, com 8051 de 8052. Próximo: as 17 diferenças dos novos
+e os cinco que param antes.

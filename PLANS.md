@@ -130,12 +130,12 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V22 — Remoção break (00450FD0).** Status: `Parcial`. Validar a apresentação do tributo e as exceções, caudas e composição das remoções. [Detalhes](docs/plans/VISUALS.md#v22)
 - [ ] **V23 — Corrente (0041F870).** Status: `Parcial`. Indicadores CHAIN LINK seguem a corrente real do Core com o gate nativo; 5 updates por elo confirmados em Proton. Próximo: comparação pixel a pixel. [Detalhes](docs/plans/VISUALS.md#v23)
 - [ ] **V24 — Destaque contextual affect (0040E260).** Status: `Parcial`. Affect no duelo para equipamento, campo, aura e restrições modelados; máscara aproximada. Completar contínuos e seletor 58. Viagem Equip em V32. [Detalhes](docs/plans/VISUALS.md#v24)
-- [ ] **V25 — Ativação alternativa (00450AD0).** Status: `Parcial`. Cadência 73 observada em replay; produtores específicos de Graverobber/Crush Card identificados. Ligar eventos específicos A03, confirmar gatilhos ao vivo e rotas 72/1E. [Detalhes](docs/plans/VISUALS.md#v25)
+- [ ] **V25 — Ativação alternativa (00450AD0).** Status: `Parcial`. O aviso `0x73` aparece no duelo (Graverobber, Crush Card, Lightforce Sword). Próximo: comparar com captura nativa. [Detalhes](docs/plans/VISUALS.md#v25)
 - [ ] **V26 — Exclusão (0043DBE0).** Status: `Parcial`. Efeito ligado a BanishCommand aplicado; confirmar transferência real à zona `0x0F` e despacho, variantes e som. [Detalhes](docs/plans/VISUALS.md#v26)
-- [ ] **V27 — Layerfont A (00455FF0).** Status: `Parcial`. Compositor e integração em modo nativo. [Detalhes](docs/plans/VISUALS.md#v27)
-- [ ] **V28 — Layerfont B (00456360).** Status: `Parcial`. Compositor, dimensões provisórias e integração. [Detalhes](docs/plans/VISUALS.md#v28)
+- [ ] **V27 — Layerfont A (00455FF0).** Status: `Parcial`. Letreiro "DEMONSTRATION" da demonstração do menu; só a tela de revisão o mostra. [Detalhes](docs/plans/VISUALS.md#v27)
+- [ ] **V28 — Layerfont B (00456360).** Status: `Parcial`. "Opponent making move" no duelo online. Próximo: comparar com captura nativa. [Detalhes](docs/plans/VISUALS.md#v28)
 - [ ] **V29 — Ajuda (0045E4A0).** Status: `Parcial`. As 24 mensagens vêm do manifesto; o clique sem ação mostra a mensagem do motivo do Core (`RefusalReason`). Sem produtor: 10, 13–16, 21. Próximo: comparar a precedência com captura nativa. [Detalhes](docs/plans/VISUALS.md#v29)
-- [ ] **V30 — Vija / Destiny Board (004584C0).** Status: `Parcial`. Fechar Draw (+4 por Draw; flag final diverge do predicado inclusivo). [Detalhes](docs/plans/VISUALS.md#v30)
+- [ ] **V30 — Vija / Destiny Board (004584C0).** Status: `Parcial`. O espírito aparece a cada Spirit Message e escreve F-I-N-A-L antes do resultado. Próximo: comparar com captura nativa. [Detalhes](docs/plans/VISUALS.md#v30)
 - [ ] **V31 — Bust-up de reações do Joey.** Status: `Parcial`. Abertura, resultado e reações do Joey (seletores `00402BE0`/`004030F0`, Set `00403700`, Draw `00416BC0`, voz pelo WAV) no duelo contra a CPU. Próximo: reaction10 (código 13) e IDs especiais. [Detalhes](docs/plans/VISUALS.md#v31)
 - [ ] **V32 — Viagem de equipamento (00456740).** Status: `Parcial`. Validar gate/despacho de equipamento (57) e comparar em janela a viagem de transferência e retorno de controle. [Detalhes](docs/plans/VISUALS.md#v32)
 - [ ] **V33 — Prompt nativo de ativação (sim/não).** Status: `Parcial`. Caixa sim/não nativa no lugar do painel provisório, conferida em Proton, também nas respostas a invocação/ataque. Próximo: avanços de glifo do GDI e deslizar do cursor. [Detalhes](docs/plans/VISUALS.md#v33)
@@ -176,7 +176,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **I04 — Validação IA vs IA ponta a ponta.** Status: `Pronto`. Duelos equivalentes, corpus separado de ajuste e validação. [Detalhes](docs/plans/AI.md#i04)
 - [x] **I05 — Battle Phase só para atacar.** Status: `Concluído`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1; confirmado no despachante nativo. [Detalhes](docs/plans/AI.md#i05)
 - [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Próximo: Kaiba/Yugi quando o .dat chegar; O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
-- [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 99,0% das decisões iguais em 27 duelos sem ajuste; com o que eles mostraram, 8051 de 8052, e os 72 vão até o fim. Próximo: medir em duelos novos. [Detalhes](docs/plans/AI.md#i07)
+- [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 99,6% das decisões iguais em 45 duelos sem ajuste, 40 deles até o fim; os 72 anteriores vão todos. Próximo: as 17 diferenças e os cinco que param. [Detalhes](docs/plans/AI.md#i07)
 
 ## Trilha ONLINE
 

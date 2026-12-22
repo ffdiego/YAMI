@@ -212,7 +212,7 @@ Status: `Parcial`. Affect no duelo para equipamento, campo, aura e restrições 
 
 <a id="v25"></a>
 
-Status: `Parcial`. Cadência 73 observada em replay; produtores específicos de Graverobber/Crush Card identificados. Ligar eventos específicos A03, confirmar gatilhos ao vivo e rotas 72/1E.
+Status: `Parcial`. O aviso `0x73` aparece no duelo: a carta grande no meio, com o brilho, antes do dano da Graverobber, da compra vigiada pela Crush Card e da devolução da Lightforce Sword (`DuelNoticeScreen`). Próximo: comparar com captura nativa; as rotas 72 e 1E só o usam sem ocorrência visível.
 
 [Histórico](history/VISUALS.md#v25--ativação-alternativa-00450ad0)
 
@@ -228,7 +228,7 @@ Status: `Parcial`. Efeito ligado a BanishCommand aplicado; confirmar transferên
 
 <a id="v27"></a>
 
-Status: `Parcial`. Compositor e integração em modo nativo.
+Status: `Parcial`. É o letreiro "DEMONSTRATION" da demonstração do menu, que o projeto não tem. Só a tela de revisão o mostra.
 
 [Histórico](history/VISUALS.md#v27--layerfont-a-00455ff0)
 
@@ -236,7 +236,7 @@ Status: `Parcial`. Compositor e integração em modo nativo.
 
 <a id="v28"></a>
 
-Status: `Parcial`. Compositor, dimensões provisórias e integração.
+Status: `Parcial`. "Opponent making move" no duelo online, depois de 56 updates de espera (`OnlineDuelScreen`). Próximo: comparar com captura nativa.
 
 [Histórico](history/VISUALS.md#v28--layerfont-b-00456360)
 
@@ -252,7 +252,7 @@ Status: `Parcial`. As 24 mensagens resolvidas por linha do manifesto (`NativeHel
 
 <a id="v30"></a>
 
-Status: `Parcial`. Fechar Draw (+4 por Draw; flag final diverge do predicado inclusivo).
+Status: `Parcial`. O espírito aparece a cada Spirit Message e, com as cinco, escreve F-I-N-A-L antes do resultado, com `uija.wav` e `uija_all.wav` (`DuelSpiritMessageScreen`). Próximo: comparar com captura nativa e ver se a própria Destiny Board mostra o F.
 
 [Histórico](history/VISUALS.md#v30--vija--destiny-board-004584c0)
 

@@ -32,7 +32,7 @@ internal sealed record AdvanceEquipStandbyCommand(int Side, CardTarget Equip) : 
 public sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
 
 /// <summary>A face-up card's automatic effect notice (native 0x73): Crush Card before the effect draws it watches, Graverobber before its 2000 damage; no rules effect.</summary>
-public sealed record AutomaticEffectNoticeCommand(int Side) : DuelCommand(Side);
+public sealed record AutomaticEffectNoticeCommand(int Side, Card Card) : DuelCommand(Side);
 
 /// <summary>A chain link negated by a later one is marked on its card (native 0xB1, 25 updates) before that card is
 /// destroyed; no rules effect.</summary>
@@ -613,9 +613,12 @@ public sealed partial class Duel
                 {
                     int first = Turn + 1;
                     if ((first - 1) % 2 != watch.Side) first++;
-                    drawWatches.Add((watch.Side, first, first + 2 * (watch.Turns - 1), watch.MinAttack));
+                    drawWatches.Add((watch.Side, first, first + 2 * (watch.Turns - 1), watch.MinAttack, source));
                     continue;
                 }
+                case BorrowSpell borrow:
+                    if (CaptureZoneCard(borrow.Card, out var lent)) commands.Add(new BorrowFromGraveyardCommand(borrow.Card.Side, lent, borrow.Borrower, source));
+                    continue;
                 case ChooseAttributes chooseAttributes:
                 {
                     int count = Math.Min(chooseAttributes.Count, System.Numerics.BitOperations.PopCount((uint)chooseAttributes.Mask));
@@ -800,7 +803,7 @@ public sealed partial class Duel
                     or ExcavateUntilMonsters or PickUpTopCard or ReturnToDeck:
                     // Index-based plans: earlier commands must change the zones first.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(steps.Current, steps), after));
-                    if (PlanZoneStep(steps.Current, Resume()) is { } zoneStep) return zoneStep;
+                    if (PlanZoneStep(steps.Current, source, Resume()) is { } zoneStep) return zoneStep;
                     continue;
                 case PreventAttack prevent:
                     if (TryCaptureCardTarget(prevent.Target.Side, DuelZone.Monster, prevent.Target.Slot, out var restricted) &&
@@ -942,7 +945,7 @@ public sealed partial class Duel
     }
 
     // Steps whose plan reads the current order of a Deck or hand (planned right before they run).
-    private ActionContinuationStep? PlanZoneStep(EffectStep step, ActionContinuation? resume)
+    private ActionContinuationStep? PlanZoneStep(EffectStep step, Card source, ActionContinuation? resume)
     {
         switch (step)
         {
@@ -980,7 +983,7 @@ public sealed partial class Duel
                 int firstTurn = ActivePlayer == setAside.Side ? Turn : Turn + 1;
                 int due = firstTurn + 2 * (setAside.ReturnOnTurn - 1);
                 return new([.. WithRandomPick(setAside.Side, Captured(setAside.Side, DuelZone.Hand, chosen.Take(1)),
-                    target => new SetAsideFromHandCommand(setAside.Side, target, due))], resume);
+                    target => new SetAsideFromHandCommand(setAside.Side, target, due, source))], resume);
             }
             case DrawAndDiscard draw:
                 var drawn = decks[draw.Side].Take(draw.Count).ToArray();
@@ -1185,8 +1188,6 @@ public sealed partial class Duel
                 return PlanZoneCardStep(banish.Card, banish: true);
             case ReturnBanishedToGraveyard back:
                 return CaptureZoneCard(back.Card, out var banishedCard) ? [new SendToGraveyardCommand(back.Card.Side, banishedCard)] : [];
-            case BorrowSpell borrow:
-                return CaptureZoneCard(borrow.Card, out var lent) ? [new BorrowFromGraveyardCommand(borrow.Card.Side, lent, borrow.Borrower)] : [];
             case DestroyInHandAndDeck wipe:
                 return PlanHandAndDeckDestruction(wipe);
             case Joey.Cards.ChangePosition change:

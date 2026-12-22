@@ -21,7 +21,7 @@ static partial class Game
 
     static void DrawDuelResultNotice(TimeSpan elapsed)
     {
-        if (!duel.GameOver || (duel.ExodiaWinner is not null && ExodiaOpeningQueued)) return;
+        if (!duel.GameOver || SpiritSceneBusy || (duel.ExodiaWinner is not null && ExodiaOpeningQueued)) return;
 
         bool liveCpuResult = !HotSeat && labSession is null;
         if (liveCpuResult && (MotionBusy || queuedDuel?.IsBusy == true)) return;

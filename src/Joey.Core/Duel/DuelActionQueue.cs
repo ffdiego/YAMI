@@ -791,7 +791,7 @@ public sealed partial class Duel
                         return new(CommandOutcome.Skipped, "Borrowed Graveyard card gone.");
                     duel.graves[borrow.Source.Side].RemoveAt(graveIndex);
                     duel.hands[borrow.Borrower].Add(lentCard);
-                    duel.borrowedCards.Add((lentCard, borrow.Borrower, duel.Turn));
+                    duel.borrowedCards.Add((lentCard, borrow.Borrower, duel.Turn, borrow.Lender));
                     return new(CommandOutcome.Applied);
                 }
                 case MoveToHandCommand move:

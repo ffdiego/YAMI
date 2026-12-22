@@ -108,7 +108,7 @@ public sealed record TurnDrawCommand(int Side, int ExpectedTurn) : DuelCommand(S
 public sealed record BeginStandbyPhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveStandbyRevivalCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 /// <summary>A hand card goes face-down outside the field until the Standby Phase of turn <paramref name="DueTurn"/>.</summary>
-internal sealed record SetAsideFromHandCommand(int Side, CardTarget Target, int DueTurn) : DuelCommand(Side);
+internal sealed record SetAsideFromHandCommand(int Side, CardTarget Target, int DueTurn, Card Source) : DuelCommand(Side);
 public sealed record ReturnSetAsideCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 /// <summary>Dimensionhole: the monster is removed from play and its zone held until its controller's next Standby Phase.</summary>
 internal sealed record BanishUntilStandbyCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
@@ -220,7 +220,7 @@ public sealed record MoveToHandCommand(int Side, CardTarget Source) : DuelComman
     public bool ShufflesHand { get; init; } = true;
 }
 /// <summary>A card of <paramref name="Side"/>'s Graveyard goes to <paramref name="Borrower"/>'s hand until the end of the turn (Graverobber).</summary>
-internal sealed record BorrowFromGraveyardCommand(int Side, CardTarget Source, int Borrower) : DuelCommand(Side);
+internal sealed record BorrowFromGraveyardCommand(int Side, CardTarget Source, int Borrower, Card Lender) : DuelCommand(Side);
 public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
     /// <summary>The monster goes to the other player's Deck (Parasite Paracide).</summary>

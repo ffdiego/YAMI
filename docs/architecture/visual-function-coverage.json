@@ -113,7 +113,8 @@
     {
       "address": "00450AD0",
       "family": "Ativação alternativa",
-      "status": "Pending"
+      "status": "Partial",
+      "client": "src/Joey.App/Duel/DuelNoticeScreen.cs"
     },
     {
       "address": "00451980",
@@ -190,7 +191,8 @@
     {
       "address": "004584C0",
       "family": "Vija",
-      "status": "Pending"
+      "status": "Partial",
+      "client": "src/Joey.App/Duel/DuelSpiritMessageScreen.cs"
     },
     {
       "address": "00455FF0",
@@ -200,7 +202,8 @@
     {
       "address": "00456360",
       "family": "Layerfont B",
-      "status": "Pending"
+      "status": "Partial",
+      "client": "src/Joey.App/Duel/OnlineDuelScreen.cs"
     },
     {
       "address": "00414DC0",
@@ -229,7 +232,8 @@
     {
       "address": "00444490",
       "family": "Saída do banner de resultado",
-      "status": "Pending"
+      "status": "Partial",
+      "client": "src/Joey.App/Duel/DuelResultScreen.cs"
     },
     {
       "address": "0043FCE0",

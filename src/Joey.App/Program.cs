@@ -162,7 +162,7 @@ static partial class Game
             ConfigureLiveExclusion(archive);
             ConfigureLiveDisabledChain(archive);
             ConfigureLiveChain(archive);
-            ConfigureLiveHelp(archive);
+            ConfigureLiveHelp(archive); InitializeSpiritMessages(archive);
             ConfigureLayerFontReview(args, archive);
             ConfigureDiceReview(args, archive);
             ConfigureCoinReview(args, archive);

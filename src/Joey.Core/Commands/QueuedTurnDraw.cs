@@ -121,9 +121,12 @@ public sealed partial class Duel
         if (!TryResolveCardTarget(command.Target, out int index, out var card))
             return new(CommandOutcome.Skipped, "Hand occurrence is no longer present.");
         hands[command.Side].RemoveAt(index);
-        setAsideCards.Add((command.Side, card, command.DueTurn));
+        setAsideCards.Add((command.Side, card, command.DueTurn, command.Source));
         return new(CommandOutcome.Applied);
     }
+
+    /// <summary>The card whose effect gives a set-aside card back to the side now (Lightforce Sword), or null.</summary>
+    public Card? SetAsideReturnedBy(int side) => setAsideCards.FirstOrDefault(held => held.Owner == side && held.DueTurn <= Turn).Source;
 
     private CommandResult ReturnSetAside(ReturnSetAsideCommand command, IActionCommandSink followups)
     {
@@ -131,7 +134,7 @@ public sealed partial class Duel
             return new(CommandOutcome.Rejected, "Set-aside return is no longer due for this turn.");
         int index = setAsideCards.FindIndex(held => held.Owner == command.Side && held.DueTurn <= Turn);
         if (index < 0) return new(CommandOutcome.Skipped, "No set-aside card is due.");
-        var (_, card, _) = setAsideCards[index];
+        var (_, card, _, _) = setAsideCards[index];
         setAsideCards.RemoveAt(index);
         hands[command.Side].Add(card);
         CheckExodia(command.Side);

@@ -92,13 +92,13 @@ public sealed partial class Duel
     private readonly List<int> selectedBatchIndices = [];
     private readonly List<PendingDelayedRevival> delayedRevivals = [];
     // Crush Card: victim, first and last turn (Turn numbers) whose draws are checked, minimum ATK destroyed.
-    private readonly List<(int Victim, int FirstTurn, int LastTurn, int MinAttack)> drawWatches = [];
+    private readonly List<(int Victim, int FirstTurn, int LastTurn, int MinAttack, Card Source)> drawWatches = [];
     // Revivals declared when a monster was destroyed (Revival Jam), resolved after the response window.
     private readonly List<(int Side, Card Card, int Cost)> declaredRevivals = [];
     // Monster Card Zones a face-up Spell keeps unusable (Ground Collapse): the card, side and slot.
     private readonly List<(Card Source, int Side, int Slot)> blockedZones = [];
     // Hand cards kept face-down outside the field (Lightforce Sword): owner, card, Standby Phase turn they come back.
-    private readonly List<(int Owner, Card Card, int DueTurn)> setAsideCards = [];
+    private readonly List<(int Owner, Card Card, int DueTurn, Card Source)> setAsideCards = [];
     private readonly List<EffectDecisionResolution> effectDecisionHistory = [];
     private long nextEffectDecisionId;
     public IReadOnlyList<PendingDelayedRevival> PendingDelayedRevivals => delayedRevivals.AsReadOnly();

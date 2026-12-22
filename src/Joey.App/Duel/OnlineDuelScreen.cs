@@ -1,4 +1,5 @@
 using Joey.Core;
+using Joey.LookAndFeel;
 using Joey.Online;
 using Raylib_cs;
 
@@ -231,6 +232,21 @@ static partial class Game
             $"{match.Moves} sent | hash {(client is null ? "-" : DuelStateHash.Compute(client.Mirror)[..12])}");
         if (match.Options.ExitAtEnd)
             onlineExitCode = failure is null && client?.State == MatchClientState.Ended ? 0 : 1;
+    }
+
+    // V28: "Opponent making move" (00456360, only in the two-player mode). It slides down from the top edge once the other player has
+    // been thinking for 56 updates, and goes back up when the move comes.
+    static NativeLayerFontB opponentMoveNotice = new();
+    static OnlineDuel? opponentMoveMatch;
+
+    static void DrawOpponentMoveNotice(int updates)
+    {
+        if (!ReferenceEquals(opponentMoveMatch, online)) (opponentMoveMatch, opponentMoveNotice) = (online, new());
+        if (online is not { Client: { } client }) return;
+        bool thinking = client.State == MatchClientState.Playing && !duel.GameOver && client.Mirror.ExpectedActor is { } actor && actor != client.Side;
+        for (int update = 0; update < updates; update++) opponentMoveNotice.AdvanceNativeDraw(thinking);
+        var words = graphics.CornerKeyedBitmapTexture(NativeLayerFontResources.Prefix + "wait_e.bmp");
+        if (opponentMoveNotice.Top(words.Height, effectCosine) is int top) Raylib.DrawTexture(words, 525 - words.Width / 2, top, Color.White);
     }
 
     /// <summary>A banner over the duel while the match is stopped (desync, lost connection, opponent left).</summary>

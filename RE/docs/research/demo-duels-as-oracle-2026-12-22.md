@@ -32,9 +32,10 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | os 3 primeiros | 298 de 303 (98,3%) |
 | os 26 primeiros, já com parte das correções abaixo | 1590 de 1618 (98,3%) |
 | os 19 seguintes | 856 de 876 (97,7%) |
-| 27 gravados depois de tudo isso corrigido | **2017 de 2037 (99,0%)** |
+| 27 gravados depois de tudo isso corrigido | 2017 de 2037 (99,0%) |
+| 45 gravados depois da rodada seguinte | **4124 de 4141 (99,6%)**, 40 deles até o fim |
 
-A última linha é a que vale como medida da CPU: 27 duelos em que nada foi ajustado, 17 deles seguidos até o fim. Eles mostraram ainda o
+A última linha é a que vale como medida da CPU: duelos em que nada foi ajustado. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 

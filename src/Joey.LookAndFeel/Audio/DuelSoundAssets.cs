@@ -3,7 +3,8 @@ namespace Joey.LookAndFeel;
 public enum DuelSoundCue
 {
     Start, TurnChange, BattlePhase, CardMove, Activation, Attack,
-    Destruction, Tribute, SpecialSummon, Damage, Heal, FusionStart, FusionResult, DiceBounce, CardOpen, Exclusion, Break, Decide, Cursor, Return
+    Destruction, Tribute, SpecialSummon, Damage, Heal, FusionStart, FusionResult, DiceBounce, CardOpen, Exclusion, Break, Decide, Cursor, Return,
+    SpiritMessage, SpiritMessagesComplete
 }
 
 /// <summary>Original DAT filenames with provisional semantic associations,
@@ -33,6 +34,8 @@ public static class DuelSoundAssets
         // Native descriptor 0x10000024: entry 0x24 of the 16-byte sound table that
         // precedes 005EFD88 (cursor.wav is 0x00; 0x0E reborn, 0x25 Joey_01 agree).
         DuelSoundCue.Exclusion=>"ignore.wav",
+        DuelSoundCue.SpiritMessage=>"uija.wav", // 0x22, a letter of F-I-N-A-L (004580F0)
+        DuelSoundCue.SpiritMessagesComplete=>"uija_all.wav", // 0x23, the five of them
         DuelSoundCue.Decide=>"decide.wav", // 0044EF40(1) after a window choice (00440820); entry 1 of the table at 005EFD48
         DuelSoundCue.Cursor=>"cursor.wav", // entry 0 of the table at 005EFD48 (0x10000000)
         DuelSoundCue.Return=>"return.wav", // entry 2 (0x10000002): cancel/back, e.g. leaving the 2-Player screen (004207D0)

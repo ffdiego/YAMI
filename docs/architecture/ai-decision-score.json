@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-22",
-  "source": "27 duels of the original's demo, both sides, compared before anything was adjusted to them",
+  "source": "45 duels of the original's demo, both sides, compared before anything was adjusted to them",
   "adjustedTo": false,
-  "duels": 27,
-  "same": 2017,
-  "compared": 2037
+  "duels": 45,
+  "same": 4124,
+  "compared": 4141
 }
