@@ -84,6 +84,11 @@ public sealed partial class Duel
     /// <summary>The card came to this Spell &amp; Trap Zone (0 to 4) or Field Zone (5) in the current turn, Set or face-up.</summary>
     internal bool PlacedThisTurn(int side, int slot) => (slot == 5 ? FieldSpells[side] : Spells[side, slot]) is not null && spellArrivalTurn[side, slot] == Turn;
 
+    /// <summary>The card in this zone lacks the original's mark 0x400, of one that waits Set to be used: a Trap or Quick-Play Spell has it from
+    /// the turn after it was Set, another Spell at once (005686E0, 005740E0). One that came face-up never gets it.</summary>
+    internal bool LacksReadyMark(int side, int slot) => (slot == 5 ? FieldSpells[side] : Spells[side, slot]) is { } card &&
+        (placedFaceUp[side, slot] || PlacedThisTurn(side, slot) && (card.ClassCode == 21 || card.IsQuickPlay || slot < 5 && !SetSpellReady(side, slot)));
+
     /// <summary>0056B730: face-up in Attack Position (Total Defense Shogun in either), it has not attacked this turn and may.</summary>
     internal bool AttackStillAhead(int side, int slot) => Monsters[side, slot] is { } card && !MonsterFaceDown[side, slot] &&
         (!DefensePosition[side, slot] || !BlockedByDefense(side, slot, card)) && !HasDeclaredAttack(side, slot) && BattleProspectOf(side, slot).MayAttack;

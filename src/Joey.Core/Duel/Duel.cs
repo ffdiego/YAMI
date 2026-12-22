@@ -77,6 +77,10 @@ public sealed partial class Duel
     private readonly int[,] spellSetTurn = new int[2, 5];
     // The turn the card came to its Spell & Trap Zone (0 to 4) or Field Zone (5), Set or face-up.
     private readonly int[,] spellArrivalTurn = new int[2, 6];
+    // Spell & Trap Zones whose card came face-up, never Set.
+    private readonly bool[,] placedFaceUp = new bool[2, 6];
+
+    private void MarkPlacedFaceUp(int side, int slot) => (spellArrivalTurn[side, slot], placedFaceUp[side, slot]) = (Turn, true);
     // Negate Attack ends the current Battle Phase; Main after Battle is
     // allowed but a second Battle Phase in the same turn is not.
     private bool battlePhaseEndedThisTurn;
@@ -280,7 +284,7 @@ public sealed partial class Duel
             hands[owner].RemoveAt(index);
         }
         Spells[owner, slot] = chosen;
-        spellArrivalTurn[owner, slot] = Turn;
+        MarkPlacedFaceUp(owner, slot);
         SpellFaceDown[owner, slot] = false;
         DestinyBoardMessagePlaced?.Invoke(new(owner, slot, chosen, fromDeck));
         CheckDestinyBoard(owner);

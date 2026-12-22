@@ -115,7 +115,7 @@ public sealed partial class Duel
         if (handIndex is int index)
         {
             FieldSpells[side] = hands[side][index];
-            spellArrivalTurn[side, 5] = Turn;
+            MarkPlacedFaceUp(side, 5);
             hands[side].RemoveAt(index);
         }
         FieldSpellFaceDown[side] = false;
@@ -126,7 +126,7 @@ public sealed partial class Duel
         if (handIndex is int index)
         {
             Spells[side, slot] = hands[side][index];
-            spellArrivalTurn[side, slot] = Turn;
+            MarkPlacedFaceUp(side, slot);
             hands[side].RemoveAt(index);
         }
         SpellFaceDown[side, slot] = false;
@@ -139,6 +139,7 @@ public sealed partial class Duel
         {
             FieldSpells[side] = card;
             spellArrivalTurn[side, 5] = Turn;
+            placedFaceUp[side, 5] = false;
             FieldSpellFaceDown[side] = true;
         }
         else
@@ -146,6 +147,7 @@ public sealed partial class Duel
             Spells[side, slot] = card;
             SpellFaceDown[side, slot] = true;
             spellSetTurn[side, slot] = spellArrivalTurn[side, slot] = Turn;
+            placedFaceUp[side, slot] = false;
         }
         hands[side].RemoveAt(handIndex);
     }
@@ -159,13 +161,10 @@ public sealed partial class Duel
             source.Zone==DuelZone.FieldSpell && !FieldSpellFaceDown[source.Side] ||
             source.Zone==DuelZone.Hand && HandSpellsMustBeSet) return false;
         var targets=new List<CardTarget>();
-        // Same one-active-field rule and side order as the legacy sandbox.
-        // Hand activation also replaces an own Set field; opponent Set stays.
-        for(int side=0;side<2;side++)
+        // Only the card in the own zone goes first, Set or not; the opponent's goes when this one resolves (OpposingFieldReplaced).
+        if (FieldSpells[source.Side] is not null)
         {
-            if(FieldSpells[side] is null || FieldSpellFaceDown[side] &&
-                !(side==source.Side && source.Zone==DuelZone.Hand)) continue;
-            if(!TryCaptureCardTarget(side,DuelZone.FieldSpell,0,out var target)) return false;
+            if(!TryCaptureCardTarget(source.Side,DuelZone.FieldSpell,0,out var target)) return false;
             if(target!=source) targets.Add(target);
         }
         replaced=targets.ToArray();

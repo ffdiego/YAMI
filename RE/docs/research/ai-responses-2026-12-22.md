@@ -44,7 +44,7 @@ Deal of Phantom conta o número de monstros no Cemitério, sem multiplicar por 1
 | Carta | Função | Regra |
 | --- | --- | --- |
 | Torrential Tribute | `005B2450` | a invocação foi do oponente e o Joey está atrás |
-| Mystical Space Typhoon, Dust Tornado | `005B1F10` | fim do turno, numa carta que o oponente **acabou de baixar** |
+| Mystical Space Typhoon, Dust Tornado | `005B1F10` | fim do turno, numa carta do oponente sem a marca `0x400` (`005686E0`, `005740E0`): Armadilha ou Magia Rápida **acabada de baixar**, ou uma que veio virada para cima, em qualquer turno |
 | Michizure | `005B1D30` | o oponente tem monstro |
 | Time Machine | `005B1C30` | perdeu monstro de nível acima de 4, Sangan ou Witch of the Black Forest |
 | Sebek's Blessing | `005B1E00` | LP ≤ 1000, dano ≥ 1500 ou Fire Princess visível |

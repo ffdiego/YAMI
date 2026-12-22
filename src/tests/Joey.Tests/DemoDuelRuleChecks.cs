@@ -276,6 +276,49 @@ internal static class DemoDuelRuleChecks
             check(revival.Monsters[0, 0]?.Id == 16 && revival.HandFor(0).Count == (mineToRevive ? 1 : 0), $"Demo: Card of Safe Return and a monster of {(mineToRevive ? "its own" : "the opponent's")} Graveyard");
         }
 
+        // 1797971144 #240-259: Torrential Tribute joins the chain of Card of Safe Return, and the summon has no other window.
+        {
+            var revival = Table(0, [Spell(reborn)], Row(Monster(12, 1200)), [], DuelPhase.Main, mySets: Row(Spell(safeReturn, 4)), theirSets: Row(Trap(torrential)), myGrave: [Monster(16, 1500)]);
+            revival.SpellFaceDown[0, 0] = false;
+            var prompts = new List<ActivationPromptEvent?>();
+            revival.Submit(new ActivationIntent(0, false), out _, ActionOrigin.Test);
+            for (int tick = 0; tick < 400 && (revival.Actions.IsBusy || revival.PendingCardSelection is not null); tick++)
+            {
+                if (revival.PendingCardSelection is { } list) revival.Submit(new ZoneChoiceIntent([list.EligibleCards[0].SourceIndex]), out _, ActionOrigin.Test);
+                if (revival.Actions.PendingDecision is { } ask)
+                {
+                    if (ask.Kind == EffectDecisionKind.ActivateCard) prompts.Add(ask.Prompt?.Event);
+                    revival.Actions.SubmitDecision(ask.Id, ask.Kind == EffectDecisionKind.OptionalEffect ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+                }
+                revival.Actions.Tick();
+            }
+            check(prompts.Count(at => at == ActivationPromptEvent.ChainLink) == 1 && !prompts.Contains(ActivationPromptEvent.SpecialSummoned) && revival.HandFor(0).Count == 1,
+                "Demo: a card made for the summon answers Card of Safe Return's chain");
+        }
+
+        // 1797970077 #485-507: the two monsters of one Tribute Summon form one chain, the last one first.
+        const ushort witch = 0x23D, fiend = 0x2F;
+        var pairSummon = Table(0, [Monster(19, 2400, level: 7)], Row(Monster(witch, 1100, 1200), Monster(fiend, 1000, 600, 3)), [], DuelPhase.Main);
+        Search(pairSummon, new NormalPlacementIntent(0, 2, false, [0, 1]));
+        var shownLinks = pairSummon.Actions.Trace.Where(entry => entry.Stage == ActionTraceStage.Executed).Select(entry => entry.Entry.Command).OfType<ShowChainLinksCommand>().ToArray();
+        check(shownLinks is [{ Links.Count: 2 }] && pairSummon.HandFor(0).Count == 2, "Demo: Witch of the Black Forest and Sangan Tributed together are links 1 and 2");
+
+        // Forced Requisition is turned up after a discard an effect made (1797969654 #25-39), not one paid as a cost (1797952789 #518-527).
+        const ushort requisition = 1142, doomed = 1023;
+        var costly = Table(0, [Spell(doomed), Monster(16, 1500)], [], Row(Monster(14, 1900)), DuelPhase.Main, mySets: Row(Trap(requisition) with { Properties = 21u << 20 | 4u << 17 }));
+        Search(costly, new ActivationIntent(0, false), requisition);
+        check(costly.Monsters[1, 0] is null && costly.SpellFaceDown[0, 0], "Demo: a discard paid as a cost does not turn up Forced Requisition");
+
+        // 1797969427 #467-498: the opponent's Field Spell goes when the new one resolves, and stays when that one is destroyed first.
+        const ushort gate = 1547;
+        foreach (bool stopped in new[] { false, true })
+        {
+            var fields = Table(0, [Spell(gate, 2)], [], [], DuelPhase.Main, theirSets: Row(Spell(typhoon, 5), Spell(gate, 2)));
+            (fields.FieldSpells[1], fields.Spells[1, 1]) = (fields.Spells[1, 1], null);
+            Search(fields, new ActivationIntent(0, false), stopped ? [typhoon] : []);
+            check((fields.FieldSpells[1] is null) != stopped && (fields.FieldSpells[0] is null) == stopped, $"Demo: the opponent's Field Spell when the new one {(stopped ? "is destroyed on the chain" : "resolves")}");
+        }
+
         // 005965E0, 1797924843 #405: Beast of Gilfer Tributed for a summon is shown and equips nothing.
         const ushort gilfer = 1242;
         var offering = Table(0, [Monster(19, 2000, level: 5)], Row(Monster(gilfer, 2200)), Row(Monster(14, 1900)), DuelPhase.Main);

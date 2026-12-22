@@ -389,9 +389,17 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied) { Placement = placement };
     }
 
-    // An activated Field Spell as link 1 of a chain: it has no steps of its own and stays in the Field Zone.
+    // One Field Spell is active at a time: the opponent's is destroyed when the new one resolves (0x79 after its 0x72), and stays when that
+    // one is destroyed on the chain (demo duel 1797969427 #467-498).
+    private IEnumerable<EffectStep> OpposingFieldReplaced(Card card, CardTarget at)
+    {
+        var ctx = ActivationContext(card, at.Side, at);
+        foreach (var field in ctx.Board.SpellTraps.Where(other => other.IsFieldSpell && other.Side != at.Side && !other.FaceDown)) yield return ctx.Destroy(field);
+    }
+
+    // An activated Field Spell as link 1 of a chain: it stays in the Field Zone.
     internal ActionContinuationStep BeginFieldSpellChain(CardTarget field, Card card) =>
-        new Chain(ChainableCards, (linked, at) => at.Zone == DuelZone.FieldSpell ? []
+        new Chain(ChainableCards, (linked, at) => at.Zone == DuelZone.FieldSpell ? OpposingFieldReplaced(linked, at)
             : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null).Begin(this, field, card);
 
     // A monster's effect as link 1 of a chain.
@@ -1454,8 +1462,13 @@ public sealed partial class Duel
             if (after is not null) followups.ScheduleContinuation(_ => after());
             return;
         }
-        followups.ScheduleContinuation(start => AskEach(() => EventResponders(e),
-            (card, at) => EventSteps(card, at, e), after, [], PromptFor(e), answered: e));
+        followups.ScheduleContinuation(start =>
+        {
+            bool taken = ReferenceEquals(windowTaken, e);
+            windowTaken = null;
+            return taken ? after?.Invoke() ?? new([])
+                : AskEach(() => EventResponders(e), (card, at) => EventSteps(card, at, e), after, [], PromptFor(e), answered: e);
+        });
     }
 
     private static ActivationPrompt PromptFor(DuelEventView e) => new(e.Kind switch
@@ -1526,6 +1539,8 @@ public sealed partial class Duel
         // Remaining: what is left to resolve of a card whose leading steps ran on activation.
         private readonly List<(CardTarget Target, Card Card, IEnumerator<EffectStep>? Remaining)> links = [];
         private readonly HashSet<int> released = [];
+        /// <summary>The links are resolving: the costs of all of them are paid.</summary>
+        public bool Resolving { get; private set; }
         private readonly HashSet<int> negated = [];
         private Chain? outer;
         // The monsters each link's activation picked (what "targets 1 monster" reads).
@@ -1663,7 +1678,9 @@ public sealed partial class Duel
                 var (at, card, effect) = triggers[next];
                 return Link(duel, at, card, () => BeginTriggers(duel, triggers, next + 1), effect);
             }
-            return links.Count == 0 ? Resolve(duel, -1) : Ask(duel, opponent: true);
+            if (links.Count == 0) return Resolve(duel, -1);
+            duel.windowTaken = Answered;
+            return Ask(duel, opponent: true);
         }
 
         /// <summary>Start from a card already activated as the first link (Main Phase activation).</summary>
@@ -1747,10 +1764,19 @@ public sealed partial class Duel
             {
                 foreach (var (target, _, _) in links) { duel.chainLinks.Remove(target); duel.reactivatedLinks.Remove(target); }
                 if (ReferenceEquals(duel.openChain, this)) duel.openChain = outer;
+                if (duel.discardWindow is { } discard && duel.openChain is null)
+                {
+                    duel.discardWindow = null;
+                    var next = after;
+                    return duel.AskEach(() => duel.EventResponders(discard), (responder, at) => duel.EventSteps(responder, at, discard), () => Finish(next), [],
+                        PromptFor(discard), answered: discard);
+                }
+                return Finish(after);
                 // Triggers that waited for this chain now form the next one.
-                return duel.HasDeferredTriggers && !duel.TriggersWait
-                    ? duel.FlushDeferredTriggers(after) : after?.Invoke() ?? new([]);
+                ActionContinuationStep Finish(Func<ActionContinuationStep>? then) =>
+                    duel.HasDeferredTriggers && !duel.TriggersWait ? duel.FlushDeferredTriggers(then) : then?.Invoke() ?? new([]);
             }
+            Resolving = true;
             var (link, card, rest) = links[index];
             if (links.Count >= 2 && !released.Contains(index))
             {
@@ -2181,7 +2207,7 @@ public sealed partial class Duel
         CommitEquipmentActivation(command.Side, command.Slot, null, card, command.Target.Side, zone, monster);
         if (command.Absorbed) equipment[^1] = equipment[^1] with { Absorbed = true };
         Spells[command.Side, command.Slot] = card;
-        spellArrivalTurn[command.Side, command.Slot] = Turn;
+        MarkPlacedFaceUp(command.Side, command.Slot);
         SpellFaceDown[command.Side, command.Slot] = faceDown;
         spellSetTurn[command.Side, command.Slot] = 0;
         EquipmentActivated?.Invoke(new(card, command.Side, command.Slot, command.Target.Side, zone));

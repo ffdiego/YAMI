@@ -215,7 +215,9 @@ public sealed partial class Duel
             // declaring its targets: its OfferRaisedEventsCommand opens the window after the picks.
             // The monsters of one field wipe go to the Graveyard together: their triggers form a single chain, offered when the wipe
             // finishes (esgota-cartas 513-528: Witch and Sangan are links 1 and 2, the last resolves first).
-            if (!(finishScheduled && command is DestroyCommand)) duel.OfferRaisedEvents(followups);
+            // So do two Tributes of one summon (demo duel 1797970077 #485-507).
+            if (!(finishScheduled && command is DestroyCommand || command is TributeCommand && placement is { } due && paidTributes.Count < Tributes(due).Length))
+                duel.OfferRaisedEvents(followups);
             return result;
         }
 

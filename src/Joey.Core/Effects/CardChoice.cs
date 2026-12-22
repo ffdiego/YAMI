@@ -45,6 +45,9 @@ public sealed partial class Duel
         return held;
     }
 
+    // The last discard of the chain being resolved, whose window waits for its end.
+    private DuelEventView? discardWindow;
+
     private ActionContinuationStep RunOwnTriggers(Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)> pending,
         Func<ActionContinuationStep>? after = null, bool chain = false)
     {
@@ -190,7 +193,13 @@ public sealed partial class Duel
                 followups.ScheduleContinuation(_ => CheckWatchedDraws(drawnSide, drawnCount));
             }
             // No native response window is known for a Life Point gain; only face-up cards hear it. A card sent to a Graveyard
-            // opens one only when it was destroyed on the field (native event 0x1C, 00576B30: Gust and Driving Snow, 00581790).
+            // opens one only when it was destroyed on the field (native event 0x1C, 00576B30: Gust and Driving Snow, 00581790) or
+            // discarded by an effect, not as a cost (0x1E, 005759A0: Forced Requisition), once the card that did it is through.
+            if (e is { Kind: DuelEventKind.CardSentToGraveyard, Discarded: true } && openChain is { } chain)
+            {
+                if (chain.Resolving) discardWindow = e;
+                continue;
+            }
             // An equip opens one (event 0x1A with command 0xB2, 005749B0: Armored Glass, 005818C0).
             // Several monsters destroyed at once by an effect open one window, not one per monster (perdi RznMX1 849-863: Dark
             // Hole's nine 0x79, then a single 0x0E pair before its 0x8F; the App asked a Set Respect Play nine times): a later
@@ -204,7 +213,8 @@ public sealed partial class Duel
             // FLIP summoned this one, and that takes its place (demo duel 1797967414 #380-433, Morphing Jar #2).
             if (e is { Kind: DuelEventKind.MonsterSummoned, SpecialSummon: true } && queuedBattleReveal is { FlipOpened: true } && queuedBattleRemoved[1] is not null)
                 continue;
-            if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.CardSentToGraveyard) || e is { Kind: DuelEventKind.CardSentToGraveyard, FieldSide: not null })
+            if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.CardSentToGraveyard) ||
+                e is { Kind: DuelEventKind.CardSentToGraveyard, FieldSide: not null } or { Kind: DuelEventKind.CardSentToGraveyard, Discarded: true, ByHandLimit: false })
                 OfferEventResponses(e, followups, e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: true } ? ResolveDeclaredRevivals : null);
         }
     }
@@ -310,6 +320,9 @@ public sealed partial class Duel
 
     private bool TriggersWait => EffectPaused || openChain is not null;
 
+    // The event whose window a chain of triggers already took.
+    private DuelEventView? windowTaken;
+
     private ActionContinuationStep RunTriggers(IReadOnlyList<(Card Card, CardTarget At, DuelEventView Event)> triggers,
         Func<ActionContinuationStep>? after = null)
     {
@@ -322,6 +335,7 @@ public sealed partial class Duel
         IEnumerable<EffectStep> Reaction(Card card, CardTarget at, DuelEventView e) =>
             CardRegistry.For(card.Id).OnDuelEvent(ActivationContext(card, at.Side, at), e);
         var links = new List<(CardTarget At, Card Card, Func<IEnumerable<EffectStep>> Steps)>();
+        DuelEventView? heard = null;
         // The turn player's cards are linked first, so the other player's resolve first.
         // A card that heard two events is two links (two Appropriate payouts in the replay).
         foreach (var (card, at, e) in triggers.OrderBy(trigger => trigger.At.Side == ActivePlayer ? 0 : 1))
@@ -330,9 +344,15 @@ public sealed partial class Duel
                 !Reaction(card, at, e).Any())
                 continue;
             links.Add((at, card, () => Reaction(card, at, e)));
+            heard = e;
         }
-        if (links.Count == 0) return after?.Invoke() ?? new([]);
-        var chain = new Chain(() => [], (card, at) => [], after, null);
+        if (heard is null) return after?.Invoke() ?? new([]);
+        // A summon is still waiting for its window: a card made for it joins this chain, and the window does not open again (demo duel
+        // 1797971144 #240-259: Torrential Tribute onto Card of Safe Return, both about the revived monster). A draw's opens after the chain
+        // (perdi-por-cartas 161-169: Solemn Wishes, then Royal Decree).
+        var chain = heard is { Kind: DuelEventKind.MonsterSummoned } summon
+            ? new Chain(() => EventResponders(summon), (card, at) => EventSteps(card, at, summon), after, null) { Answered = summon }
+            : new Chain(() => [], (card, at) => [], after, null);
         return chain.BeginTriggers(this, links);
     }
 

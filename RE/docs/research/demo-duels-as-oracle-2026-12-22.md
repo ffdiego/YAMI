@@ -39,8 +39,9 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | 41 gravados em seguida, sem nenhum ajuste vindo dos 43 | 4080 de 4087 (99,83%), 40 deles até o fim |
 | 49 gravados depois de corrigir esses | 4600 de 4602 (99,96%), 48 deles até o fim |
 | 52 gravados em seguida, medidos depois de corrigir o que os 49 mostraram | 4864 de 4870 (99,88%), 51 deles até o fim |
+| 51 gravados e medidos em seguida | 4678 de 4688 (99,79%), 48 deles até o fim |
 
-As quatro últimas linhas, juntas, são a medida da CPU: **17710 de 17727 (99,90%)** em 185 duelos, cada leva medida antes de qualquer ajuste a ela. Os 27 anteriores mostraram ainda o
+As cinco últimas linhas, juntas, são a medida da CPU: **22388 de 22415 (99,88%)** em 236 duelos, cada leva medida antes de qualquer ajuste a ela. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 
@@ -49,7 +50,8 @@ Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo a
 com os 48 seguintes (4653 de 4653). Nos 43 últimos não havia o que corrigir no Joey nem no motor: as duas diferenças eram do leitor de
 replays (1797957928, 74–87: a carta invocada age logo depois da resposta à invocação dela). Os 41 seguintes mostraram duas regras: Card
 of Safe Return e The Last Warrior from Another Planet, abaixo. Os 49 seguintes mostraram outras duas (ataque cancelado e
-Blast Sphere em corrente), e os 52 últimos, as duas da Morphing Jar #2. Com todas, os 350 duelos gravados vão até o fim, com 35000 de 35001.
+Blast Sphere em corrente), os 52 seguintes, as duas da Morphing Jar #2, e os 51 últimos,
+cinco. Com todas, os 401 duelos gravados vão até o fim, com 39840 de 39842.
 
 ## Regras do motor corrigidas
 
@@ -94,6 +96,10 @@ Blast Sphere em corrente), e os 52 últimos, as duas da Morphing Jar #2. Com tod
 | O bônus de um Equipamento só entra quando ele resolve (`0xB2`), não enquanto a corrente está aberta; destruído nela, nunca chega | 1797925032, 152–167 (sem `0xB2`), contra as que resolvem |
 | Morphing Jar #2 atacada só fica em campo se a batalha a destrói; viva, volta ao Deck e conta como os outros monstros | `0058C4C5`; 1797966459, 223–272 |
 | Só o último evento (ou grupo de eventos, `00579810`/`00579890`) espera uma janela: um evento novo toma o lugar do anterior. Invocações do FLIP de um monstro que a batalha destrói não abrem pergunta | `00598590`; 1797967414, 380–433 |
+| Forced Requisition é oferecida depois de um descarte feito por um efeito (`0x8E` com o último argumento 1), uma vez, quando a carta que o fez já saiu; ela não cobra esse descarte. Um descarte pago como custo não abre nada | `005759A0`, evento `0x1E`; 1797969654, 25–39; 1797952789, 518–527 |
+| A Magia de Campo do oponente só é destruída (`0x79`) quando a nova resolve; se a nova é destruída na corrente, fica | 1797969427, 467–498 |
+| Dois monstros tributados na mesma invocação formam uma corrente, e o último resolve primeiro | 1797970077, 484–507 |
+| Uma carta feita para a invocação entra na corrente de um efeito contínuo que ouviu a mesma invocação, e a pergunta não se repete. Na compra, não: a pergunta vem depois do efeito | 1797971144, 240–259; perdi-por-cartas, 161–169 |
 | Jowgen só ativa com um monstro Invocado por Invocação-Especial em campo | `0059DD90` |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
@@ -108,3 +114,6 @@ O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é pergu
 
 - 1797961618, 216: o Joey tributa Morphing Jar #2 para invocar Jinzo; o nosso invoca Dunames Dark Witch, que não custa nada, como
   manda `005B72A0`. A Dunames está na mão pelo nosso embaralhar, e o replay nunca a mostra. Sem explicação ainda.
+- 1797969132, 139: depois de responder ao ataque com Magic-Arm Shield, o Joey não usa Aqua Chorus no passo de batalha, embora `005B22A0`
+  diga que quer. Nos 401 duelos, nenhuma das 169 respostas no passo de batalha vem depois de uma resposta à declaração do mesmo ataque;
+  pode ser que a segunda pergunta não abra nesse caso, mas não achei onde o executável decide isso.

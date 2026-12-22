@@ -317,7 +317,9 @@ public static class YdrReplayRunner
                     if (d.Prompt?.Event == ActivationPromptEvent.ChainLink)
                     {
                         var offeredIds = (d.Choices ?? []).Select(at => ChoiceCard(at)?.Id).ToHashSet();
-                        int nextPlay = Lookahead().Where(x => x.Op == 0xCF && !offeredIds.Contains(x.A)).Select(x => x.Index).DefaultIfEmpty(int.MaxValue).First();
+                        // The card being answered may itself have come from the hand, 0CF and 072 (1797971499 #234: Graceful Dice in the battle step).
+                        int answered = usedActivations.DefaultIfEmpty(-1).Max();
+                        int nextPlay = Lookahead().Where(x => x.Op == 0xCF && x.Index > answered && !offeredIds.Contains(x.A)).Select(x => x.Index).DefaultIfEmpty(int.MaxValue).First();
                         activations.RemoveAll(x => x.Index > nextPlay || !r.Skip(x.Index + 1).Take(12).Any(link => link.Op == 0x0A));
                     }
                     else if (d.Kind == EffectDecisionKind.ActivateCard)

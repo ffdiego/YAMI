@@ -51,10 +51,11 @@ public sealed class MagicThorn : TrapCard
 [CardId(1142)]
 public sealed class ForcedRequisition : EventResponseTrap
 {
-    // 005818C0: turned up only in answer to a discard of its owner (event 0x1E), which it already answers.
+    // 005818C0: turned up only in answer to a discard of its owner (event 0x1E), which it lets pass: it counts from the next one (demo
+    // duels 1797969654 #31-39 and 1797951375 #322-330, Delinquent Duo).
     public override bool RespondsTo(EffectContext ctx, DuelEventView e) => e.Kind == DuelEventKind.CardSentToGraveyard && e.Discarded && e.Side == ctx.Owner;
 
-    public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e) => OnDuelEvent(ctx, e);
+    public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e) => [];
 
     public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
     {

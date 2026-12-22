@@ -53,9 +53,9 @@ internal sealed class NativeCpuResponses(Duel duel, PendingEffectDecision reques
         1179 => duel.Life[side] <= 1000 || request.Event?.Amount >= 1500 || HasFaceUp(1434), // 005B1E00, Sebek's Blessing; Fire Princess
         969 => EnemySummoned is { FaceDown: false, Attack: <= 2000 } summoned && duel.DeckSnapshot(enemy).Any(other => other.Id == summoned.Card.Id), // 005B2310, Chain Destruction reads the Deck
         1425 => request.Prompt?.Actor != side && field.Balance < 0, // 005B2450, Torrential Tribute
-        // 005B1F10, Mystical Space Typhoon and Dust Tornado: at the end of the turn, a card that reached the opponent's
-        // side in it, Set or not (demo duel 1797925949 #476: the Blast Sphere just equipped).
-        1079 or 1094 => request.Prompt?.Event == ActivationPromptEvent.TurnEnding && Enumerable.Range(0, 6).Any(z => duel.PlacedThisTurn(enemy, z)),
+        // 005B1F10, Mystical Space Typhoon and Dust Tornado: at the end of the turn, a card of the opponent that was just Set, or one
+        // that came face-up in any turn (demo duels 1797925949 #476 and 1797968903 #56: an equipped Blast Sphere).
+        1079 or 1094 => request.Prompt?.Event == ActivationPromptEvent.TurnEnding && Enumerable.Range(0, 6).Any(z => duel.LacksReadyMark(enemy, z)),
         1447 or 1090 => duel.ActivePlayer == side, // 005B2620, Jar of Greed, Time Seal
         1418 => duel.ActivePlayer == enemy, // 005B1B50, Mask of Restrict
         1097 => EnemyFaceUp.Select(z => duel.BattleProspectOf(enemy, z).Stats.AttributeCode).Distinct().Count() > 1, // 005B1D60, Earthshaker
