@@ -201,6 +201,24 @@ internal static class DemoDuelRuleChecks
         Play(trapped, new AttackIntent(0, 0), skullDice);
         check(trapped.AttackValue(0, 0) < 1900 && Enumerable.Range(0, 5).Any(zone => trapped.Spells[1, zone]?.Id == sphere), "Demo: and Blast Sphere is still equipped after it");
 
+        // 1797972248 #121-136: so may a card made for the battle step only, Mask of Weakness, which then leaves the field.
+        const ushort weakness = 1415;
+        var masked = Table(0, [], Row(Monster(14, 1900)), Row(Monster(sphere, 1400, 1400)), DuelPhase.Battle, theirSets: Row(Trap(weakness)));
+        masked.MonsterFaceDown[1, 0] = masked.DefensePosition[1, 0] = true;
+        bool declared = false;
+        masked.Submit(new AttackIntent(0, 0), out _, ActionOrigin.Test);
+        for (int tick = 0; tick < 400 && masked.Actions.IsBusy; tick++)
+        {
+            if (masked.Actions.PendingDecision is { } ask)
+            {
+                bool chain = ask.Prompt?.Event == ActivationPromptEvent.ChainLink;
+                declared |= chain;
+                masked.Actions.SubmitDecision(ask.Id, chain ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline, chain ? ask.Choices![0] : null);
+            }
+            masked.Actions.Tick();
+        }
+        check(declared && masked.AttackValue(0, 0) == 1200 && masked.Graveyard(1).Any(card => card.Id == weakness), "Demo: Mask of Weakness joins the chain of Blast Sphere");
+
         // 1797947798 #146-160: destroyed on the chain, Call Of The Haunted brings no monster.
         var answered = Table(0, [], [], [], DuelPhase.Main, mySets: Row(Trap(haunted) with { Properties = 21u << 20 | 4u << 17 }), theirSets: Row(Spell(typhoon, 5)), myGrave: [Monster(15, 1500)]);
         Search(answered, new ActivationIntent(0, true), typhoon);

@@ -28,7 +28,8 @@ public sealed partial class Duel
     // Card events raised by state changes; the executor offers responses after each command.
     private readonly List<(DuelEventView View, Card? Card)> raisedEvents = [];
 
-    // Summons and damage so far: a trigger that asks for its own arrival among the latest events counts them (005965E0).
+    // Summons, damage and discards so far: a trigger that asks for its own arrival among the latest events counts them (005965E0; for
+    // the discards, demo duels 1797971802 #209-214 and 1797948335: Beast of Gilfer first or last of Delinquent Duo's two).
     private int summonsAndDamage;
 
     internal void RaiseEvent(DuelEventView e, Card? card = null)

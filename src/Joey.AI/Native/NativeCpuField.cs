@@ -53,7 +53,10 @@ internal sealed class NativeCpuField
         var prospect = duel.BattleProspectOf(player, z);
         // 0056B7D0: Zombyra the Dark is no attacker against an empty field, so it is no threat to one either.
         bool stopped = prospect.NeverDirect && Enumerable.Range(0, 5).All(other => duel.Monsters[1 - player, other] is null);
-        return new(card, prospect.Stats, !duel.MonsterFaceDown[player, z], duel.DefensePosition[player, z], prospect.MayAttack && !stopped,
+        // 0056DD30 gives a Set monster its printed values, whatever would count once it is turned up (demo duel 1797972196 #148: Flash
+        // Assailant); his own he plans as if turned up.
+        var stats = player != side && duel.MonsterFaceDown[player, z] ? prospect.Stats with { Attack = card.Attack, Defense = card.Defense } : prospect.Stats;
+        return new(card, stats, !duel.MonsterFaceDown[player, z], duel.DefensePosition[player, z], prospect.MayAttack && !stopped,
             duel.PositionMayChange(player, z), prospect.AttacksPast, prospect.NeverDirect);
     }
 
@@ -69,7 +72,7 @@ internal sealed class NativeCpuField
                 own[z] = beside with { MayAttack = mine.MayAttack, Stats = mine.Stats };
             // Demo duel 1797947882 #185: Nuvia the Wicked has 1800, not 2000, once Goblin Attack Force would be there.
             if (enemy[z] is { } facing && duel.BattleProspectBeside(1 - side, z, side, slot, card, tributes) is { } theirs)
-                enemy[z] = facing with { MayAttack = theirs.MayAttack, Stats = theirs.Stats };
+                enemy[z] = facing with { MayAttack = theirs.MayAttack, Stats = facing.FaceUp ? theirs.Stats : facing.Stats };
         }
         // The planned zone has no marks yet, so the monster counts as free to change position, as in the original.
         own[slot] = new(card, prospect.Stats, true, false, prospect.MayAttack, true, prospect.AttacksPast, prospect.NeverDirect);

@@ -209,6 +209,8 @@ public sealed partial class Duel
             {
                 AttackInWindow = DescribeQueuedAttack(reserved.Attacker.Target, effect.Target) is { } now ? DescribeAttack(now) : null;
                 BattleStepOpen = true;
+                // The battle step's own cards may join, Mask of Weakness too (demo duel 1797972248 #121-136).
+                IEnumerable<CardTarget> StepCards() => AttackInWindow is { } step ? BattleStepOffers(reserved.Attacker.Target.Side, step) : [];
                 return BeginMonsterChain(effect.Target, effect.Card, () => CardRegistry.For(effect.Card.Id) is EffectMonster monster &&
                     TryResolveCardTarget(effect.Target, out int at, out var still) ? monster.OnAttackedFaceDown(FieldContext(still, effect.Target.Side, at) with
                         { BattleAttacker = MonsterViewOf(reserved.Attacker.Card) }) : [], () =>
@@ -216,7 +218,7 @@ public sealed partial class Duel
                     AttackInWindow = null;
                     BattleStepOpen = false;
                     return new([]);
-                });
+                }, StepCards);
             });
             return new(CommandOutcome.Applied, "The defender's effect takes the place of the battle.");
         }

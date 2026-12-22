@@ -857,7 +857,9 @@ public sealed partial class Duel
     }
 
     private void RaiseCardSentEventCore(int owner, Card card, bool discarded, bool byHandLimit, bool fromDeck = false,
-        int? destroyedOnSide = null) =>
+        int? destroyedOnSide = null)
+    {
+        if (discarded) summonsAndDamage++; // before its own arrival is counted: only a later discard overtakes it
         RaiseEvent(new(Joey.Cards.DuelEventKind.CardSentToGraveyard, owner)
         {
             Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide,
@@ -865,6 +867,7 @@ public sealed partial class Duel
             Moment = summonsAndDamage,
             MonstersAtArrival = Overrides(card, nameof(CardBehavior.OnArrivedInGraveyard)) ? MonstersOtherThan(card) : null,
         }, card);
+    }
 
     private List<FieldMonster> MonstersOtherThan(Card card)
     {

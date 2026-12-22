@@ -40,8 +40,9 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | 49 gravados depois de corrigir esses | 4600 de 4602 (99,96%), 48 deles até o fim |
 | 52 gravados em seguida, medidos depois de corrigir o que os 49 mostraram | 4864 de 4870 (99,88%), 51 deles até o fim |
 | 51 gravados e medidos em seguida | 4678 de 4688 (99,79%), 48 deles até o fim |
+| 53 gravados e medidos em seguida | 4717 de 4720 (99,94%), 52 deles até o fim |
 
-As cinco últimas linhas, juntas, são a medida da CPU: **22388 de 22415 (99,88%)** em 236 duelos, cada leva medida antes de qualquer ajuste a ela. Os 27 anteriores mostraram ainda o
+As seis últimas linhas, juntas, são a medida da CPU: **27105 de 27135 (99,89%)** em 289 duelos, cada leva medida antes de qualquer ajuste a ela. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 
@@ -50,8 +51,8 @@ Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo a
 com os 48 seguintes (4653 de 4653). Nos 43 últimos não havia o que corrigir no Joey nem no motor: as duas diferenças eram do leitor de
 replays (1797957928, 74–87: a carta invocada age logo depois da resposta à invocação dela). Os 41 seguintes mostraram duas regras: Card
 of Safe Return e The Last Warrior from Another Planet, abaixo. Os 49 seguintes mostraram outras duas (ataque cancelado e
-Blast Sphere em corrente), os 52 seguintes, as duas da Morphing Jar #2, e os 51 últimos,
-cinco. Com todas, os 401 duelos gravados vão até o fim, com 39840 de 39842.
+Blast Sphere em corrente), os 52 seguintes, as duas da Morphing Jar #2, os 51 seguintes,
+cinco, e os 53 últimos, duas. Com todas, os 454 duelos gravados vão até o fim, com 44599 de 44601.
 
 ## Regras do motor corrigidas
 
@@ -90,9 +91,9 @@ cinco. Com todas, os 401 duelos gravados vão até o fim, com 39840 de 39842.
 | Mask of Dispel aceita qualquer carta visível que não seja Armadilha, até um monstro usado como equipamento | `0057C060`; 1797952121, 339 |
 | A Standby Phase percorre 27 funções numa ordem fixa, uma por carta (`005DD038`), e só depois cobra os custos de manutenção (`005A8040`) | `005A8090`; 1797952121, 361–369 |
 | Card of Safe Return responde a um monstro que volta do Cemitério de quem a controla, vá ele para onde for; um do Cemitério do oponente não conta | `005ABA3E`; 1797961569, 184–196 |
-| Beast of Gilfer é mostrada, mas não equipa ninguém quando uma invocação ou um dano veio depois da chegada dela ao Cemitério, como ao ser tributada | `005965E0`; 1797924843, 405; 1797948972, 607 |
+| Beast of Gilfer é mostrada, mas não equipa ninguém quando uma invocação, um dano ou outro descarte veio depois da chegada dela ao Cemitério, como ao ser tributada | `005965E0`; 1797924843, 405; 1797948972, 607; Delinquent Duo com ela em primeiro (1797971802, 209) e por último (1797948335) |
 | Um ataque direto cancelado só pode ser declarado de novo se for o próximo ataque; se outro monstro ataca antes, ele está gasto | 1797963271, 429–455 |
-| O efeito da Blast Sphere e da Kiseitai atacadas viradas para baixo é o primeiro elo de uma corrente, ainda no passo de batalha | 1797965240, 198–211 |
+| O efeito da Blast Sphere e da Kiseitai atacadas viradas para baixo é o primeiro elo de uma corrente, ainda no passo de batalha, com todas as cartas dele | 1797965240, 198–211; 1797972248, 121–136 |
 | O bônus de um Equipamento só entra quando ele resolve (`0xB2`), não enquanto a corrente está aberta; destruído nela, nunca chega | 1797925032, 152–167 (sem `0xB2`), contra as que resolvem |
 | Morphing Jar #2 atacada só fica em campo se a batalha a destrói; viva, volta ao Deck e conta como os outros monstros | `0058C4C5`; 1797966459, 223–272 |
 | Só o último evento (ou grupo de eventos, `00579810`/`00579890`) espera uma janela: um evento novo toma o lugar do anterior. Invocações do FLIP de um monstro que a batalha destrói não abrem pergunta | `00598590`; 1797967414, 380–433 |
@@ -115,5 +116,5 @@ O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é pergu
 - 1797961618, 216: o Joey tributa Morphing Jar #2 para invocar Jinzo; o nosso invoca Dunames Dark Witch, que não custa nada, como
   manda `005B72A0`. A Dunames está na mão pelo nosso embaralhar, e o replay nunca a mostra. Sem explicação ainda.
 - 1797969132, 139: depois de responder ao ataque com Magic-Arm Shield, o Joey não usa Aqua Chorus no passo de batalha, embora `005B22A0`
-  diga que quer. Nos 401 duelos, nenhuma das 169 respostas no passo de batalha vem depois de uma resposta à declaração do mesmo ataque;
+  diga que quer. Nos 401 duelos de então, nenhuma das 169 respostas no passo de batalha vem depois de uma resposta à declaração do mesmo ataque;
   pode ser que a segunda pergunta não abra nesse caso, mas não achei onde o executável decide isso.

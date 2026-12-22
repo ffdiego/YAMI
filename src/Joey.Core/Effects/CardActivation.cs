@@ -402,10 +402,12 @@ public sealed partial class Duel
         new Chain(ChainableCards, (linked, at) => at.Zone == DuelZone.FieldSpell ? OpposingFieldReplaced(linked, at)
             : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null).Begin(this, field, card);
 
-    // A monster's effect as link 1 of a chain.
-    internal ActionContinuationStep BeginMonsterChain(CardTarget monster, Card card, Func<IEnumerable<EffectStep>> steps, Func<ActionContinuationStep> after) =>
-        new Chain(ChainableCards, (linked, at) => at == monster ? steps() : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)),
-            after, null).Begin(this, monster, card);
+    // A monster's effect as link 1 of a chain, which the cards of <paramref name="others"/> may join too.
+    internal ActionContinuationStep BeginMonsterChain(CardTarget monster, Card card, Func<IEnumerable<EffectStep>> steps, Func<ActionContinuationStep> after,
+        Func<IEnumerable<CardTarget>> others) =>
+        new Chain(() => ChainableCards().Concat(others()).Distinct(), (linked, at) => at == monster ? steps()
+            : AttackInWindow is { } attack && CardRegistry.For(linked.Id) is IAttackResponse answer ? answer.OnOpponentAttack(ActivationContext(linked, at.Side, at), attack)
+            : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), after, null).Begin(this, monster, card);
 
     // An activated Equip Spell as link 1 of a chain, already on its monster.
     internal ActionContinuationStep BeginEquipChain(CardTarget equip, Card card, Func<IEnumerable<EffectStep>> steps) =>

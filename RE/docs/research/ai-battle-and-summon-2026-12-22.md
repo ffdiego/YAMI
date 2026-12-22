@@ -16,7 +16,8 @@ Antes de agir, ele simula a Battle Phase numa cópia do campo (`005B08B0`):
 3. A soma dos resultados é o valor do turno.
 
 O alvo é o de maior resultado (`005B0D90`). Num empate, um monstro virado para baixo substitui o anterior, e um virado para
-cima só com mais DEF. Monstro oculto conta como 1000/1000 até o nível 4 e 1900/1900 acima (`005ADDC0`).
+cima só com mais DEF. Monstro oculto conta como 1000/1000 até o nível 4 e 1900/1900 acima (`005ADDC0`);
+no desempate por DEF vale a impressa, sem bônus nem perda (1797972196, 148).
 
 **Ele se protege** (`005B05A0`): um monstro que ainda poderia ir para defesa não ataca enquanto outro monstro do oponente tiver
 1000 de ATK a mais que ele. Goblin Attack Force só ataca alvo visível com ATK ≥ 1900 ou DEF ≥ 2000. Jirai Gumo não ataca com
