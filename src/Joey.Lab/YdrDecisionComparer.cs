@@ -1,0 +1,156 @@
+using System.Globalization;
+using Joey.AI;
+using Joey.Core;
+
+namespace Joey.Lab;
+
+/// <summary>One recorded decision of Joey beside the one of <see cref="CpuDuelController"/> for the same state.</summary>
+/// <param name="Later">Joey did what our CPU wanted, but afterwards in the same turn: only the order differs.</param>
+public sealed record YdrDecisionPair(int Record, int Turn, string Joey, string Ours, bool Same, bool Later, string State);
+
+/// <summary>
+/// I03: the original's replays hold every decision Joey made. While <see cref="YdrReplayRunner"/> plays one, our CPU is
+/// asked at each of them what it would do, without acting, so both choose from the same state. The slot a card goes to is
+/// left out; the card, the action, the target and the changes of phase are compared. Answers to prompts and picks inside an
+/// effect are not decisions here.
+/// </summary>
+public static class YdrDecisionComparer
+{
+    /// <summary>The replays put Joey on the original's side 0.</summary>
+    public const int JoeySide = 0;
+
+    public static (YdrReplayReport Replay, IReadOnlyList<YdrDecisionPair> Pairs) Run(YdrFile replay, IReadOnlyList<Card> catalog)
+    {
+        int joey = JoeySide ^ (int)replay.FirstSide;
+        var cpu = new CpuDuelController(joey);
+        var pairs = new List<YdrDecisionPair>();
+        var report = YdrReplayRunner.Run(replay, catalog, host: new()
+        {
+            OnDecision = (duel, record, line) =>
+            {
+                if (duel.ActivePlayer != joey || line.StartsWith("turn draw", StringComparison.Ordinal) || duel.Actions.IsBusy) return;
+                string theirs = Recorded(duel, joey, line);
+                var decision = cpu.Decide(duel);
+                string ours = decision.Choices.Count == 0 ? "nothing (" + decision.IdleReason + ")" : Chosen(duel, joey, decision.Choices[0]);
+                // From the Battle Phase the original goes straight to the end of the turn; ours leaves the phase first.
+                bool same = theirs == ours || theirs == "end turn" && ours == "leave battle";
+                pairs.Add(new(record, duel.Turn, theirs, ours, same, false, State(duel, joey)));
+            },
+        });
+        for (int i = 0; i < pairs.Count; i++)
+        {
+            var pair = pairs[i];
+            if (!pair.Same && pairs.Skip(i + 1).TakeWhile(next => next.Turn == pair.Turn).Any(next => next.Joey == pair.Ours)) pairs[i] = pair with { Later = true };
+        }
+        return (report, pairs);
+    }
+
+    /// <summary><c>ydr-decisions --dat data.dat a.ydr b.ydr … [--all]</c>: the score by kind of decision, and what differs.</summary>
+    public static int Run(string[] args, TextWriter output, TextWriter error)
+    {
+        string? dat = null;
+        bool all = false;
+        var files = new List<string>();
+        for (int i = 0; i < args.Length; i++)
+            if (args[i] == "--dat" && i + 1 < args.Length) dat = args[++i];
+            else if (args[i] == "--all") all = true;
+            else files.Add(args[i]);
+        if (dat is null || files.Count == 0) { error.WriteLine("Usage: ydr-decisions --dat data.dat replay.ydr… [--all]"); return 2; }
+        try
+        {
+            using var archive = new Archive(dat);
+            var catalog = Catalog.Load(archive).ToArray();
+            var every = new List<YdrDecisionPair>();
+            foreach (string file in files)
+            {
+                var (replay, pairs) = Run(YdrFile.Read(file), catalog);
+                output.WriteLine($"== {Path.GetFileNameWithoutExtension(file)}: {replay.Status}, {pairs.Count(p => p.Same)}/{pairs.Count} the same, {pairs.Count(p => p.Later)} only in another order");
+                foreach (var pair in pairs.Where(p => all || !p.Same))
+                    output.WriteLine($"  #{pair.Record} T{pair.Turn} Joey: {pair.Joey} | ours: {pair.Ours}{(pair.Same ? " | same" : pair.Later ? " | later" : "")}\n      {pair.State}");
+                every.AddRange(pairs);
+            }
+            output.WriteLine("== total");
+            foreach (var kind in every.GroupBy(p => Kind(p.Joey)).OrderByDescending(g => g.Count()))
+                output.WriteLine($"  {kind.Key}: {kind.Count(p => p.Same)}/{kind.Count()} the same, {kind.Count(p => p.Later)} later; otherwise ours: " +
+                    string.Join(", ", kind.Where(p => !p.Same && !p.Later).GroupBy(p => Kind(p.Ours)).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
+            output.WriteLine($"  all: {every.Count(p => p.Same)}/{every.Count} the same, {every.Count(p => p.Later)} later");
+            return 0;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        { error.WriteLine("Invalid replay or catalogue: " + ex.Message); return 2; }
+    }
+
+    private static string Kind(string decision) => decision.Split(' ')[0] is var first && first is "end" or "enter" or "leave" ? decision
+        : decision.Contains("->", StringComparison.Ordinal) ? "attack" : first is "attack" or "defense" ? "position" : first;
+
+    /// <summary>The console line a record became, by card instead of by index.</summary>
+    private static string Recorded(Duel duel, int side, string line)
+    {
+        string[] words = line.Split(' ');
+        int At(int word) => int.Parse(words[word], CultureInfo.InvariantCulture);
+        string Hand(int word) => Name(duel.HandFor(side)[At(word)]);
+        switch (words[0])
+        {
+            case "summon": return "summon " + Hand(1);
+            case "set": return "set " + Hand(1);
+            case "activate":
+            {
+                var card = words[1] == "hand" ? duel.HandFor(side)[At(2)] : duel.Spells[side, At(2)]!;
+                return "activate " + Name(card);
+            }
+            case "equip": return "activate " + Name(words[1] == "hand" ? duel.HandFor(side)[At(2)] : duel.Spells[side, At(2)]!);
+            case "attack": return $"attack {Name(duel.Monsters[side, At(1)]!)} -> " + (words[2] == "direct" ? "direct" : Name(duel.Monsters[1 - side, At(2)]!));
+            case "position": return $"{words[2]} {Name(duel.Monsters[side, At(1)]!)}";
+            case "flip": return "attack " + Name(duel.Monsters[side, At(1)]!); // a Flip Summon is the change to Attack Position
+            case "battle": return words[1] == "begin" ? "enter battle" : "leave battle";
+            case "turn": return "end turn";
+            default: return line;
+        }
+    }
+
+    private static string Chosen(Duel duel, int side, CpuChoice choice)
+    {
+        string Hand(int index) => Name(duel.HandFor(side)[index]);
+        string At(DuelZone zone, int index) => zone == DuelZone.Hand ? Hand(index) : Name(duel.Spells[side, index]!);
+        string Of(CardTarget target)
+        {
+            for (int i = 0; i < duel.HandFor(side).Count; i++)
+                if (duel.TryCaptureCardTarget(side, DuelZone.Hand, i, out var held) && held == target) return Hand(i);
+            for (int i = 0; i < 5; i++)
+                if (duel.Spells[side, i] is { } card && duel.TryCaptureCardTarget(side, DuelZone.SpellTrap, i, out var set) && set == target) return Name(card);
+            return "?";
+        }
+        return choice.Intent switch
+        {
+            NormalPlacementIntent i => (i.FaceDown ? "set " : "summon ") + Hand(i.HandIndex),
+            SpellTrapSetIntent i => "set " + Hand(i.HandIndex),
+            ActivationIntent i => "activate " + At(i.FromSet ? DuelZone.SpellTrap : DuelZone.Hand, i.Index),
+            ZoneSpellIntent i => "activate " + At(i.SourceZone, i.Index),
+            BeginFusionSelectionIntent i => "activate " + At(i.Zone, i.Index),
+            TargetedMonsterSpellIntent i => "activate " + Of(i.Source),
+            EquipmentIntent i => "activate " + Of(i.Source),
+            RitualSummonIntent i => "activate " + Of(i.Spell),
+            GraveyardBanishSummonIntent i => "summon " + Of(i.Source),
+            MonsterEffectIntent i => "effect " + Name(duel.Monsters[side, i.Slot]!),
+            HandMonsterEffectIntent i => "effect " + Hand(i.Index),
+            ChangePositionIntent i => (duel.DefensePosition[side, i.Zone] ? "attack " : "defense ") + Name(duel.Monsters[side, i.Zone]!),
+            AttackIntent i => $"attack {Name(duel.Monsters[side, i.AttackerSlot]!)} -> " + (i.DefenderSlot < 0 ? "direct" : Name(duel.Monsters[1 - side, i.DefenderSlot]!)),
+            BattlePhaseIntent i => i.Enter ? "enter battle" : "leave battle",
+            EndTurnIntent => "end turn",
+            var other => other.GetType().Name,
+        };
+    }
+
+    private static string Name(Card card) => card.Name.Length > 0 ? card.Name : $"#{card.Id}";
+
+    private static string State(Duel duel, int side)
+    {
+        string Field(int player) => string.Join(", ", Enumerable.Range(0, 5).Where(z => duel.Monsters[player, z] is not null).Select(z =>
+            $"{Name(duel.Monsters[player, z]!)} {duel.AttackValue(player, z)}/{duel.DefenseValue(player, z)}" +
+            (duel.MonsterFaceDown[player, z] ? " set" : duel.DefensePosition[player, z] ? " def" : "")));
+        string Spells(int player) => string.Join(", ", Enumerable.Range(0, 5).Where(z => duel.Spells[player, z] is not null)
+            .Select(z => Name(duel.Spells[player, z]!) + (duel.SpellFaceDown[player, z] ? " set" : "")));
+        return $"LP {duel.Life[side]}/{duel.Life[1 - side]} | hand: {string.Join(", ", duel.HandFor(side).Select(Name))} | " +
+            $"Joey: {Field(side)} + {Spells(side)} | player: {Field(1 - side)} + {Spells(1 - side)}";
+    }
+}

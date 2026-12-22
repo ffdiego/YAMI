@@ -19,6 +19,12 @@ Validação:
 
 Limite: equivalência com o original continua fora de escopo (I01/I03).
 
+## I03
+
+<a id="i03"></a>
+
+**22/12/2026 — Comparador sobre os replays do original.** `YdrDecisionComparer` e o comando `ydr-decisions` do Lab; o executor de replays ganhou o aviso `OnDecision`. Os oito replays continuam em Match. Nenhuma decisão da CPU mudou nesta fatia. Suíte com 51847 verificações.
+
 ## I06
 
 <a id="i06"></a>

@@ -59,6 +59,8 @@ public static class YdrReplayRunner
         public Func<Duel, IReadOnlyList<Card>, int, DuelConsoleSession>? CreateSession { get; init; }
         public Func<DuelConsoleSession, ActionTickResult>? Step { get; init; }
         public Action<long, ushort[]>? OnMappedRow { get; init; }
+        /// <summary>Sees each recorded decision before it is made: the duel, the record's index and the console line.</summary>
+        public Action<Duel, int, string>? OnDecision { get; init; }
         /// <summary>True while the presentation still plays (banners, flights) though the queue is idle: the next decision waits for it, as a player would.</summary>
         public Func<bool>? VisualsBusy { get; init; }
     }
@@ -496,6 +498,7 @@ public static class YdrReplayRunner
             if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}  [hand k/e {handKeys[0].Count}/{duel.HandFor(0).Count} {handKeys[1].Count}/{duel.HandFor(1).Count}, deck k/e {deckKeys[0].Count}/{duel.DeckCount(0)} {deckKeys[1].Count}/{duel.DeckCount(1)}] turn {duel.Turn} f0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[0,z]?.Id.ToString() ?? "-"))}] f1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[1,z]?.Id.ToString() ?? "-"))}] spells0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Spells[0,z]?.Id.ToString() ?? "-"))}] spells1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Spells[1,z]?.Id.ToString() ?? "-"))}]");
             if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1" && line.StartsWith("attack", StringComparison.Ordinal))
                 Console.Error.WriteLine($"   field before attack: s0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[0,z] is { } a0 ? a0.Id + (duel.MonsterFaceDown[0,z] ? "f" : "") + (duel.DefensePosition[0,z] ? "d" : "a") : "-"))}] s1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[1,z] is { } a1 ? a1.Id + (duel.MonsterFaceDown[1,z] ? "f" : "") + (duel.DefensePosition[1,z] ? "d" : "a") : "-"))}]");
+            host?.OnDecision?.Invoke(duel, rec.Index, line);
             var result = session.Execute(line);
             if (!result.Success)
             {

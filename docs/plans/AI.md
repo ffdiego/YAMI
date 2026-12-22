@@ -19,7 +19,30 @@ Status: `Concluído` (17/12/2026). Projeto `src/Joey.AI`, organizado por pastas:
 
 ## I03
 
-Comparar decisões independentes do mesmo snapshot, incluindo alvo, ordem e RNG/empates conhecidos. Relatar acertos, divergências, inconclusivos, cobertura por tipo e primeira divergência. Separar corpus de ajuste e validação. Métrica AI = decisões equivalentes / comparáveis, reportar denominador e gaps.
+**Primeira medida (22/12/2026):** os replays do original (`.ydr`) guardam cada decisão do Joey. O `YdrReplayRunner` os reproduz e, em cada uma, `YdrDecisionComparer` pergunta à nossa CPU o que ela faria no mesmo estado, sem agir.
+
+```
+dotnet run --project src/Joey.Lab -c Release -- ydr-decisions --dat ../passion/data.dat scratch/replays/*.ydr [--all]
+```
+
+Nos oito replays: **317 de 686 decisões iguais (46%)**; outras 56 (8%) o Joey tomou mais tarde no mesmo turno.
+
+| Decisão do Joey | Iguais | O que a nossa quis no lugar |
+| --- | --- | --- |
+| encerrar o turno | 70/152 | ativar carta 57, mudar posição 16 |
+| atacar | 53/121 | outro atacante ou alvo 50 |
+| baixar (Set) | 40/86 | ativar 26, posição 8 |
+| entrar na batalha | 16/85 | ativar 34, posição 12 |
+| sair da batalha | 81/85 | continuar atacando 4 |
+| invocar | 22/80 | ativar 29, posição 10, baixar 8 |
+| mudar posição | 8/39 | ativar 21 |
+| ativar | 27/37 | outra ativação 6 |
+
+Poucas cartas concentram as ativações que o Joey não faz: Graceful Dice 44, Change of Heart 38, Skull Lair 31, Forced Requisition 14. Uma decisão errada se repete a cada passo do turno, porque o replay não a executa; por isso o número de causas é bem menor que o de divergências.
+
+Limites: compara a carta, a ação, o alvo do ataque e a fase; a zona escolhida, os tributos e as respostas dentro de efeitos ficam de fora. Os oito replays servem para ajuste; ainda não há um conjunto separado de validação.
+
+Plano original: comparar decisões independentes do mesmo snapshot, incluindo alvo, ordem e RNG/empates conhecidos. Relatar acertos, divergências, inconclusivos, cobertura por tipo e primeira divergência. Separar corpus de ajuste e validação. Métrica AI = decisões equivalentes / comparáveis, reportar denominador e gaps.
 
 ## I04
 

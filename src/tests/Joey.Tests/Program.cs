@@ -96,6 +96,7 @@ JoeyDeckChecks.Run(Check);
 DeckEditorChecks.Run(Check);
 MatchDuelChecks.Run(Check);
 DuelReplayChecks.Run(Check);
+YdrDecisionChecks.Run(Check);
 NativeYesNoDialogChecks.Run(Check);
 NativeCoinCallDialogChecks.Run(Check);
 NativeDiscardCountDialogChecks.Run(Check);
