@@ -21,8 +21,9 @@ public abstract class SpellTrapPairFlip(bool faceDownOnly, string prompt) : Flip
         var second = (ctx.ChooseSpellTrap(card => Eligible(card) && (card.Side, card.Slot) != (one.Side, one.Slot), Prefer) with
             { Prompt = ChooseMonster.SilentPick }).OnActivation();
         yield return second;
-        yield return Apply(ctx, one);
-        if (second.Chosen is { } two) yield return Apply(ctx, two);
+        // The turn player's side first, then by zone, whatever was picked first (demo duel 1797925103 #135-138).
+        foreach (var card in new[] { one, second.Chosen }.OfType<FieldSpellTrap>().OrderBy(card => card.Side != ctx.Board.ActivePlayer).ThenBy(card => card.Slot))
+            yield return Apply(ctx, card);
     }
 
     public override bool CpuWantsToFlip(EffectContext ctx) =>

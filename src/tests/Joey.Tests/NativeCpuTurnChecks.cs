@@ -39,6 +39,11 @@ internal static class NativeCpuTurnChecks
             Decide(Table([Mirror])) == CpuAction.Set, "I03 Traps are Set after the Battle Phase, or when there is none");
         check(Decide(Table([Dice])) == CpuAction.Set, "I03 a Quick-Play Spell is Set, not activated");
 
+        // 0056B7D0: Panther Warrior attacks only by offering another monster, so alone it is no threat.
+        Card panther = Monster(744, "Panther Warrior", 2000), fighter = Monster(3, "Strong", 1500);
+        bool FaceUp(params Card[] theirs) => new CpuDuelController(0).Decide(Table([fighter], theirs: [.. theirs, .. new Card?[5 - theirs.Length]])).Choices[0].Intent is NormalPlacementIntent { FaceDown: false };
+        check(FaceUp(panther) && !FaceUp(panther, Monster(4, "Other", 1600)), "I07 a lone Panther Warrior does not keep his monster face-down");
+
         // Demo duels: the first list belongs to the start of the turn, and the second one not to the duel's first turn.
         var trunade = Spell(1080, "Giant Trunade");
         var clear = Table([trunade], mine: [strong, null, null, null, null], theirSets: [Mirror, null, null, null, null]);

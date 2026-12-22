@@ -1827,7 +1827,7 @@ public sealed partial class Duel
             }
             else if (links.Length > 0)
             {
-                if (followups is not IActionBatchSink { PendingCount: 0 } queue || finishScheduled)
+                if (followups is not IActionBatchSink { PendingCount: 0 } queue)
                     return new(CommandOutcome.Rejected, "Linked return requires isolated action.");
                 queue.EnqueueBatch(links);
                 linkedRemovalBatch = true;

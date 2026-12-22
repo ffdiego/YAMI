@@ -30,7 +30,7 @@ public sealed partial class Duel
             MonsterFaceDown[side, slot] = DefensePosition[side, slot] = false;
             var card = Monsters[side, slot]!;
             bool mayAttack = side == ActivePlayer ? MayAttackInBattle(slot)
-                : !AttackRestrictedByContinuousSpells(side, card) && !CannotAttack(card) && !Prohibited(card, onField: true);
+                : !AttackRestrictedByContinuousSpells(side, card) && !CannotAttack(card) && !Prohibited(card, onField: true) && CanPayAttackCost(side, slot, card);
             return new(EquipmentStats(side, slot), mayAttack, CountOccupiedMonsters(1 - side) > 0 && DirectAttackAllowed(side, card),
                 CardEffects.Behavior(card).CannotAttackDirectly);
         }
@@ -42,6 +42,20 @@ public sealed partial class Duel
             MonsterSummonTurn[side, slot] = summonTurn;
             attackDeclarations[side, slot] = declarations;
         }
+    }
+
+    /// <summary>The same for another monster of the side, once <paramref name="summoned"/> is in its zone: Panther Warrior attacks only
+    /// with a monster to offer.</summary>
+    internal bool MayAttackBeside(int side, int slot, int summonZone, Card summoned, IReadOnlyList<int> tributes)
+    {
+        var monsters = (Card?[,])Monsters.Clone();
+        try
+        {
+            foreach (int tribute in tributes) Monsters[side, tribute] = null;
+            Monsters[side, summonZone] = summoned;
+            return Monsters[side, slot] is not null && BattleProspectOf(side, slot).MayAttack;
+        }
+        finally { for (int zone = 0; zone < 5; zone++) Monsters[side, zone] = monsters[side, zone]; }
     }
 
     /// <summary>The position of the monster may be changed by hand this turn, whatever the phase (0056B5A0).</summary>

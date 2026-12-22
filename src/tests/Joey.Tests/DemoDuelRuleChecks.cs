@@ -38,6 +38,12 @@ internal static class DemoDuelRuleChecks
                 var choices = (request.Choices ?? []).Select(at => (At: at, Id: duel.TryResolveCardTarget(at, out _, out var card) ? card.Id : (ushort)0)).ToArray();
                 offered.AddRange(choices.Select(choice => choice.Id));
                 var pick = choices.FirstOrDefault(choice => yes.Contains(choice.Id));
+                if (request.Kind == EffectDecisionKind.OptionalEffect)
+                {
+                    duel.Actions.SubmitDecision(request.Id, yes.Contains(request.Source.Id) ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+                    duel.Actions.Tick();
+                    continue;
+                }
                 duel.Actions.SubmitDecision(request.Id, pick.Id != 0 ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline, pick.Id != 0 ? pick.At : null);
             }
             duel.Actions.Tick();
@@ -84,6 +90,17 @@ internal static class DemoDuelRuleChecks
                 "Demo: the opponent may chain to an Equip Spell");
         }
         else check(false, "Demo: the Equip Spell fixture fits its monster");
+
+        // 1797925694 #440: Penguin Soldier returns two monsters, one of them with an Equip Card, which goes to the Graveyard.
+        const ushort penguin = 601;
+        var pair = Table(0, [Spell(sword, 3)], Row(Monster(12, 1200), Monster(7, 1000)), Row(Monster(penguin, 750, 500)), DuelPhase.Main);
+        pair.MonsterFaceDown[1, 0] = pair.DefensePosition[1, 0] = true;
+        pair.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var blade);
+        Play(pair, new EquipmentIntent(blade, pair.QueuedEquipmentCandidates(blade)[1].Target));
+        Play(pair, new BattlePhaseIntent(true));
+        Play(pair, new AttackIntent(0, 0), penguin);
+        check(pair.Monsters[0, 0] is null && pair.Monsters[0, 1] is null && pair.HandFor(0).Count == 2 && pair.Graveyard(0).Any(card => card.Id == sword),
+            "Demo: Penguin Soldier returns two monsters even when one is equipped");
 
         // 005976F0: a Set Trap with no event of its own is not asked about at a summon, unless another card opens the window.
         var quiet = Table(1, [Monster(8, 1000)], [], [], DuelPhase.Main, mySets: Row(Trap(1447)));

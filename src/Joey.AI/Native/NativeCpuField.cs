@@ -61,6 +61,8 @@ internal sealed class NativeCpuField
         var prospect = duel.BattleProspectOf(side, slot, card, tributes);
         foreach (int tribute in tributes) own[tribute] = null;
         if (lent is int taken) enemy[taken] = null;
+        for (int z = 0; z < 5; z++)
+            if (z != slot && own[z] is { } beside) own[z] = beside with { MayAttack = duel.MayAttackBeside(side, z, slot, card, tributes) };
         // The planned zone has no marks yet, so the monster counts as free to change position, as in the original.
         own[slot] = new(card, prospect.Stats, true, false, prospect.MayAttack, true, prospect.AttacksPast, prospect.NeverDirect);
         return prospect.Stats.Attack;

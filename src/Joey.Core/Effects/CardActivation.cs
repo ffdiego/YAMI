@@ -440,7 +440,11 @@ public sealed partial class Duel
     {
         var step = RunStepsCore(source, steps, after);
         if (step.Commands.Count == 0 || ControllerOf(source) is not int side) return step;
-        return step with { Commands = [.. ShufflesLast(step.Commands).Select(command => command with { EffectOfSide = side })] };
+        DuelCommand[] commands = [.. ShufflesLast(step.Commands).Select(command => command with { EffectOfSide = side })];
+        // Several returns go one by one: a monster takes its Equip Cards along, which needs the queue to itself (demo duel 1797925694 #440).
+        return commands.Count(command => command is ReturnToHandCommand) > 1 ? OneByOne(0) : step with { Commands = commands };
+        ActionContinuationStep OneByOne(int at) => at == commands.Length - 1 ? step with { Commands = [commands[at]] }
+            : new([commands[at]], _ => OneByOne(at + 1));
     }
 
     // An effect that returns several cards shuffles each hand once, after the last one and the turn player's first (0xC6 after the
@@ -2042,8 +2046,9 @@ public sealed partial class Duel
                 if (step.Filter(CardEffects.Info(deck[index])) && TryCaptureCardTarget(side, DuelZone.Deck, index, out var target))
                     commands.Add(new BanishCommand(side, target));
         }
-        commands.Add(new ShuffleDeckCommand(1 - step.Side));
-        commands.Add(new ShuffleDeckCommand(step.Side));
+        // The turn player's Deck is shuffled first (demo duels 1797925554 #331, 1797925828 #248).
+        commands.Add(new ShuffleDeckCommand(ActivePlayer));
+        commands.Add(new ShuffleDeckCommand(1 - ActivePlayer));
         return commands;
     }
 

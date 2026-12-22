@@ -32,8 +32,10 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | os 3 primeiros | 298 de 303 (98,3%) |
 | os 26 primeiros, já com parte das correções abaixo | 1590 de 1618 (98,3%) |
 | os 19 seguintes | 856 de 876 (97,7%) |
+| 27 gravados depois de tudo isso corrigido | **2017 de 2037 (99,0%)** |
 
-Com todas as correções, os 45 duelos dão **3415 de 3461** (98,7%), e 31 deles seguem o original até o fim. Os oito replays antigos
+A última linha é a que vale como medida da CPU: 27 duelos em que nada foi ajustado, 17 deles seguidos até o fim. Eles mostraram ainda o
+custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 
 ## Regras do motor corrigidas
@@ -49,7 +51,10 @@ ficam em 1035 de 1036.
 | Blast Sphere e Kiseitai são reveladas antes do efeito | 1797923792, 149; 1797924037, 157 |
 | Backup Soldier embaralha a mão uma vez, depois das três cartas | 1797923938, 245–256 |
 | A CPU é perguntada também na compra e no fim do **próprio** turno, e com qualquer carta; o jogador, só no turno do oponente | `005976F0`, casos 1 e 3; 1797924740, 219 |
-| Um efeito que devolve várias cartas embaralha cada mão uma vez, a do jogador da vez primeiro | exodia2, 834; 1797925103, 139 |
+| Um efeito que devolve várias cartas segue a mesa (jogador da vez, depois a zona), não a ordem da escolha, e embaralha cada mão uma vez, a do jogador da vez primeiro | 1797924499, 228; 1797925103, 135–140 |
+| Um monstro equipado devolvido junto com outro volta; antes ficava em campo | 1797925694, 440 |
+| Backup Soldier recolhe da última escolha para a primeira | 1797924740, 223–237 |
+| Nobleman of Crossout e of Extermination embaralham primeiro o Deck do jogador da vez | 1797925554, 331; 1797925828, 248 |
 | Morphing Jar #2 conta todo monstro devolvido e revelado, de qualquer nível, e começa pelo jogador da vez | `0058C490` |
 | Magic-Arm Shield exige um monstro do dono, e o monstro tomado volta no fim da Battle Phase | `00569D50`; 1797925227, 51–69 |
 | Premature Burial em Gearfried é destruída, e ele com ela | 1797925554, 101–112 |
@@ -63,10 +68,9 @@ O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é pergu
 
 ## Em aberto
 
-- Catorze duelos param antes do fim. Nove numa mão em ordem diferente, sem causa achada (1797924037, 1797924499, 1797924616,
-  1797924740, 1797924843, 1797925315, 1797925554, 1797925828 e, numa ativação recusada, 1797925949); os outros em registros que o
-  executor não lê: Fusion Gate usada de novo (1797926222), escolhas no Cemitério do oponente e alvos (1797924445, 1797925435,
-  1797925572), e um ataque direto recusado (1797925694).
-- Diferenças da IA: Giant Trunade, Fusion Gate, United We Stand, Call Of The Haunted e o ataque ao lado de um monstro mais forte em
-  defesa.
+- Dos 72 duelos, 21 param antes do fim. Parte é do executor, que não lê Fusion Gate usada de novo, a escolha num Cemitério do
+  oponente nem alguns alvos. Do motor sobram, entre outros: a mão em ordem diferente (1797924037, 1797924616), a zona de um Set
+  (1797925554), Panther Warrior sem outro monstro para oferecer (1797929090) e uma ativação recusada (1797925949).
+- Das 31 diferenças da IA, as que se repetem são Copycat, Karate Man, o Set entre dois monstros parecidos e a entrada na batalha com
+  um monstro que não venceria. As outras aparecem logo antes de o duelo divergir e devem ser do estado, não da escolha.
 - Com a corrente de um Equipamento aberta, o bônus já conta; no original ele só entra na resolução.

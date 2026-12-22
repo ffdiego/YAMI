@@ -38,8 +38,10 @@ public sealed class PenguinSoldier : FlipMonster
                 two = second.Chosen;
             }
         }
-        yield return ctx.ReturnToHand(one);
-        if (two is not null) yield return ctx.ReturnToHand(two);
+        // In the order of the table, whatever was picked first: the turn player's side, then by zone (demo duels 1797924499 #228-231,
+        // 1797925694 #441-445).
+        foreach (var back in new[] { one, two }.OfType<FieldMonster>().OrderBy(monster => monster.Side != ctx.Board.ActivePlayer).ThenBy(monster => monster.Slot))
+            yield return ctx.ReturnToHand(back);
     }
 
     public override bool CpuWantsToFlip(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Opponent).Any();
