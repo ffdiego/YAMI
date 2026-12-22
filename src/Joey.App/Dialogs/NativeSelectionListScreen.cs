@@ -21,6 +21,8 @@ static partial class Game
         public NativeSelectionWindow Window { get; } = new(count);
         public NativeSelectionBackground Background => Manifest.Background(Window.TotalCards);
         public Vector2? LastPointer { get; set; }
+        /// <summary>The focused card the detail panel last showed.</summary>
+        public int ShownFocus { get; set; } = -1;
         /// <summary>V47: the list is a native window too (0043AD50 → 0043E140).</summary>
         public NativeWindowDrag Drag { get; } = new();
 
@@ -60,6 +62,18 @@ static partial class Game
         return view;
     }
 
+    /// <summary>A list window is under the pointer: the cards of the table behind it are not inspected.</summary>
+    static bool listUnderPointer;
+
+    static void ShowListedCardDetail(Card card)
+    {
+        if (ReferenceEquals(detailCard, card) && !detailShowsBack) return;
+        detailCard = card;
+        detailShowsBack = false;
+        duelDescriptionScroll = 0;
+        activatedDetail = false;
+    }
+
     static void DrawNativeSelectionBackground(SelectionListView view, Func<int, Card> candidateAt)
     {
         var texture = graphics.Texture(view.Background.Resource);
@@ -70,6 +84,12 @@ static partial class Game
         {
             Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
             if (!dragging) onCard = FocusSelectionUnderPointer(view, candidateAt, texture.Height);
+            listUnderPointer = Hit(ToRectangle(bounds));
+            if (view.Window.SelectedCardIndex is >= 0 and var focus && focus < view.Window.TotalCards && (onCard || focus != view.ShownFocus))
+            {
+                view.ShownFocus = focus;
+                ShowListedCardDetail(candidateAt(focus));
+            }
             // 0043B487: the scroll bar is drawn over the background, under the cards.
             if (view.Scroll is { } scroll && AdvanceAndDrawListScroll(view, scroll, bounds, dragging)) onCard = true;
         }
@@ -119,7 +139,8 @@ static partial class Game
             view.Background.SlotYOffset, texture.Width, texture.Height);
         var rect = ToRectangle(bounds);
         using var space = new WindowSpace(view.Drag, draw: true);
-        Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
+        if (!TryDrawCardFace(card, bounds.X, bounds.Y, bounds.Width, bounds.Height, 0, Color.White))
+            Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
         bool focused = view.Window.SelectedSlot == slot;
         // Reuse the already integrated original mini focus sprite. The
         // selection-specific variant/disabled marker and selected count

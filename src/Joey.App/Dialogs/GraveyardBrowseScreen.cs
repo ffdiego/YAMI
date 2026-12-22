@@ -74,14 +74,5 @@ static partial class Game
             DrawNativeSelectionCard(view, browse.Cards[index], slot, chosen: false);
         }
         DrawNativeSelectionNavigation(view);
-        // The focused card is the one shown in the sidebar.
-        if (view.Window.SelectedCardIndex is int focus && focus >= 0 && focus < browse.Cards.Length &&
-            !ReferenceEquals(detailCard, browse.Cards[focus]))
-        {
-            detailCard = browse.Cards[focus];
-            detailShowsBack = false;
-            duelDescriptionScroll = 0;
-            activatedDetail = false;
-        }
     }
 }

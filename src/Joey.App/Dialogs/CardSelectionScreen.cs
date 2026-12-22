@@ -442,6 +442,7 @@ static partial class Game
         var bounds = new Rectangle(x, y, 87, 112);
         Raylib.DrawRectangleRec(bounds, Panel);
         DrawArtwork(card, x + 3, y + 3, 81, 104);
+        if (Hit(bounds)) { listUnderPointer = true; ShowListedCardDetail(card); }
         bool hovered = selectable && Hit(bounds);
         Raylib.DrawRectangleLinesEx(bounds, chosen || hovered ? 3 : 1,
             chosen ? Color.Lime : hovered ? Color.White : selectable ? Gold : Color.Gray);

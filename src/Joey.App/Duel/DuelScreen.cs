@@ -911,7 +911,8 @@ static partial class Game
         DrawFieldPointer();
         // A travelling card or the CPU's turn must not freeze the sidebar.
         // Only an actual Joey speech cue may suppress inspection.
-        if (!joeySpeaking && !GraveyardBrowseOpen) UpdateDuelDetail();
+        if (!joeySpeaking && !GraveyardBrowseOpen && !listUnderPointer) UpdateDuelDetail();
+        listUnderPointer = false; // set again by a list drawn later in the frame
         AdvanceLifePresentation(frameElapsed);
         DrawDuelDetail();
         DrawSidePiles();
