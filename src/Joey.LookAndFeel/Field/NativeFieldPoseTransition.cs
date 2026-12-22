@@ -31,6 +31,15 @@ public sealed class NativeFieldPoseTransition
     public bool Active => Progress < Complete;
     public void Advance() => Progress = Math.Min(Complete, Progress + Step);
 
+    /// <summary>V61, not native: this turn seen a fraction of an update ahead. Progress is all the pose depends on.</summary>
+    public NativeFieldPoseTransition Ahead(double fraction)
+    {
+        if (fraction <= 0 || !Active) return this;
+        var ahead = (NativeFieldPoseTransition)MemberwiseClone();
+        ahead.Progress = Math.Min(Complete, Progress + (int)Math.Round(Step * fraction));
+        return ahead;
+    }
+
     // 00418A80: (bit14 + 2 * opposite side) * 0x80.
     public static int AngleUnits(bool nearSide, bool defense) => ((nearSide ? 0 : 2) + (defense ? 1 : 0)) * 0x80;
 

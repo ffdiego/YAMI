@@ -1933,3 +1933,10 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
 - **Testes:** `SmoothMotionChecks` (0,5×, 1× e 1,5× a 30, 60, 75, 120, 144, 165 e 240 fps dão a mesma duração; oscilação, engasgo, amostra nativa na fração 0) e `UserDirectoryChecks`. Suíte com 51767 verificações.
 - Duelo local e abertura contra a CPU abertos a 1,5× com movimento suave sob Xvfb, sem erro.
 - **Não conferido:** monitor acima de 60 Hz, uso de GPU, uma partida inteira jogada à mão.
+
+### 21/12/2026 — V61 espada, giros e mão
+
+- `NativeAttackFrame.Between`, `NativeFieldPoseTransition.Ahead` e `HandReflow.Bounds(fraction)`. A espada gira pelo lado mais curto, e o sprite de impacto só muda no próprio update. Cliques e partidas de voo seguem usando a posição do update.
+- Movimento seguro por uma espera (voz da Invocação-Virada, reação do Joey) não é interpolado.
+- **Conferido:** `chainlink-replay` e `esgota-cartas-2` com 2 desenhos por passo, tempos idênticos aos da régua. Capturas do ataque e de uma virada quadro a quadro; durante a espera da voz, 0 pixels de diferença entre os dois desenhos do passo. Suíte com 51770 verificações.
+- Os outros 6 replays estavam em execução no momento do commit.

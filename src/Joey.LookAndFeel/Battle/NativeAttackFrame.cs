@@ -21,6 +21,25 @@ public readonly record struct NativeAttackFrame(
     // 00414317 and 00414907 both resolve the source through 0045C140.
     public static CardPoint SwordAnchor(int source, bool nearSide) => NativeDuelLayout.MonsterCenter(source, nearSide);
 
+    /// <summary>V61, not native: the sword between two consecutive samples. It turns the shorter way; the sprite and the
+    /// impact change only on the update itself.</summary>
+    public static NativeAttackFrame Between(NativeAttackFrame current, NativeAttackFrame next, double fraction)
+    {
+        if (fraction <= 0) return current;
+        int turn = ((next.RotationIndex - current.RotationIndex + 256) & 511) - 256;
+        var moved = current with
+        {
+            Position = new(CardTravel.Between(current.Position.X, next.Position.X, fraction),
+                CardTravel.Between(current.Position.Y, next.Position.Y, fraction)),
+            RotationIndex = current.RotationIndex + (int)Math.Round(turn * fraction),
+        };
+        return current.PartialSword != next.PartialSword ? moved : moved with
+        {
+            ImpactScaleFixed16 = CardTravel.Between(current.ImpactScaleFixed16, next.ImpactScaleFixed16, fraction),
+            Opacity = CardTravel.Between(current.Opacity, next.Opacity, fraction),
+        };
+    }
+
     public static int AimRotation(float dx, float dy) => (int)(Math.Atan2(dx, -dy) * (256 / Math.PI));
 
     public static NativeAttackFrame Sample(int update, CardPoint origin, CardPoint target,

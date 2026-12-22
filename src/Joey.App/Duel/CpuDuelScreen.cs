@@ -334,8 +334,11 @@ static partial class Game
     static void DrawAttackCue()
     {
         if (attackCue is not { } cue || attackUpdates >= NativeAttackFrame.Updates) return;
-        var frame = NativeAttackFrame.Sample(attackUpdates, cue.Origin, cue.Target, cue.NearSide, effectCosine,
-            cue.AlreadyAimed);
+        NativeAttackFrame At(int update) => NativeAttackFrame.Sample(update, cue.Origin, cue.Target, cue.NearSide,
+            effectCosine, cue.AlreadyAimed);
+        var frame = At(attackUpdates);
+        if (attackUpdates + 1 < NativeAttackFrame.Updates && UpdateFraction(attackClock) is > 0 and var fraction)
+            frame = NativeAttackFrame.Between(frame, At(attackUpdates + 1), fraction);
         if (frame.ImpactScaleFixed16 > 0)
             DrawDeclaredAttackStamp(DatGraphics.AttackImpact, frame.Position, 0, frame.ImpactScaleFixed16, frame.Opacity);
         DrawDeclaredAttackStamp(frame.PartialSword ? DatGraphics.AttackSwordPartial : DatGraphics.AttackSword,
@@ -548,7 +551,7 @@ static partial class Game
         {
             if (i == hoverCpuHand || IncomingTransferInFlight(opponent, i, visible[i]))
                 continue;
-            var rect = HandShuffleDisplaced(opponent, CpuHandBounds(i, count));
+            var rect = HandShuffleDisplaced(opponent, DrawnHandBounds(opponent, i, count));
             DrawCpuHandCard(shown[i], rect);
         }
         if (duelDebug) Label($"CPU hand {count}", 266, 76, 13, Gold);
@@ -563,7 +566,7 @@ static partial class Game
         int count = visible.Count;
         if (hoverCpuHand < 0 || hoverCpuHand >= count || IncomingTransferInFlight(opponent, hoverCpuHand, visible[hoverCpuHand]))
             return;
-        var rect = CpuHandBounds(hoverCpuHand, count);
+        var rect = DrawnHandBounds(1 - ViewPlayer, hoverCpuHand, count);
         DrawCpuHandCard(visible[hoverCpuHand], rect);
         DrawHandSelectionFrame(rect, nearSide: false);
     }

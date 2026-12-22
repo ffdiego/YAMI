@@ -697,10 +697,10 @@ Decisões do mantenedor (21/12/2026):
 Feito:
 - **Passo fixo** (`PresentationStepClock`, `DuelMotionSteps.cs`): `AdvanceDuelFrame` roda em passos de 1/60 s (1/90 s a 1,5×), separados do quadro desenhado. Um quadro pode ter nenhum, um ou até 3 passos; o atraso além disso é descartado. A 60 fps, a oscilação da tela é absorvida: sempre um passo por quadro.
 - **Correção de um diagnóstico:** a fila já dava duas passadas por atualização em qualquer velocidade. O que limitava a 60 atualizações por segundo era cada animação avançar no máximo uma por quadro desenhado.
-- **Interpolação** das viagens de carta: colocação, compra e descarte, ativação e revelação, Cemitério e troca de controle. A fração 0 é exatamente a amostra nativa. A largura é misturada com sinal, para a carta fechar e abrir ao virar.
+- **Interpolação** das viagens de carta (colocação, compra e descarte, ativação e revelação, Cemitério, troca de controle), da espada do ataque, do giro e da virada das cartas no campo e do leque da mão, com a carta que sobe sob o cursor. A fração 0 é exatamente a amostra nativa. A largura é misturada com sinal, para a carta fechar e abrir ao virar.
 - **Opção "Card motion"** (Original ou Smooth) na [U6](UI.md#u6). Sem escolha, só o Enhanced vem suave. Com Smooth, a janela segue a taxa do monitor (até 360); com Original, 60 fps.
 - `--replay-timing` aceita `--timing-draws=N`, com N desenhos por passo e a interpolação ligada.
 
 Falta:
-- Interpolar ataque, giro e virada no campo, reacomodação da mão e avisos de fase. Efeitos quadro a quadro seguem em updates inteiros.
+- Avisos de fase e de turno, contagem de LP e viagem de equipamento. Efeitos quadro a quadro seguem em updates inteiros.
 - Conferir num monitor real de 120 ou 144 Hz.

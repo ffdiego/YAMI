@@ -75,7 +75,9 @@ static partial class Game
     {
         if (fieldPoseTransitions[player, zone] is not { Motion.Active: true } transition ||
             !ReferenceEquals(transition.Card, monster)) return false;
-        var motion = transition.Motion;
+        // Held by the Flip Summon voice (AdvanceFieldPoses): nothing to interpolate then.
+        var motion = transition.Motion.Ahead(UpdateFraction(
+            flipSummonReactionPending && liveReaction is not null ? null : fieldPoseClock));
         string? resource = motion.ShowsBack ? DatGraphics.MiniCardBack : graphics.Artwork.MiniFor(monster);
         if (resource is null) return false;
         var texture = graphics.Texture(resource);

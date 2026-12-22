@@ -73,7 +73,7 @@ static partial class Game
     {
         if (setCardReveal is not { } reveal || reveal.Player != player || reveal.Slot != slot ||
             !ReferenceEquals(reveal.Card, card)) return false;
-        var motion = reveal.Motion;
+        var motion = reveal.Motion.Ahead(UpdateFraction(setCardRevealClock));
         string? resource = motion.ShowsBack ? DatGraphics.MiniCardBack : graphics.Artwork.MiniFor(card);
         if (resource is null) return false;
         var texture = graphics.Texture(resource);

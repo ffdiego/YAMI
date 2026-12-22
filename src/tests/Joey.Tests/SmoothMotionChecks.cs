@@ -60,5 +60,48 @@ static class SmoothMotionChecks
         check(NativeHandDrawReveal.FromUpdate(3, true, 0) == NativeHandDrawReveal.FromUpdate(3, true) &&
             NativeHandDrawReveal.FromUpdate(3, true, 0.25).FaceDown && !NativeHandDrawReveal.FromUpdate(4, true, 0.5).FaceDown,
             "V61 the drawn card turns once between two updates");
+
+        // The sword: near and far sides, a monster and a direct attack.
+        bool swordExact = true, swordBetween = true;
+        foreach (bool near in new[] { true, false })
+        foreach (var target in new[] { NativeDuelLayout.MonsterCenter(3, !near), NativeAttackFrame.DirectTarget(near) })
+        for (int update = 0; update + 1 < NativeAttackFrame.Updates; update++)
+        {
+            var origin = NativeAttackFrame.SwordAnchor(1, near);
+            var a = NativeAttackFrame.Sample(update, origin, target, near, cosine);
+            var b = NativeAttackFrame.Sample(update + 1, origin, target, near, cosine);
+            var half = NativeAttackFrame.Between(a, b, 0.5);
+            swordExact &= NativeAttackFrame.Between(a, b, 0) == a;
+            int step = Math.Abs(((b.RotationIndex - a.RotationIndex + 256) & 511) - 256);
+            int turned = Math.Abs(((half.RotationIndex - a.RotationIndex + 256) & 511) - 256);
+            swordBetween &= half.PartialSword == a.PartialSword && turned <= step / 2 + 1 &&
+                half.Position.Y >= Math.Min(a.Position.Y, b.Position.Y) && half.Position.Y <= Math.Max(a.Position.Y, b.Position.Y);
+        }
+        check(swordExact && swordBetween, "V61 the sword flies and turns the shorter way between two updates");
+
+        bool poses = true;
+        foreach (var (fromDefense, fromDown, toDefense, toDown) in new[]
+            { (false, false, true, false), (true, true, false, false), (true, false, false, false), (true, true, true, false) })
+        {
+            var turn = new NativeFieldPoseTransition(true, fromDefense, fromDown, toDefense, toDown);
+            for (; turn.Active; turn.Advance())
+            {
+                var next = new NativeFieldPoseTransition(true, fromDefense, fromDown, toDefense, toDown);
+                while (next.Progress <= turn.Progress) next.Advance();
+                poses &= ReferenceEquals(turn.Ahead(0), turn) && turn.Ahead(1).Degrees == next.Degrees &&
+                    turn.Ahead(1).WidthScale == next.WidthScale && turn.Ahead(0.5).Progress == turn.Progress + 0x10;
+            }
+        }
+        check(poses, "V61 a seated card's turn a whole update ahead is exactly the next update");
+
+        var fan = new HandReflow<object>();
+        object[] held = [new(), new(), new()];
+        fan.Synchronize(held, true, 0, true);
+        fan.Synchronize(held[..2], true, 0, true);
+        int start = fan.Bounds(0, 2).X, middle = fan.Bounds(0, 2, 0, 0.5).X;
+        fan.Synchronize(held[..2], true, 1, true);
+        int after = fan.Bounds(0, 2).X;
+        check(start != after && middle > Math.Min(start, after) && middle < Math.Max(start, after),
+            "V61 the hand slides between two updates");
     }
 }

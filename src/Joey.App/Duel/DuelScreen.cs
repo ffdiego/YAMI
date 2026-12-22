@@ -778,7 +778,7 @@ static partial class Game
         {
             if (IncomingTransferInFlight(ViewPlayer, index, visible[index]) || IsQueuedPreviewCard(ViewPlayer, index)) continue;
             var rect = HandShuffleDisplaced(ViewPlayer,
-                ToRectangle(handLayouts[ViewPlayer].Bounds(index, visible.Count, HandLiftAt(index))));
+                DrawnHandBounds(ViewPlayer, index, visible.Count));
             DrawArtwork(shown[index], (int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height);
             bool selected = ritualBoardChoice is { } ritual
                 ? IsRitualPick(DuelZone.Hand, index) || index == focused && ritual.At(DuelZone.Hand, index) is not null

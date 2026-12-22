@@ -44,9 +44,14 @@ public sealed class HandReflow<T> where T : class
         }
     }
 
-    public CardBounds Bounds(int index, int count, int lift = 0)
+    /// <param name="fraction">V61, not native: part of the next update already elapsed, for drawing only.</param>
+    public CardBounds Bounds(int index, int count, int lift = 0, double fraction = 0)
     {
         var bounds = HandPresentation.Bounds(index, count, nearSide, lift);
-        return index < slots.Count ? bounds with { X = slots[index].X - bounds.Width / 2 } : bounds;
+        if (index >= slots.Count) return bounds;
+        int x = slots[index].X;
+        if (fraction > 0)
+            x = CardTravel.Between(x, HandPresentation.Approach(x, HandPresentation.CenterX(index, slots.Count, nearSide)), fraction);
+        return bounds with { X = x - bounds.Width / 2 };
     }
 }

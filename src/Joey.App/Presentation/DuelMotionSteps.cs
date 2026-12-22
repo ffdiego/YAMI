@@ -55,6 +55,22 @@ static partial class Game
         return fraction > 0 ? NativePlacementTravel.Between(pose, sample(update + 1), fraction) : pose;
     }
 
+    /// <summary>Where a hand card is drawn: its fan slides and the hovered card lifts between two updates. Clicks and
+    /// flights keep using the update's own position (HandBounds, CpuHandBounds).</summary>
+    static Rectangle DrawnHandBounds(int player, int index, int count)
+    {
+        bool near = player == ViewPlayer;
+        int lift = near ? HandLiftAt(index) : CpuHandDropAt(index);
+        double fraction = UpdateFraction(hoverClock);
+        // DrawDuel does not lift hand cards while Joey speaks; the fan still slides.
+        if (fraction > 0 && !IsJoeySpeaking())
+        {
+            int target = index == (near ? hoverHand : hoverCpuHand) ? HandPresentation.HoverOffset : 0;
+            lift = (int)Math.Round(lift + (presentation.Style.MoveCardAxis(lift, target) - lift) * fraction);
+        }
+        return ToRectangle(handLayouts[player].Bounds(index, count, lift, fraction));
+    }
+
     // The clock that moves each travel, or null while something holds it (see AdvanceDuelFrame).
     static PresentationTickClock? ActivationTravelClock => liveReaction is null ? activationClock : null;
     static PresentationTickClock? CardEffectTravelClock => CanPlayCardEffects && !JankenWipeActive ? cardEffectClock : null;
