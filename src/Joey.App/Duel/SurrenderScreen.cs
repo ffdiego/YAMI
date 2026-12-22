@@ -6,7 +6,7 @@ using Raylib_cs;
 // Leaving a duel, as the maintainer knows it from the original: on the own turn, a click on the own Deck turns the
 // cursor into "Surrender" (cursor_e_surrender.yga); a second one asks "Do you surrender ?" (dlg 7). Leaving the Deck
 // with the mouse starts over.
-// Escape does not leave a duel (maintainer, 22/12/2026), except where nobody could answer the question.
+// Escape does not leave a duel (maintainer, 21/12/2026), except where nobody could answer the question.
 static partial class Game
 {
     /// <summary>The player is free to act on the own turn: nothing moving, no question, choice or list open.</summary>
@@ -31,7 +31,10 @@ static partial class Game
         var asked = duel;
         ShowYesNoDialog(("surrender", duel.Turn), "Do you surrender ?", () => ReferenceEquals(duel, asked) && !duel.GameOver, yes =>
         {
-            if (yes) LeaveDuel("duel-menu");
+            if (!yes) return;
+            // In a Match it loses this duel only, as in the original; alone, the duel is left without a result.
+            if (liveMatch is null) LeaveDuel("duel-menu");
+            else duel.Submit(new SurrenderIntent(), out message);
         });
     }
 
@@ -44,6 +47,7 @@ static partial class Game
     static void LeaveDuel(string next)
     {
         joeyDuelCounts = false;
+        (liveMatch, matchBoard) = (null, null);
         StopLiveActivationReaction();
         LeaveOnline();
         screen = next;

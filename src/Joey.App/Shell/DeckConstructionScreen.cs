@@ -17,7 +17,9 @@ static partial class Game
 
     enum TrunkSort { Name, Type, Attack, Attribute, Defense, Level }
 
-    static readonly DeckEditor deckEditor = new();
+    static readonly DeckEditor ownDeckEditor = new();
+    /// <summary>The Deck on the screen: the player's own, or the Match's copy in the CARD SWAP.</summary>
+    static DeckEditor deckEditor => CardSwapOpen ? swapEditor : ownDeckEditor;
     static readonly TextFieldModel trunkSearch = new(50);
     static readonly TextFieldModel deckNameField = new(DeckLibrary.MaximumNameLength);
     static bool trunkOpen = true, trunkSortOpen;
@@ -37,7 +39,7 @@ static partial class Game
     static string deckNotice = "";
     static double deckNoticeUntil;
 
-    static int TrunkX => trunkOpen ? TrunkOpenX : TrunkClosedX;
+    static int TrunkX => CardSwapOpen ? TrunkClosedX : trunkOpen ? TrunkOpenX : TrunkClosedX;
 
     static void OpenDeckConstruction()
     {
@@ -395,7 +397,8 @@ static partial class Game
             // A double click puts the card in or takes it out, without dragging.
             deckLastClick = null;
             deckGrip = null;
-            if (from is { } zone) TakeDeckCard(card, zone);
+            if (CardSwapOpen && from is { } place) MoveDeckCard(card, place, place == DeckZone.Side ? DeckEditor.HomeOf(card) : DeckZone.Side);
+            else if (from is { } zone) TakeDeckCard(card, zone);
             else PutDeckCard(card, DeckEditor.HomeOf(card));
             return;
         }
@@ -412,6 +415,12 @@ static partial class Game
     static void TakeDeckCard(Card card, DeckZone zone)
     {
         if (deckEditor.Remove(card, zone)) PlayDuelSound(DuelSoundCue.CardMove);
+    }
+
+    static void MoveDeckCard(Card card, DeckZone from, DeckZone to)
+    {
+        if (deckEditor.Move(card, from, to, out string? refusal)) PlayDuelSound(DuelSoundCue.CardMove);
+        else if (refusal is not null) DeckNotice(refusal);
     }
 
     static void UpdateDeckDrag(bool input)
@@ -431,7 +440,7 @@ static partial class Game
         if (!dropped) return;
         if (mouse.X >= TrunkX)
         {
-            if (grip.From is { } source) TakeDeckCard(grip.Card, source);
+            if (grip.From is { } source && !CardSwapOpen) TakeDeckCard(grip.Card, source);
             return;
         }
         foreach (var zone in new[] { DeckZone.Main, DeckZone.Side, DeckZone.Fusion })
@@ -440,8 +449,7 @@ static partial class Game
             // Dropped on the wrong one of the two decks, the card goes to the one it belongs to.
             var target = zone == DeckZone.Side ? zone : DeckEditor.HomeOf(grip.Card);
             if (grip.From is not { } from) PutDeckCard(grip.Card, target);
-            else if (deckEditor.Move(grip.Card, from, target, out string? refusal)) PlayDuelSound(DuelSoundCue.CardMove);
-            else if (refusal is not null) DeckNotice(refusal);
+            else MoveDeckCard(grip.Card, from, target);
             return;
         }
     }

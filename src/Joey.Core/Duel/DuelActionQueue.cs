@@ -533,6 +533,8 @@ public sealed partial class Duel
                         followups.ScheduleContinuation(_ => new([duel.PlanQueuedEndResolution(endToken.Side, endToken.ExpectedTurn)]));
                     return result;
                 }
+                case SurrenderCommand surrender:
+                    return duel.ExecuteSurrender(surrender);
                 case EndTurnCommand endTurn:
                     return duel.ExecuteQueuedEndTurn(endTurn, followups);
                 case FinishEndPhaseReturnCommand endReturn:

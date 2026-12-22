@@ -27,7 +27,12 @@ Status: `Parcial`. [Relato](history/UI.md#u1)
 
 A aparência fica como está ([V53](VISUALS.md#v53)). As opções passam a ser quatro:
 - **Single Duel:** já abre o duelo contra a CPU.
-- **Match Duel:** melhor de 3. Falta a partida em si: placar, quem começa cada duelo e troca com o Side Deck entre duelos (o `DeckFile` já lê a lista 2 como Side). Conferir as regras do original antes de implementar.
+- **Match Duel: feito** (21/12/2026), pelas [regras e telas do original](../../RE/docs/research/match-duel-2026-12-21.md) (`DuelMatch`, `MatchDuelScreen.cs`, `CardSwapScreen.cs`):
+  - No máximo três duelos; um empate gasta um. Termina com vantagem de dois, ou no terceiro.
+  - Quadro do placar depois de cada duelo e quadrados ao lado dos LP. Quem perdeu escolhe quem começa o seguinte; depois de um empate, jokenpô.
+  - Tela Card Swap entre os duelos. O número de cartas de cada deck precisa ser o mesmo do começo. Vale só para aquela partida: o deck salvo não muda.
+  - **Estrelas (escolha nossa, a confirmar):** a partida inteira vale uma estrela. Desistir no meio perde só aquele duelo, como no original, mas partida encerrada por desistência não tira estrela.
+  - Joey não troca cartas.
 - **Replay Mode:** o App já toca `.ydr` do original no harness (`--replay-timing`). Falta a tela de escolha, os controles e gravar as partidas do próprio jogo.
 - **2-Player Duel:** é o modo online; já abre a tela.
 - **Duelist Lv.: feito** (21/12/2026). É a placa das estrelas, não um botão, como no original (`00489490`, `title.txt`).
@@ -57,7 +62,7 @@ Status: `Não iniciado`.
 Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para o widescreen (U3).
 **Referência:** [a tela original](../../RE/docs/research/deck-construction-screen-2026-12-21.md), observada sob Proton.
 
-**A tela está pronta em 4:3 (22/12/2026)**, com a arte do original (`DeckConstructionScreen.cs`, `DeckFilesDialog.cs`, regras em `DeckEditor` e `DeckLibrary`):
+**A tela está pronta em 4:3 (21/12/2026)**, com a arte do original (`DeckConstructionScreen.cs`, `DeckFilesDialog.cs`, regras em `DeckEditor` e `DeckLibrary`):
 - Main, Side e Fusion Deck, contadores por tipo (vermelhos fora do tamanho), carta grande com o texto, gaveta que abre e fecha, filtro por categoria, janela de ordenação e barra de rolagem.
 - **Mala com as 771 cartas:** busca por nome na primeira linha, cópias já usadas ("2/3"), carta escura quando não cabe outra e selo vermelho nas limitadas. Dois registros de Kuriboh, Blue-Eyes e Dark Magician contam juntos.
 - **Pôr e tirar:** arrastar, com a moldura verde, ou clique duplo. Monstro de fusão solto no Main Deck vai para o Fusion Deck. O motivo de uma recusa aparece na tela.
@@ -139,7 +144,7 @@ Status: `Parcial`. [Relato](history/UI.md#u6)
 
 <a id="u7"></a>
 
-- **Sair do duelo** (mantenedor, 22/12/2026): só no próprio turno e pelo próprio deck. O primeiro clique troca o cursor por "Surrender"; o segundo abre "Do you surrender ?" (dlg 7); tirar o mouse do deck recomeça. Desistir volta ao submenu e não custa estrela. Online, o servidor dá a partida ao oponente.
+- **Sair do duelo** (mantenedor, 21/12/2026): só no próprio turno e pelo próprio deck. O primeiro clique troca o cursor por "Surrender"; o segundo abre "Do you surrender ?" (dlg 7); tirar o mouse do deck recomeça. Desistir volta ao submenu e não custa estrela; num Match, perde aquele duelo e a partida segue. Online, o servidor dá a partida ao oponente.
   - Esc não sai mais do duelo nem do jokenpô. Continua valendo no duelo de desenvolvimento, depois de uma falha e com a conexão perdida.
 - **Esc pula a fala do Joey** antes do duelo (segue para o jokenpô) e depois dele (volta ao submenu).
 - **Botão direito volta** ao menu anterior em todas as telas, como no original. Feito no Duel Mode, na Card List e no deck; faltam o 2-Player Duel e as cenas de abertura. Dentro do duelo, o botão direito já cancela escolhas e recusa ativações: sair do duelo não pode depender dele.

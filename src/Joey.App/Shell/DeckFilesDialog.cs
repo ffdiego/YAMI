@@ -5,7 +5,7 @@ using Raylib_cs;
 // U4: the EXPORT and IMPORT signs of the original (w_export, w_import, w_overwrite), here for the player's text decks.
 static partial class Game
 {
-    enum DeckDialogKind { Export, Import, Overwrite, Ask }
+    enum DeckDialogKind { Export, Import, Overwrite, Ask, Uneven }
 
     sealed class DeckDialog(DeckDialogKind kind)
     {
@@ -40,6 +40,7 @@ static partial class Game
         dialog.Fresh = false;
         if (dialog.Kind == DeckDialogKind.Ask) DrawDeckQuestion(dialog, click);
         else if (dialog.Kind == DeckDialogKind.Overwrite) DrawDeckOverwrite(click);
+        else if (dialog.Kind == DeckDialogKind.Uneven) DrawUnevenSwap(click);
         else DrawDeckFiles(dialog, click);
         // The right button closes the window, never the screen under it.
         if (Raylib.IsMouseButtonPressed(MouseButton.Right) && ReferenceEquals(deckDialog, dialog)) deckDialog = null;

@@ -36,15 +36,23 @@
 - **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
 - **Não conferido:** uma partida inteira jogada à mão até o resultado.
 
-### 22/12/2026 — U7 desistir pelo deck e pular as falas
+### 21/12/2026 — U2 Match Duel
+
+- Partida de até três duelos, do menu ao resultado, com quadro, Card Swap e escolha de quem começa. Desistir virou um comando comum da fila (`SurrenderIntent`), usado só no Match.
+- O letreiro de vitória ou derrota passou a escurecer o tabuleiro, como no original, também no Single Duel (lá, visto só no Match; o objeto é o mesmo).
+- A música do Match é a do original (`m_duel3`).
+- **Conferido** sob Xvfb com cliques simulados: partida perdida por duas desistências e vencida por dano de console, troca desequilibrada recusada, clique duplo e arrasto, porta, Joey escolhendo depois de perder, volta ao submenu. O quadro parado difere do original em até 12 de 255 por canal, a profundidade de cor da captura. `MatchDuelChecks`; `--check-console-startup` cobre as estrelas da partida; suíte com 51822 verificações; replays e 20 duelos de fumaça idênticos.
+- **Não conferido:** uma partida jogada à mão até o fim, o terceiro duelo e o empate na tela (só nos testes), e o som.
+
+### 21/12/2026 — U7 desistir pelo deck e pular as falas
 
 - Dois cliques no próprio deck, com o cursor e a pergunta do jogo; Esc deixa de abandonar o duelo e passa a pular as falas do Joey.
 - **Conferido** sob Xvfb, em duelo contra a CPU: Esc na abertura leva ao jokenpô; cursor "Surrender" depois do primeiro clique e normal de novo ao sair do deck; pergunta no segundo clique; "yes" volta ao submenu com as mesmas estrelas e sem gravar placar.
-- **Não conferido:** Esc na fala depois do resultado (já existia) e desistência online.
+- **Não conferido:** desistência online. (Esc na fala do resultado foi visto depois, junto com o Match.)
 
 <a id="u4"></a>
 
-### 22/12/2026 — U4 tela Deck Construction
+### 21/12/2026 — U4 tela Deck Construction
 
 - Tela completa em 4:3 sobre a arte original; editor, biblioteca de decks e deck escolhido para o duelo.
 - **Giro da carta:** três trocas gravadas no original a cerca de 400 quadros por segundo. Larguras 200, 196, 184, 166, 141, 111, 76, 39, 0 e de volta, 16 updates; a transparência é um ajuste (cos^0,8). O texto troca na hora (não verificado no original).

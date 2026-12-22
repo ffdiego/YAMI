@@ -993,10 +993,7 @@ static partial class Game
         DrawControl("< Menu", DebugOverlayState.MenuBounds);
         DrawControl("Reset", DebugOverlayState.ResetBounds);
         if (debugOverlay.PressedControl == DebugOverlayControl.Menu)
-        {
-            StopLiveActivationReaction();
-            screen = "menu";
-        }
+            LeaveDuel("menu");
         if (debugOverlay.PressedControl == DebugOverlayControl.Reset)
         {
             if (labSession is not null) StartConsoleLab(labOriginalLines);

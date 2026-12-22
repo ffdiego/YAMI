@@ -61,7 +61,7 @@ public static class DuelSoundAssets
 
     public static string? Music(string screen) => screen switch
     {
-        "menu" or "cards" or "deck" or "options"=>StreamPrefix+"m_menu.wav",
+        "menu" or "cards" or "deck" or "card-swap" or "options"=>StreamPrefix+"m_menu.wav",
         "duel"=>StreamFile(4),
         // 0045E670 requests 0x20000002: stream 2 of the bank 005F0A30.
         "janken"=>StreamFile(2),

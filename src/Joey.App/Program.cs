@@ -161,6 +161,7 @@ static partial class Game
             ConfigureSummonCutIn(archive);
             ConfigureLiveOpeningBust(archive);
             ConfigureLiveJanken(archive);
+            ConfigureMatchDuel(archive);
             ConfigureLiveResultBust(archive);
             ConfigureBreakFieldReview(args, archive);
             if (new[] { chainReview is not null, statusReviewCard is not null, disabledChainReviewTarget is not null, fusionReviewCard is not null, generalFusionReview is not null, layerFontReviewMode is not null, diceReview is not null, coinReview is not null, altExReviewMode is not null, ReactionReviewActive, breakReviewCardPath is not null }.Count(active => active) > 1)
@@ -378,7 +379,7 @@ static partial class Game
             ApplyFrameRate(); // the window may have moved to another monitor
             const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
-                ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1]) : DuelSoundAssets.Music(screen));
+                ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1], nativeMode: liveMatch is null ? 0 : 1) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
             CaptureJankenExit();
             CaptureSceneTransition(canvas);
@@ -505,6 +506,7 @@ static partial class Game
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape) && !ConsoleCapturesInput)
                 {
                     if (screen == "deck") LeaveDeckConstruction(); // may ask about unsaved changes
+                    else if (CardSwapOpen) LeaveCardSwap();
                     else if (screen != "duel") { LeaveOnline(); screen = "menu"; }
                     else if (EscapeLeavesDuel) LeaveDuel("menu");
                 }
@@ -523,6 +525,7 @@ static partial class Game
                     DrawDuel();
                 }
                 else if (screen == "deck") DrawDeckConstruction();
+                else if (CardSwapOpen) DrawCardSwap();
                 else if (screen == "options") DrawOptions();
                 else if (screen == "online") DrawOnlineLobby();
             }
@@ -553,7 +556,7 @@ static partial class Game
             }
             Raylib.BeginDrawing(); Raylib.ClearBackground(Color.Black);
             // Copied, not blended: a translucent draw also lowers the canvas's own alpha, and blending it again over the
-            // black window darkened every fade, glow and shadow (measured 22/12/2026).
+            // black window darkened every fade, glow and shadow (measured 21/12/2026).
             Rlgl.DrawRenderBatchActive();
             Rlgl.DisableColorBlend();
             Raylib.DrawTexturePro(canvas.Texture, new Rectangle(0, 0, canvas.Texture.Width, -canvas.Texture.Height),

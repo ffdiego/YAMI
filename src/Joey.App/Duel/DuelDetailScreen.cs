@@ -47,6 +47,8 @@ static partial class Game
         if (CardMotionBusy && presentation.Style.PlayAnimations) return;
         var damage = queuedDuel is { Active.Command: DamageCommand command, ActiveResult.Outcome: CommandOutcome.Applied }
             ? command : null;
+        // Giving up empties the Life Points at once, without a falling number.
+        if (duel.SurrenderedBy is int gaveUp && lifeDisplays[gaveUp].Displayed != 0) lifeDisplays[gaveUp].Reset(0);
         for (int player = 0; player < lifeDisplays.Length; player++)
         {
             long previous=(long)lifeDisplays[player].Displayed+lifeDisplays[player].PendingDelta;
@@ -288,6 +290,7 @@ static partial class Game
         DrawLifeBar(ViewPlayer, near: true);
         DrawLifeDigits(1 - ViewPlayer, near: false);
         DrawLifeDigits(ViewPlayer, near: true);
+        DrawMatchMarks();
         if (detailShowsBack)
         {
             var bounds = NativeDetailPanel.PreviewBounds;

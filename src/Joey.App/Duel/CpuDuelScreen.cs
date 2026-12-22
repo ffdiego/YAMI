@@ -44,16 +44,18 @@ static partial class Game
     static int attackUpdates;
     static bool attackTargetWasFaceDown;
 
-    static void StartCpuDuel()
+    /// <param name="next">The Match whose next duel starts; null begins a new game.</param>
+    static void StartCpuDuel(LiveMatch? next = null, bool match = false)
     {
         try
         {
             // DuelDeckChooser: the CPU plays one of Joey's CPU decks; the player a deck from user/decks (or a CPU deck).
             var chooser = duelDeckChooser ?? throw new InvalidDataException("Deck chooser unavailable.");
-            var player = chooser.ChoosePlayer(Random.Shared, playerOptions.Deck);
-            var cpu = chooser.ChooseCpu(Random.Shared, joeyProgress.Stars);
+            var player = next?.Player ?? chooser.ChoosePlayer(Random.Shared, playerOptions.Deck);
+            var cpu = next?.Cpu ?? chooser.ChooseCpu(Random.Shared, joeyProgress.Stars);
             Console.WriteLine($"[deck] player: {player.Source} | CPU: {cpu.Source}, {joeyProgress.Stars} star(s)");
-            joeyDuelCounts = !chooser.CpuDeckForced;
+            if (next is null) joeyDuelCounts = !chooser.CpuDeckForced;
+            liveMatch = next ?? (match ? new(player, cpu) : null);
             duel = Duel.FromDecks(player.Deck, cpu.Deck, Random.Shared.Next(), player.FusionDeck, cpu.FusionDeck);
         }
         catch (InvalidDataException ex)
@@ -69,7 +71,7 @@ static partial class Game
         QueueDuelOpening();
         QueueOpeningDeal();
         QueueInitialExodiaOpening();
-        BeginLiveOpeningBust();
+        if (next is null) BeginLiveOpeningBust();
         // The main loop opens rock-paper-scissors once the opening hands the screen to the duel.
         pendingJanken = duel.ExodiaWinner is null;
         message = "Your turn.";

@@ -3,12 +3,17 @@ using Raylib_cs;
 
 static partial class Game
 {
+    /// <summary>In a Match the banner leaves by itself while the board comes down: 16 updates, measured under Proton.</summary>
+    const int DuelResultFadeOut = 16;
     static readonly PresentationTickClock duelResultClock = new();
+    static NativeDuelDim duelResultDim = new() { Target = true };
     static int duelResultUpdates;
 
     static void ResetDuelResultNotice()
     {
         duelResultUpdates = 0;
+        duelResultDim = new() { Target = true };
+        matchBoard = null;
         duelResultClock.Reset();
     }
 
@@ -21,25 +26,41 @@ static partial class Game
 
         const int fullBanner = NativeDuelEndFrame.MaxCounter / NativeDuelEndFrame.UpdateIncrement;
         bool bannerWasReady = duelResultUpdates >= fullBanner;
-        // Native 00451E40 advances by four while 00451E60 draws.
-        // We hold the fully visible result until the screen is left:
-        // the native decompilation is ambiguous beyond counter 0x200.
+        // Native 00451E40 advances by four while 00451E60 draws, once the scene is dark (NativeDuelDim).
+        int updates = duelResultClock.Advance(elapsed, presentation.Style);
         if (!presentation.Style.PlayAnimations)
+        {
+            while (!duelResultDim.Dark) duelResultDim.Update();
             duelResultUpdates = fullBanner;
-        else if (!bannerWasReady)
-            duelResultUpdates = Math.Min(fullBanner,
-                duelResultUpdates + duelResultClock.Advance(elapsed, presentation.Style));
+        }
+        else
+            for (int update = 0; update < updates; update++)
+            {
+                if (!duelResultDim.Dark) duelResultDim.Update();
+                else if (duelResultUpdates < fullBanner || matchBoard is not null) duelResultUpdates++;
+            }
+        DrawDuelDim(duelResultDim.Dark ? 0x100 : duelResultDim.DrawLevel);
 
-        var frame = NativeDuelEndFrame.FromUpdate(duelResultUpdates, effectCosine);
-        if (frame.Opacity == 0) return;
-        string resource = duel.IsDraw ? DatGraphics.DuelDrawEnglish
-            : duel.Winner == ViewPlayer ? DatGraphics.DuelWinEnglish
-            : DatGraphics.DuelLoseEnglish;
-        DrawEffectStamp(resource, new CardPoint(400, 300), 0, 0x10000, frame.Opacity);
+        bool acknowledged = !ConsoleCapturesInput && !visualReviewPaused && (Raylib.IsKeyPressed(KeyboardKey.Enter) ||
+            Raylib.IsKeyPressed(KeyboardKey.Escape) || PointerPressed(MouseButton.Left));
+        bool boarding = matchBoard is not null;
+        if (boarding)
+        {
+            DrawMatchBoard();
+            AdvanceMatchBoard(updates, acknowledged);
+        }
 
-        // The CPU duel replaces the replay decision with acknowledgement of the result.
-        if (liveCpuResult && bannerWasReady && !ConsoleCapturesInput && !visualReviewPaused &&
-            (Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.Escape) || PointerPressed(MouseButton.Left)))
-            BeginLiveResultBust(duel.IsDraw ? 3 : duel.Winner == ViewPlayer ? 1 : 2);
+        int fade = !boarding ? 255 : presentation.Style.PlayAnimations ? 255 - (duelResultUpdates - fullBanner) * 256 / DuelResultFadeOut : 0;
+        int opacity = duelResultDim.Dark ? Math.Min(fade, NativeDuelEndFrame.FromUpdate(duelResultUpdates, effectCosine).Opacity) : 0;
+        if (opacity > 0)
+            DrawEffectStamp(duel.IsDraw ? DatGraphics.DuelDrawEnglish
+                : duel.Winner == ViewPlayer ? DatGraphics.DuelWinEnglish
+                : DatGraphics.DuelLoseEnglish, new CardPoint(400, 300), 0, 0x10000, opacity);
+
+        if (!liveCpuResult || !bannerWasReady || boarding) return;
+        // In a Match the board follows by itself. A single duel's result waits to be acknowledged, in place of the
+        // original's replay question.
+        if (liveMatch is { } live) BeginMatchBoard(live);
+        else if (acknowledged) BeginLiveResultBust(duel.IsDraw ? 3 : duel.Winner == ViewPlayer ? 1 : 2);
     }
 }

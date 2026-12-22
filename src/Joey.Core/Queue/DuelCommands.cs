@@ -89,6 +89,7 @@ public sealed record TransferMonsterControlCommand(int Side, CardTarget Source, 
     int? ReturnTurn = null) : DuelCommand(Side);
 internal sealed record ReturnMonsterControlCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
 public sealed record EndTurnCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
+public sealed record SurrenderCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record FinishEndPhaseReturnCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record EndTurnDiscardCommand(int Side, int ExpectedTurn, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
@@ -424,6 +425,7 @@ internal static class DuelCommandValidation
             case ChangeBattlePhaseCommand { ExpectedTurn: > 0 }:
             case FinishBattlePhaseCommand { ExpectedTurn: > 0 }:
             case EndTurnCommand { ExpectedTurn: > 0 }:
+            case SurrenderCommand { ExpectedTurn: > 0 }:
             case AdvanceTurnCommand { ExpectedTurn: > 0 }:
             case ContinueEndPhaseCommand { ExpectedTurn: > 0 }:
             case TurnDrawCommand { ExpectedTurn: > 0 }:

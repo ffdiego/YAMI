@@ -2,7 +2,7 @@ namespace Joey.LookAndFeel;
 
 /// <summary>
 /// The large card of Deck Construction turning to another one: it closes on its vertical axis in eight updates, and the
-/// new one opens in eight more. Measured on the original (22/12/2026, three changes): the width is the cosine of steps
+/// new one opens in eight more. Measured on the original (21/12/2026, three changes): the width is the cosine of steps
 /// of 1/16 of a half turn, 200, 196, 184, 166, 141, 111, 76, 39, 0, and back; the card fades with it, and
 /// <see cref="Opacity"/> is a fit of that fade, within 0.03 of the average.
 /// </summary>

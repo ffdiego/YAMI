@@ -662,17 +662,20 @@ static partial class Game
         if (!CanPlayCardEffects || cardEffects.Current is not { Kind: DuelOpening }) return;
         var step = DuelOpeningSteps[Math.Clamp(cardEffects.ElapsedUpdates, 0, DuelOpeningSteps.Count - 1)];
         // The dark copy is the screen at intensity 0x80 (004F64E0): black at half alpha over the same frame.
-        if (step.Draw == DuelDimDraw.Dark)
-            Raylib.DrawRectangle(0, 0, 800, 600, new Color(0, 0, 0, NativeDuelDim.DarkIntensity));
-        else if (step.Draw == DuelDimDraw.Band)
-            for (int y = 0; y < NativeDuelDim.Height; y++)
-                if (NativeDuelDim.RowIntensity(y, step.Level) is > 0 and var intensity)
-                    Raylib.DrawRectangle(0, y, 800, 1, new Color(0, 0, 0, NativeDuelDim.DarkIntensity * intensity >> 8));
+        if (step.Draw is DuelDimDraw.Dark or DuelDimDraw.Band) DrawDuelDim(step.Draw == DuelDimDraw.Dark ? 0x100 : step.Level);
         if (step.LogoUpdate < 0) return;
         var frame = NativeDuelStartFrame.FromUpdate(step.LogoUpdate, effectCosine);
         if (frame.Opacity == 0) return;
         DrawEffectStamp(DatGraphics.DuelStartEnglish, new CardPoint(400, 300),
             0, frame.ScaleFixed8 << 8, frame.Opacity);
+    }
+
+    static void DrawDuelDim(int level)
+    {
+        if (level >= 0x100) { Raylib.DrawRectangle(0, 0, 800, 600, new Color(0, 0, 0, NativeDuelDim.DarkIntensity)); return; }
+        for (int y = 0; y < NativeDuelDim.Height; y++)
+            if (NativeDuelDim.RowIntensity(y, level) is > 0 and var intensity)
+                Raylib.DrawRectangle(0, y, 800, 1, new Color(0, 0, 0, NativeDuelDim.DarkIntensity * intensity >> 8));
     }
 
     static void DrawTributePlacement(TributePlacement placement, int elapsedUpdates)

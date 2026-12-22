@@ -17,7 +17,7 @@ namespace Joey.Core;
 /// </summary>
 public sealed class DuelDeckChooser
 {
-    public sealed record Choice(string Source, IReadOnlyList<Card> Deck, IReadOnlyList<Card> FusionDeck);
+    public sealed record Choice(string Source, IReadOnlyList<Card> Deck, IReadOnlyList<Card> FusionDeck, IReadOnlyList<Card> SideDeck);
 
     public const string PlayerDeckOption = "--player-deck=", CpuDeckOption = "--cpu-deck=";
 
@@ -123,7 +123,7 @@ public sealed class DuelDeckChooser
     private Choice Resolve(string source, DeckFile file)
     {
         if (!file.HasDuelSize) throw new InvalidDataException($"{source}: main list must have 40-80 cards");
-        return new(source, file.Resolve(0, catalog), file.Resolve(DeckFile.FusionGroup, catalog));
+        return new(source, file.Resolve(0, catalog), file.Resolve(DeckFile.FusionGroup, catalog), file.Resolve(DeckFile.SideGroup, catalog));
     }
 
     // "data/J/file/CPU_000.ydc" (native path) -> "j\file\cpu_000.ydc" (archive entry).

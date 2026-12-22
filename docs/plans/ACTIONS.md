@@ -143,7 +143,7 @@ Status: `Em andamento`. Buscadores (Sangan, Witch), armadilhas normais, De-Spell
 
 ## A11 — Replays `.ydr` do original como gabarito
 
-**Encerrado pelo mantenedor em 22/12/2026.** A soma de |diferença| por intervalo ficou em 1460 atualizações sobre 1396 intervalos (régua `scratch/t-a59-*`). Resíduos conhecidos, sem trabalho previsto:
+**Encerrado pelo mantenedor em 21/12/2026.** A soma de |diferença| por intervalo ficou em 1460 atualizações sobre 1396 intervalos (régua `scratch/t-a59-*`). Resíduos conhecidos, sem trabalho previsto:
 - o App dá uma passada do scheduler por passo lógico, e cada continuação ou janela recusada custa uma que o original não gasta; mudar isso exige recalibrar os pisos de `NativeCommandPacing`;
 - perdi 352 (−80), exodia 125 (−17) e exodia2 338 (0xEA de 1 atualização), amostras únicas.
 

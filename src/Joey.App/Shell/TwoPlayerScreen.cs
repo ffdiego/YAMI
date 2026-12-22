@@ -13,9 +13,9 @@ using Raylib_cs;
 static partial class Game
 {
     const string DuelMenuNormal = @"j\title\menu_e_d_ani0.bmp", DuelMenuHighlight = @"j\title\menu_e_d_ani6.bmp";
-    // SINGLE DUEL and 2-PLAYER DUEL; MATCH DUEL and REPLAY MODE do not exist in the App yet. DUELIST Lv. is the plaque
-    // of the stars, not a button.
-    static readonly bool[] DuelMenuEnabled = [true, false, false, false, true];
+    // SINGLE DUEL, MATCH DUEL and 2-PLAYER DUEL; REPLAY MODE does not exist in the App yet. DUELIST Lv. is the plaque of
+    // the stars, not a button.
+    static readonly bool[] DuelMenuEnabled = [true, true, false, false, true];
     const string DefaultOnlineServer = "ws://127.0.0.1:5180/ws";
     const int TwoPlayerFallbackUpdatesPerSecond = 30;
 
@@ -89,7 +89,7 @@ static partial class Game
         }
         if (!Raylib.IsMouseButtonPressed(MouseButton.Left) || hover < 0 || !DuelMenuEnabled[hover]) return;
         PlayDuelSound(DuelSoundCue.Decide);
-        if (hover == 0) { duelFromMenu = true; StartCpuDuel(); duelFromMenu = false; }
+        if (hover is 0 or 1) { duelFromMenu = true; StartCpuDuel(match: hover == 1); duelFromMenu = false; }
         else if (hover == 4) OpenTwoPlayer();
     }
 

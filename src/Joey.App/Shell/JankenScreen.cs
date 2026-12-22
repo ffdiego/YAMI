@@ -49,7 +49,8 @@ static partial class Game
             liveJanken = new NativeJankenScene(
                 () => (uint)Random.Shared.NextInt64(0, 1L << 32),
                 sprite => JankenTextureSize(resources, sprite),
-                resources.Position);
+                resources.Position,
+                decided: liveMatch?.Match.Previous switch { MatchResult.Loss => 1, MatchResult.Win => 2, _ => 0 });
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
         {

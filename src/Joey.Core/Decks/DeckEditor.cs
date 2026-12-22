@@ -20,6 +20,9 @@ public sealed class DeckEditor
     /// <summary>Changed since it was opened or saved.</summary>
     public bool Changed { get; private set; }
 
+    /// <summary>Between the duels of a Match: cards only change places, so the Decks may pass their size on the way.</summary>
+    public bool Swapping { get; init; }
+
     public IReadOnlyList<Card> this[DeckZone zone] => zones[(int)zone];
     public IReadOnlyList<Card> Main => this[DeckZone.Main];
     public IReadOnlyList<Card> Fusion => this[DeckZone.Fusion];
@@ -55,7 +58,7 @@ public sealed class DeckEditor
     {
         if (zone == DeckZone.Main && HomeOf(card) == DeckZone.Fusion) return "Fusion Monsters go to the Fusion Deck.";
         if (zone == DeckZone.Fusion && HomeOf(card) != DeckZone.Fusion) return "Only Fusion Monsters go to the Fusion Deck.";
-        if (zones[(int)zone].Count >= Capacity(zone)) return $"The {Title(zone)} is full: {Capacity(zone)} cards.";
+        if (!Swapping && zones[(int)zone].Count >= Capacity(zone)) return $"The {Title(zone)} is full: {Capacity(zone)} cards.";
         if (!moving && CopiesLeft(card) == 0)
         {
             int allowed = DeckRules.CopiesAllowed(card);
@@ -95,11 +98,14 @@ public sealed class DeckEditor
     }
 
     /// <summary>Opens a Deck as it is, even one that breaks a rule: <see cref="Problems"/> tells the player.</summary>
-    public void Open(string name, DeckFile deck, IReadOnlyList<Card> catalog)
+    public void Open(string name, DeckFile deck, IReadOnlyList<Card> catalog) => Open(name, deck.Resolve(0, catalog),
+        deck.Resolve(DeckFile.FusionGroup, catalog), deck.Resolve(DeckFile.SideGroup, catalog));
+
+    public void Open(string name, IEnumerable<Card> main, IEnumerable<Card> fusion, IEnumerable<Card> side)
     {
-        zones[(int)DeckZone.Main] = [.. deck.Resolve(0, catalog)];
-        zones[(int)DeckZone.Fusion] = [.. deck.Resolve(DeckFile.FusionGroup, catalog)];
-        zones[(int)DeckZone.Side] = [.. deck.Resolve(DeckFile.SideGroup, catalog)];
+        zones[(int)DeckZone.Main] = [.. main];
+        zones[(int)DeckZone.Fusion] = [.. fusion];
+        zones[(int)DeckZone.Side] = [.. side];
         foreach (var zone in zones) zone.Sort(Compare);
         (Name, Changed) = (name, false);
     }

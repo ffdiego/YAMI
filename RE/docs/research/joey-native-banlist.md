@@ -77,7 +77,7 @@ selecionar. Não usar `maxCopies` como filtro de elegibilidade durante
 o duelo. Diferenciar igualmente disponibilidade em `card_pack.bin`
 e número de cópias no save.
 
-## Opção "Forbidden Cards" (22/12/2026)
+## Opção "Forbidden Cards" (21/12/2026)
 
 - A tela Options do original (`j/title/joey_menu_op_e.bmp`) tem uma caixa **FORBIDDEN CARDS**, marcada com
   `op_limited.bmp` em (557, 514), segundo `option.txt`.

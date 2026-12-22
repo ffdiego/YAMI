@@ -32,7 +32,7 @@ Coordenadas medidas nas capturas, não lidas do código. Recursos em `j/deck_c` 
 - **EXPORT:** janela com a lista de arquivos, campo do nome e EXPORT / CANCEL. IMPORT não foi aberto; os recursos são
   análogos.
 
-- **Troca da carta grande** (22/12/2026, 30 updates/s): a carta fecha em 8 updates e a nova abre em 8. Largura
+- **Troca da carta grande** (21/12/2026, 30 updates/s): a carta fecha em 8 updates e a nova abre em 8. Largura
   200·cos(k·π/16); opacidade média medida 0,97, 0,93, 0,86, 0,76, 0,64, 0,46, 0,27, 0.
 
 ## Não observado

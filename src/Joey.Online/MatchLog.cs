@@ -138,6 +138,7 @@ public sealed class MatchLog
             "HealCommand" when Value<int>("Amount") > 0 => $"gained {Value<int>("Amount")} LP (LP {duel.Life[command.Side]})",
             "ChangeBattlePhaseCommand" => Value<bool>("EnterBattle") ? "entered the Battle Phase" : "left the Battle Phase",
             "EndTurnCommand" => "ended the turn",
+            "SurrenderCommand" => "surrendered",
             "ShuffleDeckCommand" => "shuffled the deck",
             "ShowCardEffectCommand" => $"{Card("Source")} effect",
             _ when type.StartsWith("Activate", StringComparison.Ordinal) &&

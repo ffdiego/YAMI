@@ -80,8 +80,9 @@ public sealed class NativeJankenScene
     /// <param name="size">Width and height of a sprite (surface virtual +38).</param>
     /// <param name="position">The manifest's position field of a sprite (X * 1000 + Y).</param>
     /// <param name="localSeat">005F3288; only the XOR with it matters, so the default is arbitrary.</param>
+    /// <param name="decided">In a Match, who chooses without playing, because they lost the duel before: 1 the player, 2 the CPU.</param>
     public NativeJankenScene(Func<uint> random, Func<int, (int Width, int Height)> size, Func<int, int> position,
-        int[]? cosine = null, int localSeat = 0)
+        int[]? cosine = null, int localSeat = 0, int decided = 0)
     {
         this.random = random;
         this.size = size;
@@ -90,10 +91,21 @@ public sealed class NativeJankenScene
         if (this.cosine.Length != NativeCosineCapture.SampleCount) throw new ArgumentException("Expected 512 samples.", nameof(cosine));
         this.localSeat = localSeat;
         (crateWidth, crateHeight) = size(CrateEye);
-        // Init 0045E670 (the branch that plays the game; the rematch branch that skips it is not modeled).
+        cpuPick = -1;
+        if (decided != 0)
+        {
+            // Init 0045E7F0: from the second duel of a Match on, the scene opens on the choice of who starts.
+            state = 6;
+            outcome = decided;
+            cpuIndex = playerIndex = 7;
+            playerScroll = cpuScroll = (crateWidth * 7 - (800 - crateWidth) / 2) * 0x100;
+            choice = (int)(random() & 1);
+            return;
+        }
+        // Init 0045E670.
         playerScroll = (int)(random() % 3 + 5) * crateWidth * 0x100;
         cpuScroll = crateWidth * 0x500;
-        cpuIndex = playerIndex = cpuPick = choice = -1;
+        cpuIndex = playerIndex = choice = -1;
     }
 
     public int State => state;

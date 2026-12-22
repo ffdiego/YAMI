@@ -23,7 +23,7 @@ internal static class OnlineMatchChecks
         "TryQueueLifePointSpell(DuelZone,Int32)", "TryQueueMonsterEffect(Int32)", "TryQueueMonsterWipe(DuelZone,Int32)",
         "TryQueueNormalPlacement(Int32,Int32,Boolean,IReadOnlyList`1,Nullable`1,IReadOnlyList`1)", "TryQueueRaigekiFromHand(Int32)",
         "TryQueueRitualSummon(CardTarget,CardTarget,Int32,IReadOnlyList`1,Boolean)", "TryQueueSpellTrapSet(Int32)",
-        "TryQueueSpellTrapWipe(DuelZone,Int32)", "TryQueueTargetedAttack(Int32,Int32)",
+        "TryQueueSpellTrapWipe(DuelZone,Int32)", "TryQueueSurrender()", "TryQueueTargetedAttack(Int32,Int32)",
         "TryQueueTargetedMonsterSpell(CardTarget,CardTarget)", "TryQueueTargetedMonsterSpell(CardTarget,CardTarget,CardTarget)",
         "TryQueueTemporaryStatModifier(CardTarget,CardTarget)",
         "TryQueueTurnDraw()", "TrySubmitCardChoice(PendingCardChoice,Int32,Int32)",
@@ -77,6 +77,7 @@ internal static class OnlineMatchChecks
             new NormalPlacementIntent(3, 1, true, [0, 4]),
             new HandSelectionIntent(null),
             new EndTurnIntent(),
+            new SurrenderIntent(),
         ];
         check(samples.All(intent => OnlineProtocol.Canonical(((SubmitIntentMessage)OnlineProtocol.RoundTrip(
                 new SubmitIntentMessage(1, intent))).Intent) == OnlineProtocol.Canonical(intent)),

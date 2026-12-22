@@ -14,6 +14,7 @@ namespace Joey.Core;
 [JsonDerivedType(typeof(BattlePhaseIntent), "battlePhase")]
 [JsonDerivedType(typeof(EndTurnIntent), "endTurn")]
 [JsonDerivedType(typeof(EndTurnDiscardIntent), "endTurnDiscard")]
+[JsonDerivedType(typeof(SurrenderIntent), "surrender")]
 [JsonDerivedType(typeof(NormalPlacementIntent), "normalPlacement")]
 [JsonDerivedType(typeof(SpellTrapSetIntent), "spellTrapSet")]
 [JsonDerivedType(typeof(ChangePositionIntent), "changePosition")]
@@ -54,6 +55,7 @@ public sealed record TurnDrawIntent : DuelIntent;
 public sealed record BattlePhaseIntent(bool Enter) : DuelIntent;
 public sealed record EndTurnIntent : DuelIntent;
 public sealed record EndTurnDiscardIntent(int HandIndex) : DuelIntent;
+public sealed record SurrenderIntent : DuelIntent;
 
 // Placement and summons.
 /// <param name="OpponentTribute">The opponent's Monster Card Zone whose monster is one of the Tributes (Soul Exchange).</param>

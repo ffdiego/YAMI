@@ -32,10 +32,17 @@ static partial class Game
         // A duel touched by the console, or that is no longer against Joey, decides nothing.
         if (cpuOpponent is null || online is not null || labSession is not null || liveConsoleSession is not null)
         { joeyDuelCounts = false; return; }
-        if (!duel.GameOver) return;
+        // A Match counts as a whole, when it ends (EndMatchBoard).
+        if (!duel.GameOver || liveMatch is not null) return;
+        MoveJoeyStars(duel.IsDraw ? null : duel.Winner == HumanSide);
+    }
+
+    static void MoveJoeyStars(bool? won)
+    {
+        if (!joeyDuelCounts) return;
         joeyDuelCounts = false;
         var before = joeyProgress;
-        joeyProgress = joeyProgress.After(duel.IsDraw ? null : duel.Winner == HumanSide);
+        joeyProgress = joeyProgress.After(won);
         starChange = joeyProgress.Stars - before.Stars;
         starChangeShown = -1;
         try { joeyProgress.Save(JoeyProgressPath); }
@@ -67,13 +74,33 @@ static partial class Game
                 RecordJoeyDuel();
                 return joeyProgress.Stars;
             }
-            return After(loser: 1, stars: 3, console: false) == 4 && JoeyProgress.Load(JoeyProgressPath).Stars == 4 && starChange == 1 &&
+            // A Match: its duels move nothing by themselves, its end moves one star, and one lost by giving up none.
+            int AfterMatch(int loser, bool surrender)
+            {
+                (joeyProgress, joeyDuelCounts, liveConsoleSession, labSession) = (new(3), true, null, null);
+                cpuOpponent = new(1);
+                var none = new DuelDeckChooser.Choice("", [], [], []);
+                liveMatch = new(none, none);
+                for (int played = 0; played < 2; played++)
+                {
+                    duel = Duel.FromPartialObservation(0, [], new Card?[5], new Card?[5], 8000);
+                    duel.Actions.Enqueue(surrender ? new SurrenderCommand(loser, duel.Turn) : new DamageCommand(loser, 8000));
+                    for (int tick = 0; tick < 100 && duel.Actions.IsBusy; tick++) duel.Actions.Tick();
+                    RecordJoeyDuel();
+                    if (joeyProgress.Stars != 3 || !duel.GameOver) return -1;
+                    liveMatch!.Match.Add(DuelResult());
+                }
+                EndMatchBoard();
+                return liveMatch is null && !joeyDuelCounts ? joeyProgress.Stars : -1;
+            }
+            return AfterMatch(loser: 1, surrender: false) == 4 && AfterMatch(loser: 0, surrender: false) == 2 && AfterMatch(loser: 0, surrender: true) == 3 &&
+                After(loser: 1, stars: 3, console: false) == 4 && JoeyProgress.Load(JoeyProgressPath).Stars == 4 && starChange == 1 &&
                 After(loser: 0, stars: 3, console: false) == 2 && starChange == -1 && After(loser: 1, stars: 3, console: true) == 3;
         }
         finally
         {
             if (Directory.Exists(duelUserDir)) Directory.Delete(duelUserDir, true);
-            (duelUserDir, joeyProgress, starChange, joeyDuelCounts, cpuOpponent, liveConsoleSession) = (savedDirectory, savedProgress, 0, false, null, null);
+            (duelUserDir, joeyProgress, starChange, joeyDuelCounts, cpuOpponent, liveConsoleSession, liveMatch) = (savedDirectory, savedProgress, 0, false, null, null, null);
         }
     }
 
