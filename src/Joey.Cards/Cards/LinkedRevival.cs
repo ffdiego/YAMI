@@ -10,9 +10,9 @@ internal static class LinkedRevival
     public static bool CanActivate(EffectContext ctx) =>
         ctx.CanSpecialSummon && ctx.FreeMonsterZones > 0 && ctx.Board.GraveyardOf(ctx.Owner).Any(Revivable);
 
-    // The CPU brings back something worth having on the field.
+    // 005B55A0, Call Of The Haunted: a monster that at least matches what the opponent shows, or one with an effect other than FLIP.
     public static bool CpuWants(EffectContext ctx) =>
-        ctx.Board.GraveyardOf(ctx.Owner).Any(card => Revivable(card) && card.Attack >= 1500);
+        ctx.Board.GraveyardOf(ctx.Owner).Where(Revivable).MaxBy(card => card.Attack) is { } best && CpuRevival.Worthwhile(ctx, best, orEqual: true);
 
     public static IEnumerable<EffectStep> Revive(EffectContext ctx)
     {

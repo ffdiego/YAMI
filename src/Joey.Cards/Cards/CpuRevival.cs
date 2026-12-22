@@ -14,9 +14,10 @@ internal static class CpuRevival
     }
 
     /// <summary>A strong monster that beats what the opponent shows, or one with an effect other than FLIP.</summary>
-    public static bool Worthwhile(EffectContext ctx, CardInfo card)
+    /// <param name="orEqual">Matching it is enough.</param>
+    public static bool Worthwhile(EffectContext ctx, CardInfo card, bool orEqual = false)
     {
         int shown = ctx.Board.MonstersOf(ctx.Opponent).Where(monster => !monster.FaceDown).Select(monster => Math.Max(monster.Attack, monster.Defense)).Append(0).Max();
-        return card.Attack > 1700 && card.Attack > shown || card.IsEffectMonster && !card.HasFlipEffect;
+        return card.Attack > 1700 && (card.Attack > shown || orEqual && card.Attack == shown) || card.IsEffectMonster && !card.HasFlipEffect;
     }
 }

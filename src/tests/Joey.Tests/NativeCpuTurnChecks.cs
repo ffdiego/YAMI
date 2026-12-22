@@ -39,6 +39,20 @@ internal static class NativeCpuTurnChecks
             Decide(Table([Mirror])) == CpuAction.Set, "I03 Traps are Set after the Battle Phase, or when there is none");
         check(Decide(Table([Dice])) == CpuAction.Set, "I03 a Quick-Play Spell is Set, not activated");
 
+        // Demo duels: the first list belongs to the start of the turn, and the second one not to the duel's first turn.
+        var trunade = Spell(1080, "Giant Trunade");
+        var clear = Table([trunade], mine: [strong, null, null, null, null], theirSets: [Mirror, null, null, null, null]);
+        bool opens = Decide(clear) == CpuAction.Spell;
+        var summoned = Table([strong, trunade], theirSets: [Mirror, null, null, null, null]);
+        summoned.ConfigureActionQueue(new OpenGate());
+        var joey = new CpuDuelController(0);
+        for (int step = 0; step < 6 && summoned.Phase == DuelPhase.Main && joey.Step(summoned).Status == CpuStepStatus.Acted; step++)
+            for (int tick = 0; tick < 200 && summoned.Actions.IsBusy; tick++) summoned.Actions.Tick();
+        check(opens && summoned.Monsters[0, 0] is not null && summoned.Hand.Any(card => card.Id == trunade.Id), "I07 Giant Trunade is not played after the summon it would have helped");
+        CpuAction PotOnTurn(int turn) => Decide(Duel.FromPartialObservation(0, [Pot], new Card?[5], new Card?[5], 8000,
+            side0Deck: [strong, strong, strong], side1Deck: [strong, strong, strong], checkpoint: new(turn, DrawTaken: true)));
+        check(PotOnTurn(1) == CpuAction.EndTurn && PotOnTurn(3) == CpuAction.Spell, "I07 no Spell of the second list in the duel's first turn");
+
         Battles(check);
         Summons(check);
         SpellbindingCircle(check);

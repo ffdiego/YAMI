@@ -24,11 +24,16 @@ public sealed partial class CpuDuelController
     /// <summary>The turn whose last positions (stage 6) he is already settling: he does not go back to summons or effects.</summary>
     private int closingTurn = -1;
 
+    /// <summary>The turn whose stage 1 is over: he does not go back to its list (Giant Trunade) after summoning.</summary>
+    private int openedTurn = -1;
+
     private CpuChoice? DecideBeforeBattle(Duel duel, NativeCpuSummons summons)
     {
-        if (DecideActivation(duel, NativeCpuActivations.BeforeSummon) is { } opening) return opening;
+        if (openedTurn != duel.Turn && duel.NormalSummonAvailable(Player) && DecideActivation(duel, NativeCpuActivations.BeforeSummon) is { } opening) return opening;
         // 005B62F0 looks for these once, before the Normal Summon: what its Tributes make possible waits for the next turn.
-        if (duel.NormalSummonAvailable(Player) && DecideSpecialSummon(duel) is { } special) return special;
+        if (openedTurn != duel.Turn && duel.NormalSummonAvailable(Player) && DecideSpecialSummon(duel) is { } special) return special;
+        openedTurn = duel.Turn;
+        if (duel.Turn == 1) return null; // 005B72BB leaves this stage, with its list of Spells, out of the duel's first turn
         if (duel.NormalSummonAvailable(Player) && summons.ForBattle() is >= 0 and var fighter && Placement(duel, summons, fighter, faceDown: false) is { } summon) return summon;
         var battle = summons.Outlook();
         if (battle.Score == 0)
@@ -213,7 +218,8 @@ public sealed partial class CpuDuelController
         if (definition is { HasPendingRider: true }) return null;
         int side = definition is { Hinders: true } ? 1 - Player : Player;
         int sign = definition is { Attack: < 0, Hinders: false } ? -1 : 1;
-        return duel.QueuedEquipmentCandidates(source).Where(c => c.Target.Side == side)
+        // 005B0150: his own must be able to attack, and Gearfried would only destroy the card.
+        return duel.QueuedEquipmentCandidates(source).Where(c => c.Target.Side == side && (side != Player || c.Card.Id != 1351 && duel.BattleProspectOf(side, c.Slot).MayAttack))
             .OrderByDescending(c => sign * duel.AttackValue(side, c.Slot)).ThenBy(c => c.Slot).FirstOrDefault() is { } target &&
             duel.AttackValue(side, target.Slot) >= 1300 // 005B5A20, 005B5A60
             ? new(CpuAction.Equip, new EquipmentIntent(source, target.Target)) : null;

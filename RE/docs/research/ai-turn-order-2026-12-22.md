@@ -65,7 +65,15 @@ As que só contam o que está na mesa (`NativeCpuBoardWishes`):
 Card Destruction e Exchange (`005B58B0`, `005B5920`) olham a **mão do oponente** (`005B0420`) e não foram portadas. As que faltam
 usam a dica da própria carta (`CpuDuelController.WantsFixedSpell`).
 
-**Ele não volta atrás:** depois de acertar as posições na etapa 6, só restam a última lista e os Sets. O controlador guarda isso.
+**Ele não volta atrás.** A primeira lista vale só na etapa 1: Giant Trunade não sai mais depois da invocação. Depois de acertar as
+posições na etapa 6, só restam a última lista e os Sets. O controlador guarda as duas coisas.
+
+**No primeiro turno do duelo a etapa 2 é pulada** (`005B72BB` sai se `00A577F8` é zero): nada da segunda lista, como Pot of Greed ou
+Fusion Gate; a invocação vem na etapa 5.
+
+**Equipamentos** (`005B5A20` → `005B0150`): no próprio monstro visível de maior ATK, a partir de 1300, que **possa atacar**; nunca em
+Gearfried. **Call Of The Haunted** (`005B55A0`): se o monstro de maior ATK do Cemitério passa de 1700 e ao menos iguala o que o oponente
+mostra, ou se tem efeito que não seja FLIP.
 
 ## Sets (`005B6BEC`)
 
