@@ -19,12 +19,14 @@ public sealed class BeastOfGilfer : EffectMonster
             !(ctx.Arrival?.MonstersAtArrival ?? ctx.Board.Monsters).Any(Candidate))
             yield break;
         // The trigger is kept on what the field held when the card arrived; it is shown used (0x72), and with no candidate
-        // left by then it ends there, without the question (exodia k5fSE9 749-757: Gilfer first of Dark Hole's victims).
+        // left by then it ends there, without the question (exodia k5fSE9 749-757: Gilfer first of Dark Hole's victims). So it does
+        // when a summon or damage came after its arrival: it is not among the latest events (005965E0; demo duels 1797924843 #405,
+        // a Tribute, and 1797948972 #607, Blast Sphere).
         var ask = ctx.Confirm() with
         {
             Question = "@2Beast of Gilfer@0 has been sent to the @2Graveyard@0. Do you wish to @3equip@0 it to a monster on the Field?",
             CpuAccepts = ctx.Board.MonstersOf(ctx.Opponent).Any(Candidate),
-            NeedsMonster = Candidate,
+            NeedsMonster = monster => ctx.Overtaken?.Invoke() != true && Candidate(monster),
         };
         yield return ask;
         if (!ask.Accepted) yield break;

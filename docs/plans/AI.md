@@ -93,6 +93,6 @@ ninguém usou para ajustar, e dá para gerar quantas quiser. [Como gerar e o que
 
 Status: `Em andamento` (22/12/2026). Em 84 duelos gravados em duas levas, cada uma medida antes de qualquer ajuste a ela: **8246 de 8255 decisões
 iguais (99,89%)**, com jogadas, respostas, escolhas dentro de um efeito, sim ou não e posições. Corrigido o que elas mostraram, os 249 duelos gravados
-vão até o fim, com uma decisão diferente em 25372 ([em aberto](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md#em-aberto)); nos oito
+vão até o fim, com uma decisão diferente em 25374 ([em aberto](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md#em-aberto)); nos oito
 replays, 1123 de 1124. Próximo: outra gravação para medir de novo; decidir se o Joey olha a mão do oponente, como o original (Card Destruction e
 Exchange).

@@ -858,6 +858,7 @@ public sealed partial class Duel
         {
             Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide,
             FromDeck = fromDeck, FieldSide = destroyedOnSide, Destroyed = destroyedOnSide is not null,
+            Moment = summonsAndDamage,
             MonstersAtArrival = Overrides(card, nameof(CardBehavior.OnArrivedInGraveyard)) ? MonstersOtherThan(card) : null,
         }, card);
 

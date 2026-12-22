@@ -353,10 +353,7 @@ public static class YdrReplayRunner
                     if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && lastPickSourceId == d.Source.Id &&
                         Lookahead().TakeWhile(x => x.Op is not (0x8F or 0x7C)).Any(x => !usedPickRecords.Contains(x.Index) && x.Op is 0x79 or 0x08))
                         yes = true;
-                    // Beast of Gilfer is shown (072) before it is asked: it became an Equip Card only when the link (0B2) follows.
-                    // The original looks for
-                    // its arrival among the latest events (005965E0), so a summon or damage right after it stops the effect: 1797924843 #405
-                    // (Tribute Summon), 1797948972 #607 (Blast Sphere).
+                    // Beast of Gilfer is shown (072) before it is asked: the answer was yes only when it becomes an Equip Card (0B2).
                     if (yes && d.Source.Id == 1242 && !r.Skip(activations.Where(x => x.A == 1242).Select(x => x.Index + 1).DefaultIfEmpty(r.Count).First()).Take(5).Any(x => x.Op == 0xB2)) yes = false;
                     // The window offers several Set cards (Source is only the first): accept the one the replay activates.
                     string pickArgs = "";
@@ -391,7 +388,7 @@ public static class YdrReplayRunner
                     }
                     if (d.Kind == EffectDecisionKind.ActivateCard)
                         host?.OnResponse?.Invoke(duel, d, !yes ? null : pickArgs.Length > 0 ? PickedCard(pickArgs) : d.Source, r[Math.Min(cursor, r.Count - 1)].Index);
-                    else if (yes || d.Source.Id != 1242) // a Beast of Gilfer without its link was stopped by the rules, not by its player
+                    else
                         host?.OnQuestion?.Invoke(duel, d, yes, r[Math.Min(cursor, r.Count - 1)].Index);
                     if (yes) randomArmed = true; // a trap's own random pick (Lightforce Sword) reads the 8E that follows
                     var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}{(yes ? pickArgs : "")}");

@@ -56,6 +56,8 @@ Limite: o App ainda usa uma persona Joey fixa para o lado da CPU; escolher perso
 
 <a id="i07"></a>
 
+**22/12/2026 — Beast of Gilfer.** Uma invocação ou um dano depois da chegada dela ao Cemitério interrompe o efeito, como no original (`005965E0`): tributada para uma invocação, ela é mostrada e não equipa ninguém. Era a última diferença de regra aberta da lista; o leitor de replays não precisa mais adivinhar. 249 duelos até o fim, 25373 de 25374 decisões.
+
 **22/12/2026 — Mais 41 duelos: 4080 de 4087.** Medidos sem ajuste, 40 até o fim. Duas das sete diferenças eram do leitor de replays (um monstro que responde, como a Maryokutai, ao lado de uma carta baixada). Três eram do Joey: com The Last Warrior from Another Planet em campo ninguém pode Invocar, e ele escolhe o monstro para a batalha do mesmo jeito e o baixa. Uma era regra: Card of Safe Return só responde a um monstro do Cemitério de quem a controla. A última, 1797961618 #216, segue sem explicação. Somando com os 43 anteriores, 8246 de 8255 (99,89%).
 
 **22/12/2026 — 99,95% em mais 43 duelos.** Medidos antes de qualquer ajuste, com escolhas, respostas de sim ou não e posições: 4166 de 4168 decisões iguais e 42 de 43 duelos até o fim. O que parou não era do Joey nem do motor: depois de uma resposta à invocação (Chain Destruction), o leitor de replays não percebia que a carta invocada, a Time Wizard, usava o próprio efeito, e as duas diferenças vinham daí. Corrigido o leitor, os 208 duelos gravados vão até o fim, com 21227 de 21227 decisões iguais.

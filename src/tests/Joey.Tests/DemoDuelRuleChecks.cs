@@ -232,6 +232,15 @@ internal static class DemoDuelRuleChecks
             check(revival.Monsters[0, 0]?.Id == 16 && revival.HandFor(0).Count == (mineToRevive ? 1 : 0), $"Demo: Card of Safe Return and a monster of {(mineToRevive ? "its own" : "the opponent's")} Graveyard");
         }
 
+        // 005965E0, 1797924843 #405: Beast of Gilfer Tributed for a summon is shown and equips nothing.
+        const ushort gilfer = 1242;
+        var offering = Table(0, [Monster(19, 2000, level: 5)], Row(Monster(gilfer, 2200)), Row(Monster(14, 1900)), DuelPhase.Main);
+        Play(offering, new NormalPlacementIntent(0, 0, false, [0]), gilfer);
+        check(offering.Monsters[0, 0]?.Id == 19 && offering.Graveyard(0).Count == 1 && offering.Spells[0, 0] is null, "Demo: a Tributed Beast of Gilfer equips nothing");
+        var hole = Table(1, [Spell(335)], Row(Monster(gilfer, 2200)), [], DuelPhase.Main);
+        Play(hole, new ActivationIntent(0, false), gilfer);
+        check(hole.Graveyard(0).Count == 1, "Demo: with no monster left Beast of Gilfer stays in the Graveyard");
+
         // 005A8090: the Standby Phase goes card by card (1797952121 #361-369: Mask of Dispel, Blast Sphere, then the cost of Mask of Brutality).
         ushort[] standby = [1420, 735, 1417, 1441];
         check(standby.OrderBy(Joey.Cards.TurnPhaseEffects.StandbyPlace).SequenceEqual(new ushort[] { 1441, 1417, 735, 1420 }) &&

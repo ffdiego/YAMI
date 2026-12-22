@@ -28,7 +28,14 @@ public sealed partial class Duel
     // Card events raised by state changes; the executor offers responses after each command.
     private readonly List<(DuelEventView View, Card? Card)> raisedEvents = [];
 
-    internal void RaiseEvent(DuelEventView e, Card? card = null) => raisedEvents.Add((e, card));
+    // Summons and damage so far: a trigger that asks for its own arrival among the latest events counts them (005965E0).
+    private int summonsAndDamage;
+
+    internal void RaiseEvent(DuelEventView e, Card? card = null)
+    {
+        if (e.Kind is DuelEventKind.MonsterSummoned or DuelEventKind.DamageTaken) summonsAndDamage++;
+        raisedEvents.Add((e, card));
+    }
 
     /// <summary>Sets the events raised so far aside, so a command that runs before their response window does not offer them.</summary>
     internal (DuelEventView View, Card? Card)[] HoldRaisedEvents()
@@ -161,7 +168,7 @@ public sealed partial class Duel
             if (card is not null && e.Kind == DuelEventKind.CardSentToGraveyard &&
                 Overrides(card, nameof(CardBehavior.OnArrivedInGraveyard)))
             {
-                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Graveyard, false) { Board = Board(), Arrival = e };
+                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Graveyard, false) { Board = Board(), Arrival = e, Overtaken = () => summonsAndDamage != e.Moment };
                 var arrival = (card, e.Side, CardRegistry.For(card.Id).OnArrivedInGraveyard(ctx).GetEnumerator());
                 // Sent there in the middle of an effect or chain (Delinquent Duo's random discard): it waits for it to finish.
                 if (TriggersWait) deferredArrivals.Enqueue(arrival);

@@ -242,6 +242,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
 
     /// <summary>For <see cref="CardBehavior.OnArrivedInGraveyard"/>: the event of this arrival (discard, the side whose effect did it).</summary>
     public DuelEventView? Arrival { get; init; }
+
+    /// <summary>With <see cref="Arrival"/>: a summon or damage has come after it by now.</summary>
+    public Func<bool>? Overtaken { get; init; }
     public EffectStep AdvanceEquipStandby(FieldSpellTrap equip) => new AdvanceEquipStandby(equip);
     public RollDie RollDie() => new(Owner);
 
