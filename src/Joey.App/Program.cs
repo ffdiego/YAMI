@@ -102,6 +102,9 @@ static partial class Game
         includeUnused = args.Contains("--include-unused");
         useLegacySelection = args.Contains("--legacy-selection");
         aiReactionsDisabled = args.Contains("--disable-ai-reactions");
+        duelUserDir = Option(args, "--user-dir=") ?? UserDirectory.Default();
+        // The Options may ask for the Enhanced resources, which are loaded with the rest of the game.
+        if (ReadPlayerOptions(args) is { Enhanced: true } && !args.Contains("--enhanced") && !args.Contains("--classic")) args = [.. args, "--enhanced"];
         presentation.SetStyle(SelectPresentationStyle(args));
         if (Option(args, "--native-cosine=") is string cosinePath)
         {
@@ -183,7 +186,6 @@ static partial class Game
             Console.WriteLine($"Read {archive.Entries.Count} archive entries and {cards.Count} card records from {path}");
             Console.WriteLine($"Card List: {orderedCards.Count} entries (include unused: {includeUnused})");
             InitializeDeck(args, path);
-            duelUserDir = Option(args, "--user-dir=") ?? UserDirectory.Default();
             LoadPlayerOptions(args);
             duelDeckChooser = DuelDeckChooser.FromArgs(archive, cards, duelUserDir, args);
             if (!IgnoresPlayerOptions(args))

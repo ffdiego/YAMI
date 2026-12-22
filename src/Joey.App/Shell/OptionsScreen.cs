@@ -14,6 +14,8 @@ sealed record PlayerOptions
 {
     public double DuelSpeed { get; init; } = 1;
     public bool Fullscreen { get; init; }
+    /// <summary>High-definition cards and canvas (--enhanced), from the next start: they load with the game.</summary>
+    public bool Enhanced { get; init; }
     /// <summary>V61: draw between updates at the monitor's rate. Unset: only with --enhanced.</summary>
     public bool? SmoothMotion { get; init; }
     /// <summary>E9: cards turn over in perspective. Unset: only with --enhanced.</summary>
@@ -42,17 +44,26 @@ static partial class Game
     static bool IgnoresPlayerOptions(string[] args) => args.Any(a => a is "--duel-headless" or "--duel-console" ||
         a.StartsWith("--check-") || a.StartsWith("--review-") || a.StartsWith("--duel-script=") || a.StartsWith("--replay-timing="));
 
+    /// <summary>The saved options, or none to read.</summary>
+    static PlayerOptions? ReadPlayerOptions(string[] args)
+    {
+        if (IgnoresPlayerOptions(args)) return null;
+        try
+        {
+            return File.Exists(PlayerOptionsPath) ? JsonSerializer.Deserialize<PlayerOptions>(File.ReadAllText(PlayerOptionsPath), optionsJson) : null;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine("[options] cannot read " + PlayerOptionsPath + ": " + ex.Message);
+            return null;
+        }
+    }
+
     static void LoadPlayerOptions(string[] args)
     {
         startupArgs = args;
         if (IgnoresPlayerOptions(args)) return;
-        try
-        {
-            if (File.Exists(PlayerOptionsPath))
-                playerOptions = JsonSerializer.Deserialize<PlayerOptions>(File.ReadAllText(PlayerOptionsPath), optionsJson) ?? new();
-        }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
-        { Console.Error.WriteLine("[options] cannot read " + PlayerOptionsPath + ": " + ex.Message); }
+        playerOptions = ReadPlayerOptions(args) ?? new();
         if (!duelSpeeds.Contains(playerOptions.DuelSpeed) || !Enum.IsDefined(playerOptions.Joey))
         {
             Console.Error.WriteLine("[options] unknown value in " + PlayerOptionsPath + "; using the defaults.");
@@ -109,21 +120,24 @@ static partial class Game
         Raylib.DrawRectangle(90, 366, 620, 226, new Color(16, 20, 28, 215));
 
         var options = playerOptions;
-        OptionRow(370, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
+        OptionRow(371, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
-        OptionRow(400, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
+        OptionRow(397, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
             pick => options = options with { Joey = (JoeyBehavior)pick });
-        OptionRow(430, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
+        OptionRow(423, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
             pick => options = options with { SmoothMotion = pick == 1 });
-        OptionRow(460, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
+        OptionRow(449, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
             pick => options = options with { Turns3D = pick == 1 });
-        OptionRow(490, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
+        OptionRow(475, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
             pick => options = options with { Lights = pick == 1 });
-        OptionRow(520, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
+        OptionRow(501, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
             pick => options = options with { ExtraAnimations = pick == 1 });
-        OptionRow(550, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
+        OptionRow(527, "Graphics", ["Original", "High definition"], options.Enhanced ? 1 : 0,
+            pick => options = options with { Enhanced = pick == 1 });
+        if (options.Enhanced != (enhanced is not null)) UiText("from the next start", 550, 530, Gold);
+        OptionRow(553, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
-        UiText("Right click: back", 540, 556, new Color(170, 176, 186, 255));
+        UiText("Right click: back", 550, 556, new Color(170, 176, 186, 255));
 
         if (options != playerOptions)
         {
@@ -136,16 +150,16 @@ static partial class Game
 
     static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick)
     {
-        UiText(label, 110, y + 4, Color.White);
+        UiText(label, 110, y + 3, Color.White);
         int x = 300;
         for (int i = 0; i < choices.Length; i++)
         {
             int width = (int)UiTextWidth(choices[i]) + 20;
-            var box = new Rectangle(x, y, width, 28);
+            var box = new Rectangle(x, y, width, 25);
             bool hover = Raylib.CheckCollisionPointRec(mouse, box);
             if (i == current) Raylib.DrawRectangleRec(box, Gold);
             else if (hover) Raylib.DrawRectangleRec(box, new Color(80, 92, 110, 255));
-            UiText(choices[i], x + 10, y + 4, i == current ? new Color(24, 20, 10, 255) : Color.White);
+            UiText(choices[i], x + 10, y + 3, i == current ? new Color(24, 20, 10, 255) : Color.White);
             if (hover && i != current && PointerPressed(MouseButton.Left)) pick(i);
             x += width + 8;
         }

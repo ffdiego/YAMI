@@ -36,6 +36,10 @@
 - **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
 - **Não conferido:** uma partida inteira jogada à mão até o resultado.
 
+### 22/12/2026 — U6 gráficos pela tela de Options
+
+- **Conferido** sob Xvfb: escolher alta definição, aviso, reabrir com cartas HD e efeitos ligados, sem linha de comando. `--classic` e `--enhanced` continuam valendo mais, só naquela execução.
+
 <a id="e11"></a>
 
 ### 22/12/2026 — E11 cenas de ativação e batalha

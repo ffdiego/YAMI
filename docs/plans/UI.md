@@ -139,12 +139,12 @@ Feito em 21/12/2026 (`OptionsScreen.cs`):
 - **Virada das cartas:** original ou 3D ([E9](ENHANCEMENTS.md#e9)).
 - **Efeitos de luz:** desligados ou ligados ([E10](ENHANCEMENTS.md#e10)).
 - **Cenas extras:** desligadas ou ligadas ([E11](ENHANCEMENTS.md#e11)).
+- **Gráficos:** originais ou alta definição (o `--enhanced`). Vale a partir da próxima abertura, porque os recursos carregam junto com o jogo; a tela avisa. Movimento suave, viradas, luz e cenas extras vêm ligados com ela, e cada um pode ser mudado à parte.
 - **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor).
 - As escolhas ficam em `options.json`, na pasta do usuário: `user/` ao lado do executável ou, se ela não aceitar gravação, `%appdata%/YugiRE` (`UserDirectory`; `--user-dir=` muda). A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
 
 Falta:
 - **Gráficos:** reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
-- Escolher o Enhanced pela tela: hoje só por `--enhanced`, porque os recursos são carregados na abertura.
 - Volume de música, efeitos e voz: não foi pedido; sugestão.
 
 Status: `Parcial`. [Relato](history/UI.md#u6)
