@@ -8,7 +8,8 @@ namespace Joey.LookAndFeel;
 /// Rows 0..4: base bitmap at the origin and the four corners of the quad it is clipped to (00417F40/005203C0 map the
 /// same points on the source and the screen: a clip, not a warp). Two layer groups, headers on rows 5 and 8, value
 /// flag*1000 + code, layers from the next row on. Only the codes the reveal/activation reactions need are ported:
-/// 1/2/9 without flag, 3/8, 10, 4, 11 and 12; any other code (5, 6, 7, 13, a flagged 1/2/9) is refused by Parse.
+/// 0 (nothing), 1/2/9, 3/8, 10, 4, 7, 11, 12 and 13, which are all the banks use; 5 and 6 are refused by Parse. The flag of 1/2/9 only sends the layer
+/// through the clip quad (00417F40).
 /// </summary>
 public sealed class NativeReactionBank
 {
@@ -49,7 +50,10 @@ public sealed class NativeReactionBank
         {
             var words = line.Split("//", 2)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length == 0) continue;
-            if (words.Length != 2 || !int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out int value))
+            // reaction06 leaves the number of an empty row out.
+            int value = 0;
+            if (words.Length != 2 && !(words.Length == 1 && words[0].Equals("null.bmp", StringComparison.OrdinalIgnoreCase)) ||
+                words.Length == 2 && !int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out value))
                 throw new InvalidDataException($"Invalid reaction{reaction:00} row {rows.Count}.");
             string? resource = null;
             if (!words[0].Equals("null.bmp", StringComparison.OrdinalIgnoreCase))
@@ -65,17 +69,30 @@ public sealed class NativeReactionBank
         {
             if (rows[header].Resource is not null)
                 throw new InvalidDataException($"Reaction{reaction:00} row {header} is not a group header.");
-            int code = rows[header].Value % 1000, flag = rows[header].Value / 1000;
+            int code = rows[header].Value % 1000;
             bool supported = code switch
             {
-                1 or 2 or 9 => flag == 0,
-                3 or 8 or 10 or 4 or 11 or 12 => true,
+                0 or 1 or 2 or 9 or 3 or 8 or 10 or 4 or 7 or 11 or 12 => true,
+                13 => rows.Count > header + 2 && rows[header + 1].Resource is not null && rows[header + 2].Resource is not null,
                 _ => false
             };
             if (!supported)
                 throw new NotSupportedException($"Reaction{reaction:00} group code {rows[header].Value} is not ported.");
         }
         return new(reaction, [.. rows]);
+    }
+
+    /// <summary>Code 13 (0041774E): a tall strip scrolls behind the character, seen where the mask is white; the mask has the
+    /// size of the base bitmap. Null for the other banks.</summary>
+    public (string Mask, string Strip)? Backdrop => new[] { 5, 8 }.Where(header => rows[header].Value % 1000 == 13)
+        .Select(header => ((string, string)?)(rows[header + 1].Resource!, rows[header + 2].Resource!)).FirstOrDefault();
+
+    /// <summary>The strip row shown at the top of the mask: from its bottom end up to 0 while the voice lasts, in no less than
+    /// 32 updates.</summary>
+    public static int BackdropRow(int counter, int voiceUpdates, int maskHeight, int stripHeight)
+    {
+        int weight = Math.Min(0x100, (counter << 8) / Math.Max(0x100, voiceUpdates * 8));
+        return (stripHeight - maskHeight) * (0x100 - weight) / 0x100;
     }
 
     /// <summary>00416B80: the primary voice length in ms divided by 33; 32 when there is no length.</summary>
@@ -122,6 +139,10 @@ public sealed class NativeReactionBank
                 }
                 case 4:
                     if (voiceUpdates / 2 <= t) Draw(first);
+                    break;
+                case 7:
+                    // 00417444: a new frame every three updates from the eighth on; the last one stays.
+                    if ((t - 8) / 3 is >= 0 and var step && t >= 6) Draw(Math.Min(first + step, rows.Length - 1));
                     break;
                 case 11:
                 {

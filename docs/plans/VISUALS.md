@@ -260,7 +260,7 @@ Status: `Parcial`. O espírito aparece a cada Spirit Message e, com as cinco, es
 
 <a id="v31"></a>
 
-Status: `Parcial`. Abertura, resultado e reações do Joey (seletores `00402BE0`/`004030F0`, Set `00403700`, Draw `00416BC0`, voz pelo WAV) no duelo contra a CPU. Próximo: reaction10 (código 13) e IDs especiais.
+Status: `Concluído` (22/12/2026). Abertura, resultado e reações do Joey (seletores `00402BE0`/`004030F0`, Set `00403700`, dano `00403900`, Draw `00416BC0`, voz pelo WAV). Os códigos de grupo que os bancos usam estão todos portados. Limites: o RNG de apresentação não é o nativo e os pixels não foram comparados.
 
 [Histórico](history/VISUALS.md#v31--bust-up-de-reações-do-joey)
 
@@ -336,7 +336,7 @@ Status: `Parcial`. O clique na pilha abre a lista nativa do cemitério em modo c
 
 <a id="v38"></a>
 
-Status: `Parcial`. No original (sondas 89/90) o número de dano e o LP vêm antes da explosão do monstro destruído. O Core agora enfileira o dano antes do registro de remoção. FLIP e efeitos de dano em batalha resolvem antes da explosão, como no original; o descarte aleatório mostra o brilho e a roleta da mão (sonda 91). Falta a reação do Joey (Joey.AI) e comparar a compra por dano.
+Status: `Parcial`. No original (sondas 89/90) o número de dano e o LP vêm antes da explosão do monstro destruído. O Core agora enfileira o dano antes do registro de remoção. FLIP e efeitos de dano em batalha resolvem antes da explosão, como no original; o descarte aleatório mostra o brilho e a roleta da mão (sonda 91). A reação do Joey ao dano aparece (V31) e a moldura do sorteio vale para todo efeito (A10.26). Falta comparar quadro a quadro.
 
 [Histórico](history/VISUALS.md#v38--ordem-da-destruição-em-batalha)
 
@@ -578,7 +578,7 @@ mecanismo exato desse primeiro quadro (`+45`). O original parte do submenu Duel 
 Status: `Parcial` (17/12/2026). Visto sob Proton (12/12/2026): Duel Mode troca os botões do menu por Single Duel, Match Duel, uma
 linha desabilitada, Replay Mode e 2-Player Duel, sobre o mesmo fundo; Single Duel inicia a íris 0x20 para a abertura.
 Feito em 17/12/2026 (com O04): a linha Duel Mode troca a faixa por `menu_?_d_ani*`, na mesma posição do `title.txt`.
-Single Duel abre o duelo contra a CPU e 2-Player Duel a tela `j\lan_duel`. Match, Duelist Lv. e Replay ficam cinza;
+Single Duel abre o duelo contra a CPU e 2-Player Duel a tela `j\lan_duel`. Match Duel, Duelist Lv. e Replay Mode entraram em 21/12/2026 (trilha UI);
 Esc ou o botão direito voltam ao menu principal (inferido). Próximo: ler a cena do menu (`0048AD46` e vizinhos) para a
 animação da troca de botões, a volta ao menu principal e a íris ao sair do submenu.
 

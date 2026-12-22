@@ -240,6 +240,28 @@ sealed class DatGraphics : IDisposable
         return Texture(name,NativeFieldAttributeFrame.ActiveOpacity,cornerKey:true);
     }
 
+    /// <summary>A bitmap that is transparent where the other one, of the same size, is white (the crying bust, 0041774E).</summary>
+    public Texture2D MaskedBitmapTexture(string name, string mask)
+    {
+        string cacheKey = $"{name}#mask{Variant(name)}";
+        if (cache.TryGet(cacheKey, out var cached)) return cached;
+        var image = ReadImage(name, cornerKey: false);
+        var hole = ReadImage(mask, cornerKey: false);
+        Texture2D texture;
+        try
+        {
+            if (image.Width != hole.Width || image.Height != hole.Height) throw new InvalidDataException($"The mask {mask} does not fit {name}.");
+            Raylib.ImageColorInvert(ref hole);
+            Raylib.ImageAlphaMask(ref image, hole);
+            texture = Raylib.LoadTextureFromImage(image);
+        }
+        finally { Raylib.UnloadImage(image); Raylib.UnloadImage(hole); }
+        if (texture.Id == 0) throw new InvalidDataException($"Cannot upload texture {name}");
+        Raylib.SetTextureFilter(texture, TextureFilter.Point);
+        cache.Add(cacheKey, texture);
+        return texture;
+    }
+
     /// <summary>A corner-keyed bitmap whose surface was darkened in place by 004F64E0 (per-pixel 0062EE04 table at
     /// level intensity / 16, RGB565): e.g. the losing hand of the rock-paper-scissors scene (V50).</summary>
     public unsafe Texture2D DimmedCornerKeyedBitmapTexture(string name, int intensity)

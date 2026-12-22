@@ -22,6 +22,8 @@ static partial class Game
     static void DrawDuelResultNotice(TimeSpan elapsed)
     {
         if (!duel.GameOver || SpiritSceneBusy || (duel.ExodiaWinner is not null && ExodiaOpeningQueued)) return;
+        // 0x43 holds the queue through Joey's reaction to the last damage; the duel ends after it.
+        if (pendingDamageReaction is not null || damageReactionRunning) return;
 
         bool liveCpuResult = !HotSeat && labSession is null;
         if (liveCpuResult && (MotionBusy || queuedDuel?.IsBusy == true)) return;

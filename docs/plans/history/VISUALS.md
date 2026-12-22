@@ -942,6 +942,17 @@ V31.18 (03/12). Reação ao baixar carta do Joey: `00403700` cria a reaction05 c
 (`00A577FA`). O código 13 da reaction10 (máscara com fundo rolando, `004AD9C0`) continua sem porte até haver quadros
 nativos. [Tempo](../../../RE/docs/research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).
 
+V31.19 (22/12). Os bustos de dano nunca apareciam: o leitor recusava os códigos `0`, `7`, `13` e o `1` com sinalizador, e a
+reação só falava. Eram `reaction10` (até 1000 de dano), `reaction06`, `reaction12` e a `reaction08`. Portados do Draw `00416BC0`:
+
+- **13** (`0041774E`): a faixa `reaction10_haikei` (800 linhas) rola atrás do Joey, vista onde a máscara é branca, da ponta de baixo
+  até a de cima enquanto a voz dura, em 32 updates no mínimo.
+- **7** (`00417444`): um quadro novo a cada três updates a partir do oitavo; o último fica.
+- **0**: não desenha nada. O sinalizador do **1** só passa a camada pelo recorte (`00417F40`).
+- O aviso de vitória espera a reação ao último dano.
+- **Conferido** num duelo da demonstração sob Xvfb: os três bustos de dano e a faixa rolando. O total de frames não mudou.
+- **Não comparado:** pixels com o original.
+
 ### V05.6 — composição dos glifos em RGB565 no cliente
 
 Implementado no fluxo real do App: cache por atlas/intensidade, chave

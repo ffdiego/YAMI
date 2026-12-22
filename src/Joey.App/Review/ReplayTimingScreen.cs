@@ -78,17 +78,18 @@ static partial class Game
                 Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-turn{displayedTurn}-{turnFlipElapsed}"));
             return;
         }
-        // "Attack:u1,u2" (the sword) and "FieldPose:p1,p2" (a seated card's turn, by its progress).
+        // "Attack:u1,u2" (the sword), "Reaction:u1,u2" (Joey hurt, or his strongest cards) and "FieldPose:p1,p2" (a seated card's turn, by its progress).
         int? motion = timingShot?.Split(':')[0] switch
         {
             "Attack" when attackCue is not null => attackUpdates,
+            "Reaction" when liveReaction is { Bank: not null, Request.Reaction: 6 or 8 or 10 or 12 } bust => bust.Playback.Counter / 8,
             "FieldPose" => fieldPoseTransitions.Cast<FieldPoseTransition?>().FirstOrDefault(t => t is { Motion.Active: true })?.Motion.Progress,
             _ => null,
         };
         if (motion is int at && timingShot!.Split(':') is [var name, var updates])
         {
             if (updates.Split(',').Contains(at.ToString()) && timingShotsTaken.Count < 12 && timingShotsTaken.Add($"{replayTimingFrame}:{at}:{replayDraw}"))
-                Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-{name}-{at}-{replayDraw}"));
+                Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-{name}{(name == "Reaction" ? liveReaction!.Request.Reaction : "")}-{at}-{replayDraw}"));
             return;
         }
         if (timingShot?.Split(':') is not [var kind, var list] || cardEffects.Current is not { } effect ||

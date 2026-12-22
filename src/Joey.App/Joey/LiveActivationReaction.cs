@@ -7,7 +7,7 @@ using System.Text;
 static partial class Game
 {
     /// <summary>One Joey reaction in play: the persona's request, its bust (null for reaction 0, the voice-only
-    /// object 00403090, and for a manifest whose group codes are not ported), the V31 counter and the voice length.</summary>
+    /// object 00403090, and for a manifest that could not be read), the V31 counter and the voice length.</summary>
     sealed record LiveReaction(PersonaReaction Request, NativeReactionBank? Bank,
         NativeReactionPlayback Playback, int VoiceUpdates, int VoiceFrames)
     {
@@ -348,7 +348,14 @@ static partial class Game
     /// screen), then the sampled layers.</summary>
     static void DrawReactionBust(NativeReactionBank bank, int counter, uint scene, int voiceUpdates)
     {
-        var basis = graphics.Texture(bank.BaseResource);
+        var basis = bank.Backdrop is { } backdrop ? graphics.MaskedBitmapTexture(bank.BaseResource, backdrop.Mask) : graphics.Texture(bank.BaseResource);
+        if (bank.Backdrop is { } behind)
+        {
+            // 0041774E: the strip is seen through the mask; here it lies behind the base, whose masked part is transparent.
+            var strip = graphics.Texture(behind.Strip);
+            int row = NativeReactionBank.BackdropRow(counter, voiceUpdates, basis.Height, strip.Height);
+            Raylib.DrawTextureRec(strip, new Rectangle(0, row, basis.Width, basis.Height), new System.Numerics.Vector2(bank.Origin.X, bank.Origin.Y), Color.White);
+        }
         Rlgl.CheckRenderBatchLimit(4);
         Rlgl.SetTexture(basis.Id);
         Rlgl.Begin(DrawMode.Quads);

@@ -37,9 +37,22 @@ internal static class NativeReactionBankChecks
             four.Sample(8,2,33).Any(l=>l.Resource==Name("eyes1")),"V31.11 code 1 follows the scene bits");
 
         bool refused=false;
-        try { NativeReactionBank.Parse(10,hands.Replace("null.bmp 12\n","null.bmp 13\n"),names); }
+        try { NativeReactionBank.Parse(10,hands.Replace("null.bmp 12\n","null.bmp 5\n"),names); }
         catch(NotSupportedException) { refused=true; }
         check(refused,"V31.11 unported group code refused, not guessed");
+
+        // reaction06, 08 and 12: code 7 steps through its frames and keeps the last one, code 0 draws nothing.
+        var sweating=NativeReactionBank.Parse(6,hands.Replace("reaction/kuti1.bmp 132223","null.bmp").Replace("null.bmp 12\n","null.bmp 7\n"),names);
+        check(Enumerable.Range(0,20).Select(t=>sweating.Sample(t*8,0,33).Select(l=>l.Resource[^5]).DefaultIfEmpty('-').Single()).SequenceEqual("------11111222333333"),
+            "V31.19 code 7 frames");
+        check(NativeReactionBank.Parse(12,hands.Replace("null.bmp 12\n","null.bmp 0\n"),names).Sample(80,0,33).Count==0,"V31.19 code 0 draws nothing");
+
+        // reaction10 (V31.19): the flagged code 1 and the strip behind the mask, bottom end first.
+        var crying=NativeReactionBank.Parse(10,hands.Replace("null.bmp 1\n","null.bmp 1001\n").Replace("null.bmp 12\n","null.bmp 13\n"),names);
+        check(crying.Backdrop is not null && four.Backdrop is null && crying.Sample(8,2,33).Any(l=>l.Resource==Name("eyes1")),"V31.19 code 13 has a mask and a strip");
+        check(NativeReactionBank.BackdropRow(0,40,537,800)==263 && NativeReactionBank.BackdropRow(160,40,537,800)==131 &&
+            NativeReactionBank.BackdropRow(320,40,537,800)==0 && NativeReactionBank.BackdropRow(128,10,537,800)==131 &&
+            NativeReactionBank.BackdropRow(999,40,537,800)==0,"V31.19 the strip scrolls while the voice lasts, in 32 updates at least");
 
         uint[] draws=[0,1,2,3,4,5];
         int i=0;
