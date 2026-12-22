@@ -86,3 +86,7 @@ e número de cópias no save.
   Isso combina com o comportamento atribuído pelo mod: com a opção marcada, proibida vale uma cópia. Falta desmarcar a
   caixa e ver o selo mudar, e ler a flag `0x00A54DAE`. O valor inicial "permitidas" é inferido dessa captura.
 - 44 dos 58 decks do Joey usam ao menos uma carta de limite 0, e nenhum passa de uma cópia dela nem dos outros limites.
+- O tutorial do jogo (`dlg_texteng.bin`) diz: 40 cartas ou mais, até 3 cópias de cada, 2 das semilimitadas, 1 das
+  limitadas e nenhuma proibida. Os avisos do editor estão em `j/deck_c/attention` (`w_deckerror`, `w_15deckerror`,
+  `w_bannedcard1`, `w_bannedcard2`).
+- Decisão do projeto: a opção não será portada; as proibidas ficam sempre permitidas, com uma cópia.
