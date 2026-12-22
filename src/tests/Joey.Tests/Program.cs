@@ -92,6 +92,7 @@ UiControlChecks.Run(Check);
 JoeyDeckChecks.Run(Check);
 DeckEditorChecks.Run(Check);
 MatchDuelChecks.Run(Check);
+DuelReplayChecks.Run(Check);
 NativeYesNoDialogChecks.Run(Check);
 NativeCoinCallDialogChecks.Run(Check);
 NativeDiscardCountDialogChecks.Run(Check);
@@ -256,6 +257,7 @@ if (args.Length > 0)
     using var attributeArchive = new Archive(args[0]);
     if (historicalCards) CountedMonsterAttributeChecks.RunCatalog(Check, attributeArchive);
     CpuDuelChecks.RunCatalog(Check, attributeArchive);
+    DuelReplayChecks.RunCatalog(Check, attributeArchive);
     AiAttributeChecks.RunCatalog(Check,attributeArchive);
     AiCandidateSearchChecks.RunCatalog(Check,attributeArchive);
 }

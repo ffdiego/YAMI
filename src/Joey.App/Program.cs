@@ -499,15 +499,17 @@ static partial class Game
             }
             else if (screen == "duel-menu") DrawDuelMenu();
             else if (screen == "two-player") DrawTwoPlayer();
+            else if (screen == "replays") DrawReplayList();
             else
             {
                 // Online the console stays closed: it would change the mirror behind the server's back.
-                if (screen == "duel" && online is null) ReadDuelConsoleToggle();
+                if (screen == "duel" && online is null && watching is null && deckDialog is null) ReadDuelConsoleToggle();
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape) && !ConsoleCapturesInput)
                 {
                     if (screen == "deck") LeaveDeckConstruction(); // may ask about unsaved changes
                     else if (CardSwapOpen) LeaveCardSwap();
                     else if (screen != "duel") { LeaveOnline(); screen = "menu"; }
+                    else if (watching is not null) { LeaveDuel("duel-menu"); OpenReplayList(); }
                     else if (EscapeLeavesDuel) LeaveDuel("menu");
                 }
                 if (screen == "cards") DrawCards();

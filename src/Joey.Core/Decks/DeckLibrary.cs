@@ -45,7 +45,7 @@ public sealed class DeckLibrary(string directory, IReadOnlyList<Card> catalog)
     public static string? NameProblem(string name)
     {
         name = name.Trim();
-        if (name.Length == 0) return "Give the deck a name.";
+        if (name.Length == 0) return "Give it a name.";
         if (name.Length > MaximumNameLength) return $"The name can have {MaximumNameLength} characters.";
         if (name.IndexOfAny(['/', '\\', ':', '*', '?', '"', '<', '>', '|']) >= 0 || name.Any(char.IsControl))
             return "The name cannot have / \\ : * ? \" < > |";

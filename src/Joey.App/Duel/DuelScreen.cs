@@ -959,10 +959,11 @@ static partial class Game
         DrawSummonCutIn();
         DrawDuelOpening();
         DrawJankenWipe();
+        if (watching is { } replay) DrawReplayStatus(replay);
         if (duelDebug) DrawDuelDebug(selectingCard);
         if (!ConsoleCapturesInput && !visualReviewPaused && !cpuBlocked && !MotionBusy && (!PhaseBusy || PhaseWaitsOnQueue) &&
             queuedDuel?.PendingDecision is { Owner: var decisionOwner } && decisionOwner == ViewPlayer &&
-            (online is null || decisionOwner == HumanSide && OnlineInputOpen))
+            watching is null && (online is null || decisionOwner == HumanSide && OnlineInputOpen))
             DrawEffectDecisionOverlay();
         else if (actionInput && !joeySpeaking && shownBanishChoice is not null &&
                  ReferenceEquals(shownBanishChoice, banishSummonChoice))

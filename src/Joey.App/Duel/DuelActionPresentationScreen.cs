@@ -371,6 +371,7 @@ static partial class Game
         if (labSession is null && !ConsoleCapturesInput && queue.PendingDecision is { } request &&
             (online is not { } match || request.Owner == match.Side && OnlineInputOpen))
         {
+            if (watching is { } replay) { AdvanceReplay(replay); return; }
             // Original UI: holding the right mouse button skips the activation prompt (answers no).
             bool skipActivation = request.Kind == EffectDecisionKind.ActivateCard &&
                 !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Right);

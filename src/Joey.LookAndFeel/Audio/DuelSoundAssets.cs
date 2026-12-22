@@ -65,7 +65,7 @@ public static class DuelSoundAssets
         "duel"=>StreamFile(4),
         // 0045E670 requests 0x20000002: stream 2 of the bank 005F0A30.
         "janken"=>StreamFile(2),
-        "duel-menu"=>StreamPrefix+"m_menu.wav",
+        "duel-menu" or "replays"=>StreamPrefix+"m_menu.wav",
         // 00420310 requests 0x20000003 for the 2-Player Duel screen: stream 3 of the bank.
         "two-player"=>StreamFile(3),
         _=>null

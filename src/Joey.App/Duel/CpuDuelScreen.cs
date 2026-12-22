@@ -16,9 +16,10 @@ static partial class Game
     // (the local seat online, the side facing the CPU offline) and the human plays at most that side (O04).
     static bool HotSeat => cpuOpponent is null && online is null;
     static int ViewPlayer => fixedViewPlayer ?? (HotSeat ? duel.ActivePlayer : HumanSide ?? 0);
-    // The side the human clicks for: none when an online seat is played by a local CPU (--online-cpu).
+    // The side the human clicks for: none in a replay, or when an online seat is played by a local CPU (--online-cpu).
     static int? HumanSide => HotSeat ? duel.ActivePlayer
         : online is { } match ? (match.LocalCpu ? null : match.Side)
+        : watching is not null ? null
         : 1 - cpuOpponent!.Player;
     static IReadOnlyList<Card> ViewHand => HotSeat ? duel.Hand : duel.HandFor(ViewPlayer);
     static bool HumanChoice => !duel.GameOver && OnlineInputOpen &&
@@ -56,7 +57,9 @@ static partial class Game
             Console.WriteLine($"[deck] player: {player.Source} | CPU: {cpu.Source}, {joeyProgress.Stars} star(s)");
             if (next is null) joeyDuelCounts = !chooser.CpuDeckForced;
             liveMatch = next ?? (match ? new(player, cpu) : null);
-            duel = Duel.FromDecks(player.Deck, cpu.Deck, Random.Shared.Next(), player.FusionDeck, cpu.FusionDeck);
+            int seed = Random.Shared.Next();
+            duel = Duel.FromDecks(player.Deck, cpu.Deck, seed, player.FusionDeck, cpu.FusionDeck);
+            BeginDuelRecording(seed, player, cpu);
         }
         catch (InvalidDataException ex)
         {
@@ -177,6 +180,7 @@ static partial class Game
         ResetLiveOpeningBust();
         ResetLiveResultBust();
         ResetLiveJanken();
+        (watching, finishedRecording) = (null, null);
         screen = "duel";
         labSession = null;
         liveConsoleSession = null;
@@ -473,6 +477,7 @@ static partial class Game
         if (labSession is not null || ConsoleCapturesInput || cpuOpponent is not { } cpu || cpuBlocked || duel.GameOver || MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true || !OnlineInputOpen) return;
         cpuDelay -= elapsed;
         if (cpuDelay > TimeSpan.Zero) return;
+        if (watching is { } replay) { AdvanceReplay(replay); return; }
         int? owner = CpuDuelController.PendingOwner(duel);
         if ((owner ?? duel.ActivePlayer) != cpu.Player) return;
         int handCount = duel.HandFor(cpu.Player).Count;

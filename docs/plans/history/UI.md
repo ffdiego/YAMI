@@ -36,6 +36,12 @@
 - **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
 - **Não conferido:** uma partida inteira jogada à mão até o resultado.
 
+### 21/12/2026 — U2 Replay Mode
+
+- Gravação pelas jogadas admitidas na fila (`IntentAdmitted`, da trilha online) e reprodução pela mesma API, com a apresentação normal do duelo.
+- **Conferido:** 12 duelos com decks sorteados entre todas as cartas, gravados em texto e refeitos, terminam com o mesmo hash de estado (com o DAT); 3 com monstros normais, sem o DAT, no CI. Sob Xvfb: dois duelos perdidos encerrando os turnos, pergunta, salvar, lista, replay até o mesmo final, pausa e volta. Suíte com 51830 verificações.
+- **Não conferido:** replay de uma partida longa jogada à mão, com escolhas em janelas; replay de um duelo de Match na tela.
+
 ### 21/12/2026 — U2 Match Duel
 
 - Partida de até três duelos, do menu ao resultado, com quadro, Card Swap e escolha de quem começa. Desistir virou um comando comum da fila (`SurrenderIntent`), usado só no Match.

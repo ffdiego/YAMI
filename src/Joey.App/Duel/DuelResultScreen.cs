@@ -8,12 +8,14 @@ static partial class Game
     static readonly PresentationTickClock duelResultClock = new();
     static NativeDuelDim duelResultDim = new() { Target = true };
     static int duelResultUpdates;
+    static bool duelResultAcknowledged;
 
     static void ResetDuelResultNotice()
     {
         duelResultUpdates = 0;
         duelResultDim = new() { Target = true };
         matchBoard = null;
+        duelResultAcknowledged = false;
         duelResultClock.Reset();
     }
 
@@ -23,6 +25,8 @@ static partial class Game
 
         bool liveCpuResult = !HotSeat && labSession is null;
         if (liveCpuResult && (MotionBusy || queuedDuel?.IsBusy == true)) return;
+        KeepFinishedDuel();
+        watching?.Step(); // compares the end with the recorded one
 
         const int fullBanner = NativeDuelEndFrame.MaxCounter / NativeDuelEndFrame.UpdateIncrement;
         bool bannerWasReady = duelResultUpdates >= fullBanner;
@@ -52,15 +56,18 @@ static partial class Game
 
         int fade = !boarding ? 255 : presentation.Style.PlayAnimations ? 255 - (duelResultUpdates - fullBanner) * 256 / DuelResultFadeOut : 0;
         int opacity = duelResultDim.Dark ? Math.Min(fade, NativeDuelEndFrame.FromUpdate(duelResultUpdates, effectCosine).Opacity) : 0;
-        if (opacity > 0)
+        if (opacity > 0 && !duelResultAcknowledged)
             DrawEffectStamp(duel.IsDraw ? DatGraphics.DuelDrawEnglish
                 : duel.Winner == ViewPlayer ? DatGraphics.DuelWinEnglish
                 : DatGraphics.DuelLoseEnglish, new CardPoint(400, 300), 0, 0x10000, opacity);
 
         if (!liveCpuResult || !bannerWasReady || boarding) return;
-        // In a Match the board follows by itself. A single duel's result waits to be acknowledged, in place of the
-        // original's replay question.
-        if (liveMatch is { } live) BeginMatchBoard(live);
-        else if (acknowledged) BeginLiveResultBust(duel.IsDraw ? 3 : duel.Winner == ViewPlayer ? 1 : 2);
+        // In a Match the board follows by itself. A single duel's result waits to be acknowledged, then comes the
+        // original's question about the replay.
+        if (liveMatch is { } live) { BeginMatchBoard(live); return; }
+        duelResultAcknowledged |= acknowledged;
+        if (!duelResultAcknowledged) return;
+        if (watching is not null) { LeaveDuel("duel-menu"); OpenReplayList(); }
+        else if (!AskingForReplay()) BeginLiveResultBust(duel.IsDraw ? 3 : duel.Winner == ViewPlayer ? 1 : 2);
     }
 }

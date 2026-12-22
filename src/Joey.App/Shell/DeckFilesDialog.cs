@@ -5,13 +5,14 @@ using Raylib_cs;
 // U4: the EXPORT and IMPORT signs of the original (w_export, w_import, w_overwrite), here for the player's text decks.
 static partial class Game
 {
-    enum DeckDialogKind { Export, Import, Overwrite, Ask, Uneven }
+    enum DeckDialogKind { Export, Import, Overwrite, Ask, Uneven, LoadReplay, SaveReplay, AskReplay }
 
     sealed class DeckDialog(DeckDialogKind kind)
     {
         public DeckDialogKind Kind { get; } = kind;
         /// <summary>The decks listed; null is the empty one, "New deck".</summary>
         public IReadOnlyList<SavedDeck?> Decks { get; init; } = [];
+        public IReadOnlyList<SavedReplay> Replays { get; init; } = [];
         public int Selected { get; set; } = -1;
         public int Scroll { get; set; }
         public double LastClick { get; set; } = -1;
@@ -41,6 +42,8 @@ static partial class Game
         if (dialog.Kind == DeckDialogKind.Ask) DrawDeckQuestion(dialog, click);
         else if (dialog.Kind == DeckDialogKind.Overwrite) DrawDeckOverwrite(click);
         else if (dialog.Kind == DeckDialogKind.Uneven) DrawUnevenSwap(click);
+        else if (dialog.Kind == DeckDialogKind.AskReplay) DrawReplayQuestion(dialog, click);
+        else if (dialog.Kind is DeckDialogKind.LoadReplay or DeckDialogKind.SaveReplay) DrawReplayFiles(dialog, click);
         else DrawDeckFiles(dialog, click);
         // The right button closes the window, never the screen under it.
         if (Raylib.IsMouseButtonPressed(MouseButton.Right) && ReferenceEquals(deckDialog, dialog)) deckDialog = null;
@@ -54,48 +57,58 @@ static partial class Game
         return over && click;
     }
 
-    static void DrawDeckFiles(DeckDialog dialog, bool click)
+    static readonly Color SignInk = new(24, 30, 60, 255);
+    const int SignTextSize = NativeDetailPanel.EnglishTextSize;
+    static Font SignFont => duelTheme.DetailTextFont(bold: false) ?? Raylib.GetFontDefault();
+
+    /// <summary>The list of a sign: a click picks a line, the wheel, the arrows and PageUp/PageDown scroll.</summary>
+    /// <returns>Enter or a double click: the picked line is accepted.</returns>
+    static bool DrawSignList(DeckDialog dialog, int count, Func<int, (string Text, Color Ink)> row, bool click, Action<int>? picked = null)
     {
-        bool export = dialog.Kind == DeckDialogKind.Export;
-        DrawKeyed(export ? "export\\w_export_e.bmp" : "import\\w_import_e.bmp", DeckSignX, DeckSignY);
-        Font font = duelTheme.DetailTextFont(bold: false) ?? Raylib.GetFontDefault();
-        const int size = NativeDetailPanel.EnglishTextSize;
         var list = new Rectangle(DeckSignX + 50, DeckSignY + 71, 220, DeckListRows * DeckListPitch);
-        int last = Math.Max(0, dialog.Decks.Count - DeckListRows);
+        int last = Math.Max(0, count - DeckListRows);
         dialog.Scroll -= Math.Sign(Raylib.GetMouseWheelMove()) * 3;
         if (KeyTyped(KeyboardKey.PageDown)) dialog.Scroll += DeckListRows;
         if (KeyTyped(KeyboardKey.PageUp)) dialog.Scroll -= DeckListRows;
         if (Hit(new Rectangle(DeckSignX + 274, DeckSignY + 66, 22, 24)) && click) dialog.Scroll--;
         if (Hit(new Rectangle(DeckSignX + 274, DeckSignY + 152, 22, 24)) && click) dialog.Scroll++;
         dialog.Scroll = Math.Clamp(dialog.Scroll, 0, last);
-        if (last > 0)
-        {
-            const int track = 60;
-            Raylib.DrawRectangle(DeckSignX + 281, DeckSignY + 91 + track * dialog.Scroll / last * 48 / 60, 8, 12, new Color(70, 84, 130, 255));
-        }
+        if (last > 0) Raylib.DrawRectangle(DeckSignX + 281, DeckSignY + 91 + dialog.Scroll * 48 / last, 8, 12, new Color(70, 84, 130, 255));
 
         bool accept = Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.KpEnter);
         BeginLogicalScissor((int)list.X, (int)list.Y, (int)list.Width, (int)list.Height);
-        for (int row = 0; row < DeckListRows && dialog.Scroll + row < dialog.Decks.Count; row++)
+        for (int shown = 0; shown < DeckListRows && dialog.Scroll + shown < count; shown++)
         {
-            int index = dialog.Scroll + row;
-            var line = new Rectangle(list.X, list.Y + row * DeckListPitch, list.Width, DeckListPitch);
+            int index = dialog.Scroll + shown;
+            var line = new Rectangle(list.X, list.Y + shown * DeckListPitch, list.Width, DeckListPitch);
             bool over = Hit(line), chosen = index == dialog.Selected;
             if (over || chosen) Raylib.DrawRectangleRec(line, chosen ? new Color(70, 84, 130, 255) : new Color(70, 84, 130, 60));
-            var deck = dialog.Decks[index];
-            var ink = chosen ? Color.White : deck is null || deck.Preset ? new Color(110, 60, 20, 255) : new Color(24, 30, 60, 255);
-            Raylib.DrawTextEx(font, deck?.Name ?? "(New deck)", new(line.X + 3, line.Y), size, 0, ink);
+            var (text, ink) = row(index);
+            Raylib.DrawTextEx(SignFont, text, new(line.X + 3, line.Y), SignTextSize, 0, chosen ? Color.White : ink);
             if (!over || !click) continue;
             double now = Raylib.GetTime();
             if (chosen && now - dialog.LastClick < 0.4) accept = true;
             (dialog.Selected, dialog.LastClick) = (index, now);
-            if (export && deck is not null) deckNameField.Set(deck.Name);
+            picked?.Invoke(index);
         }
         Raylib.EndScissorMode();
+        return accept;
+    }
+
+    static void DrawDeckFiles(DeckDialog dialog, bool click)
+    {
+        bool export = dialog.Kind == DeckDialogKind.Export;
+        DrawKeyed(export ? "export\\w_export_e.bmp" : "import\\w_import_e.bmp", DeckSignX, DeckSignY);
+        Font font = SignFont;
+        bool accept = DrawSignList(dialog, dialog.Decks.Count, index => dialog.Decks[index] is { } deck
+            ? (deck.Name, deck.Preset ? new Color(110, 60, 20, 255) : SignInk) : ("(New deck)", new Color(110, 60, 20, 255)), click, index =>
+        {
+            if (export && dialog.Decks[index] is { } deck) deckNameField.Set(deck.Name);
+        });
 
         var field = new Rectangle(DeckSignX + 47, DeckSignY + 184, 250, 21);
         if (export) TextField(deckNameField, field, "Name of the deck");
-        else if (dialog.Selected >= 0) Raylib.DrawTextEx(font, dialog.Decks[dialog.Selected]?.Name ?? "An empty deck", new(field.X + 5, field.Y + 3), size, 0, new Color(24, 30, 60, 255));
+        else if (dialog.Selected >= 0) Raylib.DrawTextEx(font, dialog.Decks[dialog.Selected]?.Name ?? "An empty deck", new(field.X + 5, field.Y + 3), SignTextSize, 0, SignInk);
 
         if (SignButton(export ? "export\\export_e_1_e.bmp" : "import\\import_i_1_e.bmp", export ? "export\\export_e_2_e.bmp" : "import\\import_i_2_e.bmp",
                 DeckSignX + 95, DeckSignY + 219, click)) accept = true;

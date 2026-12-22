@@ -38,8 +38,8 @@ static partial class Game
         });
     }
 
-    /// <summary>Escape still closes a development duel, and one that cannot go on: a fault, or a lost connection.</summary>
-    static bool EscapeLeavesDuel => labSession is not null || HotSeat || cpuBlocked ||
+    /// <summary>Escape still closes a replay, a development duel, and one that cannot go on: a fault, or a lost connection.</summary>
+    static bool EscapeLeavesDuel => labSession is not null || HotSeat || cpuBlocked || watching is not null ||
         online is { Client: var client, Connection: var connection } &&
             (client is null || client.State != MatchClientState.Playing || connection.Failure is not null);
 
@@ -47,7 +47,7 @@ static partial class Game
     static void LeaveDuel(string next)
     {
         joeyDuelCounts = false;
-        (liveMatch, matchBoard) = (null, null);
+        (liveMatch, matchBoard, watching, duelRecorder) = (null, null, null, null);
         StopLiveActivationReaction();
         LeaveOnline();
         screen = next;

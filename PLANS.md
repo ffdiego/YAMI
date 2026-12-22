@@ -6,7 +6,7 @@
 
 ## Foco atual
 
-**Telas e jogo completo (desde 21/12/2026).** Com o A11 encerrado pelo mantenedor, o foco é a trilha UI: Replay Mode ([U2](docs/plans/UI.md#u2)) e o layout largo ([U3](docs/plans/UI.md#u3)). Validação do dia a dia: build, testes, `RE/scripts/duel_smoke.sh`, `RE/scripts/replay_regression.sh` e o harness de replay (`app_replay_timing.sh`) quando a apresentação do duelo mudar.
+**Telas e jogo completo (desde 21/12/2026).** Com o A11 encerrado pelo mantenedor, o foco é a trilha UI: replays do original ([U2](docs/plans/UI.md#u2)) e o layout largo ([U3](docs/plans/UI.md#u3)). Validação do dia a dia: build, testes, `RE/scripts/duel_smoke.sh`, `RE/scripts/replay_regression.sh` e o harness de replay (`app_replay_timing.sh`) quando a apresentação do duelo mudar.
 
 <a id="trilhas-de-trabalho-como-despachar-um-agente"></a>
 
@@ -211,7 +211,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 > Menus, telas fora do duelo e opções. Criada em 21/12/2026. [Detalhes](docs/plans/UI.md)
 
 - [ ] **U1 — Remover a UI provisória da raylib.** Status: `Parcial`. Menus, decks e lista de cartas limpos; console só na tecla. Restam sobras do duelo (V48). [Detalhes](docs/plans/UI.md#u1)
-- [ ] **U2 — Submenu Duel Mode completo.** Status: `Parcial`. Match Duel completo (até três duelos, placar, Card Swap) e estrelas contra o Joey. Falta o Replay Mode. [Detalhes](docs/plans/UI.md#u2)
+- [ ] **U2 — Submenu Duel Mode completo.** Status: `Parcial`. Match Duel, Replay Mode dos duelos do próprio jogo e estrelas contra o Joey. Falta tocar os `.ydr` do original. [Detalhes](docs/plans/UI.md#u2)
 - [ ] **U3 — Layout widescreen.** Status: `Não iniciado`. Área lógica larga para U4 e U5; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
 - [ ] **U4 — Deck Construction.** Status: `Parcial`. Tela completa em 4:3: montar, buscar, salvar e abrir decks em texto, limites, deck dos duelos e giro da carta. Falta o layout largo (U3). [Detalhes](docs/plans/UI.md#u4)
 - [ ] **U5 — Card List.** Status: `Parcial`. Busca por nome, total de cartas na placa, transparências e carregamento HD em segundo plano. Falta o layout largo (U3). [Detalhes](docs/plans/UI.md#u5)
