@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-22",
-  "source": "84 new duels of the original's demo in two batches, both sides, picks inside effects included, each batch compared before anything was adjusted to it",
+  "source": "133 new duels of the original's demo in three batches, both sides, picks inside effects included, each batch compared before anything was adjusted to it",
   "adjustedTo": false,
-  "duels": 84,
-  "same": 8246,
-  "compared": 8255
+  "duels": 133,
+  "same": 12846,
+  "compared": 12857
 }

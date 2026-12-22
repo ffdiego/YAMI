@@ -56,6 +56,8 @@ Limite: o App ainda usa uma persona Joey fixa para o lado da CPU; escolher perso
 
 <a id="i07"></a>
 
+**22/12/2026 — Mais 49 duelos: 4600 de 4602.** Medidos sem ajuste, 48 até o fim (99,96%); com as duas levas anteriores, 12846 de 12857 (99,91%). Eles mostraram duas regras do motor: um ataque direto cancelado só pode ser declarado de novo se for o próximo ataque, e o efeito da Blast Sphere (e da Kiseitai) atacada virada para baixo é o primeiro elo de uma corrente. No Joey, duas correções: ele pode encadear sobre o efeito de um monstro dele (Skull Dice sobre a Blast Sphere) e só usa a Fusion Gate dele, nunca a do oponente. Agora os 298 duelos vão até o fim, com 30050 de 30051; resta a 1797961618 #216. Suíte com 52036 verificações.
+
 **22/12/2026 — Beast of Gilfer.** Uma invocação ou um dano depois da chegada dela ao Cemitério interrompe o efeito, como no original (`005965E0`): tributada para uma invocação, ela é mostrada e não equipa ninguém. Era a última diferença de regra aberta da lista; o leitor de replays não precisa mais adivinhar. 249 duelos até o fim, 25373 de 25374 decisões.
 
 **22/12/2026 — Mais 41 duelos: 4080 de 4087.** Medidos sem ajuste, 40 até o fim. Duas das sete diferenças eram do leitor de replays (um monstro que responde, como a Maryokutai, ao lado de uma carta baixada). Três eram do Joey: com The Last Warrior from Another Planet em campo ninguém pode Invocar, e ele escolhe o monstro para a batalha do mesmo jeito e o baixa. Uma era regra: Card of Safe Return só responde a um monstro do Cemitério de quem a controla. A última, 1797961618 #216, segue sem explicação. Somando com os 43 anteriores, 8246 de 8255 (99,89%).

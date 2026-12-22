@@ -20,8 +20,8 @@ public sealed partial class Duel
         public bool FlipOpened { get; set; }
         /// <summary>The window of the battle step was already offered.</summary>
         public bool StepAsked { get; set; }
-        /// <summary>The defender's effect takes the place of the battle (Kiseitai, Blast Sphere).</summary>
-        public IReadOnlyList<EffectStep>? Replacement { get; init; }
+        /// <summary>The defender's own effect takes the place of the battle (Blast Sphere, Kiseitai).</summary>
+        public bool Replaced { get; init; }
     }
     private BattleRevealReservation? queuedBattleReveal;
 
@@ -38,8 +38,18 @@ public sealed partial class Duel
 
     internal bool HasDeclaredAttack(int side, int slot) => attackDeclarations[side, slot] != 0;
 
+    // A direct attack a response called off may be declared again only as the next one: once another monster attacks, it is spent
+    // (0x35 after a "no": 1797963271 #429-455).
+    private (Card Card, int Turn)? calledOffAttacker;
+
+    /// <summary>The zone of the active player's monster whose direct attack was just called off, or -1.</summary>
+    public int CalledOffAttack => calledOffAttacker is not { } waiting || waiting.Turn != Turn || Phase != DuelPhase.Battle ? -1
+        : Enumerable.Range(0, 5).FirstOrDefault(slot => ReferenceEquals(Monsters[ActivePlayer, slot], waiting.Card), -1);
+
     private void RecordBattleAttack(int side, int slot, Card attacker)
     {
+        if (CalledOffAttack is >= 0 and int waiting && waiting != slot) attackDeclarations[side, waiting]++;
+        calledOffAttacker = null;
         attackDeclarations[side, slot]++;
         // 0056C180 marks the attack and the change of position together: a monster that attacked keeps its position this turn.
         changedPosition[side, slot] = true;
@@ -133,11 +143,11 @@ public sealed partial class Duel
             // A face-down monster whose effect replaces the battle (Kiseitai, Blast Sphere) is turned up and shown like any other
             // (0x80, 0x75, then 0x72: demo duels 1797923792 #149 and 1797924037 #157); there is no damage.
             var replaced = DefensePosition[b.Target.Side,b.Slot] && Overrides(b.Card, nameof(EffectMonster.OnAttackedFaceDown)) &&
-                CardRegistry.For(b.Card.Id) is EffectMonster attacked ? attacked.OnAttackedFaceDown(FieldContext(b.Card, b.Target.Side, b.Slot) with
-                    { BattleAttacker = Monster(a.Target.Side, a.Slot, a.Card) }).ToList() : [];
+                CardRegistry.For(b.Card.Id) is EffectMonster attacked && attacked.OnAttackedFaceDown(FieldContext(b.Card, b.Target.Side, b.Slot) with
+                    { BattleAttacker = Monster(a.Target.Side, a.Slot, a.Card) }).Any();
             // Reveal is a separate operation after the declaration gate.
             // Never turn this into a Flip Summon or invoke its triggers.
-            queuedBattleReveal=new(a,b,Turn) { Replacement = replaced.Count > 0 ? replaced : null };
+            queuedBattleReveal=new(a,b,Turn) { Replaced = replaced };
             queue.Enqueue(new RevealBattleDefenderCommand(b.Target.Side,a.Target,b.Target));
             return null;
         }
@@ -183,17 +193,31 @@ public sealed partial class Duel
             queuedBattleReveal = null; // an answer in the battle step took a combatant away
             return new(CommandOutcome.Skipped, "A combatant is no longer available.");
         }
-        if (!reserved.StepAsked && reserved.Replacement is null)
+        if (!reserved.StepAsked && !reserved.Replaced)
         {
             reserved.StepAsked = true;
             if (TryOpenBattleStep(command.Side, command.Attacker, command.Defender, revealed: true, queue))
                 return new(CommandOutcome.Applied, "Battle step; response window follows.");
         }
-        if (reserved.Replacement is { } instead)
+        if (reserved.Replaced)
         {
             queuedBattleReveal = null;
             queue.Enqueue(new ShowCardEffectCommand(reserved.Defender.Target.Side, reserved.Defender.Target));
-            queue.ScheduleContinuation(_ => RunSteps(reserved.Defender.Card, instead.GetEnumerator()));
+            // It is link 1 of a chain: a card may answer it before it resolves (demo duel 1797965240 #198-211, Skull Dice).
+            var effect = reserved.Defender;
+            queue.ScheduleContinuation(_ =>
+            {
+                AttackInWindow = DescribeQueuedAttack(reserved.Attacker.Target, effect.Target) is { } now ? DescribeAttack(now) : null;
+                BattleStepOpen = true;
+                return BeginMonsterChain(effect.Target, effect.Card, () => CardRegistry.For(effect.Card.Id) is EffectMonster monster &&
+                    TryResolveCardTarget(effect.Target, out int at, out var still) ? monster.OnAttackedFaceDown(FieldContext(still, effect.Target.Side, at) with
+                        { BattleAttacker = MonsterViewOf(reserved.Attacker.Card) }) : [], () =>
+                {
+                    AttackInWindow = null;
+                    BattleStepOpen = false;
+                    return new([]);
+                });
+            });
             return new(CommandOutcome.Applied, "The defender's effect takes the place of the battle.");
         }
         BattleCalculationObservation calculation;

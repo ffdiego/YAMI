@@ -394,6 +394,11 @@ public sealed partial class Duel
         new Chain(ChainableCards, (linked, at) => at.Zone == DuelZone.FieldSpell ? []
             : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null).Begin(this, field, card);
 
+    // A monster's effect as link 1 of a chain.
+    internal ActionContinuationStep BeginMonsterChain(CardTarget monster, Card card, Func<IEnumerable<EffectStep>> steps, Func<ActionContinuationStep> after) =>
+        new Chain(ChainableCards, (linked, at) => at == monster ? steps() : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)),
+            after, null).Begin(this, monster, card);
+
     // An activated Equip Spell as link 1 of a chain, already on its monster.
     internal ActionContinuationStep BeginEquipChain(CardTarget equip, Card card, Func<IEnumerable<EffectStep>> steps) =>
         new Chain(ChainableCards, (linked, at) => at == equip ? steps() : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)),

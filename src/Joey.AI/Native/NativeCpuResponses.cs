@@ -47,7 +47,7 @@ internal sealed class NativeCpuResponses(Duel duel, PendingEffectDecision reques
         650 or 945 or 960 or 685 or 990 or 1098 or 348 or 1055 or 1056 or 1099 or FairyBox or 1095 or 1245 or 1902 or 1529 or 1214 or 1317 or 1323 =>
             request.Prompt?.Event == ActivationPromptEvent.BattleDeclared && duel.AttackInWindow is { } attack && attack.Attacker.Side == enemy && AnswersAttack(card.Id, attack),
         1203 or 1204 or 1015 or 1075 or 1415 or 1016 or 1076 or 1082 or 1534 =>
-            request.Prompt?.Event == ActivationPromptEvent.BattleStep && duel.AttackInWindow is { } attack && TurnsBattle(card.Id, attack), // event 0x13 only
+            duel.BattleStepOpen && duel.AttackInWindow is { } attack && TurnsBattle(card.Id, attack), // event 0x13 only
         950 => TimeMachine(), // 005B1C30
         1301 => field.EnemyCount > 0, // 005B1D30, Michizure
         1179 => duel.Life[side] <= 1000 || request.Event?.Amount >= 1500 || HasFaceUp(1434), // 005B1E00, Sebek's Blessing; Fire Princess

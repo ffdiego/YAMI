@@ -42,6 +42,10 @@ public sealed partial class Duel
     /// <summary>The declared attack both players may answer now, or null.</summary>
     internal AttackView? AttackInWindow { get; private set; }
 
+    /// <summary><see cref="AttackInWindow"/> is past its declaration (event 0x13): the cards of the battle step count, also in answer
+    /// to a card already activated there.</summary>
+    internal bool BattleStepOpen { get; private set; }
+
     // Set by a RedirectAttack step: the monster the declared attack now aims at.
     private CardTarget? attackRedirect;
 
@@ -168,6 +172,7 @@ public sealed partial class Duel
         attackNegated = false;
         attackRedirect = null;
         attackReplacement = null;
+        BattleStepOpen = command.BattleStep;
         CardTarget? Defender() => attackRedirect ?? command.Defender;
         CardTarget Attacker() => attackReplacement ?? command.Attacker;
         // A negated attack, or one whose combatants are gone, closes the window.
@@ -192,6 +197,7 @@ public sealed partial class Duel
         ActionContinuationStep Resolve()
         {
             AttackInWindow = null;
+            BattleStepOpen = false;
             bool negated = attackNegated;
             attackNegated = false;
             var defender = Defender();
@@ -269,11 +275,12 @@ public sealed partial class Duel
             if (!duel.TryPlanQueuedDirectAttack(command.Attacker, out int slot, out var source, out int damage,
                     out _, out var stats, declared: true))
             {
-                // The opponent got a monster in the response: a direct attack is off, and the attacker may declare again (demo duel
+                // The opponent got a monster in the response: a direct attack is off, and the attacker may declare again at once (demo duel
                 // 1797925227 #251-268, Call Of The Haunted).
                 if (duel.TryResolveCardTarget(command.Attacker, out int again, out var waiting) && duel.attackDeclarations[command.Side, again] > 0)
                 {
                     duel.attackDeclarations[command.Side, again]--;
+                    duel.calledOffAttacker = (waiting, duel.Turn);
                     if (duel.TributesToAttack(waiting)) duel.SetModifier(waiting, new AttackTributePaidModifier(duel.Turn));
                 }
                 return new(CommandOutcome.Skipped, "The direct attack is no longer possible.");

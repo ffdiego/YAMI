@@ -168,6 +168,30 @@ internal static class DemoDuelRuleChecks
         Play(twice, new AttackIntent(0, 0));
         check(interrupted && twice.Monsters[1, 0] is null && twice.Life[1] == 7000, "Demo: a called-off attack's Tribute still counts that turn");
 
+        // 1797963271 #429-455: a called-off direct attack is declared again at once or not at all.
+        foreach (bool other in new[] { false, true })
+        {
+            var called = Table(0, [], Row(Monster(18, 1900), Monster(16, 1800)), [], DuelPhase.Battle, theirSets: Row(Trap(haunted)), theirGrave: [Monster(17, 1000)]);
+            Search(called, new DirectAttackIntent(0), haunted);
+            bool waits = called.CalledOffAttack == 0 && called.Monsters[1, 0]?.Id == 17;
+            Play(called, new AttackIntent(other ? 1 : 0, 0));
+            Play(called, new DirectAttackIntent(0));
+            Play(called, new DirectAttackIntent(1));
+            // First the called-off one: 900 and then 1800; the other one first: 800 and nothing more.
+            check(waits && called.CalledOffAttack == -1 && called.Life[1] == (other ? 7200 : 5300), $"Demo: a called-off direct attack {(other ? "is spent once another monster attacks" : "may be aimed at the new monster")}");
+        }
+
+        // 1797965240 #198-211: a card may answer the effect of an attacked Blast Sphere before the monster is equipped.
+        const ushort sphere = 735, skullDice = 1204;
+        var trapped = Table(0, [], Row(Monster(14, 1900)), Row(Monster(sphere, 1400, 1400)), DuelPhase.Battle, theirSets: Row(Trap(skullDice)));
+        trapped.MonsterFaceDown[1, 0] = trapped.DefensePosition[1, 0] = true;
+        int offers = Play(trapped, new AttackIntent(0, 0)).Count(id => id == skullDice);
+        check(offers > 0 && trapped.Spells[1, 0]?.Id == skullDice && Enumerable.Range(0, 5).Any(zone => trapped.Spells[1, zone]?.Id == sphere), "Demo: Skull Dice may answer the effect of Blast Sphere");
+        trapped = Table(0, [], Row(Monster(14, 1900)), Row(Monster(sphere, 1400, 1400)), DuelPhase.Battle, theirSets: Row(Trap(skullDice)));
+        trapped.MonsterFaceDown[1, 0] = trapped.DefensePosition[1, 0] = true;
+        Play(trapped, new AttackIntent(0, 0), skullDice);
+        check(trapped.AttackValue(0, 0) < 1900 && Enumerable.Range(0, 5).Any(zone => trapped.Spells[1, zone]?.Id == sphere), "Demo: and Blast Sphere is still equipped after it");
+
         // 1797947798 #146-160: destroyed on the chain, Call Of The Haunted brings no monster.
         var answered = Table(0, [], [], [], DuelPhase.Main, mySets: Row(Trap(haunted) with { Properties = 21u << 20 | 4u << 17 }), theirSets: Row(Spell(typhoon, 5)), myGrave: [Monster(15, 1500)]);
         Search(answered, new ActivationIntent(0, true), typhoon);

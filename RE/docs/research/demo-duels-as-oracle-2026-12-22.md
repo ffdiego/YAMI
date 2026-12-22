@@ -37,8 +37,9 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | 48 gravados depois de corrigir esses | 4401 de 4407 (99,86%), 41 deles até o fim; com as escolhas dentro dos efeitos, 4512 de 4559 (98,97%) |
 | 43 gravados depois disso, com escolhas, sim ou não e posições | 4166 de 4168 (99,95%), 42 deles até o fim |
 | 41 gravados em seguida, sem nenhum ajuste vindo dos 43 | 4080 de 4087 (99,83%), 40 deles até o fim |
+| 49 gravados depois de corrigir esses | 4600 de 4602 (99,96%), 48 deles até o fim |
 
-As duas últimas linhas, juntas, são a medida da CPU: **8246 de 8255 (99,89%)** em 84 duelos em que nada foi ajustado. Os 27 anteriores mostraram ainda o
+As três últimas linhas, juntas, são a medida da CPU: **12846 de 12857 (99,91%)** em 133 duelos, cada leva medida antes de qualquer ajuste a ela. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 
@@ -46,7 +47,8 @@ Depois da rodada seguinte de correções, os 72 duelos vão até o fim com todas
 Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo aconteceu depois com os 45 seguintes (4571 de 4571) e
 com os 48 seguintes (4653 de 4653). Nos 43 últimos não havia o que corrigir no Joey nem no motor: as duas diferenças eram do leitor de
 replays (1797957928, 74–87: a carta invocada age logo depois da resposta à invocação dela). Os 41 seguintes mostraram duas regras: Card
-of Safe Return e The Last Warrior from Another Planet, abaixo. Com elas, os 249 duelos gravados vão até o fim, com 25373 de 25374.
+of Safe Return e The Last Warrior from Another Planet, abaixo. Os 49 últimos mostraram outras duas (ataque cancelado e
+Blast Sphere em corrente). Com todas, os 298 duelos gravados vão até o fim, com 30050 de 30051.
 
 ## Regras do motor corrigidas
 
@@ -86,10 +88,15 @@ of Safe Return e The Last Warrior from Another Planet, abaixo. Com elas, os 249 
 | A Standby Phase percorre 27 funções numa ordem fixa, uma por carta (`005DD038`), e só depois cobra os custos de manutenção (`005A8040`) | `005A8090`; 1797952121, 361–369 |
 | Card of Safe Return responde a um monstro que volta do Cemitério de quem a controla, vá ele para onde for; um do Cemitério do oponente não conta | `005ABA3E`; 1797961569, 184–196 |
 | Beast of Gilfer é mostrada, mas não equipa ninguém quando uma invocação ou um dano veio depois da chegada dela ao Cemitério, como ao ser tributada | `005965E0`; 1797924843, 405; 1797948972, 607 |
+| Um ataque direto cancelado só pode ser declarado de novo se for o próximo ataque; se outro monstro ataca antes, ele está gasto | 1797963271, 429–455 |
+| O efeito da Blast Sphere e da Kiseitai atacadas viradas para baixo é o primeiro elo de uma corrente, ainda no passo de batalha | 1797965240, 198–211 |
 | Jowgen só ativa com um monstro Invocado por Invocação-Especial em campo | `0059DD90` |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
 fim do turno abrem para qualquer Armadilha.
+
+Da CPU, na mesma leva: ela encadeia sobre o efeito de um monstro dela (não sobre uma Magia ou Armadilha dela), e usa só a Fusion Gate dela.
+Nos 298 duelos, as nove reutilizações são da própria carta, e em 1797964852, 175, ela ignora a do oponente com uma fusão possível.
 
 O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é perguntada.
 

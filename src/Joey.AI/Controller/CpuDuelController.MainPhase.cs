@@ -77,9 +77,10 @@ public sealed partial class CpuDuelController
     {
         foreach (var entry in list)
         {
-            // Fusion Gate has its place in the list, after Polymerization (demo duel 1797947583 #220); face-up, it is used again.
-            if (entry.Card == FusionRules.FusionGate && Enumerable.Range(0, 2).FirstOrDefault(duel.CanUseFusionGate, -1) is >= 0 and var gate)
-                return new(CpuAction.Selection, new FusionGateIntent(gate));
+            // Fusion Gate has its place in the list, after Polymerization (demo duel 1797947583 #220); face-up, it is used again, but
+            // never the opponent's: 005B5E00 looks at his own zones (demo duel 1797964852 #175).
+            if (entry.Card == FusionRules.FusionGate && duel.CanUseFusionGate(Player))
+                return new(CpuAction.Selection, new FusionGateIntent(Player));
             for (int i = 0; i < 5; i++)
                 if (duel.Spells[Player, i]?.Id == entry.Card && Activation(duel, DuelZone.SpellTrap, i, entry.Always) is { } set) return set;
             for (int i = 0; i < duel.Hand.Count; i++)

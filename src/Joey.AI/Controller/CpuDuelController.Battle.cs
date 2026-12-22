@@ -17,6 +17,8 @@ public sealed partial class CpuDuelController
     }
 
     /// <summary>The attacks Joey would declare, in his order: the weakest attacker with a target worth it goes first
-    /// (target -1: direct). Before the Battle Phase it is the same choice, looked at before the phase changes.</summary>
-    private IEnumerable<NativeCpuAttack> PlannedAttacks(Duel duel) => new NativeCpuField(duel, Player).Attacks();
+    /// (target -1: direct), after the one whose direct attack was called off and may still be aimed at another target. Before the
+    /// Battle Phase it is the same choice, looked at before the phase changes.</summary>
+    private IEnumerable<NativeCpuAttack> PlannedAttacks(Duel duel) =>
+        new NativeCpuField(duel, Player).Attacks().OrderBy(attack => attack.Source == duel.CalledOffAttack ? 0 : 1);
 }

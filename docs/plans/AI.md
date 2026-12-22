@@ -4,7 +4,7 @@ Objetivo: reproduzir as decisões do joey_pc.exe, não criar uma CPU mais forte.
 
 ## I01
 
-Status: `Concluído` (22/12/2026). Os 249 duelos da demonstração são o corpus: a IA do original dos dois lados, com o estado antes de cada decisão ([I07](#i07)).
+Status: `Concluído` (22/12/2026). Os 298 duelos da demonstração são o corpus: a IA do original dos dois lados, com o estado antes de cada decisão ([I07](#i07)).
 
 Capturar snapshots antes de decisões reais: fingerprint, duelo/turno/fase, jogador, zonas/ocorrências, opções legais, flags/histórico, informações ocultas acessíveis à CPU e RNG quando observáveis. Capturar escolha e vínculo com trace de ações. Guardar JSONL/SQLite privados; publicar schema, resumos e fixtures sanitizadas. Contexto insuficiente é inconclusivo.
 
@@ -91,8 +91,8 @@ Kaiba e Yugi: outra classe `IDuelPersona` e outro mapa de assets quando o .dat e
 Medir a CPU e o motor nos duelos que o original joga sozinho na demonstração, com a IA dele dos dois lados. São decisões que
 ninguém usou para ajustar, e dá para gerar quantas quiser. [Como gerar e o que já mostrou](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md).
 
-Status: `Em andamento` (22/12/2026). Em 84 duelos gravados em duas levas, cada uma medida antes de qualquer ajuste a ela: **8246 de 8255 decisões
-iguais (99,89%)**, com jogadas, respostas, escolhas dentro de um efeito, sim ou não e posições. Corrigido o que elas mostraram, os 249 duelos gravados
-vão até o fim, com uma decisão diferente em 25374 ([em aberto](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md#em-aberto)); nos oito
+Status: `Em andamento` (22/12/2026). Em 133 duelos gravados em três levas, cada uma medida antes de qualquer ajuste a ela: **12846 de 12857 decisões
+iguais (99,91%)**, com jogadas, respostas, escolhas dentro de um efeito, sim ou não e posições. Corrigido o que elas mostraram, os 298 duelos gravados
+vão até o fim, com uma decisão diferente em 30051 ([em aberto](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md#em-aberto)); nos oito
 replays, 1123 de 1124. Próximo: outra gravação para medir de novo; decidir se o Joey olha a mão do oponente, como o original (Card Destruction e
 Exchange).

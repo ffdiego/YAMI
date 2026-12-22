@@ -15,7 +15,7 @@ public sealed partial class CpuDuelController
         request.CpuAnswer is { } fixedAnswer ? fixedAnswer :
         request.Kind == EffectDecisionKind.SummonPosition
             ? ((request.DefenseFaceDown ? new NativeCpuSummons(duel, request.Owner).Sets(request.Source) : PrefersDefense(duel, request.Owner, request.Source)) ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept) :
-        request.Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: var linked } && linked == request.Owner
+        request.Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: var linked, ChainedTo: not { IsMonster: true } } && linked == request.Owner
             ? EffectDecisionAnswer.Decline :
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
             EffectDecisionKind.OptionalEffect or EffectDecisionKind.CoinCall or EffectDecisionKind.RitualTribute or
