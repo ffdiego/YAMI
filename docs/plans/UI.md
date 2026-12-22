@@ -56,6 +56,13 @@ Status: `Não iniciado`.
 <a id="u4"></a>
 
 Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para o widescreen (U3).
+**Referência:** [a tela original](../../RE/docs/research/deck-construction-screen-2026-12-21.md), observada sob Proton: disposição, gaveta da mala, filtros, ordenação e arrasto.
+
+Diferenças em relação ao original:
+- A mala mostra o catálogo inteiro, sem cartas bloqueadas. O limite é o de cópias por carta.
+- Export e Import viram salvar e abrir decks em texto, com a lista dos arquivos.
+- No layout largo, a gaveta fica sempre aberta, sem cobrir o deck.
+
 - **Busca** por nome num campo de texto (componente da [U7](#u7)).
 - **Imagens** com indicador de carregamento ([U7](#u7)).
 - **Formato de deck:** arquivo de texto com os nomes das cartas. O nome do deck é o nome do arquivo, e os arquivos ficam na pasta do usuário.
