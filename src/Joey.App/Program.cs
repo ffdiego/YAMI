@@ -414,7 +414,7 @@ static partial class Game
             }
             else if (screen == "opening-bust")
             {
-                if (Raylib.IsKeyPressed(KeyboardKey.Escape))
+                if (SkipsJoey())
                 {
                     SkipLiveOpeningBust();
                 }
@@ -426,7 +426,7 @@ static partial class Game
             }
             else if (screen == "result-bust")
             {
-                if (Raylib.IsKeyPressed(KeyboardKey.Escape)) EndLiveResultBust();
+                if (SkipsJoey()) EndLiveResultBust();
                 else DrawLiveResultBust();
             }
             else if (screen == "reaction-review")
@@ -678,6 +678,8 @@ static partial class Game
     static Vector2 mouse;
     static readonly DebugOverlayState debugOverlay = new();
     static bool duelDebug => debugOverlay.Enabled;
+    /// <summary>Escape or the right button cuts what Joey says before and after a duel.</summary>
+    static bool SkipsJoey() => Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsMouseButtonPressed(MouseButton.Right);
     static bool PointerPressed(MouseButton button) =>
         !ConsoleCapturesInput && !debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonPressed(button);
     static bool Button(string text, int x, int y, int w, int h, bool enabled = true)

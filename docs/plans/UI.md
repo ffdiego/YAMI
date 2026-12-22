@@ -15,11 +15,10 @@ Feito em 21/12/2026:
 - **Console:** só pela tecla (`'`, `` ` `` ou F10), no menu e no duelo. Online segue fechado.
 - **Duelos de desenvolvimento:** `--hotseat` e `--test-fixture` na linha de comando. O botão "Test fixture" saiu da tela de deck.
 
-Falta:
-- **Duelo:** o inventário do que resta está na [V48](VISUALS.md#v48).
+- **Duelo:** legendas e botões do rodapé trocados pelas janelas do jogo ([V48](VISUALS.md#v48), 22/12/2026).
 - O F3 (depuração no duelo) e as telas `--review-*` não aparecem para o jogador e ficam, salvo pedido.
 
-Status: `Parcial`. [Relato](history/UI.md#u1)
+Status: `Concluído`. [Relato](history/UI.md#u1)
 
 ## U2 — Submenu Duel Mode completo
 
@@ -155,11 +154,9 @@ Status: `Parcial`. [Relato](history/UI.md#u6)
 
 - **Sair do duelo** (mantenedor, 21/12/2026): só no próprio turno e pelo próprio deck. O primeiro clique troca o cursor por "Surrender"; o segundo abre "Do you surrender ?" (dlg 7); tirar o mouse do deck recomeça. Desistir volta ao submenu e não custa estrela; num Match, perde aquele duelo e a partida segue. Online, o servidor dá a partida ao oponente.
   - Esc não sai mais do duelo nem do jokenpô. Continua valendo no duelo de desenvolvimento, depois de uma falha e com a conexão perdida.
-- **Esc pula a fala do Joey** antes do duelo (segue para o jokenpô) e depois dele (volta ao submenu).
-- **Botão direito volta** ao menu anterior em todas as telas, como no original. Feito no Duel Mode, na Card List e no deck; faltam o 2-Player Duel e as cenas de abertura. Dentro do duelo, o botão direito já cancela escolhas e recusa ativações: sair do duelo não pode depender dele.
+- **Esc ou o botão direito pulam a fala do Joey** antes do duelo (segue para o jokenpô) e depois dele (volta ao submenu).
+- **Botão direito volta** ao menu anterior em todas as telas, como no original. Dentro do duelo, o botão direito já cancela escolhas e recusa ativações: sair do duelo não pode depender dele.
 - **Campo de texto** (`TextFieldModel`, `TextField`): cursor, clique, setas, Home/End, apagar letra ou palavra (Ctrl), colar e repetição de tecla. Usado pela U5; servirá à U4.
 - **Carregamento de cartas:** as imagens originais não precisam de espera, porque uma página de 50 sai em cerca de 1 ms. O peso está nas faces HD do Enhanced, cerca de 8 ms por JPEG. Eles agora são decodificados em segundo plano, com prioridade para o que está na tela, e a página seguinte é adiantada. Enquanto isso, a carta original aparece com um pequeno indicador girando.
 
-Falta: botão direito no 2-Player Duel e nas cenas de abertura.
-
-Status: `Parcial`. [Relato](history/UI.md#u5)
+Status: `Concluído`. [Relato](history/UI.md#u5)

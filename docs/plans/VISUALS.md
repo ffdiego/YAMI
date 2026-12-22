@@ -463,6 +463,13 @@ foco e o cursor, entrada 1/2), o foco inicial na opção 0 com o cursor levado a
 das linhas (nosso quebrador descarta espaços no começo da linha; sem captura que mostre o recuo) e o runner de replays
 (responde a opção padrão; um replay com só Defesa ou só equipar ainda não é mapeado).
 
+Legendas e botões do rodapé (22/12/2026): saíram do jogo com DAT.
+- Carta sem texto de alvo conhecido abre a janela de OK com o texto geral do próprio jogo: "Designate 1 monster." (0x6F), o de Magia/Armadilha (0x8D) ou, para os dois, um nosso ("Designate 1 card.").
+- Hysteric Fairy e o outro efeito de dois tributos usam os textos do jogo "Please select 1st/2nd monster as Tribute" (que seja esse o texto do efeito é inferência).
+- Escolha que pode parar antes do máximo, no campo ou na mão, termina com o botão direito, como nas listas do original; uma linha na mesa avisa (adaptação nossa).
+- Os botões "Done"/"Skip", as legendas e o painel antigo só restam para quando faltam os recursos do DAT.
+- Conferido sob Xvfb com Hysteric Fairy e com Bazoo sob Spirit Elimination. Não conferido: escolha variável na mão (nenhuma carta atual a usa) e comparação sob Proton.
+
 ## V49 — Look and feel Enhanced: cartas em alta definição
 
 <a id="v49"></a>

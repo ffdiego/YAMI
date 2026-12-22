@@ -28,6 +28,18 @@ static partial class Game
         cards.FirstOrDefault(card => card.Id == resourceId)?.Name ?? "";
 
     /// <summary>True when the card's native target step shows its own text first (00593440 → 00592BB0).</summary>
+    /// <summary>Not native: how to end a pick that may stop short. The original's lists end with the right button too.</summary>
+    static void DrawFinishHint() => UiMessage("Right button: stop choosing.", 525, 556);
+
+    /// <summary>What the OK window says before a card's field pick: the card's own text, or the game's general one for the
+    /// kind of card, where the original's text is not known. Null keeps 00592BB0's; empty shows nothing.</summary>
+    static string? FieldPickText(PendingCardChoice choice) =>
+        choice.Prompt is not null || HasNativeTargetPrompt(choice.Source) || LoadDialogTable() is not { } table ? choice.Prompt
+            : choice is { PicksSpellTrap: true, PicksMonster: true } ? "Designate 1 card."
+            : choice.PicksSpellTrap ? NativeTargetPrompt.Resolve(AnySpellTrapCard, table, CardNameByResource) : table[NativeTargetPrompt.DefaultDialog];
+
+    const int AnySpellTrapCard = 0x46E; // Mystical Space Typhoon's text: any Spell or Trap Card
+
     static bool HasNativeTargetPrompt(Card source) => NativeTargetPrompt.Uses(source.Id);
 
     /// <summary>

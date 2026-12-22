@@ -895,11 +895,12 @@ static partial class Game
         // A card's own field-target text (00592BB0) comes first in the OK window; the field waits for it.
         if (choiceInput && duel.PendingCardChoice is { } promptedChoice &&
             TargetPromptPending(("card-choice", promptedChoice.Id), promptedChoice.Source,
-                () => ReferenceEquals(duel.PendingCardChoice, promptedChoice), text: promptedChoice.Prompt))
+                () => ReferenceEquals(duel.PendingCardChoice, promptedChoice), text: LoadDialogResources() ? FieldPickText(promptedChoice) : promptedChoice.Prompt))
             choiceInput = false;
         bool flipInput = choiceInput && duel.PendingCardChoice is not null;
         if (choiceInput && duel.PendingCardChoice is { PicksSpellTrap: true } spellTrapChoice) ReadSpellTrapChoice(spellTrapChoice);
-        if (choiceInput && duel.PendingCardChoice is { MayDecline: true } optionalChoice && Button("Done", 132, 584, 76, 16, choiceInput))
+        if (choiceInput && duel.PendingCardChoice is { MayDecline: true } optionalChoice &&
+            (LoadDialogResources() ? PointerPressed(MouseButton.Right) : Button("Done", 132, 584, 76, 16, choiceInput)))
         {
             if (duel.Submit(new DeclineCardChoiceIntent(optionalChoice.Id), out message)) ClearDuelSelection();
         }
@@ -936,11 +937,11 @@ static partial class Game
         DrawPhaseNotice();
         DrawLiveHelp(hoverUpdates, actionInput && !joeySpeaking && hoverCpuHand < 0 &&
             !selectingCard && !MotionBusy && !PhaseBusy && queuedDuel?.IsBusy == false, handHovered);
-        // Provisional caption, only for card choices without a native target text.
-        if (duel.PendingCardChoice is { Prompt: null } pendingChoice && !HasNativeTargetPrompt(pendingChoice.Source))
+        // Provisional caption, only without the DAT's windows.
+        if (duel.PendingCardChoice is { Prompt: null } pendingChoice && !HasNativeTargetPrompt(pendingChoice.Source) && !LoadDialogResources())
             Label($"{pendingChoice.Source.Name}: select {(pendingChoice.PicksSpellTrap ? pendingChoice.PicksMonster ? "a card" : "a Spell/Trap" : "a monster")}" +
                   (pendingChoice.MayDecline ? " or Done" : ""), 10, 587, 11, Gold);
-        if (actionInput && ritualBoardChoice is { } ritual)
+        if (actionInput && ritualBoardChoice is { } ritual && !LoadDialogResources())
             Label($"Ritual: {ritual.Selection.RemainingLevel} levels left. Right-click: {(ritual.Defense ? "DEF" : "ATK")}. Backspace cancels.",
                 10, 587, 11, Gold);
         if (message != previousDuelMessage)
@@ -953,6 +954,7 @@ static partial class Game
             presentation.Show(cue);
             previousDuelMessage = message;
         }
+        if (choiceInput && yesNoDialog is null && duel.PendingCardChoice is { MayDecline: true } && LoadDialogResources()) DrawFinishHint();
         DrawGraveyardBrowse(canBrowseGraveyard);
         DrawLiveActivationReaction();
         DrawDuelResultNotice(frameElapsed);

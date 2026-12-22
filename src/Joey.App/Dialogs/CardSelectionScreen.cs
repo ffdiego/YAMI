@@ -222,8 +222,7 @@ static partial class Game
             ReadEffectDiscard(request, table);
             return;
         }
-        if (duel.UsesZoneChoice(request) && LoadDialogResources() &&
-            (request.Prompt is not null || request.MinSelections == request.MaxSelections))
+        if (duel.UsesZoneChoice(request) && LoadDialogResources())
         {
             ReadNativeHandPick(request);
             return;
@@ -318,13 +317,23 @@ static partial class Game
     static void ReadNativeHandPick(PendingCardSelection request)
     {
         bool Current() => ReferenceEquals(duel.PendingCardSelection, request);
-        if (request.Prompt is { } prompt && !handPickIntroShown)
+        // A pick that may stop short ends with the right button, as in the original's lists; a line on the table says so.
+        bool mayStop = request.MinSelections != request.MaxSelections;
+        if ((request.Prompt ?? (mayStop ? "Select cards from your hand." : null)) is { } prompt && !handPickIntroShown)
         {
             ShowPromptDialog(("hand-pick-prompt", request), prompt, Current,
                 () => { if (Current()) handPickIntroShown = true; });
             return;
         }
-        if (yesNoDialog is not null || !PointerPressed(MouseButton.Left)) return;
+        if (yesNoDialog is not null) return;
+        bool canStop = mayStop && queuedFieldPicks.Count >= request.MinSelections;
+        if (canStop) DrawFinishHint();
+        if (canStop && PointerPressed(MouseButton.Right))
+        {
+            if (SubmitZonePicks(request)) ClearDuelSelection();
+            return;
+        }
+        if (!PointerPressed(MouseButton.Left)) return;
         var visible = VisibleHand(ViewPlayer);
         if (hoverHand < 0 || hoverHand >= visible.Count) return;
         var hovered = request.EligibleCards.FirstOrDefault(option => ReferenceEquals(option.Card, visible[hoverHand]));

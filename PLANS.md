@@ -6,7 +6,7 @@
 
 ## Foco atual
 
-**Telas e jogo completo (desde 21/12/2026).** Com o A11 encerrado pelo mantenedor, o foco é fechar as sobras provisórias do duelo ([V48](docs/plans/VISUALS.md#v48)). Validação do dia a dia: build, testes, `RE/scripts/duel_smoke.sh`, `RE/scripts/replay_regression.sh` e o harness de replay (`app_replay_timing.sh`) quando a apresentação do duelo mudar.
+**Telas e jogo completo (desde 21/12/2026).** Com o A11 encerrado pelo mantenedor, a trilha UI foi concluída, salvo as reações dinâmicas ([E7](docs/plans/ENHANCEMENTS.md#e7)) nas Options. Próximo foco: a fidelidade das decisões do Joey (trilha AI, I01–I05). Validação do dia a dia: build, testes, `RE/scripts/duel_smoke.sh`, `RE/scripts/replay_regression.sh` e o harness de replay (`app_replay_timing.sh`) quando a apresentação do duelo mudar.
 
 <a id="trilhas-de-trabalho-como-despachar-um-agente"></a>
 
@@ -210,13 +210,13 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 > Menus, telas fora do duelo e opções. Criada em 21/12/2026. [Detalhes](docs/plans/UI.md)
 
-- [ ] **U1 — Remover a UI provisória da raylib.** Status: `Parcial`. Menus, decks e lista de cartas limpos; console só na tecla. Restam sobras do duelo (V48). [Detalhes](docs/plans/UI.md#u1)
+- [x] **U1 — Remover a UI provisória da raylib.** Status: `Concluído`. Menus, decks, lista de cartas e duelo limpos; console só na tecla. [Detalhes](docs/plans/UI.md#u1)
 - [x] **U2 — Submenu Duel Mode completo.** Status: `Concluído`. As quatro opções e as estrelas contra o Joey funcionam. Um Match vale uma estrela. [Detalhes](docs/plans/UI.md#u2)
 - [x] **U3 — Layout widescreen.** Status: `Concluído`. Deck Construction e Card List até 16:9; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
 - [x] **U4 — Deck Construction.** Status: `Concluído`. Montar, buscar, salvar e abrir decks em texto, limites, deck dos duelos e giro da carta. [Detalhes](docs/plans/UI.md#u4)
 - [x] **U5 — Card List.** Status: `Concluído`. Busca por nome, total de cartas na placa, transparências e carregamento HD em segundo plano. [Detalhes](docs/plans/UI.md#u5)
 - [ ] **U6 — Options.** Status: `Parcial`. Velocidade (0,5×, 1×, 1,5×), Joey, movimento suave e tela cheia (F11), salvos na pasta do usuário. Viradas em 3D, luz, cenas extras e gráficos em alta definição também. Falta E7. [Detalhes](docs/plans/UI.md#u6)
-- [ ] **U7 — Componentes comuns.** Status: `Parcial`. Campo de texto e carregamento de cartas com indicador prontos; botão direito volta nos menus. Falta nas cenas de abertura e no 2-Player. [Detalhes](docs/plans/UI.md#u7)
+- [x] **U7 — Componentes comuns.** Status: `Concluído`. Campo de texto e carregamento de cartas com indicador prontos; botão direito volta nos menus e pula as falas do Joey. [Detalhes](docs/plans/UI.md#u7)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 

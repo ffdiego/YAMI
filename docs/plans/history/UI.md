@@ -36,6 +36,10 @@
 - **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
 - **Não conferido:** uma partida inteira jogada à mão até o resultado.
 
+### 22/12/2026 — U1 e V48 sobras do duelo
+
+- Rodapé do duelo sem texto nem botão da raylib; detalhes na [V48](../VISUALS.md#v48). Replays, 20 duelos de fumaça e suíte sem mudança de resultado.
+
 ### 22/12/2026 — U6 gráficos pela tela de Options
 
 - **Conferido** sob Xvfb: escolher alta definição, aviso, reabrir com cartas HD e efeitos ligados, sem linha de comando. `--classic` e `--enhanced` continuam valendo mais, só naquela execução.
