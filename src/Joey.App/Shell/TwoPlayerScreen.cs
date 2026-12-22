@@ -12,9 +12,6 @@ using Raylib_cs;
 /// </summary>
 static partial class Game
 {
-    const string DuelMenuNormal = @"j\title\menu_e_d_ani0.bmp", DuelMenuHighlight = @"j\title\menu_e_d_ani6.bmp";
-    // SINGLE DUEL, MATCH DUEL, DUELIST Lv. (the plaque of the stars, not a button), REPLAY MODE and 2-PLAYER DUEL.
-    static readonly bool[] DuelMenuEnabled = [true, true, false, true, true];
     const string DefaultOnlineServer = "ws://127.0.0.1:5180/ws";
     const int TwoPlayerFallbackUpdatesPerSecond = 30;
 
@@ -69,28 +66,19 @@ static partial class Game
     static void DrawDuelMenu()
     {
         if (graphics.Menu is not { } menu) { screen = "menu"; return; }
-        Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
-        int hover = menu.Hit(mouse.X, mouse.Y);
-        for (int row = 0; row < 5; row++)
-        {
-            bool enabled = DuelMenuEnabled[row];
-            var texture = graphics.Texture(enabled && hover == row ? DuelMenuHighlight : DuelMenuNormal);
-            Raylib.DrawTextureRec(texture, new Rectangle(0, row * 50, 400, 50),
-                new System.Numerics.Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), enabled || row == DuelistLevelRow ? Color.White : new Color(150, 150, 150, 255));
-        }
-        DrawDuelistLevel();
+        int chosen = DrawTitleMenu(menu, duelStrip: true);
         if (duelStartError.Length > 0) UiMessage(duelStartError, 400, 264);
-        if (Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsMouseButtonPressed(MouseButton.Right))
+        if (titleMenu.Now == NativeTitleMenu.Stage.Open && chosen < 0 &&
+            (Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsMouseButtonPressed(MouseButton.Right)))
         {
             PlayDuelSound(DuelSoundCue.Return);
+            titleMenu.Switch(duel: false);
             screen = "menu";
             return;
         }
-        if (!Raylib.IsMouseButtonPressed(MouseButton.Left) || hover < 0 || !DuelMenuEnabled[hover]) return;
-        PlayDuelSound(DuelSoundCue.Decide);
-        if (hover is 0 or 1) { duelFromMenu = true; StartCpuDuel(match: hover == 1); duelFromMenu = false; }
-        else if (hover == 3) OpenReplayList();
-        else if (hover == 4) OpenTwoPlayer();
+        if (chosen is 0 or 1) { duelFromMenu = true; StartCpuDuel(match: chosen == 1); duelFromMenu = false; }
+        else if (chosen == 3) OpenReplayList();
+        else if (chosen == 4) OpenTwoPlayer();
     }
 
     static void OpenTwoPlayer()

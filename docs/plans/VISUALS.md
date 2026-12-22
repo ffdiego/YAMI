@@ -575,12 +575,15 @@ mecanismo exato desse primeiro quadro (`+45`). O original parte do submenu Duel 
 
 <a id="v53"></a>
 
-Status: `Parcial` (17/12/2026). Visto sob Proton (12/12/2026): Duel Mode troca os botões do menu por Single Duel, Match Duel, uma
-linha desabilitada, Replay Mode e 2-Player Duel, sobre o mesmo fundo; Single Duel inicia a íris 0x20 para a abertura.
-Feito em 17/12/2026 (com O04): a linha Duel Mode troca a faixa por `menu_?_d_ani*`, na mesma posição do `title.txt`.
-Single Duel abre o duelo contra a CPU e 2-Player Duel a tela `j\lan_duel`. Match Duel, Duelist Lv. e Replay Mode entraram em 21/12/2026 (trilha UI);
-Esc ou o botão direito voltam ao menu principal (inferido). Próximo: ler a cena do menu (`0048AD46` e vizinhos) para a
-animação da troca de botões, a volta ao menu principal e a íris ao sair do submenu.
+Status: `Concluído` (22/12/2026). Lido no Update `0048A150` e no Draw `00489490`, em `NativeTitleMenu`:
+
+- **Botão sob o cursor:** passa por `menu_?_ani1` a `ani4` na ordem da tabela `005DBD78`, três updates por quadro.
+- **Botão escolhido:** pisca entre `ani6` e `ani5` por 64 updates antes de agir. No nosso jogo, um segundo clique não espera.
+- **Troca entre as duas faixas** (Duel Mode e a volta com o botão direito): uma some enquanto a outra aparece, em 32 updates.
+- **Duelist Lv.:** a estrela ganha entra pulando oito pixels e pisca por 256 updates; a perdida cai dezesseis e some; o aviso
+  "level up" ou "level down" entra pela direita e fica até a próxima escolha.
+
+Conferido sob Xvfb. Fora daqui: a entrada da tela de título (logos e fade, estados 0 e 1) e a demonstração automática depois de 1800 updates parado.
 
 ## V54 — Cena de invocação do Red-Eyes (`bust_up/summon.txt`)
 

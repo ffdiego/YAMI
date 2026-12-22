@@ -484,24 +484,17 @@ static partial class Game
             {
                 if (graphics.Menu is { } menu && error.Length == 0)
                 {
-                    Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
-                    int hover = menu.Hit(mouse.X, mouse.Y);
-                    for (int row = 0; row < 5; row++)
-                    {
-                        var texture = graphics.Texture(hover == row ? MenuResources.Highlight : MenuResources.Normal);
-                        Raylib.DrawTextureRec(texture, new Rectangle(0, row * 50, 400, 50),
-                            new Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), Color.White);
-                    }
+                    int chosen = DrawTitleMenu(menu, duelStrip: false);
                     if (ConsoleTogglePressed()) StartConsoleLab(null);
                     if (duelStartError.Length > 0) UiMessage(duelStartError, 400, 264);
-                    if (screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
+                    if (screen == "menu" && chosen >= 0)
                     {
                         // DUEL swaps the strip for the duel menu (menu_?_d_ani*, same position in title.txt).
-                        if (hover == 0) { PlayDuelSound(DuelSoundCue.Decide); duelStartError = ""; screen = "duel-menu"; }
-                        if (hover == 1) { PlayDuelSound(DuelSoundCue.Decide); OpenDeckConstruction(); }
-                        if (hover == 2) screen = "cards";
-                        if (hover == 3) { PlayDuelSound(DuelSoundCue.Decide); screen = "options"; }
-                        if (hover == 4) quit = true;
+                        if (chosen == 0) { duelStartError = ""; titleMenu.Switch(duel: true); screen = "duel-menu"; }
+                        if (chosen == 1) OpenDeckConstruction();
+                        if (chosen == 2) screen = "cards";
+                        if (chosen == 3) screen = "options";
+                        if (chosen == 4) quit = true;
                     }
                 }
                 else

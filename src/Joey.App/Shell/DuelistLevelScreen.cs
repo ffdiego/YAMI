@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Joey.Core;
+using Joey.LookAndFeel;
 using Raylib_cs;
 
 // The stars against Joey, on the DUELIST Lv. plaque of the duel menu, where the original shows them (00489490, title.txt).
@@ -8,14 +9,11 @@ static partial class Game
     const int DuelistLevelRow = 2;
     // title.txt: d_lv0.bmp at (334, 431), one star every 26 pixels; lv_e_up/lv_e_down at (604, 433).
     const int StarX = 334, StarY = 431, StarPitch = 26, StarNoticeX = 604, StarNoticeY = 433;
-    /// <summary>How long the last change blinks. The original's length is not recovered.</summary>
-    const double StarNoticeSeconds = 4;
 
     static JoeyProgress joeyProgress = new();
     /// <summary>The duel in progress decides a star: set when it starts, cleared once its result is in.</summary>
     static bool joeyDuelCounts;
     static int starChange;
-    static double starChangeShown = -1;
 
     static string JoeyProgressPath => Path.Combine(duelUserDir, "progress.json");
 
@@ -44,7 +42,7 @@ static partial class Game
         var before = joeyProgress;
         joeyProgress = joeyProgress.After(won);
         starChange = joeyProgress.Stars - before.Stars;
-        starChangeShown = -1;
+        titleMenu.Open(duel: true); // the star's animation starts when the menu opens
         try { joeyProgress.Save(JoeyProgressPath); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         { Console.Error.WriteLine("[stars] cannot save " + JoeyProgressPath + ": " + ex.Message); }
@@ -106,18 +104,16 @@ static partial class Game
 
     static void DrawDuelistLevel()
     {
-        if (starChange != 0 && starChangeShown < 0) starChangeShown = Raylib.GetTime();
-        double shown = Raylib.GetTime() - starChangeShown;
-        if (starChange != 0 && shown > StarNoticeSeconds) starChange = 0;
-        bool blink = (int)(shown * 6) % 2 == 0;
         static Texture2D Sprite(string name) => graphics.CornerKeyedBitmapTexture(@"j\title\" + name);
 
-        // The star just won, or the one just lost, keeps blinking after the others.
+        // The star just won comes in after the others, the one just lost goes away.
         int stars = starChange > 0 ? joeyProgress.Stars - 1 : joeyProgress.Stars;
         for (int i = 0; i < stars; i++) Raylib.DrawTexture(Sprite("d_lv0.bmp"), StarX + i * StarPitch, StarY, Color.White);
         if (starChange == 0) return;
-        string star = starChange > 0 ? blink ? "d_lv_u2.bmp" : "d_lv_u1.bmp" : blink ? "d_lv_d2.bmp" : "d_lv_d1.bmp";
-        Raylib.DrawTexture(Sprite(star), StarX + stars * StarPitch, StarY, Color.White);
-        Raylib.DrawTexture(Sprite(starChange > 0 ? "lv_e_up.bmp" : "lv_e_down.bmp"), StarNoticeX, StarNoticeY, Color.White);
+        int updates = presentation.Style.PlayAnimations ? titleMenu.Updates : 0x100;
+        var (star, down, weight) = NativeTitleMenu.Star(starChange > 0, updates);
+        static Color Weight(int weight) => new(255, 255, 255, Math.Min(255, weight));
+        Raylib.DrawTexture(Sprite(star), StarX + stars * StarPitch, StarY + down, Weight(weight));
+        Raylib.DrawTexture(Sprite(starChange > 0 ? "lv_e_up.bmp" : "lv_e_down.bmp"), StarNoticeX + NativeTitleMenu.LabelOffset(updates), StarNoticeY, Weight(updates * 4));
     }
 }

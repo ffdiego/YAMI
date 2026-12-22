@@ -953,6 +953,10 @@ reação só falava. Eram `reaction10` (até 1000 de dano), `reaction06`, `react
 - **Conferido** num duelo da demonstração sob Xvfb: os três bustos de dano e a faixa rolando. O total de frames não mudou.
 - **Não comparado:** pixels com o original.
 
+V53 (22/12). O menu principal e o Duel Mode ganham a animação do original: o botão sob o cursor pulsa, o escolhido pisca por 64
+updates antes de agir, as duas faixas se cruzam em 32 updates, e a estrela ganha ou perdida se move como em `004896A0`. O aviso da
+estrela durava quatro segundos por suposição; agora fica até a próxima escolha, como em `0048A76D`. 52032 checks; telas conferidas sob Xvfb.
+
 ### V05.6 — composição dos glifos em RGB565 no cliente
 
 Implementado no fluxo real do App: cache por atlas/intensidade, chave
