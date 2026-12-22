@@ -113,7 +113,7 @@ public sealed partial class Duel
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
             SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
-            ActivePlayer = ActivePlayer, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
+            ActivePlayer = ActivePlayer, Attack = AttackInWindow, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SpecialSummonsLocked(0), SpecialSummonsLocked(1)], GraveyardBanishes = GraveyardBanishes,
             GraveyardBanishLocked = [GraveyardBanishLocked(0), GraveyardBanishLocked(1)],
             FieldBanishSubstitute = [BanishesFieldInsteadOfGraveyard(0), BanishesFieldInsteadOfGraveyard(1)],

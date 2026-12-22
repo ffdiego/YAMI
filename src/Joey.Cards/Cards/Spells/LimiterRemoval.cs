@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(1314)]
 public sealed class LimiterRemoval : SpellCard
 {
+    public override bool OpensBattleStep => true;
+
     private const int Machine = 7;
 
     public override bool CanActivate(EffectContext ctx) => Machines(ctx).Any();

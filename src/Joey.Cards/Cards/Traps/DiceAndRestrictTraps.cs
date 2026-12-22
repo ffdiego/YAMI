@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(1204)]
 public sealed class SkullDice : TrapCard
 {
+    public override bool OpensBattleStep => true;
+
     public override bool CanActivate(EffectContext ctx) => Targets(ctx).Any();
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)

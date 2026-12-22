@@ -628,10 +628,6 @@ public sealed partial class Duel
                     return duel.TossEffectCoin(coin);
                 case TossCoinsCommand coins:
                     return duel.TossEffectCoins(coins);
-                case ActivateTemporaryStatCommand temporaryStat:
-                    return ActivateTemporaryStat(temporaryStat, followups);
-                case ResolveTemporaryStatCommand temporaryStatResult:
-                    return ResolveTemporaryStat(temporaryStatResult);
                 case ActivateHandManipulationSpellCommand handSpell:
                     return ActivateHandManipulation(handSpell,followups);
                 case ActivateDrawSpellCommand drawSpell:
@@ -890,8 +886,6 @@ public sealed partial class Duel
         {
             if (finalDestinyPayment?.Source == target) finalDestinySpent = result.Outcome == CommandOutcome.Applied;
             if (ritualSummon?.Spell == target) ritualSpellSpent = result.Outcome == CommandOutcome.Applied;
-            if (temporaryStatActivation?.Source == target)
-                temporaryStatSourceSpent = result.Outcome == CommandOutcome.Applied;
             if (handManipulation is { } handBatch && handBatch.Source == target)
                 handBatch.SourceSpent = result.Outcome == CommandOutcome.Applied;
             if (drawSpellSource == target) drawSpellSourceSpent = result.Outcome == CommandOutcome.Applied;
@@ -1173,11 +1167,9 @@ public sealed partial class Duel
             bool ownMainTrap = HasCardActivation(card) &&
                 (card.ClassCode == 21 ? duel.CanActivateOwnMainTrap(target, slot) : duel.CanActivateOwnSpell(target, slot)) ||
                 duel.IsRespondingCard(target);
-            bool temporaryModifier = temporaryStatActivation?.Source == target &&
-                TemporaryStatRules.For(card.Id)?.ClassCode == card.ClassCode;
             // A chain link stays face-up on the field until it has resolved.
             bool resolvedLink = duel.IsRespondingCard(target) && !duel.SpellFaceDown[target.Side, slot];
-            if (!(fixedSpell || ownMainTrap || temporaryModifier) ||
+            if (!(fixedSpell || ownMainTrap) ||
                 !duel.SpellFaceDown[target.Side, slot] && !resolvedLink ||
                 duel.equipment.Any(e => e.Owner == target.Side && e.SourceZone == slot))
                 return new(CommandOutcome.Rejected, "Only supported unlinked Set activations are migrated here.");

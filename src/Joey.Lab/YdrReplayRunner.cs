@@ -299,6 +299,12 @@ public static class YdrReplayRunner
                         int nextPlay = Lookahead().Where(x => x.Op == 0xCF && !offeredIds.Contains(x.A)).Select(x => x.Index).DefaultIfEmpty(int.MaxValue).First();
                         activations.RemoveAll(x => x.Index > nextPlay || !r.Skip(x.Index + 1).Take(12).Any(link => link.Op == 0x0A));
                     }
+                    // An attack asks twice: before its 035, and in the battle step after it.
+                    if (d.Prompt?.Event is ActivationPromptEvent.BattleDeclared or ActivationPromptEvent.BattleStep)
+                    {
+                        int step = Lookahead().Where(x => x.Op == 0x35).Select(x => x.Index).DefaultIfEmpty(int.MaxValue).First();
+                        activations.RemoveAll(x => d.Prompt.Event == ActivationPromptEvent.BattleDeclared ? x.Index > step : x.Index < step);
+                    }
                     var activatedIds = activations.Select(x => (int)x.A).ToHashSet();
                     bool yes = activatedIds.Contains(d.Source.Id);
                     // Beast of Gilfer is shown (072) before it is asked: it became an Equip Card only when the link (0B2) follows. The only

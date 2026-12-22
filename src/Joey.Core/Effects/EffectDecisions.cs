@@ -76,10 +76,13 @@ public enum ActivationPromptEvent
     ChainLink,
     /// <summary>00597B50 case 0x1E: dlg 0xC9/0xCA.</summary>
     Discarded,
+    /// <summary>00597B50 case 0x13, before the damage: dlg 0xB1 with the attacked monster; no line for a direct attack.</summary>
+    BattleStep,
 }
 
 /// <param name="Actor">The player who caused the event (for damage: the damaged player).</param>
-/// <param name="ChainedTo">For <see cref="ActivationPromptEvent.ChainLink"/>: the card just activated.</param>
+/// <param name="ChainedTo">For <see cref="ActivationPromptEvent.ChainLink"/>: the card just activated; for
+/// <see cref="ActivationPromptEvent.BattleStep"/>: the attacked monster.</param>
 public sealed record ActivationPrompt(ActivationPromptEvent Event, int Actor, Card? ChainedTo = null);
 
 /// <summary>A promise to try to revive this exact Card occurrence, not any card with its ID.</summary>

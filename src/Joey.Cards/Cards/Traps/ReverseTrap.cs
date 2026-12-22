@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(688)]
 public sealed class ReverseTrap : TrapCard
 {
+    public override bool OpensBattleStep => true;
+
     // The CPU springs it when the opponent's monsters gain more from their changes than its own do.
     public override bool CpuWantsToActivate(EffectContext ctx) =>
         Gain(ctx, ctx.Opponent) > Gain(ctx, ctx.Owner) + 500;

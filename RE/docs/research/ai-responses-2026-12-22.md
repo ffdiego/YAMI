@@ -90,3 +90,10 @@ As outras 22 entradas dizem sempre sim (`00581040`), como Appropriate, Forced Re
   momento em que o original faz a pergunta.
 - Monstros que respondem da mão (Kuriboh) não estão nestas listas; usam a dica da própria carta.
 - Os oito replays têm só 18 respostas dadas. A maioria das regras acima foi lida, mas nenhum replay as exercita.
+
+## Os dois momentos de um ataque (22/12/2026)
+
+`005B2640` (Mirror Force, Magic Cylinder, Call Of The Haunted e as outras feitas para o ataque) só responde ao evento `0x12`, a
+declaração. `005B2E60` (Dice, Mask of Weakness, Reinforcements e as outras que mudam a batalha) só responde ao `0x13`, depois do `0x35` e
+de revelar o monstro atacado. O alvo delas é o monstro dele nesta batalha, se estiver na posição que a mudança favorece (`005B3FA0`).
+O perigo de perder no próximo turno (`005B3D30`) soma `005ADDC0` nas cinco zonas do oponente, e uma zona vazia vale 1000.

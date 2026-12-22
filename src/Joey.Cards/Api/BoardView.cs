@@ -94,6 +94,8 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public IReadOnlyList<int> LifePoints { get; init; } = [0, 0];
     public IReadOnlyList<int> HandCounts { get; init; } = [0, 0];
     public int ActivePlayer { get; init; }
+    /// <summary>The attack both players may answer now, or null.</summary>
+    public AttackView? Attack { get; init; }
     /// <summary>The turn player's side first, as two-sided effects visit them (0058C490, Morphing Jar #2).</summary>
     public int[] SidesInTurnOrder => [ActivePlayer, 1 - ActivePlayer];
 

@@ -459,9 +459,9 @@ public sealed partial class DuelConsoleSession
         if (targetZone == DuelZone.Monster)
         {
             var card = fromSet ? duel.Spells[duel.ActivePlayer, index] : duel.Hand[index];
-            enqueued = card is not null && TargetedMonsterSpellRules.Supports(card)
-                ? duel.TryQueueTargetedMonsterSpell(source, target, out message, ActionOrigin.Console)
-                : duel.TryQueueTemporaryStatModifier(source, target, out message, ActionOrigin.Console);
+            message = "Activate without a target; the monster is chosen afterwards (select-flip SIDE SLOT).";
+            enqueued = card is not null && TargetedMonsterSpellRules.Supports(card) &&
+                duel.TryQueueTargetedMonsterSpell(source, target, out message, ActionOrigin.Console);
         }
         else
         {

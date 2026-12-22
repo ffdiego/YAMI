@@ -5,6 +5,8 @@ namespace Joey.Cards;
 [CardId(1415)]
 public sealed class MaskOfWeakness : AttackResponseTrap
 {
+    public override bool OpensBattleStep => true;
+
     public override IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack)
     {
         yield return ctx.ChangeStats(attack.Attacker, attack: -700);

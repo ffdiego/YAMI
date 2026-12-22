@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(1178)]
 public sealed class AquaChorus : TrapCard
 {
+    public override bool OpensBattleStep => true;
+
     public override bool CpuWantsToActivate(EffectContext ctx) =>
         ctx.Board.MonstersOf(ctx.Owner).Where(m => !m.FaceDown)
             .GroupBy(m => m.Card.Id).Any(group => group.Count() >= 2);

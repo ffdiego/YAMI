@@ -24,6 +24,8 @@ public sealed partial class Duel
     {
         public bool FlipCalculated { get; set; }
         public bool FlipOpened { get; set; }
+        /// <summary>The window of the battle step was already offered.</summary>
+        public bool StepAsked { get; set; }
         /// <summary>The defender's effect takes the place of the battle (Kiseitai, Blast Sphere).</summary>
         public IReadOnlyList<EffectStep>? Replacement { get; init; }
     }
@@ -88,7 +90,8 @@ public sealed partial class Duel
         int p=attacker.Side, e=defender.Side;
         // A declared attack moved onto a monster of the attacker's own side (Ancient Lamp) battles it.
         if (p!=ActivePlayer || e!=1-p && !(declared && e==p) || attacker.Zone!=DuelZone.Monster || defender.Zone!=DuelZone.Monster ||
-            GameOver || Phase!=DuelPhase.Battle || queuedBattleReveal is not null || queuedBattleRemoved.Any(x=>x is not null) ||
+            GameOver || Phase!=DuelPhase.Battle ||
+            queuedBattleReveal is not null && !(declared && queuedBattleReveal is { StepAsked: true, FlipCalculated: false }) || queuedBattleRemoved.Any(x=>x is not null) ||
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
             !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || BlockedByDefense(p,s,ac) ||
@@ -181,7 +184,17 @@ public sealed partial class Duel
             reserved.Defender.Target!=command.Defender || followups is not IActionBatchSink { PendingCount:0 } queue)
             return new(CommandOutcome.Rejected,"No matching reserved revealed battle.");
         if (!ValidateBattleReveal(reserved,faceDown:false))
-            throw new InvalidOperationException("Reserved revealed combatant changed.");
+        {
+            if (!reserved.StepAsked) throw new InvalidOperationException("Reserved revealed combatant changed.");
+            queuedBattleReveal = null; // an answer in the battle step took a combatant away
+            return new(CommandOutcome.Skipped, "A combatant is no longer available.");
+        }
+        if (!reserved.StepAsked && reserved.Replacement is null)
+        {
+            reserved.StepAsked = true;
+            if (TryOpenBattleStep(command.Side, command.Attacker, command.Defender, revealed: true, queue))
+                return new(CommandOutcome.Applied, "Battle step; response window follows.");
+        }
         if (reserved.Replacement is { } instead)
         {
             queuedBattleReveal = null;

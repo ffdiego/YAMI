@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(1534)]
 public sealed class DealOfPhantom : TrapCard
 {
+    public override bool OpensBattleStep => true;
+
     public override bool CanActivate(EffectContext ctx) => ctx.Board.Monsters.Any(monster => !monster.FaceDown);
 
     public override bool CpuWantsToActivate(EffectContext ctx) =>
@@ -15,7 +17,7 @@ public sealed class DealOfPhantom : TrapCard
     {
         int bonus = 100 * MonstersInGraveyard(ctx);
         var target = ctx.ChooseMonster(monster => !monster.FaceDown,
-            monster => monster.Side == ctx.Owner ? monster.Attack : -1).OnActivation();
+            monster => BattleStats.CpuPreference(ctx, monster, ctx.Owner, defense: false)).OnActivation();
         yield return target;
         if (target.Chosen is { } chosen && bonus > 0) yield return ctx.ChangeStats(chosen, bonus);
     }

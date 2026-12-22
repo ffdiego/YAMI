@@ -84,7 +84,6 @@ public sealed partial class Duel
             case PaidTargetedMonsterSpellIntent i: return TryQueueTargetedMonsterSpell(i.Source, i.Cost, i.Target, out message, origin);
             case EquipmentAtIntent i: return TryQueueEquipment(i.SourceZone, i.Index, i.TargetPlayer, i.TargetZone, out message, origin);
             case EquipmentIntent i: return TryQueueEquipment(i.Source, i.Target, out message, origin);
-            case TemporaryStatModifierIntent i: return TryQueueTemporaryStatModifier(i.Source, i.Target, out message, origin);
             case FinalDestinyIntent i: return TryQueueFinalDestiny(i.Source, i.Costs, out message, origin);
             case ZoneSpellIntent i:
                 return i.Family switch

@@ -38,8 +38,8 @@ A última linha é a que vale como medida da CPU: 27 duelos em que nada foi ajus
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 
-Depois da rodada seguinte de correções, os 72 duelos vão até o fim: 4368 de 4368 nos 45 primeiros e 2413 de 2414 nos 27. Não vale como
-medida, porque foram eles que mostraram o que corrigir.
+Depois da rodada seguinte de correções, os 72 duelos vão até o fim com todas as decisões iguais: 4497 nos 45 primeiros e 2499 nos 27.
+Não vale como medida, porque foram eles que mostraram o que corrigir.
 
 ## Regras do motor corrigidas
 
@@ -66,6 +66,7 @@ medida, porque foram eles que mostraram o que corrigir.
 | O efeito de um monstro tributado (Sangan, Witch) é o primeiro elo; a resposta à invocação resolve antes, por inteiro | 1797925572, 546–566 |
 | O efeito do monstro dado à Panther Warrior termina antes da batalha | 1797930429, 96–108 |
 | Call Of The Haunted só vai embora quando o monstro é **destruído**; se ele é tributado, ela fica | 1797924445, 236–446 |
+| Cada ataque pergunta duas vezes: na declaração (evento `0x12`, antes do `0x35`) e no passo de batalha (evento `0x13`, depois de revelar o monstro virado). A segunda só abre para as cartas da lista de `005683F0`: Kunai with Chain, Metalmorph, Reverse Trap, Reinforcements, Castle Walls, Rush Recklessly, The Reliable Guardian, Snake Fang, Aqua Chorus, os dois Dice, Shadow Spell, Limiter Removal, Mask of Weakness e Deal of Phantom | 1797930428, 195–205; `005976F0`, `00597B50` |
 | Mask of Dispel tira 500 na Standby Phase de quem a controla | 1797929871, turnos 14 a 22 |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
@@ -75,10 +76,6 @@ O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é pergu
 
 ## Em aberto
 
-- **A pergunta do passo de batalha.** O original pergunta duas vezes por ataque: na declaração (evento `0x12`, antes do `0x35`) e outra
-  vez no passo de batalha (evento `0x13`, depois do `0x35` e de revelar o monstro virado). A segunda só abre para as cartas da lista de
-  `005683F0`: Kunai with Chain, Metalmorph, Reverse Trap, Reinforcements, Castle Walls, Rush Recklessly, Reliable Guardian, Snake Fang,
-  Aqua Chorus, os dois Dice, `0x4DC`, Limiter Removal, Mask of Weakness e Deal of Phantom. O Joey usa os Dice e a Mask só nela.
 - Beast of Gilfer tributada mostra o efeito (`0x72`) e não equipa ninguém, embora houvesse dois monstros do oponente
   (1797924843, 405). `005965E0` não explica por quê.
 - Com a corrente de um Equipamento aberta, o bônus já conta; no original ele só entra na resolução.

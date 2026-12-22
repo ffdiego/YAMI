@@ -57,7 +57,6 @@ public sealed partial class Duel
         TargetedMonsterSpellIntent i => i.Source.Zone == DuelZone.Hand,
         PaidTargetedMonsterSpellIntent i => i.Source.Zone == DuelZone.Hand,
         EquipmentIntent i => i.Source.Zone == DuelZone.Hand,
-        TemporaryStatModifierIntent i => i.Source.Zone == DuelZone.Hand,
         FinalDestinyIntent i => i.Source.Zone == DuelZone.Hand,
         _ => false,
     };
@@ -72,7 +71,6 @@ public sealed partial class Duel
         BeginRitualSummonCommand c => c.Spell,
         PrepareRitualSummonCommand c => c.Spell,
         PrepareGraveyardBanishSummonCommand c => c.Source,
-        ActivateTemporaryStatCommand c => c.Source,
         ActivateDrawSpellCommand c => c.Source,
         ActivateHandManipulationSpellCommand c => c.Source,
         ActivateDeckSearchSpellCommand c => c.Source,

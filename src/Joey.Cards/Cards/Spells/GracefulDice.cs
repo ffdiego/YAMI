@@ -8,6 +8,8 @@ namespace Joey.Cards;
 [CardId(1203)]
 public sealed class GracefulDice : SpellCard
 {
+    public override bool OpensBattleStep => true;
+
     public override bool CanActivate(EffectContext ctx) => Targets(ctx).Any();
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)

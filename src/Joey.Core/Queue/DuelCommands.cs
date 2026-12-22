@@ -256,9 +256,6 @@ internal sealed record PrepareGraveyardBanishSummonCommand(int Side, CardTarget 
 internal sealed record FinishGraveyardBanishSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolveDeckSearchCommand(int Side, PendingCardSelection Request, CardTarget? Target) : DuelCommand(Side);
 internal sealed record FinishDeckSearchCommand(int Side) : DuelCommand(Side);
-internal sealed record ActivateTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target,
-    int ExpectedTurn) : DuelCommand(Side);
-internal sealed record ResolveTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record ActivateDrawSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateHandManipulationSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record AdvanceHandManipulationCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -522,14 +519,6 @@ internal static class DuelCommandValidation
             case TossCoinCommand coin when coin.Region is >= 0 and <= 9 && coin.Call is 0 or 1:
                 break;
             case TossCoinsCommand coins when coins.Region is >= 0 and <= 9 && coins.Step.Count is >= 1 and <= 3:
-                break;
-            case ActivateTemporaryStatCommand modifier when modifier.ExpectedTurn > 0:
-                Target(modifier.Source, modifier.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                Target(modifier.Target, modifier.Target.Side, DuelZone.Monster);
-                break;
-            case ResolveTemporaryStatCommand modifier:
-                Target(modifier.Source, modifier.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                Target(modifier.Target, modifier.Target.Side, DuelZone.Monster);
                 break;
             case ActivateHandManipulationSpellCommand handSpell:
                 Target(handSpell.Source,handSpell.Side,DuelZone.Hand,DuelZone.SpellTrap);

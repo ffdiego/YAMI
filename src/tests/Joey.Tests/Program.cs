@@ -100,6 +100,7 @@ DuelReplayChecks.Run(Check);
 YdrDecisionChecks.Run(Check);
 NativeCpuTurnChecks.Run(Check);
 DemoDuelRuleChecks.Run(Check);
+BattleStatChecks.Run(Check, args.FirstOrDefault());
 NativeYesNoDialogChecks.Run(Check);
 NativeCoinCallDialogChecks.Run(Check);
 NativeDiscardCountDialogChecks.Run(Check);

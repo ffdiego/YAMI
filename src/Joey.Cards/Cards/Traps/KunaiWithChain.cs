@@ -15,6 +15,8 @@ namespace Joey.Cards;
 [CardId(650)]
 public sealed class KunaiWithChain : TrapCard, IAttackResponse
 {
+    public override bool OpensBattleStep => true;
+
     private const string WhichEffect = "Activate which effect?\n\n  Effect: Place monster in Defense Position\n" +
         "  Equip effect: Raise ATK\n  Both effects"; // dlg 0x103
     private const int DefenseOnly = 0, EquipOnly = 1, Both = 2;

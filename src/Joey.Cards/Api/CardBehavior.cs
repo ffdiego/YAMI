@@ -19,6 +19,10 @@ public abstract class CardBehavior
     /// <summary>After resolving, the card returns to its owner's Deck and the Deck is shuffled instead of going to the Graveyard (Bait Doll).</summary>
     public virtual bool ShufflesIntoDeckAfterResolving => false;
 
+    /// <summary>Its owner is asked "activate a card?" again in the battle step, after the attacked monster is revealed and before the
+    /// damage (native event 0x13, the list of 005683F0). Any other card he may use is then offered too.</summary>
+    public virtual bool OpensBattleStep => false;
+
     /// <summary>A card linked to a monster goes with it only when the monster is destroyed: a Tribute, a return to the hand or a
     /// banishment leaves the card on the field, linked to nothing (Call Of The Haunted).</summary>
     public virtual bool OutlivesUndestroyedMonster => false;

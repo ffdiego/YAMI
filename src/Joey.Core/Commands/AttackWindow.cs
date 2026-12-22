@@ -8,12 +8,22 @@ namespace Joey.Core;
 /// resolves unless a card negated it.
 /// </summary>
 internal sealed record OfferAttackResponsesCommand(int Side, CardTarget Attacker, CardTarget? Defender,
-    ActionOrigin? PresentAs) : DuelCommand(Side);
+    ActionOrigin? PresentAs) : DuelCommand(Side)
+{
+    /// <summary>The window of the battle step, before the damage.</summary>
+    public bool BattleStep { get; init; }
+    /// <summary>The target was Set and has just been revealed: <see cref="ResolveRevealedBattleCommand"/> goes on.</summary>
+    public bool Revealed { get; init; }
+}
 
 /// <summary>Resolve a declared attack after its response window. <see cref="PresentAs"/>
 /// shows the attack here when its declaration was not shown (the defender could respond).</summary>
 internal sealed record ContinueAttackCommand(int Side, CardTarget Attacker, CardTarget? Defender,
-    ActionOrigin? PresentAs = null) : DuelCommand(Side);
+    ActionOrigin? PresentAs = null) : DuelCommand(Side)
+{
+    /// <summary>The window of the battle step was already offered.</summary>
+    public bool StepAsked { get; init; }
+}
 
 /// <summary>The attack in the current window does not resolve; optionally the Battle Phase ends.</summary>
 internal sealed record NegateAttackCommand(int Side, bool EndBattlePhase) : DuelCommand(Side);
@@ -133,6 +143,26 @@ public sealed partial class Duel
         return true;
     }
 
+    // The battle step (native event 0x13): after the declaration window and the reveal of a Set target, before the damage. A side is
+    // asked only when it has a card of the list 005683F0 (OpensBattleStep); then every card it may use now is offered, but not the
+    // ones made for the declaration (Mirror Force). Demo duel 1797930428 #195-205: Graceful Dice for the monster just revealed.
+    private IEnumerable<CardTarget> BattleStepOffers(int attacker, AttackView attack)
+    {
+        bool Opens(CardTarget at) => TryResolveCardTarget(at, out _, out var card) && CardRegistry.For(card.Id).OpensBattleStep;
+        bool Usable(CardTarget at) => TryResolveCardTarget(at, out _, out var card) &&
+            CardRegistry.For(card.Id) is not (AttackResponseTrap or AttackedMonsterEffect) || Opens(at);
+        foreach (var offers in new[] { PlainTrapOffers(attacker).ToList(), DefenderAttackOffers(attacker, attack).Where(Usable).ToList() })
+            if (offers.Any(Opens))
+                foreach (var offer in offers) yield return offer;
+    }
+
+    private bool TryOpenBattleStep(int side, CardTarget attacker, CardTarget? defender, bool revealed, IActionCommandSink followups)
+    {
+        if (DescribeQueuedAttack(attacker, defender) is not { } declared || !BattleStepOffers(side, DescribeAttack(declared)).Any()) return false;
+        followups.Enqueue(new OfferAttackResponsesCommand(side, attacker, defender, null) { BattleStep = true, Revealed = revealed });
+        return true;
+    }
+
     private CommandResult OfferAttackResponses(OfferAttackResponsesCommand command, IActionCommandSink followups)
     {
         attackNegated = false;
@@ -144,6 +174,7 @@ public sealed partial class Duel
         IEnumerable<CardTarget> Offers()
         {
             AttackInWindow = !attackNegated && DescribeQueuedAttack(Attacker(), Defender()) is { } now ? DescribeAttack(now) : null;
+            if (command.BattleStep) return AttackInWindow is { } step ? BattleStepOffers(command.Side, step) : [];
             return AttackInWindow is null ? [] : PlainTrapOffers(command.Side).Concat(DefenderAttackOffers(command.Side, AttackInWindow));
         }
         // The attack as it stands when each card is activated, before it is paid:
@@ -167,8 +198,15 @@ public sealed partial class Duel
             var attacker = Attacker();
             attackRedirect = null;
             attackReplacement = null;
+            if (command.Revealed) return new([new ResolveRevealedBattleCommand(command.Side, command.Attacker, command.Defender!.Value)]);
             return negated ? new([]) :
-                new([new ContinueAttackCommand(command.Side, attacker, defender, command.PresentAs)]);
+                new([new ContinueAttackCommand(command.Side, attacker, defender, command.PresentAs) { StepAsked = command.BattleStep }]);
+        }
+        if (command.BattleStep)
+        {
+            Card? shown = command.Defender is { } struck && TryResolveCardTarget(struck, out _, out var struckCard) ? struckCard : null;
+            followups.ScheduleContinuation(_ => AskEach(Offers, Steps, Resolve, [], new(ActivationPromptEvent.BattleStep, command.Side, shown), Snapshot));
+            return new(CommandOutcome.Applied);
         }
         // Face-up cards that act on each attack (Fairy Box) trigger first; then the response window.
         followups.ScheduleContinuation(start => RunTriggers(AttackTriggers(command.Side, command.Attacker),
@@ -217,6 +255,10 @@ public sealed partial class Duel
             if (followups is not IActionBatchSink { PendingCount: 0 } queue)
                 return new(CommandOutcome.Rejected, "Attack continuation requires an isolated action.");
             if (duel.GameOver) return new(CommandOutcome.Skipped, "Duel already ended.");
+            // A Set target is revealed first (ResolveQueuedRevealedBattle asks then).
+            bool hidden = command.Defender is { } facing && duel.TryResolveCardTarget(facing, out int facingSlot, out _) && duel.MonsterFaceDown[facing.Side, facingSlot];
+            if (!command.StepAsked && !hidden && duel.TryOpenBattleStep(command.Side, command.Attacker, command.Defender, revealed: false, followups))
+                return new(CommandOutcome.Applied, "Battle step; response window follows.");
             if (command.Defender is { } target)
             {
                 if (!duel.TryPlanTargetedAttack(command.Attacker, target, out var a, out var b, out _, declared: true))

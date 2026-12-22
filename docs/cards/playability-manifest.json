@@ -2438,12 +2438,12 @@
         "Queued ATK/DEF modifier for one face-up monster until turn advance"
       ],
       "evidence": [
-        "src/Joey.Core/Commands/QueuedTemporaryStats.cs",
-        "src/tests/Joey.Tests/QueuedTemporaryStatChecks.cs",
+        "src/Joey.Cards/Cards/BattleStatCards.cs",
+        "src/tests/Joey.Tests/BattleStatChecks.cs",
         "docs/cards/c02-p123-temporary-stats.md"
       ],
       "limitations": [
-        "Headless idle Main and Battle windows; chain, Damage Step, UI/CPU and dynamic native comparison pending."
+        "No native capture of these five: rule from the primary 00588AE0, the candidate 0057AE20 and the CPU pick 005B3FA0."
       ]
     },
     {
@@ -2479,12 +2479,12 @@
         "Queued ATK/DEF modifier for one face-up monster until turn advance"
       ],
       "evidence": [
-        "src/Joey.Core/Commands/QueuedTemporaryStats.cs",
-        "src/tests/Joey.Tests/QueuedTemporaryStatChecks.cs",
+        "src/Joey.Cards/Cards/BattleStatCards.cs",
+        "src/tests/Joey.Tests/BattleStatChecks.cs",
         "docs/cards/c02-p123-temporary-stats.md"
       ],
       "limitations": [
-        "Headless idle Main and Battle windows; chain, Damage Step, UI/CPU and dynamic native comparison pending."
+        "No native capture of these five: rule from the primary 00588AE0, the candidate 0057AE20 and the CPU pick 005B3FA0."
       ]
     },
     {

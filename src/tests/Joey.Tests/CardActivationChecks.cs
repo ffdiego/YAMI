@@ -717,6 +717,9 @@ internal static class CardActivationChecks
         AttackWindowFixture.RunToQuestion(duel.Actions);
         if (AttackWindowFixture.Question(duel.Actions) is null) return [];
         if (activate) AttackWindowFixture.ActivateOnly(duel.Actions); else AttackWindowFixture.Pass(duel.Actions);
+        duel.Actions.Tick();
+        AttackWindowFixture.RunToQuestion(duel.Actions);
+        if (AttackWindowFixture.Question(duel.Actions) is { Prompt.Event: ActivationPromptEvent.BattleStep }) AttackWindowFixture.Pass(duel.Actions);
         Drain(duel.Actions);
         return duel.Actions.Trace.Skip(baseline).Where(entry => entry.Stage == ActionTraceStage.Executed).ToArray();
     }

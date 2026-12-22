@@ -81,6 +81,8 @@ static partial class Game
             return linked.ClassCode < 21
                 ? $"@2{linked.Name}@0's effect is activated. @3Chain@0 another card?" // dlg 7
                 : $"@2{linked.Name}@0 is activated. @3Chain@0 another card?";          // dlg 8
+        if (p.Event == ActivationPromptEvent.BattleStep) // 0xB1
+            return p.ChainedTo is { } attacked ? $"The target for attack is @3'{attacked.Name}.'@0\n{Activate}" : Activate;
         bool self = p.Actor == asked;
         string line = p.Event switch
         {
@@ -139,6 +141,7 @@ static partial class Game
     static void DrawEffectDecisionOverlay()
     {
         if (queuedDuel?.PendingDecision is not { } request) return;
+        if (request.Prompt?.Event == ActivationPromptEvent.BattleStep) sceneHiddenTarget = null; // asked about the revealed monster: it is shown before the scene
         // The native type-9 window (RitualDialogScreen) carries the ritual picks.
         if (request.Kind == EffectDecisionKind.RitualTribute && NativeRitualWindowAvailable()) return;
         if (!LoadDialogResources())
