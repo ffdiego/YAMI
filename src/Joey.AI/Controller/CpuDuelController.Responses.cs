@@ -14,7 +14,7 @@ public sealed partial class CpuDuelController
     public static EffectDecisionAnswer DecideOptionalEffect(Duel duel, PendingEffectDecision request) =>
         request.CpuAnswer is { } fixedAnswer ? fixedAnswer :
         request.Kind == EffectDecisionKind.SummonPosition
-            ? (PrefersDefense(duel, request.Owner, request.Source) ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept) :
+            ? ((request.DefenseFaceDown ? new NativeCpuSummons(duel, request.Owner).Sets(request.Source) : PrefersDefense(duel, request.Owner, request.Source)) ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept) :
         request.Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: var linked } && linked == request.Owner
             ? EffectDecisionAnswer.Decline :
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or

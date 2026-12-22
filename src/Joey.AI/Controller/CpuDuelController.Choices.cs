@@ -40,8 +40,7 @@ public sealed partial class CpuDuelController
                 : [.. zoneSelection.EligibleCards.OrderByDescending(option => ReferenceEquals(option.Card, robbed)).ThenByDescending(option => zoneSelection.CpuPreference(option.Card))
                     .ThenBy(option => option.SourceIndex).Take(count).Select(option => option.SourceIndex)];
             bool setDefense = zoneSelection.MaySelectFaceDownDefense && picks.Count == 1 &&
-                zoneSelection.EligibleCards.First(option => option.SourceIndex == picks[0]).Card is { } pickCard &&
-                pickCard.Defense > pickCard.Attack;
+                new NativeCpuSummons(duel, Player).Sets(zoneSelection.EligibleCards.First(option => option.SourceIndex == picks[0]).Card);
             return CpuDecision.Single(new(CpuAction.Selection, new ZoneChoiceIntent(picks, setDefense)));
         }
         return null;

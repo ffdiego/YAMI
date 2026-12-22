@@ -63,6 +63,8 @@ public static class YdrReplayRunner
         public Action<Duel, int, string>? OnDecision { get; init; }
         /// <summary>Sees each question to a player about answering an event, with the card the record activates (null: none) and the record.</summary>
         public Action<Duel, PendingEffectDecision, Card?, int>? OnResponse { get; init; }
+        /// <summary>Sees the other questions of an effect (yes or no, the position of a Special Summon) with the recorded answer.</summary>
+        public Action<Duel, PendingEffectDecision, bool, int>? OnQuestion { get; init; }
         /// <summary>Sees each recorded pick inside an effect or of an End Phase discard before it is made: the duel, who picks, the intent and
         /// the record. One the replay does not name is left out.</summary>
         public Action<Duel, int, DuelIntent, int>? OnPick { get; init; }
@@ -245,9 +247,9 @@ public static class YdrReplayRunner
             }
         }
 
-        void Picked(IReadOnlyList<int> indices)
+        void Picked(IReadOnlyList<int> indices, bool faceDown = false)
         {
-            if (duel.PendingCardSelection is { } list) host?.OnPick?.Invoke(duel, list.Owner, new ZoneChoiceIntent(indices), r[Math.Min(cursor, r.Count - 1)].Index);
+            if (duel.PendingCardSelection is { } list) host?.OnPick?.Invoke(duel, list.Owner, new ZoneChoiceIntent(indices, faceDown && list.MaySelectFaceDownDefense), r[Math.Min(cursor, r.Count - 1)].Index);
         }
 
         bool Drain()
@@ -278,6 +280,7 @@ public static class YdrReplayRunner
                         if (posRecord is not { } rec70) { stop = $"Engine asks the summon position of {d.Source.Name} and no 070 record follows."; return false; }
                         usedPositions.Add(rec70.Index);
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   position {d.Source.Name} -> {((rec70.C & 0x100) != 0 ? "defense" : "attack")} (#{rec70.Index})");
+                        host?.OnQuestion?.Invoke(duel, d, (rec70.C & 0x100) == 0, rec70.Index);
                         var posAnswer = session.Execute($"decision {d.Id} {((rec70.C & 0x100) != 0 ? "decline" : "accept")}");
                         if (!posAnswer.Success) { stop = $"Position answer rejected: {posAnswer.Message}"; return false; }
                         answeredDecisions++;
@@ -345,9 +348,9 @@ public static class YdrReplayRunner
                     if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && moreCopies.TryGetValue(d.Source.Id, out int copiesLeft) && copiesLeft > 0)
                     { yes = true; moreCopies[d.Source.Id] = copiesLeft - 1; }
                     // A further question of the effect that just picked on the field (Penguin Soldier's "another monster?"):
-                    // yes when the replay names one more field pick for it.
+                    // yes when the replay names one more field pick for it, before the first card moves.
                     if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && lastPickSourceId == d.Source.Id &&
-                        Lookahead().Any(x => !usedPickRecords.Contains(x.Index) && x.Op is 0x79 or 0x08))
+                        Lookahead().TakeWhile(x => x.Op is not (0x8F or 0x7C)).Any(x => !usedPickRecords.Contains(x.Index) && x.Op is 0x79 or 0x08))
                         yes = true;
                     // Beast of Gilfer is shown (072) before it is asked: it became an Equip Card only when the link (0B2) follows.
                     // The original looks for
@@ -381,6 +384,8 @@ public static class YdrReplayRunner
                     }
                     if (d.Kind == EffectDecisionKind.ActivateCard)
                         host?.OnResponse?.Invoke(duel, d, !yes ? null : pickArgs.Length > 0 ? PickedCard(pickArgs) : d.Source, r[Math.Min(cursor, r.Count - 1)].Index);
+                    else if (yes || d.Source.Id != 1242) // a Beast of Gilfer without its link was stopped by the rules, not by its player
+                        host?.OnQuestion?.Invoke(duel, d, yes, r[Math.Min(cursor, r.Count - 1)].Index);
                     if (yes) randomArmed = true; // a trap's own random pick (Lightforce Sword) reads the 8E that follows
                     var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}{(yes ? pickArgs : "")}");
                     if (!answer.Success) { stop = $"Decision answer rejected: {answer.Message}"; return false; }
@@ -422,7 +427,6 @@ public static class YdrReplayRunner
                         var options = session.Execute("choices").Message.Split('\n').Skip(1)
                             .Select(l => l.Split(':', 2)[0].Trim()).Where(l => l.Length > 0).ToArray();
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   field options: {string.Join(" | ", options)}");
-                        if (options.Length > 1)
                         {
                             // 079 records the card removed from the field: raw side, then slot (0-4 monster, 5-9 Spell/Trap, 10 field).
                             // 083 records a control change: source as slot*256 + native side (Change of Heart).
@@ -439,7 +443,7 @@ public static class YdrReplayRunner
                             var match = removed.Where(o => options.Contains(o.Pick)).Take(1).ToArray(); // the first removal the replay names, not the first option
                             if (match.Length >= 1)
                             {
-                                if (duel.PendingCardChoice is { } asked && asked.Options.Count == options.Length)
+                                if (options.Length > 1 && duel.PendingCardChoice is { } asked && asked.Options.Count == options.Length)
                                     host?.OnPick?.Invoke(duel, asked.Owner, new CardChoiceIntent(asked.Id, asked.Options[Array.IndexOf(options, match[0].Pick!)].Target), match[0].Index);
                                 options = [match[0].Pick!];
                                 usedPickRecords.Add(match[0].Index);
@@ -546,7 +550,7 @@ public static class YdrReplayRunner
                     var position = Lookahead().Where(x => x.Op == 0x70 && !usedPositions.Contains(x.Index) && (linkKey is null || x.B == linkKey))
                         .Cast<YdrRecord?>().FirstOrDefault();
                     if (position is { } pos) usedPositions.Add(pos.Index);
-                    Picked([pick.Value.Index]);
+                    Picked([pick.Value.Index], position is { C: 0x100 });
                     var chosen = session.Execute($"select-hand {pick.Value.Index}" + (position is { C: 0x100 } ? " set" : ""));
                     if (!chosen.Success && position is { C: 0x100 }) chosen = session.Execute($"select-hand {pick.Value.Index}");
                     if (!chosen.Success) { stop = $"Selection answer rejected: {chosen.Message}"; return false; }

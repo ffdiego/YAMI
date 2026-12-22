@@ -188,7 +188,7 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
     /// <summary>005AE220: monsters he places face-down and leaves there.</summary>
     private static bool StaysSet(Card card) => HasFlip(card) || card.Id is AncientLamp or BlastSphere or Kiseitai or Nuvia;
 
-    /// <summary>005AE270: whether a Normal Summon goes face-down.</summary>
+    /// <summary>005AE270: whether a Normal Summon, or a Special Summon that lets him choose, goes face-down.</summary>
     public bool Sets(Card card)
     {
         if (duel.FaceUpSpellTraps(LightOfIntervention) == 0)

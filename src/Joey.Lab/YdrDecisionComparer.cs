@@ -13,7 +13,7 @@ public sealed record YdrDecisionPair(int Record, int Turn, string Joey, string O
 /// asked at each of them what it would do, without acting, so both choose from the same state. The slot a card goes to is
 /// left out; the card, the action, the target and the changes of phase are compared. So are his answers to events (whether he
 /// activates a Set card, and which) and what he picks inside an effect (a discard, a target, a card of a list) or discards at the end of
-/// the turn; a pick with one choice, among copies of one card, or that the original
+/// the turn, his yes or no and the position of a Special Summon; a pick with one choice, among copies of one card, or that the original
 /// draws at random is not counted.
 /// </summary>
 public static class YdrDecisionComparer
@@ -51,12 +51,19 @@ public static class YdrDecisionComparer
                 string Of(DuelIntent? intent) => intent switch
                 {
                     CardChoiceIntent { Target: { } target } => names[duel.PendingCardChoice!.Options.ToList().FindIndex(option => option.Target == target)],
-                    ZoneChoiceIntent picks => string.Join(" + ", picks.SourceIndices.Select(index => Name(duel.PendingCardSelection!.EligibleCards.First(option => option.SourceIndex == index).Card)).Order(StringComparer.Ordinal)),
+                    ZoneChoiceIntent picks => string.Join(" + ", picks.SourceIndices.Select(index => Name(duel.PendingCardSelection!.EligibleCards.First(option => option.SourceIndex == index).Card)).Order(StringComparer.Ordinal)) + (picks.FaceDownDefense ? " face-down" : ""),
                     EndTurnDiscardIntent discard => names[discard.HandIndex],
                     _ => "nothing",
                 };
                 string joey = "pick " + Of(theirs), ours = "pick " + Of(new CpuDuelController(side).Decide(duel).Choices.FirstOrDefault()?.Intent);
                 pairs.Add(new(record, duel.Turn, joey, ours, joey == ours, false, $"for {source}, among {string.Join(", ", names)} | {State(duel, side)}"));
+            },
+            OnQuestion = (duel, request, yes, record) =>
+            {
+                if (cpus[request.Owner] is null) return;
+                string Word(bool accepted) => request.Kind == EffectDecisionKind.SummonPosition ? accepted ? "place in attack" : "place in defense" : accepted ? "say yes" : "say no";
+                string joey = Word(yes), ours = Word(CpuDuelController.DecideOptionalEffect(duel, request) == EffectDecisionAnswer.Accept);
+                pairs.Add(new(record, duel.Turn, joey, ours, joey == ours, false, $"for {Name(request.Source)} ({request.Kind}) | {State(duel, request.Owner)}"));
             },
             OnResponse = (duel, request, activated, record) =>
             {
@@ -73,7 +80,7 @@ public static class YdrDecisionComparer
         for (int i = 0; i < pairs.Count; i++)
         {
             var pair = pairs[i];
-            if (!pair.Same && !IsResponse(pair.Joey) && Kind(pair.Joey) != "pick" && pairs.Skip(i + 1).TakeWhile(next => next.Turn == pair.Turn).Any(next => next.Joey == pair.Ours)) pairs[i] = pair with { Later = true };
+            if (!pair.Same && !IsResponse(pair.Joey) && Kind(pair.Joey) is not ("pick" or "say" or "place") && pairs.Skip(i + 1).TakeWhile(next => next.Turn == pair.Turn).Any(next => next.Joey == pair.Ours)) pairs[i] = pair with { Later = true };
         }
         return (report, pairs);
     }
