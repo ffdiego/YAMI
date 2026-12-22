@@ -124,7 +124,9 @@ public sealed partial class Duel
 
     private bool IsGoblinForcedDefenseSource(int side, int slot) =>
         Monsters[side, slot] is { IsMonster: true, Id: GoblinAttackForce } &&
-        !MonsterFaceDown[side, slot] && HasDeclaredAttack(side, slot);
+        !MonsterFaceDown[side, slot] && HasDeclaredAttack(side, slot) &&
+        // 0x94, after 0x35: an attack stopped at its declaration does not count (1797952948 #52-111, Magic Cylinder).
+        Modifier<AttackStoppedModifier>(Monsters[side, slot]!)?.Turn != Turn;
 
     private bool IsManualPositionLocked(int side, int slot, Card card) =>
         changedPosition[side, slot] || IsPositionLocked(card) || PositionsLocked(side) || PositionHeldByCards(side, slot);

@@ -49,16 +49,20 @@ public sealed partial class Duel
         if (command.Side != ActivePlayer || command.ExpectedTurn != Turn || standbyOpenTurn != Turn || GameOver)
             return new(CommandOutcome.Skipped, "The Standby Phase of this turn is over.");
         standbyOpenTurn = 0;
-        if (FindDueStandbyRevival() >= 0)
-            followups.Enqueue(new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn));
-        if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
-            followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
         if (heldMonsters.Any(held => held.Side == command.Side && held.DueTurn <= Turn))
             followups.Enqueue(new ReturnHeldMonsterCommand(command.Side, command.ExpectedTurn));
+        if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
+            followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
         if (Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
             followups.ScheduleContinuation(_ => new(GameOver ? [] : PlanStandbyEffects(command.Side, command.ExpectedTurn)));
-        if (StandbyCards(command.Side) is { Count: > 0 } standby)
-            followups.ScheduleContinuation(_ => RunStandbyEffects(new(standby)));
+        var standby = StandbyCards(command.Side);
+        if (FindDueStandbyRevival() >= 0)
+        {
+            var after = standby.Where(found => Joey.Cards.TurnPhaseEffects.StandbyPlace(found.Card.Id) > Joey.Cards.TurnPhaseEffects.StandbyRevivalPlace).ToList();
+            followups.ScheduleContinuation(_ => RunStandbyEffects(new(standby.Except(after)), done: () => GameOver ? new([])
+                : new([new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn)], _ => RunStandbyEffects(new(after)))));
+        }
+        else if (standby.Count > 0) followups.ScheduleContinuation(_ => RunStandbyEffects(new(standby)));
         return new(CommandOutcome.Applied);
     }
 

@@ -242,6 +242,7 @@ public sealed partial class Duel
     private CommandResult NegateAttack(NegateAttackCommand command, IActionCommandSink followups)
     {
         attackNegated = true;
+        if (AttackInWindow is { } stopped && Monsters[stopped.Attacker.Side, stopped.Attacker.Slot] is { } attacker) SetModifier(attacker, new AttackStoppedModifier(Turn));
         if (command.EndBattlePhase && !GameOver && Phase == DuelPhase.Battle)
             followups.Enqueue(new ChangeBattlePhaseCommand(ActivePlayer, Turn, EnterBattle: false));
         return new(CommandOutcome.Applied);

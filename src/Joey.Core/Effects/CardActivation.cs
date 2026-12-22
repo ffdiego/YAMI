@@ -456,10 +456,13 @@ public sealed partial class Duel
         if (returns.Count < 2) return commands;
         int last = commands.ToList().FindLastIndex(command => command is ReturnToHandCommand);
         var ordered = commands.Select(command => command is ReturnToHandCommand one ? one with { ShufflesHand = false } : command).ToList();
-        ordered.InsertRange(last + 1, new[] { ActivePlayer, 1 - ActivePlayer }.Where(side => returns.Any(one => one.Side == side))
+        ordered.InsertRange(last + 1, new[] { ActivePlayer, 1 - ActivePlayer }.Where(side => returns.Any(one => HandOwnerOf(one) == side))
             .Select(side => new ShuffleHandCommand(side)));
         return ordered;
     }
+
+    /// <summary>The card goes to its owner's hand, whoever controls it (1797952150 #1009-1014: a monster taken with Change of Heart).</summary>
+    private int HandOwnerOf(ReturnToHandCommand back) => TryResolveCardTarget(back.Target, out _, out var card) ? OwnerOr(card, back.Side) : back.Side;
 
     // The side that controls a card on the field (or, failing that, holds it in hand or Graveyard).
     private int? ControllerOf(Card card)
@@ -1772,7 +1775,8 @@ public sealed partial class Duel
                     ? CardRegistry.For(card.Id).ShufflesIntoDeckAfterResolving
                         ? new([new SendToGraveyardCommand(link.Side, link) { ToOwnerDeck = true }, new ShuffleDeckCommand(duel.OwnerOr(card, link.Side))], paid => Resolve(duel, index - 1))
                         : new([.. duel.BorrowedSpellDamage(card), new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
-                    : Resolve(duel, index - 1));
+                    // A borrowed Equip, Field or Continuous Spell stays there and costs the same (1797952450 #216-227); one destroyed on the chain costs nothing (1797925694 #353-370).
+                    : duel.TryResolveCardTarget(link, out _, out _) && duel.BorrowedSpellDamage(card).ToList() is { Count: > 0 } used ? new(used, paid => Resolve(duel, index - 1)) : Resolve(duel, index - 1));
         }
     }
 
@@ -1813,8 +1817,9 @@ public sealed partial class Duel
         new(Monster(attack.AttackingPlayer, attack.AttackerZone, attack.Attacker),
             attack.Defender is { } defender ? Monster(1 - attack.AttackingPlayer, attack.TargetZone, defender) : null);
 
-    // Face-up cards whose class acts in a Standby Phase, active player's side first.
-    private List<(Card Card, CardTarget At)> StandbyCards(int active) => PhaseEffectCards(active, endPhase: false);
+    // Face-up cards whose class acts in a Standby Phase, in the original's order; for the same card, the active player's side first.
+    private List<(Card Card, CardTarget At)> StandbyCards(int active) =>
+        [.. PhaseEffectCards(active, endPhase: false).OrderBy(found => Joey.Cards.TurnPhaseEffects.StandbyPlace(found.Card.Id))];
 
     // A random pick from a hand is shown once (0x21, 34; 0x08 on the first card, 17) before the cards leave: Delinquent Duo
     // (chainlink, esgota-cartas, replaycomrelinquishe) and Lightforce Sword (exodia k5fSE9).

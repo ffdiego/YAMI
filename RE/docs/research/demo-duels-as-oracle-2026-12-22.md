@@ -41,8 +41,8 @@ custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiro
 ficam em 1035 de 1036.
 
 Depois da rodada seguinte de correções, os 72 duelos vão até o fim com todas as decisões iguais: 4497 nos 45 primeiros e 2499 nos 27.
-Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo aconteceu depois com os 45 últimos: todos até o fim,
-4571 de 4571.
+Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo aconteceu depois com os 45 seguintes (4571 de 4571) e
+com os 48 últimos (4653 de 4653).
 
 ## Regras do motor corrigidas
 
@@ -74,6 +74,13 @@ Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo a
 | Carta Contínua, de Campo ou de Equipamento destruída enquanto espera na corrente não faz nada | 1797947798, 146–160 |
 | Lightforce Sword pode ser usada sempre que o oponente tem carta na mão, não só depois da compra dele | `00581000`; 1797947033, 603–613 |
 | Supply embaralha a mão uma vez, depois da segunda carta | 1797947563, 568–572 |
+| Um monstro tomado que volta para a mão vai para a do dono, e é essa que é embaralhada | 1797952150, 987–1014 |
+| Goblin Attack Force só vira para defesa se o ataque chegou ao passo de batalha (`0x94`, depois do `0x35`); Magic Cylinder antes disso o deixa em ataque | 1797952948, 52–111 |
+| O embaralhar do campo (`0xAE`) sorteia as zonas: o primeiro monstro vai para a primeira zona sorteada | 1797952789, 343–412 |
+| Graverobber cobra os 2000 também de uma carta que fica em campo; não cobra se ela é negada e destruída | 1797952450, 216–227; 1797925694, 353–370 |
+| Mask of Dispel aceita qualquer carta visível que não seja Armadilha, até um monstro usado como equipamento | `0057C060`; 1797952121, 339 |
+| A Standby Phase percorre 27 funções numa ordem fixa, uma por carta (`005DD038`), e só depois cobra os custos de manutenção (`005A8040`) | `005A8090`; 1797952121, 361–369 |
+| Jowgen só ativa com um monstro Invocado por Invocação-Especial em campo | `0059DD90` |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
 fim do turno abrem para qualquer Armadilha.

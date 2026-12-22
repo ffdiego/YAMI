@@ -301,6 +301,12 @@ public static class YdrReplayRunner
                     }
                     else if (d.Kind == EffectDecisionKind.ActivateCard)
                     {
+                        // Another Flip Summon has a window of its own (1797951767 #405-417: Chain Destruction waits for the second monster).
+                        int nextFlip = Lookahead().Where(x => x is { Op: 0xE6, C: 3 }).Select(x => x.Index).DefaultIfEmpty(int.MaxValue).First();
+                        activations.RemoveAll(x => x.Index > nextFlip);
+                        // A Trap he plays in his own Main Phase has the 0D 19 of a play before its 072 (1797953274 #702-705: Call Of The
+                        // Haunted after his summon, not in answer to it).
+                        activations.RemoveAll(x => r[x.Index - 1] is { Op: 0x0D, A: 19 });
                         // A card that joined a Spell or Trap Card as link 2 or later did not open this window (1797948947 #51: Mystical Space
                         // Typhoon onto the Mask of Restrict that answered the draw). Onto a monster's own trigger, it did.
                         activations.RemoveAll(x =>

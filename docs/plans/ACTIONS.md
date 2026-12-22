@@ -111,7 +111,7 @@ Status: `Parcial`. Modifiers genéricos por instância (ataque, ATK/DEF, trava d
 
 <a id="a09"></a>
 
-Status: `Concluído` (22/12/2026). O cenário equivalente veio dos replays: o `ydr-replay` repete duelos reais do original e compara colocações, dano, LP e batalhas. Os 8 replays e os 117 duelos da demonstração fecham até o fim; o App toca os replays pela mesma fila (A11). Os que param seguem em [I07](AI.md#i07).
+Status: `Concluído` (22/12/2026). O cenário equivalente veio dos replays: o `ydr-replay` repete duelos reais do original e compara colocações, dano, LP e batalhas. Os 8 replays e os 165 duelos da demonstração fecham até o fim; o App toca os replays pela mesma fila (A11).
 
 [Histórico](history/ACTIONS.md#a09--comparar-combate-em-condição-equivalente-e-apresentar-o-trace-no-app)
 

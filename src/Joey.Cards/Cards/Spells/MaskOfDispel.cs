@@ -30,6 +30,7 @@ public sealed class MaskOfDispel : SpellCard
             yield return ctx.Damage(linked.Side, 500);
     }
 
+    // 0057C060: any face-up card that is not a Trap, a monster worn as an Equip Card too (1797952121 #339: Blast Sphere).
     private static bool Selectable(EffectContext ctx, FieldSpellTrap card) =>
-        !card.FaceDown && card.Card.IsSpell && !(ctx.SelfSpellTrap is { } self && self.Side == card.Side && self.Slot == card.Slot && !card.IsFieldSpell);
+        !card.FaceDown && !card.Card.IsTrap && !(ctx.SelfSpellTrap is { } self && self.Side == card.Side && self.Slot == card.Slot && !card.IsFieldSpell);
 }

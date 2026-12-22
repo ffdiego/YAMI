@@ -646,8 +646,9 @@ public sealed partial class Duel
                         return result;
                     }
                 {
+                    int handOwner = duel.HandOwnerOf(bounce);
                     var returned = bounce.Target.Zone == DuelZone.Monster ? ReturnQueuedMonster(bounce.Target, followups) : ReturnQueuedSpellTrap(bounce.Target);
-                    if (returned.Outcome == CommandOutcome.Applied && bounce.ShufflesHand) followups.Enqueue(new ShuffleHandCommand(bounce.Side));
+                    if (returned.Outcome == CommandOutcome.Applied && bounce.ShufflesHand) followups.Enqueue(new ShuffleHandCommand(handOwner));
                     return returned;
                 }
                 case DestroyCommand destroy when destroy.Target.Zone == DuelZone.Monster:
@@ -1164,7 +1165,8 @@ public sealed partial class Duel
             var moving = zones.Select(z => (Card: duel.Monsters[side, z]!, Defense: duel.DefensePosition[side, z],
                 Flipped: duel.MonsterWasFlipped[side, z], Turn: duel.MonsterSummonTurn[side, z],
                 Changed: duel.changedPosition[side, z], Attacks: duel.attackDeclarations[side, z])).ToArray();
-            Duel.ShuffleLikeNative(moving, duel.NextShuffleSeed());
+            // The zones are shuffled, not the cards: the first monster goes to the first zone drawn (1797952789 #343-412).
+            Duel.ShuffleLikeNative(zones, duel.NextShuffleSeed());
             for (int i = 0; i < zones.Length; i++)
             {
                 int z = zones[i];

@@ -33,7 +33,7 @@ internal static class DemoDuelRuleChecks
         for (int tick = 0; tick < 400 && (duel.Actions.IsBusy || duel.PendingCardChoice is not null); tick++)
         {
             if (duel.PendingCardChoice is { } choice)
-                duel.Submit(new CardChoiceIntent(choice.Id, choice.Options.First(option => option.Target.Side == duel.ActivePlayer).Target), out _, ActionOrigin.Test);
+                duel.Submit(new CardChoiceIntent(choice.Id, (choice.Options.FirstOrDefault(option => option.Target.Side == duel.ActivePlayer) ?? choice.Options[0]).Target), out _, ActionOrigin.Test);
             if (duel.Actions.PendingDecision is { } request)
             {
                 var choices = (request.Choices ?? []).Select(at => (At: at, Id: duel.TryResolveCardTarget(at, out _, out var card) ? card.Id : (ushort)0)).ToArray();
@@ -192,5 +192,31 @@ internal static class DemoDuelRuleChecks
         var ahead = Table(0, [], Row(Monster(3, 1000), Monster(4, 1200), Monster(5, 900)), [], DuelPhase.Battle);
         ahead.DefensePosition[0, 1] = ahead.DefensePosition[0, 2] = ahead.MonsterFaceDown[0, 2] = true;
         check(Enumerable.Range(0, 5).Where(zone => ahead.AttackStillAhead(0, zone)).SequenceEqual([0]), "Demo: only a monster in Attack Position has its attack ahead");
+
+        // 1797952948 #52-111: Goblin Attack Force turns to Defense Position only when its attack was not stopped at the declaration.
+        const ushort goblin = 1344, cylinder = 1214;
+        foreach (bool stopped in new[] { false, true })
+        {
+            var raid = Table(0, [], Row(Monster(goblin, 2300)), Row(Monster(14, 1900)), DuelPhase.Battle, theirSets: Row(Trap(cylinder)));
+            Play(raid, new AttackIntent(0, 0), stopped ? [cylinder] : []);
+            Play(raid, new BattlePhaseIntent(false));
+            check(raid.DefensePosition[0, 0] == !stopped && raid.Life[0] == (stopped ? 5700 : 8000), $"Demo: Goblin Attack Force after an attack {(stopped ? "Magic Cylinder stopped" : "that went through")}");
+        }
+
+        // 1797952150 #987-1014: a monster taken from the opponent goes back to its owner's hand, and that is the hand shuffled.
+        const ushort heart = 1027;
+        var stolen = Table(0, [Spell(heart)], Row(Monster(12, 1200)), Row(Monster(18, 1000), Monster(penguin, 750, 500)), DuelPhase.Main);
+        stolen.MonsterFaceDown[1, 1] = stolen.DefensePosition[1, 1] = true;
+        Play(stolen, new ActivationIntent(0, false));
+        Play(stolen, new BattlePhaseIntent(true));
+        Play(stolen, new AttackIntent(0, 1), penguin);
+        var shuffled = stolen.Actions.Trace.Where(entry => entry.Stage == ActionTraceStage.Executed).Select(entry => entry.Entry.Command).OfType<ShuffleHandCommand>().Select(command => command.Side);
+        check(stolen.HandFor(1).Count == 1 && stolen.HandFor(0).Count == 1 && shuffled.Order().SequenceEqual([0, 1]), "Demo: Penguin Soldier shuffles the hand of each card's owner");
+
+        // 005A8090: the Standby Phase goes card by card (1797952121 #361-369: Mask of Dispel, Blast Sphere, then the cost of Mask of Brutality).
+        ushort[] standby = [1420, 735, 1417, 1441];
+        check(standby.OrderBy(Joey.Cards.TurnPhaseEffects.StandbyPlace).SequenceEqual(new ushort[] { 1441, 1417, 735, 1420 }) &&
+            Joey.Cards.TurnPhaseEffects.StandbyPlace(1093) < Joey.Cards.TurnPhaseEffects.StandbyRevivalPlace &&
+            Joey.Cards.TurnPhaseEffects.StandbyPlace(1426) > Joey.Cards.TurnPhaseEffects.StandbyRevivalPlace, "Demo: the order of the Standby Phase");
     }
 }
