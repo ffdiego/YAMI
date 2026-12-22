@@ -856,7 +856,7 @@ public static class YdrReplayRunner
                 }
                 // 00D 19 + 072 of a face-up monster of the turn player in the Main Phase: its own ignition effect (Relinquished #1038-1044,
                 // whose target comes from the 008 that follows). The engine's own command is `activate monster SLOT`.
-                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 3 && (r[cursor - 1] is { Op: 0x0D, A: 19 } || r[cursor - 1].Op == 0x92 && r[cursor - 3].Op == 0xCE && r[cursor - 3].A == rec.A &&
+                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 3 && (r[cursor - 1] is { Op: 0x0D, A: 19 } || (r[cursor - 1].Op == 0x92 && r[cursor - 3].Op == 0xCE && r[cursor - 3].A == rec.A || ActsAfterAnswerToItsSummon(r, cursor)) &&
                         Joey.Cards.CardRegistry.For(rec.A).GetType().GetMethod(nameof(Joey.Cards.CardBehavior.OnActivate))!.DeclaringType != typeof(Joey.Cards.CardBehavior)) && duel.Phase == DuelPhase.Main &&
                     Enumerable.Range(0, 5).Any(z => duel.Monsters[rec.Side ^ first, z]?.Id == rec.A && !duel.MonsterFaceDown[rec.Side ^ first, z]) &&
                     (rec.Side ^ first) == duel.ActivePlayer:
@@ -956,6 +956,21 @@ public static class YdrReplayRunner
             : stop is not null || cursor < r.Count ? YdrReplayStatus.Inconclusive : YdrReplayStatus.Match;
         if (divergence is null && stop is null && cursor < r.Count) stop = $"Stopped at the requested limit of {maxRecords} records.";
         return Finish(status);
+    }
+
+    /// <summary>The card shown at <paramref name="at"/> was Normal Summoned just before and only the answers to that summon came
+    /// between (1797957928 #74-87: Chain Destruction, then the Time Wizard acts).</summary>
+    private static bool ActsAfterAnswerToItsSummon(IReadOnlyList<YdrRecord> records, int at)
+    {
+        bool answered = false;
+        for (int i = at - 1; i >= 0; i--)
+        {
+            var before = records[i];
+            if (before.Op == 0xCE) return answered && before.A == records[at].A && before.Side == records[at].Side;
+            if (before.Op == 0x91) answered = true;
+            else if (before.Op is 0x72 && before.Side == records[at].Side || before.Op is 0x32 or 0x55 or 0x0D) return false;
+        }
+        return false;
     }
 
     private static string Fmt(ushort[] w) => $"{w[0]:X4}({w[1]},{w[2]},{w[3]})";

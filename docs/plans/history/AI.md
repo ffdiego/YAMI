@@ -56,6 +56,8 @@ Limite: o App ainda usa uma persona Joey fixa para o lado da CPU; escolher perso
 
 <a id="i07"></a>
 
+**22/12/2026 — 99,95% em mais 43 duelos.** Medidos antes de qualquer ajuste, com escolhas, respostas de sim ou não e posições: 4166 de 4168 decisões iguais e 42 de 43 duelos até o fim. O que parou não era do Joey nem do motor: depois de uma resposta à invocação (Chain Destruction), o leitor de replays não percebia que a carta invocada, a Time Wizard, usava o próprio efeito, e as duas diferenças vinham daí. Corrigido o leitor, os 208 duelos gravados vão até o fim, com 21227 de 21227 decisões iguais.
+
 **22/12/2026 — Sim ou não e posições.** O medidor agora conta também as perguntas de sim ou não e a posição de uma Invocação-Especial. Só quatro eram diferentes, todas da Spear Cretin: com a carta podendo ir virada para baixo, o Joey põe os FLIP virados. Portado: 95 de 95 e 78 de 78 nos duelos da demonstração, 7 de 7 e 11 de 11 nos oito replays. No total, 18178 de 18178 e 1123 de 1124.
 
 **22/12/2026 — As escolhas dentro dos efeitos.** O medidor não contava o que o Joey escolhe dentro de um efeito: o que descarta, o alvo, a carta que busca. Contando, só 515 de 666 eram iguais (77%), então os 99,86% publicados valiam só para jogadas e respostas, e a pontuação foi corrigida para 98,97%. Li e portei as funções do original ([regras](../../../RE/docs/research/ai-picks-2026-12-22.md)): agora são 656 de 656 nos duelos da demonstração e 50 de 50 nos oito replays. O Joey passa a descartar o monstro forte quando tem como revivê-lo, a trazer com Sangan e Witch quem aguenta o campo do oponente, a mirar com Mystical Space Typhoon a carta que ainda não pode responder, e Penguin Soldier devolve primeiro a si mesmo. Suíte com 51995 verificações.

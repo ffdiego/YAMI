@@ -34,7 +34,8 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | os 19 seguintes | 856 de 876 (97,7%) |
 | 27 gravados depois de tudo isso corrigido | 2017 de 2037 (99,0%) |
 | 45 gravados depois da rodada seguinte | 4124 de 4141 (99,6%), 39 deles até o fim |
-| 48 gravados depois de corrigir esses | **4401 de 4407 (99,86%)**, 41 deles até o fim |
+| 48 gravados depois de corrigir esses | 4401 de 4407 (99,86%), 41 deles até o fim; com as escolhas dentro dos efeitos, 4512 de 4559 (98,97%) |
+| 43 gravados depois disso, com escolhas, sim ou não e posições | **4166 de 4168 (99,95%)**, 42 deles até o fim |
 
 A última linha é a que vale como medida da CPU: duelos em que nada foi ajustado. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
@@ -42,7 +43,8 @@ ficam em 1035 de 1036.
 
 Depois da rodada seguinte de correções, os 72 duelos vão até o fim com todas as decisões iguais: 4497 nos 45 primeiros e 2499 nos 27.
 Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo aconteceu depois com os 45 seguintes (4571 de 4571) e
-com os 48 últimos (4653 de 4653).
+com os 48 seguintes (4653 de 4653). Nos 43 últimos não havia o que corrigir no Joey nem no motor: as duas diferenças eram do leitor de
+replays (1797957928, 74–87: a carta invocada age logo depois da resposta à invocação dela). Os 208 dão 21227 de 21227.
 
 ## Regras do motor corrigidas
 

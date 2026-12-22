@@ -13,7 +13,7 @@ A engenharia reversa que dá base ao projeto fica em [RE/](RE/README.md).
 ## ✨ Recursos
 
 - 🃏 **Duelo contra a CPU** com a IA do Joey portada do original (ranking, combate e busca de jogadas).
-- 📚 **771 cartas dos três jogos**, 694 delas jogáveis. Cada carta com efeito é uma classe pequena em `Joey.Cards`.
+- 📚 **As 771 cartas dos três jogos**, todas jogáveis. Cada carta com efeito é uma classe pequena em `Joey.Cards`.
 - 🎨 **Visual do original** em 800×600: fundos, sprites, fontes, animações e tempos tirados do assembly.
 - 🗣️ **Bustos, reações e voz do Joey**, com música e efeitos sonoros.
 - 📖 **Card List** com busca, filtros "All cards"/"Joey" e descrição completa.

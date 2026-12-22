@@ -4,7 +4,7 @@ Objetivo: reproduzir as decisões do joey_pc.exe, não criar uma CPU mais forte.
 
 ## I01
 
-Status: `Concluído` (22/12/2026). Os 165 duelos da demonstração são o corpus: a IA do original dos dois lados, com o estado antes de cada decisão ([I07](#i07)).
+Status: `Concluído` (22/12/2026). Os 208 duelos da demonstração são o corpus: a IA do original dos dois lados, com o estado antes de cada decisão ([I07](#i07)).
 
 Capturar snapshots antes de decisões reais: fingerprint, duelo/turno/fase, jogador, zonas/ocorrências, opções legais, flags/histórico, informações ocultas acessíveis à CPU e RNG quando observáveis. Capturar escolha e vínculo com trace de ações. Guardar JSONL/SQLite privados; publicar schema, resumos e fixtures sanitizadas. Contexto insuficiente é inconclusivo.
 
@@ -91,8 +91,8 @@ Kaiba e Yugi: outra classe `IDuelPersona` e outro mapa de assets quando o .dat e
 Medir a CPU e o motor nos duelos que o original joga sozinho na demonstração, com a IA dele dos dois lados. São decisões que
 ninguém usou para ajustar, e dá para gerar quantas quiser. [Como gerar e o que já mostrou](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md).
 
-Status: `Em andamento` (22/12/2026). Em 48 duelos gravados depois das correções, sem ajuste: **4512 de 4559 decisões iguais (98,97%)**,
-41 deles até o fim: 4401 de 4407 nas jogadas e respostas, 111 de 152 nas [escolhas dentro de um efeito](../../RE/docs/research/ai-picks-2026-12-22.md),
-que só passaram a ser contadas depois. Depois das correções, os 165 duelos gravados vão até o fim com tudo igual, escolhas incluídas; nos oito
-replays, 1105 de 1106. Próximo: outra gravação para medir de novo; decidir se o Joey olha a mão do oponente, como o original (Card Destruction
-e Exchange).
+Status: `Em andamento` (22/12/2026). Em 43 duelos gravados depois das correções, sem ajuste: **4166 de 4168 decisões iguais (99,95%)**, com jogadas,
+respostas, escolhas dentro de um efeito, sim ou não e posições. As duas diferenças eram do leitor de replays. Na medida anterior, com 48 duelos, foram
+4512 de 4559 (98,97%), quase tudo nas [escolhas dentro de um efeito](../../RE/docs/research/ai-picks-2026-12-22.md). Os 208 duelos gravados vão até o
+fim com tudo igual; nos oito replays, 1123 de 1124. Próximo: outra gravação para medir de novo; decidir se o Joey olha a mão do oponente, como o
+original (Card Destruction e Exchange).

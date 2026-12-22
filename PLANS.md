@@ -73,7 +73,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **A10 — API de cartas por classes e passos genéricos.** Status: `Em andamento`. Buscadores (Sangan, Witch), armadilhas normais e todas as magias de alvo de Magia/Armadilha (De-Spell, Remove Trap, Spiritualism) como classes; guia em card-api.md. Caminhos legados de alvo, destruição, compra, LP, busca e mão apagados (A10.23). Próximo: Rituais, Fusão, Equipamentos e Magias de Campo ainda têm produtor próprio. [Detalhes](docs/plans/ACTIONS.md#a10)
 - [x] **A11 — Replays `.ydr` do original como gabarito.** Status: `Concluído` (21/12/2026, encerrado pelo mantenedor). Os 8 replays fecham em Match no Lab e no App; a diferença de tempo média por intervalo fica em torno de 1 atualização (1/60 s). Fica registrado, sem trabalho previsto: a passada única do scheduler por quadro e três lacunas de amostra única. [Detalhes](docs/plans/ACTIONS.md#a11)
 - [x] **A12 — `ydr-replay` cego dentro dos blocos de batalha/efeito.** Status: `Concluído`. Em cada segmento, o `ydr-replay` compara a carta que o ataque revela (`0x35 0x80 0x75`) e o FLIP ativado na batalha (`0xAD`) com o trace do motor (`RevealBattleDefenderCommand` + defensor do cálculo, `RunBattleFlipCommand`). Divergência do tipo `battle-block`. Os 8 replays estão como na baseline. Sem a correção da Magician of Faith, o perdi diverge (`expected (none), got flip 427`). [Detalhes](docs/plans/ACTIONS.md#a12)
-- [x] **A09 — Laboratório diferencial de duelos.** Status: `Concluído` (22/12/2026). O `ydr-replay` repete duelos reais do original e compara colocações, dano, LP e batalhas: os 8 replays e os 165 duelos da demonstração fecham até o fim, e o App toca os replays pela mesma fila (A11). Os que param seguem em [I07](docs/plans/AI.md#i07). [Detalhes](docs/plans/ACTIONS.md#a09)
+- [x] **A09 — Laboratório diferencial de duelos.** Status: `Concluído` (22/12/2026). O `ydr-replay` repete duelos reais do original e compara colocações, dano, LP e batalhas: os 8 replays e os 208 duelos da demonstração fecham até o fim, e o App toca os replays pela mesma fila (A11). Os que param seguem em [I07](docs/plans/AI.md#i07). [Detalhes](docs/plans/ACTIONS.md#a09)
 
 ## Trilha CARDS
 
@@ -170,13 +170,13 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 ## Trilha AI
 
-- [x] **I01 — Corpus de decisões nativas IA vs IA.** Status: `Concluído` (22/12/2026). Os 165 duelos da demonstração são o corpus: a IA do original dos dois lados, com o estado antes de cada decisão ([I07](docs/plans/AI.md#i07)). [Detalhes](docs/plans/AI.md#i01)
+- [x] **I01 — Corpus de decisões nativas IA vs IA.** Status: `Concluído` (22/12/2026). Os 208 duelos da demonstração são o corpus: a IA do original dos dois lados, com o estado antes de cada decisão ([I07](docs/plans/AI.md#i07)). [Detalhes](docs/plans/AI.md#i01)
 - [x] **I02 — Extrair Joey.AI.** Status: `Concluído`. Projeto `src/Joey.AI` (Controller/, Native/); `Decide` só lê e devolve intents, `Step` submete pela API comum. [Detalhes](docs/plans/AI.md#i02)
 - [x] **I03 — Comparador de decisões.** Status: `Concluído` (22/12/2026). `ydr-decisions` compara jogadas, respostas, escolhas, sim ou não e posições; 1123/1124 nos oito replays. [Detalhes](docs/plans/AI.md#i03)
 - [x] **I04 — Validação IA vs IA ponta a ponta.** Status: `Concluído` (22/12/2026). Cada rodada de [I07](docs/plans/AI.md#i07) mede a CPU em duelos novos antes de usar as diferenças. [Detalhes](docs/plans/AI.md#i04)
 - [x] **I05 — Battle Phase só para atacar.** Status: `Concluído`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1; confirmado no despachante nativo. [Detalhes](docs/plans/AI.md#i05)
 - [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Próximo: Kaiba/Yugi quando o .dat chegar; O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
-- [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 98,97% das decisões iguais em 48 duelos sem ajuste, contando agora as escolhas dentro dos efeitos. Corrigidas as diferenças, os 165 gravados vão todos, com tudo igual. Próximo: outra gravação para medir de novo. [Detalhes](docs/plans/AI.md#i07)
+- [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 99,95% das decisões iguais em 43 duelos sem ajuste, escolhas dentro dos efeitos incluídas; as duas diferenças eram do leitor de replays, não do Joey. Os 208 gravados vão até o fim com tudo igual. Próximo: outra gravação para medir de novo. [Detalhes](docs/plans/AI.md#i07)
 
 ## Trilha ONLINE
 
