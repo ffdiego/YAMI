@@ -351,9 +351,11 @@ static partial class Game
 
     // 0041BB40: Attribute and Type icons (icon.txt, frame = code - 1) and "ATK/%4d DEF/%4d" in bold,
     // right-aligned, on the row below the scrolling text.
-    static void DrawDetailMonsterRow(Card card, Font? boldFont, int size)
+    static void DrawDetailMonsterRow(Card card, Font? boldFont, int size) => DrawDetailMonsterRow(card, boldFont, size,
+        NativeDetailPanel.AttributeIconX, NativeDetailPanel.StatsRight, NativeDetailPanel.BottomRowY);
+
+    static void DrawDetailMonsterRow(Card card, Font? boldFont, int size, int left, int right, int y)
     {
-        int y = NativeDetailPanel.BottomRowY;
         void Icon(string resource, int frames, int code, int x)
         {
             if (code < 1 || code > frames) return;
@@ -362,16 +364,16 @@ static partial class Game
             Raylib.DrawTextureRec(texture, new Rectangle((code - 1) * width, 0, width, texture.Height), new Vector2(x, y), Color.White);
         }
         Icon(NativeDetailPanel.AttributeIcons, NativeDetailPanel.AttributeIconFrames,
-            NativeDetailPanel.AttributeCode(card.ClassCode, card.Properties), NativeDetailPanel.AttributeIconX);
-        Icon(NativeDetailPanel.TypeIcons, NativeDetailPanel.TypeIconFrames, card.ClassCode, NativeDetailPanel.TypeIconX);
+            NativeDetailPanel.AttributeCode(card.ClassCode, card.Properties), left);
+        Icon(NativeDetailPanel.TypeIcons, NativeDetailPanel.TypeIconFrames, card.ClassCode, left + NativeDetailPanel.TypeIconX - NativeDetailPanel.AttributeIconX);
         string stats = NativeDetailPanel.StatsText(card.Attack, card.Defense);
         var (r, g, b) = NativeDetailPanel.DecodeColorRef(NativeDetailPanel.StatsTextColorRef);
         var color = new Color((int)r, (int)g, (int)b, 255);
         if (boldFont is Font font)
         {
             float width = Raylib.MeasureTextEx(font, stats, size, 0).X;
-            Raylib.DrawTextEx(font, stats, new Vector2(NativeDetailPanel.StatsRight - MathF.Ceiling(width), y), size, 0, color);
+            Raylib.DrawTextEx(font, stats, new Vector2(right - MathF.Ceiling(width), y), size, 0, color);
         }
-        else Raylib.DrawText(stats, NativeDetailPanel.StatsRight - Raylib.MeasureText(stats, size), y, size, color);
+        else Raylib.DrawText(stats, right - Raylib.MeasureText(stats, size), y, size, color);
     }
 }

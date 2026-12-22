@@ -90,6 +90,7 @@ SmoothMotionChecks.Run(Check);
 UserDirectoryChecks.Run(Check);
 UiControlChecks.Run(Check);
 JoeyDeckChecks.Run(Check);
+DeckEditorChecks.Run(Check);
 NativeYesNoDialogChecks.Run(Check);
 NativeCoinCallDialogChecks.Run(Check);
 NativeDiscardCountDialogChecks.Run(Check);

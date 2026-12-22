@@ -80,7 +80,7 @@ static partial class Game
                 new System.Numerics.Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), enabled || row == DuelistLevelRow ? Color.White : new Color(150, 150, 150, 255));
         }
         DrawDuelistLevel();
-        if (duelStartError.Length > 0) Wrap(duelStartError, 535, 475, 240, 13);
+        if (duelStartError.Length > 0) UiMessage(duelStartError, 400, 264);
         if (Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsMouseButtonPressed(MouseButton.Right))
         {
             PlayDuelSound(DuelSoundCue.Return);
@@ -222,7 +222,7 @@ static partial class Game
         try
         {
             var chooser = duelDeckChooser ?? throw new InvalidDataException("Deck chooser unavailable.");
-            var player = chooser.ChoosePlayer(Random.Shared);
+            var player = chooser.ChoosePlayer(Random.Shared, playerOptions.Deck);
             Console.WriteLine($"[2p] deck: {player.Source}");
             deck = new([.. player.Deck.Select(c => c.Id)], [.. player.FusionDeck.Select(c => c.Id)]);
             return true;

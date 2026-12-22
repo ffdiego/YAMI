@@ -155,37 +155,11 @@ Nenhum áudio é exportado do DAT.
 - **Forçar**: `--player-deck=` e `--cpu-deck=` aceitam o caminho de um deck ou o nome do arquivo da CPU
   (ex.: `--cpu-deck=ful_3exo`). Com `--cpu-deck=`, o duelo não conta para as estrelas.
 
-## Importar e comparar um deck original
+## Usar um deck do original
 
-O inspetor procura `deck.ydc` ao lado de `data.dat`. Para outra localização,
-execute da raiz do repositório no Windows:
-
-```powershell
-dotnet run --project .\src\Joey.App -- "C:\Jogos\Joey\data.dat" "--deck=C:\Jogos\Joey\deck.ydc"
-```
-
-Abra **Deck Construction**. As abas mostram a lista principal e as duas listas
-adicionais, preservando ordem e cópias repetidas. Os papéis das listas 1 e 2
-continuam sem confirmação completa; não atribuímos nomes modernos por analogia.
-**Reload** relê o mesmo arquivo após uma alteração feita no original.
-Para comparar nomes e contagens sem janela, acrescente `--check-deck` ao comando.
-Esse modo verifica estrutura e resolução de IDs, não legalidade nem o cabeçalho
-de compatibilidade ainda desconhecido. O arquivo é aberto somente para leitura.
-
-**Play this deck** inicia o duelo local com o mesmo deck principal para ambos
-os jogadores; cada jogador recebe cinco cartas e pode comprar do restante.
-Requer 40–80 cartas, conforme a checagem nativa documentada. O embaralhamento
-com semente fixa é política de demonstração, não o algoritmo original.
-**Demo fixture** retorna às cartas de teste anteriores, com mão ampliada intencionalmente; não é o modo normal. Reset preserva a opção
-usada ao iniciar o duelo. As listas adicionais não participam da simulação.
-Os efeitos suportados continuam limitados aos já descritos acima.
-
-O inspetor reutiliza o fundo e as miniaturas da Card List com controles
-temporários; não reproduz a tela original de construção de decks.
-Comparação sugerida no Windows: conferir as três contagens, duas cópias da
-mesma carta, nomes/ilustrações e a segunda lista. Na amostra deste workspace,
-esperamos 42/1/0 e Alligator's Sword Dragon na lista 1. Ao iniciar o demo,
-a mão deve ter cinco cartas e o deck restante 37; Draw muda para seis/36.
+Copie o `.ydc` para `user/decks/` e abra-o em **Deck Construction** com IMPORT. O arquivo não é alterado: EXPORT salva
+uma cópia em texto. Para ver nomes e contagens sem janela, use `--deck=ARQ.ydc --check-deck`, que confere a estrutura e os
+IDs. Com `--hotseat --deck=ARQ.ydc`, os dois lados de um duelo local usam esse deck (`--deck-1=` troca o do oponente).
 
 ## RNG e embaralhamento nativo (módulo isolado)
 

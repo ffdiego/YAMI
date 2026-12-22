@@ -6,7 +6,7 @@ namespace Joey.Core;
 /// <item><b>CPU</b>: one of Joey's own CPU decks, read from <c>data.dat</c> (<c>j\file\cpu_*.ydc</c> and
 /// <c>j\file\ful_*.ydc</c>, the files listed by <see cref="CpuDeckSelection"/>, selector VA 0044BBE0).
 /// The player's stars choose the row (<see cref="JoeyDecks.At"/>).</item>
-/// <item><b>Player</b>: a random deck (<c>.txt</c> by card name, or the original's <c>.ydc</c>) from the user's deck
+/// <item><b>Player</b>: the deck set up in Deck Construction, or a random one (<c>.txt</c> by card name, or the original's <c>.ydc</c>) from the user's deck
 /// folder (<c>user/decks/</c>); when it has none, one of the preset decks in <c>user/decks/Preset/</c>, which are
 /// Joey's decks written there the first time.</item>
 /// <item><b>Overrides</b>: <c>--player-deck=</c> and <c>--cpu-deck=</c> force a deck. The value is either a
@@ -23,7 +23,6 @@ public sealed class DuelDeckChooser
 
     private readonly Dictionary<string, byte[]> cpuDecks; // key: short name, e.g. "cpu_013"
     private readonly IReadOnlyList<Card> catalog;
-    private readonly string userDeckDirectory;
     private readonly string? forcedPlayer, forcedCpu;
 
     /// <summary>Every deck file the native CPU selector can return, as archive entry names.</summary>
@@ -40,7 +39,8 @@ public sealed class DuelDeckChooser
     {
         this.catalog = catalog;
         cpuDecks = CpuDeckEntries.ToDictionary(ShortName, archive.Read, StringComparer.OrdinalIgnoreCase);
-        userDeckDirectory = Path.Combine(userDirectory, "decks");
+        string userDeckDirectory = Path.Combine(userDirectory, "decks");
+        Library = new(userDeckDirectory, catalog);
         try { Directory.CreateDirectory(userDeckDirectory); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         this.forcedPlayer = forcedPlayer;
@@ -62,48 +62,46 @@ public sealed class DuelDeckChooser
         forcedCpu is not null ? Forced(forcedCpu)
             : PickCpu(random, JoeyDecks.At(stars)) ?? throw new InvalidDataException("No usable CPU deck in data.dat.");
 
-    public Choice ChoosePlayer(Random random)
+    /// <summary>The player's decks, for the Deck Construction screen.</summary>
+    public DeckLibrary Library { get; }
+
+    /// <param name="chosen">The deck the player set up (<see cref="SavedDeck.Id"/>); null picks one at random.</param>
+    /// <exception cref="InvalidDataException">The chosen deck cannot be played: the message says why.</exception>
+    public Choice ChoosePlayer(Random random, string? chosen = null)
     {
         if (forcedPlayer is not null) return Forced(forcedPlayer);
-        foreach (string folder in new[] { userDeckDirectory, PresetDirectory })
-        foreach (string file in DeckFiles(folder).OrderBy(_ => random.Next()))
+        var decks = Library.List();
+        if (decks.FirstOrDefault(deck => deck.Id == chosen) is { } own)
+        {
+            DeckFile file;
+            try { file = Library.Load(own.Id); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new InvalidDataException($"{own.Name}: {ex.Message}"); }
+            if (DeckRules.Problems(file, catalog) is { Count: > 0 } problems) throw new InvalidDataException($"{own.Name}: {problems[0]}");
+            return Resolve(own.Name, file);
+        }
+        // Without a choice, one of the player's own; without any, a preset.
+        foreach (var deck in decks.OrderBy(deck => deck.Preset).ThenBy(_ => random.Next()))
         {
             try
             {
-                var deck = Load(file);
-                // A hand-edited file may pass a copy limit: the duel accepts it, the player is told.
-                foreach (string problem in DeckRules.Problems(deck, catalog)) Console.Error.WriteLine($"[deck] {file}: {problem}");
-                return Resolve(file, deck);
+                var file = Library.Load(deck.Id);
+                if (DeckRules.Problems(file, catalog) is not { Count: > 0 } problems) return Resolve(deck.Name, file);
+                Console.Error.WriteLine($"[deck] skipping {deck.Id}: {problems[0]}");
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
-            { Console.Error.WriteLine($"[deck] skipping {file}: {ex.Message}"); }
+            { Console.Error.WriteLine($"[deck] skipping {deck.Id}: {ex.Message}"); }
         }
         return PickCpu(random, cpuDecks.Keys) ?? throw new InvalidDataException("No usable deck in user/decks or data.dat.");
     }
 
-    public string PresetDirectory => Path.Combine(userDeckDirectory, "Preset");
-
     /// <summary>Writes Joey's decks to the preset folder the first time; a folder the player emptied stays empty.</summary>
     public void WritePresets(Archive archive)
     {
-        if (Directory.Exists(PresetDirectory)) return;
-        try { JoeyDecks.Export(archive, catalog, PresetDirectory); }
+        if (Directory.Exists(Library.PresetDirectory)) return;
+        try { JoeyDecks.Export(archive, catalog, Library.PresetDirectory); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
-        { Console.Error.WriteLine($"[deck] cannot write the preset decks to {PresetDirectory}: {ex.Message}"); }
+        { Console.Error.WriteLine($"[deck] cannot write the preset decks to {Library.PresetDirectory}: {ex.Message}"); }
     }
-
-    private static string[] DeckFiles(string folder)
-    {
-        try
-        {
-            return Directory.Exists(folder)
-                ? [.. Directory.GetFiles(folder).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".txt" or ".ydc").Order()] : [];
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
-    }
-
-    private DeckFile Load(string file) => Path.GetExtension(file).Equals(".txt", StringComparison.OrdinalIgnoreCase)
-        ? DeckSpec.ReadDeck(File.ReadAllText(file), catalog) : DeckFile.Load(file);
 
     private Choice? PickCpu(Random random, IEnumerable<string> among)
     {
@@ -119,7 +117,7 @@ public sealed class DuelDeckChooser
     {
         string name = Path.GetFileNameWithoutExtension(value);
         if (!File.Exists(value) && cpuDecks.TryGetValue(name, out var bytes)) return Resolve(name, DeckFile.Read(bytes));
-        return Resolve(value, Load(value));
+        return Resolve(value, DeckLibrary.Read(value, catalog));
     }
 
     private Choice Resolve(string source, DeckFile file)

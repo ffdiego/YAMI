@@ -11,6 +11,22 @@ static partial class Game
     static void UiText(string text, float x, float y, Color color) =>
         Raylib.DrawTextEx(UiFont, text, new(MathF.Round(x), MathF.Round(y)), NativeDialogText.FontSize, 0, color);
 
+    /// <summary>A message for the player in a dark box, centred on <paramref name="centerX"/>.</summary>
+    static void UiMessage(string text, int centerX, int top)
+    {
+        var lines = new List<string> { "" };
+        foreach (string word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string longer = lines[^1].Length == 0 ? word : lines[^1] + " " + word;
+            if (UiTextWidth(longer) <= 500) lines[^1] = longer; else lines.Add(word);
+        }
+        float width = lines.Max(UiTextWidth) + 24;
+        var box = new Rectangle(MathF.Round(centerX - width / 2), top, width, lines.Count * 20 + 14);
+        Raylib.DrawRectangleRec(box, new Color(16, 20, 28, 235));
+        Raylib.DrawRectangleLinesEx(box, 1, Gold);
+        for (int i = 0; i < lines.Count; i++) UiText(lines[i], box.X + 12, box.Y + 8 + i * 20, Color.White);
+    }
+
     static bool KeyTyped(KeyboardKey key) => Raylib.IsKeyPressed(key) || Raylib.IsKeyPressedRepeat(key);
 
     /// <summary>Draws a one-line field and applies the keyboard and mouse to it; it always has the focus.</summary>
@@ -50,6 +66,16 @@ static partial class Game
             Raylib.DrawRectangleRec(new(MathF.Round(left + caret - scroll), y, 1, NativeDialogText.FontSize), Color.White);
         Raylib.EndScissorMode();
         return field.Text != before;
+    }
+
+    /// <summary>A field that does not take the keyboard now: a window is over it.</summary>
+    static void DrawIdleField(string text, Rectangle box)
+    {
+        Raylib.DrawRectangleRec(box, new Color(24, 26, 34, 235));
+        Raylib.DrawRectangleLinesEx(box, 1, Gold);
+        BeginLogicalScissor((int)box.X + 7, (int)box.Y, (int)box.Width - 14, (int)box.Height);
+        UiText(text, box.X + 7, box.Y + (box.Height - NativeDialogText.FontSize) / 2, Color.White);
+        Raylib.EndScissorMode();
     }
 
     static readonly Dictionary<ushort, double> loadingSince = [];

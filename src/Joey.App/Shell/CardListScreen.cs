@@ -86,22 +86,34 @@ static partial class Game
         }
     }
 
-    /// <summary>Name, type, ATK/DEF and text with the duel panel's fonts and colours (NativeDetailPanel).</summary>
     static void DrawCardListText(Card card)
+    {
+        string? stats = card.IsMonster
+            ? $"{NativeDetailPanel.TypeLine(card.ClassCode)}\nLevel {card.Level}\n{NativeDetailPanel.StatsText(card.Attack, card.Defense)}" : null;
+        var scrolled = DrawCardText(card, stats, cardListText, ref detailScroll);
+        if (scrolled is not { } bar) return;
+        // Where the visible part is in the whole text; the wheel moves it.
+        int track = cardListText.Height, thumb = Math.Max(12, (int)(track * bar.Visible));
+        int offset = (int)((track - thumb) * bar.Position);
+        Raylib.DrawRectangle(cardListText.X + cardListText.Width + 3, cardListText.Y, 3, track, new Color(0, 0, 0, 50));
+        Raylib.DrawRectangle(cardListText.X + cardListText.Width + 3, cardListText.Y + offset, 3, thumb, new Color(90, 50, 20, 220));
+    }
+
+    /// <summary>A card's name, the given lines and its text, with the duel panel's fonts and colours (NativeDetailPanel).</summary>
+    /// <returns>When it does not all fit: the visible share and the position, from 0 to 1.</returns>
+    static (float Visible, float Position)? DrawCardText(Card card, string? stats, CardBounds area, ref int scroll)
     {
         const int size = NativeDetailPanel.EnglishTextSize, advance = NativeDetailPanel.EnglishLineAdvance;
         Font normal = duelTheme.DetailTextFont(bold: false) ?? Raylib.GetFontDefault();
         Font bold = duelTheme.DetailTextFont(bold: true) ?? normal;
-        string? stats = card.IsMonster
-            ? $"{NativeDetailPanel.TypeLine(card.ClassCode)}\nLevel {card.Level}\n{NativeDetailPanel.StatsText(card.Attack, card.Defense)}" : null;
         var lines = NativeDetailPanel.Wrap(card.Name, stats, card.Description,
-            text => (int)MathF.Ceiling(Raylib.MeasureTextEx(bold, text, size, 0).X), cardListText.Width);
-        int visible = cardListText.Height / advance;
-        detailScroll = NativeDetailPanel.ClampScroll(detailScroll, lines.Count, visible);
-        BeginLogicalScissor(cardListText.X, cardListText.Y, cardListText.Width, cardListText.Height);
-        for (int i = 0; i < visible && detailScroll + i < lines.Count; i++)
+            text => (int)MathF.Ceiling(Raylib.MeasureTextEx(bold, text, size, 0).X), area.Width);
+        int visible = area.Height / advance;
+        scroll = NativeDetailPanel.ClampScroll(scroll, lines.Count, visible);
+        BeginLogicalScissor(area.X, area.Y, area.Width, area.Height);
+        for (int i = 0; i < visible && scroll + i < lines.Count; i++)
         {
-            var line = lines[detailScroll + i];
+            var line = lines[scroll + i];
             var (r, g, b) = NativeDetailPanel.DecodeColorRef(line.Kind switch
             {
                 NativeDetailPanel.LineKind.Name => NativeDetailPanel.NameColorRef,
@@ -109,14 +121,9 @@ static partial class Game
                 _ => NativeDetailPanel.DescriptionColorRef,
             });
             Raylib.DrawTextEx(line.Kind == NativeDetailPanel.LineKind.Name ? bold : normal, line.Value,
-                new(cardListText.X, cardListText.Y + i * advance), size, 0, new Color((int)r, (int)g, (int)b, 255));
+                new(area.X, area.Y + i * advance), size, 0, new Color((int)r, (int)g, (int)b, 255));
         }
         Raylib.EndScissorMode();
-        if (lines.Count <= visible) return;
-        // Where the visible part is in the whole text; the wheel moves it.
-        int track = cardListText.Height, thumb = Math.Max(12, track * visible / lines.Count);
-        int offset = (track - thumb) * detailScroll / (lines.Count - visible);
-        Raylib.DrawRectangle(cardListText.X + cardListText.Width + 3, cardListText.Y, 3, track, new Color(0, 0, 0, 50));
-        Raylib.DrawRectangle(cardListText.X + cardListText.Width + 3, cardListText.Y + offset, 3, thumb, new Color(90, 50, 20, 220));
+        return lines.Count <= visible ? null : ((float)visible / lines.Count, (float)scroll / (lines.Count - visible));
     }
 }

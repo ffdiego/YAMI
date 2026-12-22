@@ -1,0 +1,459 @@
+using System.Numerics;
+using Joey.Core;
+using Joey.LookAndFeel;
+using Raylib_cs;
+
+// U4: Deck Construction, on the original's own art (j/deck_c). Positions measured on the original under Proton
+// (RE/docs/research/deck-construction-screen-2026-12-21.md). Unlike it, the trunk holds every card, has a name search,
+// and decks are text files named after the deck.
+static partial class Game
+{
+    const string DeckArt = @"j\deck_c\";
+    // The original opens the trunk like a drawer over the Deck; its right edge never moves.
+    const int TrunkOpenX = 575, TrunkClosedX = 683, TrunkRightX = 767, TrunkRowTop = 44, TrunkRowPitch = 55, TrunkRows = 10;
+    const int DeckLeft = 263, DeckCardWidth = 50, DeckCardHeight = 72;
+    static readonly int[] mainRowTops = [24, 119, 214, 309];
+    const int SideTop = 413, FusionTop = 514;
+
+    enum TrunkSort { Name, Type, Attack, Attribute, Defense, Level }
+
+    static readonly DeckEditor deckEditor = new();
+    static readonly TextFieldModel trunkSearch = new(50);
+    static readonly TextFieldModel deckNameField = new(DeckLibrary.MaximumNameLength);
+    static bool trunkOpen = true, trunkSortOpen;
+    static DeckCardKind? trunkKind;
+    static TrunkSort trunkSort = TrunkSort.Name;
+    static List<Card>? trunkCards;
+    static int trunkScroll, deckTextScroll;
+    static bool trunkBarHeld;
+    static Card? deckDetail;
+    static readonly CardPreviewSpin<Card> deckPreview = new();
+
+    sealed record DeckGrip(Card Card, DeckZone? From, Vector2 At);
+    static DeckGrip? deckGrip;
+    static bool deckDragging;
+    static (Card Card, DeckZone? From, double At)? deckLastClick;
+
+    static string deckNotice = "";
+    static double deckNoticeUntil;
+
+    static int TrunkX => trunkOpen ? TrunkOpenX : TrunkClosedX;
+
+    static void OpenDeckConstruction()
+    {
+        screen = "deck";
+        (deckDialog, deckGrip, deckDragging, trunkSortOpen) = (null, null, false, false);
+        deckPreview.Jump(deckDetail = null);
+        if (duelDeckChooser is not { } chooser || deckEditor.Changed) return;
+        if (playerOptions.Deck is { } id && chooser.Library.List().FirstOrDefault(deck => deck.Id == id) is { } saved) OpenSavedDeck(saved);
+    }
+
+    static bool OpenSavedDeck(SavedDeck saved)
+    {
+        try { deckEditor.Open(saved.Name, duelDeckChooser!.Library.Load(saved.Id), cards); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        { DeckNotice($"{saved.Name}: {ex.Message}"); return false; }
+        if (playerOptions.Deck != saved.Id) ChangePlayerOptions(playerOptions with { Deck = saved.Id });
+        if (deckEditor.Problems() is { Count: > 0 } problems) DeckNotice("It cannot be played yet. " + problems[0]);
+        return true;
+    }
+
+    static void LeaveDeckConstruction()
+    {
+        if (deckDialog is not null) { deckDialog = null; return; }
+        if (trunkSortOpen) { trunkSortOpen = false; return; }
+        if (!deckEditor.Changed) { ReturnToMenu(); return; }
+        deckDialog = new(DeckDialogKind.Ask)
+        {
+            Text = deckEditor.Name.Length > 0 ? $"Save the changes to {deckEditor.Name}?" : "Save this deck?",
+            Yes = () => OpenDeckFiles(DeckDialogKind.Export),
+            No = () => { deckEditor.Clear(); ReturnToMenu(); },
+        };
+    }
+
+    static void DeckNotice(string text) => (deckNotice, deckNoticeUntil) = (text, Raylib.GetTime() + 4);
+
+    static void DrawDeckConstruction()
+    {
+        bool input = deckDialog is null && !trunkSortOpen && !ConsoleCapturesInput;
+        DrawKeyed("kabegami\\kabegami_l_e.bmp", 0, 0);
+        Raylib.DrawTexture(graphics.Texture(DeckArt + "kabegami\\kabegami_c.bmp"), 217, 0, Color.White);
+        Card? hovered = DrawDeckZones(input);
+        hovered = DrawTrunk(input) ?? hovered;
+        if (hovered is not null && !deckDragging && !ReferenceEquals(hovered, deckDetail)) (deckDetail, deckTextScroll) = (hovered, 0);
+        DrawDeckCounters();
+        DrawDeckDetail(input);
+        if (DeckButton("export", 10, 59, input)) OpenDeckFiles(DeckDialogKind.Export);
+        if (DeckButton("import", 112, 59, input)) OpenDeckFiles(DeckDialogKind.Import);
+        if (DeckButton("back", 61, 548, input)) LeaveDeckConstruction();
+        UpdateDeckDrag(input);
+        DrawDeckNotice();
+        if (trunkSortOpen) DrawTrunkSortMenu();
+        else if (deckDialog is not null) DrawDeckDialog(deckDialog);
+        else if (input && Raylib.IsMouseButtonPressed(MouseButton.Right)) LeaveDeckConstruction();
+    }
+
+    static void DrawKeyed(string name, int x, int y) => Raylib.DrawTexture(graphics.CornerKeyedBitmapTexture(DeckArt + name), x, y, Color.White);
+
+    /// <summary>One frame of a horizontal strip.</summary>
+    static void DrawStrip(string name, int frames, int frame, float x, float y)
+    {
+        var strip = graphics.CornerKeyedBitmapTexture(DeckArt + name);
+        float width = strip.Width / (float)frames;
+        Raylib.DrawTextureRec(strip, new Rectangle(frame * width, 0, width, strip.Height), new(x, y), Color.White);
+    }
+
+    static bool DeckButton(string name, int x, int y, bool input)
+    {
+        // The background has the button unlit.
+        var lit = graphics.CornerKeyedBitmapTexture($"{DeckArt}kabegami\\{name}_1_e.bmp");
+        if (!input || deckDragging || !Hit(new Rectangle(x, y, lit.Width, lit.Height))) return false;
+        Raylib.DrawTexture(lit, x, y, Color.White);
+        return PointerPressed(MouseButton.Left);
+    }
+
+    // ------------------------------------------------------------------ the three decks
+
+    static IEnumerable<(DeckZone Zone, int Index, Rectangle Bounds)> DeckSlots()
+    {
+        int right = TrunkX - 8 - DeckCardWidth;
+        // Eleven to a row as in the original, more when the Deck passes 44 cards.
+        int perRow = Math.Max(11, (deckEditor.Main.Count + 3) / 4);
+        float pitch = (right - DeckLeft) / (float)(perRow - 1);
+        for (int i = 0; i < deckEditor.Main.Count; i++)
+            yield return (DeckZone.Main, i, new(DeckLeft + i % perRow * pitch, mainRowTops[i / perRow], DeckCardWidth, DeckCardHeight));
+        foreach (var (zone, top) in new[] { (DeckZone.Side, SideTop), (DeckZone.Fusion, FusionTop) })
+        {
+            int count = deckEditor[zone].Count;
+            float step = Math.Min(35.4f, (right - DeckLeft) / (float)Math.Max(1, count - 1));
+            for (int i = 0; i < count; i++) yield return (zone, i, new(DeckLeft + i * step, top, DeckCardWidth, DeckCardHeight));
+        }
+    }
+
+    static Rectangle DeckZoneBounds(DeckZone zone) => zone switch
+    {
+        DeckZone.Main => new(253, 10, TrunkX - 253, 378),
+        DeckZone.Side => new(253, 400, TrunkX - 253, 96),
+        _ => new(253, 500, TrunkX - 253, 98),
+    };
+
+    static Card? DrawDeckZones(bool input)
+    {
+        (DeckZone Zone, int Index, Rectangle Bounds)? over = null;
+        foreach (var slot in DeckSlots())
+            if (input && !deckDragging && Hit(slot.Bounds)) over = slot; // the later card lies on top
+        bool lifted = false;
+        foreach (var (zone, index, bounds) in DeckSlots())
+        {
+            var card = deckEditor[zone][index];
+            if (deckDragging && !lifted && deckGrip is { } grip && grip.From == zone && grip.Card.Id == card.Id) { lifted = true; continue; }
+            DrawLoadingArtwork(card, (int)bounds.X, (int)bounds.Y, DeckCardWidth, DeckCardHeight);
+        }
+        if (over is not { } hit) return null;
+        var pointed = deckEditor[hit.Zone][hit.Index];
+        DrawArtwork(pointed, (int)hit.Bounds.X, (int)hit.Bounds.Y, DeckCardWidth, DeckCardHeight);
+        Raylib.DrawRectangleLinesEx(new(hit.Bounds.X - 1, hit.Bounds.Y - 1, DeckCardWidth + 2, DeckCardHeight + 2), 2, Color.White);
+        if (PointerPressed(MouseButton.Left)) GripDeckCard(pointed, hit.Zone);
+        return pointed;
+    }
+
+    static void DrawDeckCounters()
+    {
+        int Of(DeckCardKind kind) => deckEditor.Main.Count(card => DeckEditor.Kind(card) == kind);
+        // The lamps from top to bottom: yellow, orange, green, pink and blue; then the three totals.
+        (int Count, int Y, bool Wrong)[] counters =
+        [
+            (Of(DeckCardKind.Normal), 79, false), (Of(DeckCardKind.Effect), 126, false), (Of(DeckCardKind.Spell), 173, false),
+            (Of(DeckCardKind.Trap), 220, false), (Of(DeckCardKind.Ritual), 267, false),
+            (deckEditor.Main.Count, 353, deckEditor.Main.Count is < DeckRules.MinimumMain or > DeckRules.MaximumMain),
+            (deckEditor.Side.Count, 459, deckEditor.Side.Count > DeckRules.MaximumSide),
+            (deckEditor.Fusion.Count, 566, deckEditor.Fusion.Count > DeckRules.MaximumFusion),
+        ];
+        foreach (var (count, y, wrong) in counters)
+            for (int digit = 0; digit < 2; digit++)
+                DrawStrip(wrong ? "font\\font_big_red.bmp" : "font\\font_big.bmp", 10, digit == 0 ? count / 10 % 10 : count % 10, 226 + digit * 9, y);
+    }
+
+    static void DrawDeckDetail(bool input)
+    {
+        deckPreview.Show(deckDetail);
+        deckPreview.Advance(presentation.Style.PlayAnimations ? Raylib.GetFrameTime() * presentation.Style.UpdatesPerSecond : 16);
+        DrawTurningCard(deckPreview.Shown, 8, 90, 200, 290, deckPreview.Width(SmoothMotion), deckPreview.Opacity(SmoothMotion));
+        if (deckDetail is not { } card) return;
+        var area = new CardBounds(13, 392, 174, card.IsMonster ? 126 : 142);
+        if (input && mouse.X < 215) deckTextScroll -= Math.Sign(Raylib.GetMouseWheelMove()) * 2;
+        var scrolled = DrawCardText(card, card.IsMonster ? NativeDetailPanel.TypeLine(card.ClassCode) : null, area, ref deckTextScroll);
+        if (scrolled is { } bar) DrawKeyed("kabegami\\bar.bmp", 191, 407 + (int)(bar.Position * 78));
+        if (!card.IsMonster) return;
+        Raylib.DrawRectangle(13, 522, 174, 1, new Color(30, 30, 30, 255));
+        DrawDetailMonsterRow(card, duelTheme.DetailTextFont(bold: true), NativeDetailPanel.EnglishTextSize, 13, 187, 525);
+    }
+
+    /// <summary>A card, or the back for null, squeezed on its vertical axis.</summary>
+    static void DrawTurningCard(Card? card, int x, int y, int width, int height, double scale, double opacity)
+    {
+        if (scale >= 1)
+        {
+            if (card is null) DrawCardBack(x, y, width, height); else DrawLoadingArtwork(card, x, y, width, height);
+            return;
+        }
+        int shown = (int)Math.Round(width * scale);
+        if (shown <= 0) return;
+        var tint = new Color(255, 255, 255, (int)Math.Round(255 * opacity));
+        var area = new Rectangle(x + (width - shown) / 2f, y, shown, height);
+        if (card is not null && ActiveCardFaces?.TryDraw(card, area, Vector2.Zero, 0, tint) == true) return;
+        var texture = card is null ? duelTheme.CardBack
+            : graphics.Texture(DuelArtworkPolicy.Require(card, graphics.Artwork.For(card), false));
+        if (texture is Texture2D image)
+            Raylib.DrawTexturePro(image, new Rectangle(0, 0, image.Width, image.Height), area, Vector2.Zero, 0, tint);
+    }
+
+    // ------------------------------------------------------------------ the trunk
+
+    static readonly (DeckCardKind? Kind, string Art, int X, int Y)[] trunkKinds =
+    [
+        (null, "all", 7, 8), (DeckCardKind.Normal, "nor", 32, 8), (DeckCardKind.Effect, "eff", 57, 8), (DeckCardKind.Fusion, "fus", 82, 8),
+        (DeckCardKind.Spell, "mag", 32, 20), (DeckCardKind.Trap, "tra", 57, 20), (DeckCardKind.Ritual, "rit", 82, 20),
+    ];
+
+    static List<Card> TrunkCards()
+    {
+        if (trunkCards is not null) return trunkCards;
+        var found = CardSearch.ByName(playableCards, trunkSearch.Text).Where(card => trunkKind is null || DeckEditor.Kind(card) == trunkKind);
+        // Within a tie, and for Spells and Traps in the monster orders, the Card List's own order stays.
+        IOrderedEnumerable<Card> Monsters(Func<Card, int> key) => found.OrderBy(card => card.IsMonster ? 0 : 1).ThenBy(card => card.IsMonster ? key(card) : 0);
+        return trunkCards = [.. trunkSort switch
+        {
+            TrunkSort.Type => Monsters(card => card.ClassCode),
+            TrunkSort.Attack => Monsters(card => -card.Attack),
+            TrunkSort.Defense => Monsters(card => -card.Defense),
+            TrunkSort.Level => Monsters(card => -card.Level),
+            TrunkSort.Attribute => Monsters(card => NativeDetailPanel.AttributeCode(card.ClassCode, card.Properties)),
+            _ => found,
+        }];
+    }
+
+    static void RefreshTrunk() => (trunkCards, trunkScroll) = (null, 0);
+
+    static Card? DrawTrunk(bool input)
+    {
+        int x = TrunkX;
+        BeginLogicalScissor(x, 0, TrunkRightX - x + 33, 600);
+        DrawKeyed("kabegami\\kaban.bmp", x, 0);
+        Raylib.EndScissorMode();
+        bool ready = input && !deckDragging;
+        if (trunkOpen) DrawTrunkBar(x, ready);
+        if (ready && Hit(new Rectangle(x + 8, 8, 31, 24)))
+        {
+            Raylib.DrawTexture(graphics.Texture(DeckArt + "kabegami\\yajirusi_2.bmp"), x + 8, 8, Color.White);
+            if (PointerPressed(MouseButton.Left)) { trunkOpen = !trunkOpen; return null; }
+        }
+
+        // The first row of the open trunk is the search.
+        int first = trunkOpen ? 1 : 0, rows = TrunkRows - first;
+        if (trunkOpen && ready && TextField(trunkSearch, new(x + 9, TrunkRowTop + 10, 180, 26), "Search by name")) RefreshTrunk();
+        else if (trunkOpen && !ready) DrawIdleField(trunkSearch.Text, new(x + 9, TrunkRowTop + 10, 180, 26));
+        var found = TrunkCards();
+        if (ready && mouse.X >= x) trunkScroll -= Math.Sign(Raylib.GetMouseWheelMove()) * 3;
+        if (ready && Raylib.IsKeyPressed(KeyboardKey.PageDown)) trunkScroll += rows;
+        if (ready && Raylib.IsKeyPressed(KeyboardKey.PageUp)) trunkScroll -= rows;
+        int last = Math.Max(0, found.Count - rows);
+        DrawTrunkScroll(found.Count, rows, last, input);
+        trunkScroll = Math.Clamp(trunkScroll, 0, last);
+
+        Card? hovered = null;
+        BeginLogicalScissor(x, 0, TrunkRightX - x, 600);
+        for (int row = 0; row < rows && trunkScroll + row < found.Count; row++)
+        {
+            var card = found[trunkScroll + row];
+            int y = TrunkRowTop + (row + first) * TrunkRowPitch;
+            bool over = ready && Hit(new Rectangle(x + 6, y - 2, TrunkRightX - x - 6, TrunkRowPitch - 2));
+            DrawTrunkRow(card, x, y, over);
+            if (!over) continue;
+            hovered = card;
+            if (PointerPressed(MouseButton.Left)) GripDeckCard(card, null);
+        }
+        Raylib.EndScissorMode();
+        if (trunkOpen && found.Count == 0) UiText("No card found.", x + 14, TrunkRowTop + TrunkRowPitch + 14, Color.White);
+        return hovered;
+    }
+
+    static void DrawTrunkBar(int x, bool ready)
+    {
+        int left = x + 47;
+        const int top = 2;
+        DrawKeyed("kabegami\\filter_mini.bmp", left, top);
+        foreach (var (kind, art, dx, dy) in trunkKinds)
+        {
+            var button = graphics.Texture($"{DeckArt}kabegami\\f_{art}_1.bmp");
+            bool over = ready && Hit(new Rectangle(left + dx, top + dy, button.Width, button.Height));
+            Raylib.DrawTexture(over || kind == trunkKind ? graphics.Texture($"{DeckArt}kabegami\\f_{art}_2.bmp") : button, left + dx, top + dy, Color.White);
+            if (kind == trunkKind) Raylib.DrawRectangleLines(left + dx - 1, top + dy - 1, button.Width + 2, button.Height + 2, Color.White);
+            if (over && PointerPressed(MouseButton.Left)) { trunkKind = kind; RefreshTrunk(); }
+        }
+        // icon_sort.bmp: name, ATK, DEF, Type, Attribute, Level, new; then the same, unlit.
+        int icon = trunkSort switch
+        { TrunkSort.Attack => 1, TrunkSort.Defense => 2, TrunkSort.Type => 3, TrunkSort.Attribute => 4, TrunkSort.Level => 5, _ => 0 };
+        var sort = graphics.Texture(DeckArt + "icon\\icon_sort.bmp");
+        Raylib.DrawTextureRec(sort, new Rectangle(icon * 22, 0, 22, 21), new(left + 113, top + 8), Color.White);
+        if (ready && Hit(new Rectangle(left + 113, top + 8, 22, 21)) && PointerPressed(MouseButton.Left)) trunkSortOpen = true;
+    }
+
+    static void DrawTrunkRow(Card card, int x, int y, bool over)
+    {
+        if (over) Raylib.DrawRectangle(x + 46, y, TrunkRightX - x - 46, 44, new Color(255, 255, 255, 40));
+        int allowed = DeckRules.CopiesAllowed(card), left = deckEditor.CopiesLeft(card);
+        // Darkened when every copy it may have is already in the Deck, as the original does with the copies owned.
+        DrawArtwork(card, x + 10, y, 34, 48, tint: left > 0 ? Color.White : new Color(90, 90, 110, 255));
+        if (allowed < Joey.Cards.CardLimits.Default) DrawStrip("icon\\icon_seigen.bmp", 3, allowed, x + 3, y - 4);
+        if (left < allowed)
+        {
+            // How many are in the Deck, over the foot of the picture.
+            string copies = $"{allowed - left}/{allowed}";
+            Raylib.DrawRectangle(x + 10, y + 34, 34, 14, new Color(16, 20, 40, 220));
+            Raylib.DrawTextEx(SmallFont, copies, new(x + 27 - MathF.Round(Raylib.MeasureTextEx(SmallFont, copies, SmallTextSize, 0).X / 2), y + 35), SmallTextSize, 0, Color.White);
+        }
+        if (!trunkOpen)
+        {
+            if (!card.IsMonster) return;
+            DrawTrunkNumber(card.Attack, 4, x + 72, y + 7);
+            DrawTrunkNumber(card.Defense, 4, x + 72, y + 24);
+            return;
+        }
+        Raylib.DrawTextEx(SmallFont, card.Name, new(x + 50, y + 5), SmallTextSize, 0, new Color(255, 224, 64, 255));
+        int attribute = NativeDetailPanel.AttributeCode(card.ClassCode, card.Properties);
+        if (!card.IsMonster)
+        {
+            DrawStrip("icon\\icon_zokusei.bmp", 10, attribute - 1, x + 50, y + 24);
+            if (card.SpellSubtype is >= 1 and <= 6) DrawStrip("icon\\icon_mahouwana.bmp", 6, card.SpellSubtype - 1, x + 68, y + 24);
+        }
+        else
+        {
+            DrawTrunkNumber(card.Attack, 4, x + 74, y + 25);
+            DrawKeyed("font\\font_k_sura.bmp", x + 74, y + 25);
+            DrawTrunkNumber(card.Defense, 4, x + 104, y + 25);
+            if (attribute >= 1) DrawStrip("icon\\icon_zokusei.bmp", 10, attribute - 1, x + 112, y + 24);
+            DrawStrip("icon\\icon_syuzoku.bmp", 20, card.ClassCode - 1, x + 129, y + 24);
+            DrawKeyed("icon\\icon_star.bmp", x + 149, y + 24);
+            if (card.Level is >= 1 and <= 12) DrawStrip("font\\font_k_star.bmp", 12, card.Level - 1, x + 169, y + 27);
+        }
+    }
+
+    const int SmallTextSize = 13;
+    static Font SmallFont => duelTheme.SmallTextFont() ?? Raylib.GetFontDefault();
+
+    static void DrawTrunkNumber(int value, int digits, int right, int y)
+    {
+        string text = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        for (int i = 0; i < text.Length; i++) DrawStrip("font\\font_k_kousyu.bmp", 11, text[i] - '0', right - (text.Length - i) * 6, y);
+    }
+
+    static void DrawTrunkScroll(int count, int rows, int last, bool input)
+    {
+        DrawKeyed("kabegami\\right.bmp", TrunkRightX, 0);
+        const int track = 66, travel = 533 - 60 - 66;
+        if (!Raylib.IsMouseButtonDown(MouseButton.Left)) trunkBarHeld = false;
+        if (input && !deckDragging && PointerPressed(MouseButton.Left) && mouse.X >= TrunkRightX + 6)
+        {
+            if (mouse.Y is >= 44 and < track) trunkScroll--;
+            else if (mouse.Y is >= 533 and < 556) trunkScroll++;
+            else if (mouse.Y is >= track and < 533) trunkBarHeld = true;
+        }
+        if (trunkBarHeld && last > 0) trunkScroll = (int)MathF.Round(Math.Clamp((mouse.Y - track - 30) / travel, 0, 1) * last);
+        if (count > rows) DrawKeyed("kabegami\\kaban_bar.bmp", TrunkRightX + 8, track + travel * Math.Clamp(trunkScroll, 0, last) / Math.Max(1, last));
+    }
+
+    static void DrawTrunkSortMenu()
+    {
+        const int x = 193, y = 222;
+        Raylib.DrawTexture(graphics.Texture(DeckArt + "filter_small_e\\w_filter_small.bmp"), x, y, Color.White);
+        (TrunkSort Sort, string Art, int X, int Y)[] buttons =
+        [
+            (TrunkSort.Name, "name", 38, 21), (TrunkSort.Type, "type", 210, 21), (TrunkSort.Attack, "atk", 38, 60),
+            (TrunkSort.Attribute, "attribute", 210, 60), (TrunkSort.Defense, "def", 38, 98), (TrunkSort.Level, "level", 210, 98),
+        ];
+        foreach (var (sort, art, dx, dy) in buttons)
+        {
+            var button = graphics.Texture($"{DeckArt}filter_small_e\\{art}_1.bmp");
+            bool over = Hit(new Rectangle(x + dx, y + dy, button.Width, button.Height));
+            if (over || sort == trunkSort) Raylib.DrawTexture(graphics.Texture($"{DeckArt}filter_small_e\\{art}_2.bmp"), x + dx, y + dy, Color.White);
+            if (!over || !PointerPressed(MouseButton.Left)) continue;
+            PlayDuelSound(DuelSoundCue.Decide);
+            (trunkSort, trunkSortOpen) = (sort, false);
+            RefreshTrunk();
+        }
+        if (Raylib.IsMouseButtonPressed(MouseButton.Right)) trunkSortOpen = false;
+    }
+
+    // ------------------------------------------------------------------ moving cards
+
+    static void GripDeckCard(Card card, DeckZone? from)
+    {
+        double now = Raylib.GetTime();
+        if (deckLastClick is { } last && last.Card.Id == card.Id && last.From == from && now - last.At < 0.4)
+        {
+            // A double click puts the card in or takes it out, without dragging.
+            deckLastClick = null;
+            deckGrip = null;
+            if (from is { } zone) TakeDeckCard(card, zone);
+            else PutDeckCard(card, DeckEditor.HomeOf(card));
+            return;
+        }
+        deckLastClick = (card, from, now);
+        deckGrip = new(card, from, mouse);
+    }
+
+    static void PutDeckCard(Card card, DeckZone zone)
+    {
+        if (deckEditor.Add(card, zone, out string? refusal)) PlayDuelSound(DuelSoundCue.CardMove);
+        else DeckNotice(refusal!);
+    }
+
+    static void TakeDeckCard(Card card, DeckZone zone)
+    {
+        if (deckEditor.Remove(card, zone)) PlayDuelSound(DuelSoundCue.CardMove);
+    }
+
+    static void UpdateDeckDrag(bool input)
+    {
+        if (deckGrip is not { } grip) { deckDragging = false; return; }
+        if (!input) { (deckGrip, deckDragging) = (null, false); return; }
+        if (!deckDragging && Vector2.Distance(grip.At, mouse) > 5) deckDragging = true;
+        if (deckDragging)
+        {
+            int x = (int)mouse.X - DeckCardWidth / 2, y = (int)mouse.Y - DeckCardHeight / 2;
+            DrawArtwork(grip.Card, x, y, DeckCardWidth, DeckCardHeight);
+            Raylib.DrawRectangleLinesEx(new(x - 3, y - 3, DeckCardWidth + 6, DeckCardHeight + 6), 3, new Color(0, 220, 40, 255));
+        }
+        if (Raylib.IsMouseButtonDown(MouseButton.Left)) return;
+        bool dropped = deckDragging;
+        (deckGrip, deckDragging) = (null, false);
+        if (!dropped) return;
+        if (mouse.X >= TrunkX)
+        {
+            if (grip.From is { } source) TakeDeckCard(grip.Card, source);
+            return;
+        }
+        foreach (var zone in new[] { DeckZone.Main, DeckZone.Side, DeckZone.Fusion })
+        {
+            if (!Hit(DeckZoneBounds(zone))) continue;
+            // Dropped on the wrong one of the two decks, the card goes to the one it belongs to.
+            var target = zone == DeckZone.Side ? zone : DeckEditor.HomeOf(grip.Card);
+            if (grip.From is not { } from) PutDeckCard(grip.Card, target);
+            else if (deckEditor.Move(grip.Card, from, target, out string? refusal)) PlayDuelSound(DuelSoundCue.CardMove);
+            else if (refusal is not null) DeckNotice(refusal);
+            return;
+        }
+    }
+
+    static void DrawDeckNotice()
+    {
+        // The deck's name, over the rim of the board.
+        string name = deckEditor.Name.Length > 0 ? deckEditor.Name : "New deck";
+        if (deckEditor.Changed) name += " *";
+        Raylib.DrawRectangle(DeckLeft - 5, 6, (int)Raylib.MeasureTextEx(SmallFont, name, SmallTextSize, 0).X + 10, 16, new Color(16, 28, 48, 230));
+        Raylib.DrawTextEx(SmallFont, name, new(DeckLeft, 7), SmallTextSize, 0, Color.White);
+        if (Raylib.GetTime() > deckNoticeUntil) return;
+        UiMessage(deckNotice, 414, 276);
+    }
+}

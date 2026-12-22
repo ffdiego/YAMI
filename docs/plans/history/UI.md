@@ -41,3 +41,13 @@
 - Dois cliques no próprio deck, com o cursor e a pergunta do jogo; Esc deixa de abandonar o duelo e passa a pular as falas do Joey.
 - **Conferido** sob Xvfb, em duelo contra a CPU: Esc na abertura leva ao jokenpô; cursor "Surrender" depois do primeiro clique e normal de novo ao sair do deck; pergunta no segundo clique; "yes" volta ao submenu com as mesmas estrelas e sem gravar placar.
 - **Não conferido:** Esc na fala depois do resultado (já existia) e desistência online.
+
+<a id="u4"></a>
+
+### 22/12/2026 — U4 tela Deck Construction
+
+- Tela completa em 4:3 sobre a arte original; editor, biblioteca de decks e deck escolhido para o duelo.
+- **Giro da carta:** três trocas gravadas no original a cerca de 400 quadros por segundo. Larguras 200, 196, 184, 166, 141, 111, 76, 39, 0 e de volta, 16 updates; a transparência é um ajuste (cos^0,8). O texto troca na hora (não verificado no original).
+- **Defeito geral corrigido:** a tela intermediária era misturada, e não copiada, para a janela. Todo desenho translúcido do jogo (avisos sumindo, brilhos, sombras) saía mais escuro. Medido: visto (25, 34, 38), esperado (29, 37, 42); depois da correção (28, 37, 42).
+- **Conferido** sob Xvfb com teclas e cliques simulados: importar, buscar, clique duplo, arrastar para o Side Deck e para a mala, limite de cópias, ordenação, gaveta, salvar, sobrescrever, sair com mudanças, deck inválido recusado no duelo e o Enhanced. `DeckEditorChecks`; suíte com 51809 verificações.
+- **Não conferido:** uso prolongado à mão; deck de 80 cartas na tela; duelo online com o deck escolhido.

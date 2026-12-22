@@ -538,7 +538,7 @@ sealed class DatGraphics : IDisposable
             return image;
         }
         if (NativeCardSelectionFrame.IsFrame(name) ||
-            name is CardListResources.Frame ||
+            name is CardListResources.Frame || name.StartsWith(@"j\deck_c\overwrite\", StringComparison.OrdinalIgnoreCase) ||
             name.Equals(AttackSword, StringComparison.OrdinalIgnoreCase) ||
             name.Equals(AttackSwordPartial, StringComparison.OrdinalIgnoreCase) ||
             NativeExclusionResources.IsParticleBitmap(name) || // diagnostic keying

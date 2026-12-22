@@ -479,12 +479,12 @@ static partial class Game
                             new Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), Color.White);
                     }
                     if (ConsoleTogglePressed()) StartConsoleLab(null);
-                    if (duelStartError.Length > 0) Wrap(duelStartError, 535, 475, 240, 13);
+                    if (duelStartError.Length > 0) UiMessage(duelStartError, 400, 264);
                     if (screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
                     {
                         // DUEL swaps the strip for the duel menu (menu_?_d_ani*, same position in title.txt).
                         if (hover == 0) { PlayDuelSound(DuelSoundCue.Decide); duelStartError = ""; screen = "duel-menu"; }
-                        if (hover == 1) screen = "deck";
+                        if (hover == 1) { PlayDuelSound(DuelSoundCue.Decide); OpenDeckConstruction(); }
                         if (hover == 2) screen = "cards";
                         if (hover == 3) { PlayDuelSound(DuelSoundCue.Decide); screen = "options"; }
                         if (hover == 4) quit = true;
@@ -504,7 +504,8 @@ static partial class Game
                 if (screen == "duel" && online is null) ReadDuelConsoleToggle();
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape) && !ConsoleCapturesInput)
                 {
-                    if (screen != "duel") { LeaveOnline(); screen = "menu"; }
+                    if (screen == "deck") LeaveDeckConstruction(); // may ask about unsaved changes
+                    else if (screen != "duel") { LeaveOnline(); screen = "menu"; }
                     else if (EscapeLeavesDuel) LeaveDuel("menu");
                 }
                 if (screen == "cards") DrawCards();
@@ -521,7 +522,7 @@ static partial class Game
                     visualReviewStep = visualReviewPaused && Raylib.IsKeyPressed(KeyboardKey.F7);
                     DrawDuel();
                 }
-                else if (screen == "deck") DrawDeck();
+                else if (screen == "deck") DrawDeckConstruction();
                 else if (screen == "options") DrawOptions();
                 else if (screen == "online") DrawOnlineLobby();
             }
@@ -551,9 +552,15 @@ static partial class Game
                 { Console.Error.WriteLine("[visual-review] screenshot failed: " + ex.Message); }
             }
             Raylib.BeginDrawing(); Raylib.ClearBackground(Color.Black);
+            // Copied, not blended: a translucent draw also lowers the canvas's own alpha, and blending it again over the
+            // black window darkened every fade, glow and shadow (measured 22/12/2026).
+            Rlgl.DrawRenderBatchActive();
+            Rlgl.DisableColorBlend();
             Raylib.DrawTexturePro(canvas.Texture, new Rectangle(0, 0, canvas.Texture.Width, -canvas.Texture.Height),
                 new Rectangle(origin.X, origin.Y, width * scale, height * scale),
                 Vector2.Zero, 0, Color.White);
+            Rlgl.DrawRenderBatchActive();
+            Rlgl.EnableColorBlend();
             DrawClickFeedback(origin, scale);
             if (useNativeCursor) DrawWindowCursor(scale);
             Raylib.EndDrawing();

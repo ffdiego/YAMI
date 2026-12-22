@@ -17,6 +17,8 @@ sealed record PlayerOptions
     /// <summary>V61: draw between updates at the monitor's rate. Unset: only with --enhanced.</summary>
     public bool? SmoothMotion { get; init; }
     public JoeyBehavior Joey { get; init; } = JoeyBehavior.Full;
+    /// <summary>The deck of the duels (<see cref="SavedDeck.Id"/>), the last one opened or saved in Deck Construction.</summary>
+    public string? Deck { get; init; }
 }
 
 // U6: the Options screen. Not the original's: its options are of little use here (maintainer, 21/12/2026).

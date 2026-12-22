@@ -35,6 +35,19 @@ sealed class DuelTheme : IDisposable
         return nativeDialog;
     }
 
+    /// <summary>Card names in the narrow rows of Deck Construction: the same bold face, smaller.</summary>
+    public Font? SmallTextFont()
+    {
+        if (!smallTried)
+        {
+            smallTried = true;
+            small = LoadAvailableFont(13, "arialbd.ttf", "Arial Bold.ttf", "LiberationSans-Bold.ttf");
+        }
+        return small ?? DialogTextFont();
+    }
+    private Font? small;
+    private bool smallTried;
+
     /// <summary>
     /// Native English Joey uses GDI fonts rather than duel/font/number.txt,
     /// which is a DECIMAL sprite atlas. A theme-supplied font can override

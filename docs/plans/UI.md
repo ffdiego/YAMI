@@ -16,7 +16,6 @@ Feito em 21/12/2026:
 - **Duelos de desenvolvimento:** `--hotseat` e `--test-fixture` na linha de comando. O botão "Test fixture" saiu da tela de deck.
 
 Falta:
-- **Deck:** a tela ainda é o inspetor provisório ("DECK INSPECTOR", "Reload", "Play this deck"); a [U4](#u4) a substitui.
 - **Duelo:** o inventário do que resta está na [V48](VISUALS.md#v48).
 - O F3 (depuração no duelo) e as telas `--review-*` não aparecem para o jogador e ficam, salvo pedido.
 
@@ -56,23 +55,23 @@ Status: `Não iniciado`.
 <a id="u4"></a>
 
 Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para o widescreen (U3).
-**Referência:** [a tela original](../../RE/docs/research/deck-construction-screen-2026-12-21.md), observada sob Proton: disposição, gaveta da mala, filtros, ordenação e arrasto.
+**Referência:** [a tela original](../../RE/docs/research/deck-construction-screen-2026-12-21.md), observada sob Proton.
 
-Diferenças em relação ao original:
-- A mala mostra o catálogo inteiro, sem cartas bloqueadas. O limite é o de cópias por carta, com o selo vermelho do original.
-- **Sem opção Forbidden Cards** (mantenedor, 22/12/2026): as cartas são sempre permitidas. Ficam os limites que o original aplica nesse estado: 1 cópia das 7 "proibidas" e das 28 limitadas, 2 das 3 semilimitadas, 3 das demais. [Lista e evidência](../../RE/docs/research/joey-native-banlist.md).
-  - Pronto: `[Limited(n)]` na classe da carta, `CardLimits` e `DeckRules` (tamanhos do deck e cópias). Duas artes da mesma carta somam no limite (decisão nossa; não observado no original). Um deck em texto fora das regras gera aviso no console e ainda pode ser jogado; a tela vai mostrar e impedir.
-- Export e Import viram salvar e abrir decks em texto, com a lista dos arquivos.
-- No layout largo, a gaveta fica sempre aberta, sem cobrir o deck.
+**A tela está pronta em 4:3 (22/12/2026)**, com a arte do original (`DeckConstructionScreen.cs`, `DeckFilesDialog.cs`, regras em `DeckEditor` e `DeckLibrary`):
+- Main, Side e Fusion Deck, contadores por tipo (vermelhos fora do tamanho), carta grande com o texto, gaveta que abre e fecha, filtro por categoria, janela de ordenação e barra de rolagem.
+- **Mala com as 771 cartas:** busca por nome na primeira linha, cópias já usadas ("2/3"), carta escura quando não cabe outra e selo vermelho nas limitadas. Dois registros de Kuriboh, Blue-Eyes e Dark Magician contam juntos.
+- **Pôr e tirar:** arrastar, com a moldura verde, ou clique duplo. Monstro de fusão solto no Main Deck vai para o Fusion Deck. O motivo de uma recusa aparece na tela.
+- **EXPORT salva e IMPORT abre** os decks em texto; "(New deck)" começa um vazio. Decks prontos nunca são sobrescritos: salvar um deles cria a cópia do jogador. Sair ou abrir outro com mudanças pergunta antes.
+- **O deck salvo ou aberto por último é o dos duelos**, contra o Joey e no 2-Player. Se ele não puder ser jogado, o duelo não começa e diz por quê.
+- **Giro da carta grande:** a carta fecha em 8 updates e a nova abre em 8, com a largura pelo cosseno e transparência (`CardPreviewSpin`), medido quadro a quadro no original.
+- O botão direito volta (no original, ele abria a ordenação).
 
-- **Busca** por nome num campo de texto (componente da [U7](#u7)).
-- **Imagens** com indicador de carregamento ([U7](#u7)).
-- **Formato de deck:** arquivo de texto com os nomes das cartas. O nome do deck é o nome do arquivo, e os arquivos ficam na pasta do usuário.
+Falta: layout largo ([U3](#u3)). As peças da arte somam 908 px, então a gaveta cabe aberta ao lado do deck. Não portado: a posição exata das cartas mágicas dentro da ordem do Main Deck original.
 
 **Já pronto (21/12/2026):**
 - Leitura e gravação do formato (`DeckSpec`), usadas pelo duelo e pelo `Joey.Tools`.
 - **Decks prontos:** os 58 decks do Joey saem do `data.dat` como texto em `user/decks/Preset/`, na primeira vez que o jogo abre, cada um com um nome temático nosso (`JoeyDecks`). Conferidos carta por carta com os originais. Editar ou apagar é livre: a pasta só é criada se não existir. `Joey.Tools deck export-joey` gera em outro lugar. No futuro podem ir para dentro do jogo.
-- Sem deck próprio em `user/decks`, o jogador usa um dos prontos, sorteado. A escolha do deck vem com esta tela.
+- Sem deck escolhido, o jogador usa um dos seus, sorteado; sem nenhum, um dos prontos.
 
 Formato:
 
