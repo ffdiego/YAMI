@@ -87,7 +87,7 @@ Status: `Concluído`. Trace comparável compra → invocação → ataque → da
 
 <a id="a06"></a>
 
-Status: `Parcial`. Batalha por lista de bloqueio (todas as cartas atacam); Ladybug em batalha pela fila. FLIPs e efeitos após dano já passam pela fila. Próximo: trocar o OU de `Pending*` (`LegacyActionsBlocked`) pelo estado do comando ativo.
+Status: `Concluído` (22/12/2026). Toda mudança de estado de um duelo passa pela fila. O OU de `Pending*` (`LegacyActionsBlocked`) virou `Duel.Halted`: fim do duelo, efeito parado numa escolha ou Fusão à espera dos materiais.
 
 [Histórico](history/ACTIONS.md#a06--quebrar-duel-em-motor--fila)
 

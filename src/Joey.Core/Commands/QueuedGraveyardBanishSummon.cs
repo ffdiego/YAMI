@@ -60,7 +60,7 @@ public sealed partial class Duel
 
     private bool TryPlanGraveyardBanishSummon(CardTarget source,int slot,IReadOnlyList<CardTarget> cost)
     {
-        if (LegacyActionsBlocked || PendingEndDiscards != 0 || Phase != DuelPhase.Main ||
+        if (Halted || PendingEndDiscards != 0 || Phase != DuelPhase.Main ||
             source.Side != ActivePlayer || source.Zone != DuelZone.Hand ||
             slot is < 0 or >= 5 || ZoneBlocked(source.Side,slot) ||
             !TryResolveCardTarget(source,out _,out var card)) return false;

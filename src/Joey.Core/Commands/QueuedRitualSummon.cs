@@ -76,7 +76,7 @@ public sealed partial class Duel
     private bool CanPrepareRitualSummon(PrepareRitualSummonCommand prepare)
     {
         var (side, spell, monster, slot, _, materials) = prepare;
-        if (side != ActivePlayer || LegacyActionsBlocked || PendingEndDiscards != 0 ||
+        if (side != ActivePlayer || Halted || PendingEndDiscards != 0 ||
             Phase != DuelPhase.Main || slot is < 0 or >= 5 ||
             monster.Side != side ||
             monster.Zone != DuelZone.Hand || materials.Count == 0 ||

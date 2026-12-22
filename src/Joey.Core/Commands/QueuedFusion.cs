@@ -10,8 +10,7 @@ public sealed partial class Duel
     private bool CanAdmitQueuedFusion() =>
         !GameOver && Phase == DuelPhase.Main && PendingFusionSummon is { Owner: var owner } &&
         owner == ActivePlayer && PendingEndDiscards == 0 &&
-        PendingCardSelection is null &&
-        !deferringFieldRemovalTriggers;
+        PendingCardSelection is null;
 
     public bool TryQueueFusionSummon(PendingFusionSummon request, int deckIndex,
         IReadOnlyList<FusionMaterial> materials, out string message, bool? defense = false,
@@ -221,9 +220,7 @@ public sealed partial class Duel
             }
             else
             {
-                duel.deferringFieldRemovalTriggers = true;
-                try { duel.RemoveMonster(target.Side, index, isFusionMaterial: true, queueLinkedConsequences: true); }
-                finally { duel.deferringFieldRemovalTriggers = false; }
+                duel.RemoveMonster(target.Side, index, isFusionMaterial: true, queueLinkedConsequences: true);
                 duel.MarkSentAsFusionMaterial(duel.OwnerOr(card, target.Side), card);
             }
             return new(CommandOutcome.Applied);

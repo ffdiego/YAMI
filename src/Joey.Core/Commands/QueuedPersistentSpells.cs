@@ -153,7 +153,7 @@ public sealed partial class Duel
     private bool TryPlanFieldActivation(CardTarget source,out CardTarget[] replaced)
     {
         replaced=[];
-        if (LegacyActionsBlocked || PendingEndDiscards!=0 || source.Side!=ActivePlayer ||
+        if (Halted || PendingEndDiscards!=0 || source.Side!=ActivePlayer ||
             Phase!=DuelPhase.Main || source.Zone is not (DuelZone.Hand or DuelZone.FieldSpell) ||
             !TryResolveCardTarget(source,out _,out var card) || !FieldSpellRules.Supports(card.Id) ||
             source.Zone==DuelZone.FieldSpell && !FieldSpellFaceDown[source.Side] ||

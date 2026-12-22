@@ -41,7 +41,7 @@ public sealed partial class Duel
         return true;
     }
 
-    private bool CanAdmitQueuedEndDiscard() => !LegacyActionsBlocked && HasQueuedEndDiscard;
+    private bool CanAdmitQueuedEndDiscard() => !Halted && HasQueuedEndDiscard;
 
     private bool CanExecuteQueuedEndDiscard(EndTurnDiscardCommand command) =>
         CanAdmitQueuedEndDiscard() && command.Side == ActivePlayer && command.ExpectedTurn == Turn;

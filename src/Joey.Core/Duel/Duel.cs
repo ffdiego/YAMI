@@ -74,8 +74,6 @@ public sealed partial class Duel
     private Random effectRandom = new(1979);
     /// <summary>Last P082/P088 deck-effect audit (sandbox, not native transcript).</summary>
     public DuelDeckFlowResult? LastDeckFlow { get; private set; }
-    // Keep Graveyard choices behind a complete board wipe or Fusion transaction.
-    private bool deferringFieldRemovalTriggers;
     private readonly int[,] spellSetTurn = new int[2, 5];
     // The turn the card came to its Spell & Trap Zone (0 to 4) or Field Zone (5), Set or face-up.
     private readonly int[,] spellArrivalTurn = new int[2, 6];
@@ -171,10 +169,9 @@ public sealed partial class Duel
     public bool IsMarkedForBattleDestruction(int player, int zone) => IsQueuedBattleMarked(player, zone);
     public bool IsDraw { get; private set; } // Both players lose at once (sandbox draw).
     public bool GameOver => Winner is not null || IsDraw;
-    private bool ActionsBlocked => LegacyActionsBlocked || primitiveActionQueue.IsBusy;
-    private bool LegacyActionsBlocked => GameOver || PendingCardChoice is not null ||
-        PendingCardSelection is not null ||
-        PendingFusionSummon is not null || deferringFieldRemovalTriggers;
+    private bool ActionsBlocked => Halted || primitiveActionQueue.IsBusy;
+    /// <summary>Nothing new starts: the duel is over, or a card's pick or a Fusion waits for its player.</summary>
+    private bool Halted => GameOver || EffectPaused || PendingFusionSummon is not null;
     private bool equipmentContextResolved = true; // Closed sandbox: static properties, no generic blockers.
     public IReadOnlyList<Card> Hand => hands[ActivePlayer];
     public IReadOnlyList<Card> HandFor(int player) => player is 0 or 1

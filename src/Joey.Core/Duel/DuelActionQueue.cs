@@ -40,7 +40,7 @@ public sealed partial class Duel
 
     private ActionQueue BuildActionQueue() =>
         new(new PrimitiveActionExecutor(this), externalAdmission:
-            () => (!LegacyActionsBlocked ||
+            () => (!Halted ||
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
                 CanAdmitCardChoice()) &&
                 (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()))
@@ -289,9 +289,9 @@ public sealed partial class Duel
             // A draw of several cards from an empty Deck logs every draw before the duel ends (chainlink 691-692).
             if (command is not DrawCommand) deckOutDrawing = false;
             // Admitted mandatory batches still finish after Exodia or lethal damage.
-            if (duel.LegacyActionsBlocked && !(duel.GameOver &&
+            if (duel.Halted && !(duel.GameOver &&
                 ((command is DrawCommand && deckOutDrawing) || finishMandatoryDrawEffect || finishBattleRemovalEffect || placement is not null || linkedRemovalBatch)))
-                return new(CommandOutcome.Rejected, "Duel has ended or a legacy decision is pending.");
+                return new(CommandOutcome.Rejected, "The duel is over or waits for an answer.");
 
             if (duel.HasQueuedEndDiscard && command is not EndTurnDiscardCommand)
                 return new(CommandOutcome.Rejected, "Resolve the queued end-turn discard first.");
@@ -830,10 +830,8 @@ public sealed partial class Duel
                 // Fault rather than allow a partially paid summon to proceed.
                 throw new InvalidOperationException("Reserved tribute changed during placement.");
             }
-            duel.deferringFieldRemovalTriggers = true;
-            try { duel.RemoveMonster(tribute.Side, slot, isTribute: true, queueLinkedConsequences: true,
-                removalCause: isRitual ? RemovalCause.RitualMaterial : RemovalCause.Tribute); }
-            finally { duel.deferringFieldRemovalTriggers = false; }
+            duel.RemoveMonster(tribute.Side, slot, isTribute: true, queueLinkedConsequences: true,
+                removalCause: isRitual ? RemovalCause.RitualMaterial : RemovalCause.Tribute);
             paidTributes.Add(tribute.Target);
             return new(CommandOutcome.Applied);
         }
@@ -1333,10 +1331,7 @@ public sealed partial class Duel
                 queue.EnqueueBatch(links);
                 linkedRemovalBatch = true;
             }
-            duel.deferringFieldRemovalTriggers = true;
-            try { duel.RemoveMonster(target.Side, slot, queueLinkedConsequences: true,
-                removalCause: cause, banish: banish); }
-            finally { duel.deferringFieldRemovalTriggers = false; }
+            duel.RemoveMonster(target.Side, slot, queueLinkedConsequences: true, removalCause: cause, banish: banish);
             ScheduleFinish(target.Side, followups);
             return new(CommandOutcome.Applied);
         }
