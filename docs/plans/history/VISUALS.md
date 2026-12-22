@@ -1652,6 +1652,8 @@ nativo da escolha pela mão e o diálogo do prompt; marcador vermelho dos tribut
 
 ## V46 — Pilha do Fusion Deck e consulta dos monstros de fusão
 
+**22/12/2026 — O Fusion Deck do adversário.** `005A0010` só o abriria se `00547CE0` respondesse diferente de 0, e ela sempre responde 0. O App já não abria; a hipótese virou fato.
+
 <a id="v46"></a>
 
 Pedido do mantenedor (09/12/2026). Leitura estática (joey_pc.exe db8fe7b7…, VA):
@@ -1954,6 +1956,7 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
 - O mantenedor sugeriu que o apontador das zonas bloqueadas seria um sprite sobre o slot. O ECX do `00449780` é `DAT_005F3244`, o objeto do campo. O Draw `00449850`, achado pela vtable lida no EXE (`005DB060`) e decompilado no bundle `ghidra-visual-20261121T162418Z`, desenha o desabamento persistente (chinka1..4) e o apontador (chinka_mark2/1 girando).
 - **Conferido** em capturas do `chainlink-replay` sob Xvfb; o JSON de tempo fecha nos mesmos 12529 frames. Suíte com 51832 verificações.
 - Pendentes: o índice dos marks depende do carregador pular a linha vazia do `chinka.txt`; o momento da máscara no original.
+- **22/12/2026 — Quando as marcas surgem:** depois do apontador, e não no início do comando. Os vínculos (`0x86`) vêm depois dos dois `0x08` no `chainlink-replay` (446–449), e a máscara é refeita a cada volta do laço (`005BC79A`). Corrigido no App; o tempo do replay não mudou (12573 quadros com e sem a mudança).
 
 ### 21/12/2026 — V61 passo fixo e viagens de carta interpoladas (com E8 e a pasta do usuário)
 

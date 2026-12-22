@@ -78,11 +78,12 @@ static partial class Game
                 Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-turn{displayedTurn}-{turnFlipElapsed}"));
             return;
         }
-        // "Attack:u1,u2" (the sword), "Reaction:u1,u2" (Joey hurt, or his strongest cards) and "FieldPose:p1,p2" (a seated card's turn, by its progress).
+        // "Attack:u1,u2" (the sword), "Reaction:u1,u2" (Joey hurt, or his strongest cards), "ZonePointer:u1,u2" (Ground Collapse) and "FieldPose:p1,p2" (a seated card's turn, by its progress).
         int? motion = timingShot?.Split(':')[0] switch
         {
             "Attack" when attackCue is not null => attackUpdates,
             "Reaction" when liveReaction is { Bank: not null, Request.Reaction: 6 or 8 or 10 or 12 } bust => bust.Playback.Counter / 8,
+            "ZonePointer" when zoneCollapsePointer is not null => zoneCollapsePointerUpdates,
             "FieldPose" => fieldPoseTransitions.Cast<FieldPoseTransition?>().FirstOrDefault(t => t is { Motion.Active: true })?.Motion.Progress,
             _ => null,
         };

@@ -38,7 +38,7 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | 43 gravados depois disso, com escolhas, sim ou não e posições | 4166 de 4168 (99,95%), 42 deles até o fim |
 | 41 gravados em seguida, sem nenhum ajuste vindo dos 43 | 4080 de 4087 (99,83%), 40 deles até o fim |
 | 49 gravados depois de corrigir esses | 4600 de 4602 (99,96%), 48 deles até o fim |
-| 52 gravados com os 49 ainda sem uso | 4864 de 4870 (99,88%), 51 deles até o fim |
+| 52 gravados em seguida, medidos depois de corrigir o que os 49 mostraram | 4864 de 4870 (99,88%), 51 deles até o fim |
 
 As quatro últimas linhas, juntas, são a medida da CPU: **17710 de 17727 (99,90%)** em 185 duelos, cada leva medida antes de qualquer ajuste a ela. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos

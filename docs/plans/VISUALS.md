@@ -382,7 +382,7 @@ Feito (10/12/2026, mão do oponente): `005BCEC0` (tipo 5, `005A9B50`) capturado 
 
 <a id="v46"></a>
 
-Status: `Parcial`. A pilha do Fusion Deck é o terceiro objeto de pilha (região 0C): centro de `0045C280` pela tabela `005DB5D0`, (284,460) no lado próximo e (766,140) no distante; mesmo Draw `0043C980` (sombra, faixa, verso no topo), sem contagem, que `0043CFCB` só imprime nas regiões 0D/0E. O clique na pilha própria chama `0040C940(lado, 1, −1, 0xC)` → lista `fusionlist` (modo 1), consulta igual à do cemitério. Falta: decidir pelo filtro `00599E30` se o Fusion Deck do adversário também abre (hoje não abre, hipótese conservadora) e comparar pixels com o original.
+Status: `Parcial`. A pilha do Fusion Deck é o terceiro objeto de pilha (região 0C): centro de `0045C280` pela tabela `005DB5D0`, (284,460) no lado próximo e (766,140) no distante; mesmo Draw `0043C980` (sombra, faixa, verso no topo), sem contagem, que `0043CFCB` só imprime nas regiões 0D/0E. O clique na pilha própria chama `0040C940(lado, 1, −1, 0xC)` → lista `fusionlist` (modo 1), consulta igual à do cemitério. O do adversário nunca abre: `005A0010`, que diz se a pilha sob o ponteiro pode ser vista, pergunta a `00547CE0`, que sempre responde 0 (o mesmo vale para os Decks; Cemitério e banidas abrem dos dois lados). Falta comparar pixels com o original.
 
 [Histórico](history/VISUALS.md#v46--pilha-do-fusion-deck-e-consulta-dos-monstros-de-fusão)
 
@@ -692,7 +692,7 @@ App: `NativeZoneCollapse` e `DuelZoneCollapsePresentation`, a partir de `Duel.Bl
 
 Limitações:
 - `chinka.txt` tem uma linha vazia entre chinka4 e chinka_mark1; os índices 4 e 5 = mark1 e mark2 supõem que o carregador a pula, como os demais manifestos portados.
-- No App, as marcas aparecem quando o comando começa, porque o Core bloqueia as zonas nesse momento; não se sabe quando o original chama `00569FC0`.
+- As marcas aparecem depois que o apontador passa por todas as zonas, como no original: `00569FC0` monta a máscara a cada volta do laço (`005BC79A`), a partir dos vínculos que os `0x86` criam depois dos dois `0x08` (chainlink-replay, 446–449). No original a segunda marca vem um update depois da primeira; no App, juntas.
 - Falta a comparação de pixels.
 
 ## V61 — Interpolação das animações na taxa do monitor

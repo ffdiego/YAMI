@@ -28,8 +28,8 @@ static partial class Game
             graveyardBrowse = new(player, cards, view);
             return true;
         }
-        // V46: the own Fusion Deck (zone 0xC) opens the fusionlist window (mode 1). Whether the
-        // opponent's can be browsed is not settled from the 00599E30 filter, so it stays closed.
+        // V46: the own Fusion Deck (zone 0xC) opens the fusionlist window (mode 1). The
+        // opponent's never opens: 005A0010 asks 00547CE0 for it, which always answers no.
         var fusion = duel.FusionDeck(ViewPlayer).ToArray();
         if (fusion.Length > 0 && Hit(ToRectangle(NativeDuelLayout.FusionDeckBounds(true))))
         {
