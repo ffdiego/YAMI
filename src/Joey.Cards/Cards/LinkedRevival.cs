@@ -26,7 +26,7 @@ internal static class LinkedRevival
         }
     }
 
-    private static bool Revivable(CardInfo card) => card.IsMonster && card.CanBeSpecialSummoned;
+    public static bool Revivable(CardInfo card) => card.IsMonster && card.CanBeSpecialSummoned;
 }
 
 // "Pay 800 Life Points. Select 1 Monster Card from your Graveyard, Special Summon it on the field in
@@ -38,7 +38,9 @@ public sealed class PrematureBurial : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.LifePoints[ctx.Owner] > 800 && LinkedRevival.CanActivate(ctx);
 
-    public override bool CpuWantsToActivate(EffectContext ctx) => LinkedRevival.CpuWants(ctx);
+    // 005B53E0. The monster is the one with the most ATK (005AF600, case 0x488).
+    public override bool CpuWantsToActivate(EffectContext ctx) =>
+        ctx.Board.GraveyardOf(ctx.Owner).Where(LinkedRevival.Revivable).MaxBy(card => card.Attack) is { } best && CpuRevival.Worthwhile(ctx, best);
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

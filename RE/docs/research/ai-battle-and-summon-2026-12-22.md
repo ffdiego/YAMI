@@ -3,7 +3,7 @@
 Leitura estática de `joey_pc.exe` (SHA-256 `db8fe7b7…`, endereços virtuais), 22/12/2026. Junta a pesquisa de
 [ai-decision-engine.md](ai-decision-engine.md) às funções que faltavam (`005ADEC0`, `005B77F0`, `005B6690`, `005B76C0`,
 `005B6E40`) e diz o que foi portado. Conferida contra as decisões gravadas nos oito replays
-([I03](../../../docs/plans/AI.md#i03)): 683 de 686 iguais.
+([I03](../../../docs/plans/AI.md#i03)): **686 de 686 iguais**.
 
 Código: `NativeCpuField` (batalha), `NativeCpuSummons` (invocação, tributos, posição), `NativeCpuWishes` (cartas).
 
@@ -23,10 +23,11 @@ cima só com mais DEF. Monstro oculto conta como 1000/1000 até o nível 4 e 190
 mais de 4000 LP, salvo ataque direto que vença. Insect Queen e Panther Warrior precisam de um monstro próprio mais fraco para
 tributar.
 
-## Etapas 2 a 6
+## Etapas 1 a 6
 
 | Etapa | Regra |
 | --- | --- |
+| 1 | depois da primeira lista de cartas, a invocação especial da mão: Soul of Purity and Light, Dark Necrofear, Valkyrion e outras (`005B6452`). É vista **uma vez, antes da invocação normal**; o que o tributo desta tornar possível fica para o próximo turno. |
 | 2, invocação | a carta da mão que mais aumenta o valor do turno; no empate, a que destrói mais (`005B1360`). ATK ≥ 900, e ela mesma precisa atacar. Sem monstro para tributar de graça e com o valor atual diferente de zero, tenta primeiro sem tributo. |
 | 2, **só se o valor do turno for zero** | efeitos de monstro, segunda lista de magias e, por fim, a invocação "por força", se for em ataque |
 | 3 | efeitos; vira para ataque **quem atacou na simulação** |
@@ -68,18 +69,26 @@ lista própria em `005B6690`; **Skelengel, Magician of Faith e Mask of Darkness 
 | Time Wizard | `005B5B60` | não está à frente |
 | Amazon Archer | `005B5BA0` | LP do oponente ≤ 1200, ou três monstros próprios |
 | Campos e Fusion Gate | `005B5010` | não tem Campo próprio |
+| Monster Reborn | `005B5300` | o monstro escolhido tem ATK > 1700 e supera o que o oponente mostra, ou tem efeito que não é FLIP; não rouba os que servem ao dono (Sangan, Mystic Tomato e afins, `005AE8F0`) |
+| Premature Burial | `005B53E0` | o mesmo, sempre com o de maior ATK do próprio Cemitério |
+| Graverobber | `005B5650` | tem mais de 2000 LP, e no Cemitério do oponente há uma magia da segunda lista que ele usaria agora; leva a primeira |
 | Equipamentos | `005B5A20`, `005B5A60` | o alvo tem ATK ≥ 1300 |
 
-## Duas regras do jogo encontradas pela comparação
+**Quem reviver** (`005AF600`): entre os que resistem ao campo do oponente, o de maior ATK ou DEF; se nenhum resiste, o de maior ATK.
+
+## Três regras do jogo encontradas pela comparação
 
 - **Spellbinding Circle** não impedia o ataque nos turnos seguintes no YugiRE: `PreventAttack` só aceitava monstro como origem.
 - **Quem atacou não muda de posição no mesmo turno**: `0056C180`, chamada na declaração, liga `0x20000`, a marca que `0056B5A0` lê.
 
+- **Um monstro que só sai por Invocação Especial só é revivido se já saiu uma vez** (`00568BD0`: `00567A00` e o bit 14 da carta,
+  ligado por `00573C30`). No YugiRE, Monster Reborn alcançava um Wall Shadow nunca invocado. Que a marca continue com a carta
+  fora do Cemitério é inferência.
+
 ## Não verificado
 
-- Quem decide a invocação especial de Soul of Purity and Light: no turno 11 do replay `exodia` ele a adia.
-- `005B53E0`/`005B5300` (Premature Burial, Monster Reborn) dependem do alvo escolhido por `005AF600`, ainda não portado.
-- `005B5650` (Graverobber) e o alvo dos equipamentos (`005B0150`).
+- O alvo dos equipamentos (`005B0150`) e as outras escolhas dentro de efeitos: a comparação não as mede.
+- Os casos especiais de `005AF600` (Call Of The Haunted e a busca por peças do Exodia).
 - A cópia do campo não recalcula atributos depois de uma perda simulada; o original recalcula.
 - `005AE3E0` para Dragon Piper e Weather Report (lê a mão do oponente) e a marca `0x400000` de dano.
 - Os oito replays são os mesmos usados para achar as causas. Falta um conjunto separado para validar.

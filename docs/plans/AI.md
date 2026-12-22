@@ -44,9 +44,9 @@ Poucas cartas concentram as ativações que o Joey não faz: Graceful Dice 44, C
 
 **Depois da ordem do original (22/12/2026): 435 de 686 (63%)**, mais 54 (8%) só em outra ordem. As [etapas do turno, as listas de cartas e a regra dos Sets](../../RE/docs/research/ai-turn-order-2026-12-22.md) foram lidas no executável (`NativeCpuActivations`, `NativeCpuWishes`); nada foi ajustado por tentativa. Encerrar o turno: 115/152; invocar: 54/80; baixar: 58/86.
 
-**Depois da batalha, das invocações e das posições (22/12/2026): 683 de 686 (99,6%)**, todos os 121 ataques entre elas. O Joey simula a batalha numa cópia do campo e decide quase tudo por ela; [leitura e regras](../../RE/docs/research/ai-battle-and-summon-2026-12-22.md). A comparação também achou duas regras do jogo erradas no motor (Spellbinding Circle e mudar de posição depois de atacar), já corrigidas.
+**Depois da batalha, das invocações, das posições e dos alvos de revival (22/12/2026): 686 de 686.** O Joey simula a batalha numa cópia do campo e decide quase tudo por ela; [leitura e regras](../../RE/docs/research/ai-battle-and-summon-2026-12-22.md). A comparação também achou três regras do jogo erradas no motor, já corrigidas: Spellbinding Circle, mudar de posição depois de atacar e reviver um monstro que nunca foi invocado do jeito dele.
 
-As três que restam: quando invocar Soul of Purity and Light, Premature Burial antes de Monster Reborn, e Graverobber.
+**Isso não prova que a CPU é igual à do original.** Os oito replays foram os mesmos usados para achar as causas, e só cobrem as cartas que apareceram neles. Das 85 funções "quer usar a carta", cerca de 45 ainda não foram lidas (o App usa a dica da própria carta), nem as listas de resposta. O próximo passo de valor é gravar replays novos do original e medir sem ajustar.
 
 Limites: compara a carta, a ação, o alvo do ataque e a fase; a zona escolhida, os tributos e as respostas dentro de efeitos ficam de fora. Os oito replays servem para ajuste; ainda não há um conjunto separado de validação.
 

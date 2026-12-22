@@ -32,12 +32,25 @@ public sealed partial class Duel
     public bool UsesZoneChoice(PendingCardSelection request) =>
         ReferenceEquals(PendingCardSelection, request) && request.Destination == CardSelectionDestination.Effect;
 
+    /// <summary>Monsters that only a Special Summon brings out and that came out once. 00568BD0 reads bit 14 of the card's record, set by
+    /// 00573C30 on such a summon; that it stays with the card when it leaves the Graveyard is inferred.</summary>
+    private readonly HashSet<Card> properlySummoned = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>What an effect sees of the card where it is: in a Graveyard, a monster that must be Special Summoned its own way first
+    /// cannot be revived before that (00599E00).</summary>
+    private CardInfo InfoInPlace(Card card)
+    {
+        var info = CardEffects.Info(card);
+        return info.RequiresSpecialSummon && !properlySummoned.Contains(card) && graves.Any(pile => pile.Any(held => ReferenceEquals(held, card)))
+            ? info with { CanBeSpecialSummoned = false } : info;
+    }
+
     // Opens the shared selection window, or returns null when the step resolves without asking.
     private bool ZoneChoiceAllows(ChooseFromZone choose, Card source, Card card) =>
         !(choose.ExcludeSource && ReferenceEquals(card, source)) &&
         !(choose.OnlyDestroyedInBattleThisTurn && !DestroyedInBattleThisTurn(card)) &&
         !(choose.OnlySentByOpponentEffectThisTurn && !SentByOpponentEffectThisTurn(card)) &&
-        !(choose.OnlySentAsFusionMaterial && !SentAsFusionMaterial(card)) && choose.Filter(CardEffects.Info(card));
+        !(choose.OnlySentAsFusionMaterial && !SentAsFusionMaterial(card)) && choose.Filter(InfoInPlace(card));
 
     private ActionContinuationStep? OpenZoneChoice(Card source, ChooseFromZone choose, IEnumerator<EffectStep> steps,
         Func<ActionContinuationStep>? after)
@@ -93,7 +106,7 @@ public sealed partial class Duel
             choose.Min, Math.Min(choose.Max, options.Length), source.Id,
             HandSourceSide: choose.Side, MaySelectFaceDownDefense: choose.OffersFaceDownDefense,
             Predicate: card => ZoneChoiceAllows(choose, source, card),
-            CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)))
+            CpuPreference: card => choose.CpuPreference(InfoInPlace(card)))
             {
                 Discards = choose.Discards && choose.Zone == CardZone.Hand, Prompt = choose.Prompt,
                 HandAndDeck = choose.AlsoFromDeck && choose.Zone == CardZone.Hand,

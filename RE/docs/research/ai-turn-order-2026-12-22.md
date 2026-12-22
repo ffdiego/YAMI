@@ -37,7 +37,35 @@ estão nas listas de resposta (`005B3B50`, `005B3B90`).
 | Soul Release | `005B4B50` | contador `+6A` do oponente ≥ 5, lido como o tamanho do Cemitério (inferido) |
 | Tremendous Fire | `005B4910` | LP do oponente < os dele + 500 |
 
-As demais funções ainda não foram lidas; `CpuDuelController.WantsFixedSpell` as substitui.
+As que só contam o que está na mesa (`NativeCpuBoardWishes`):
+
+| Carta | Função | Regra |
+| --- | --- | --- |
+| Card of Safe Return e outras contínuas | `005B4890` | nenhuma outra cópia no campo dele, nem baixada |
+| Windstorm of Etaqua | `005B4B90` | há monstro visível que, virado, passaria de acima para abaixo do maior ATK dele |
+| Toon World | `005B4C90` | sem outra cópia e com um Toon na mão |
+| Mesmeric Control | `005B4D40` | há atacante mais fraco que o melhor dele |
+| The Dark Door | `005B4DF0` | sem outra cópia; o oponente tem monstro em ataque |
+| Ground Collapse | `005B4E30` | o oponente tem duas zonas livres |
+| Burning Land | `005B4E60` | LP do oponente ≤ 500, ou os dele > 1500 |
+| Infinite Cards | `005B4EC0` | sem outra cópia; mais de cinco cartas na mão |
+| Swords of Revealing Light, Nightmare's Steelcage | `005B4F10` | nenhuma das duas no campo dele, e está atrás (`005AFE90` < 0) |
+| Insect Barrier | `005B4F70` | sem outra cópia; há Inseto **visível**, pelo tipo atual |
+| Final Destiny | `005B5100` | está atrás |
+| Share the Pain | `005B5230` | tem mais monstros que o oponente |
+| Mystic Box | `005B5270` | tem dois monstros |
+| Mr. Volcano | `005B5290` | há monstro visível com ATK ≥ 1800 |
+| Block Attack | `005B5720` | há atacante que ele não vence, mas venceria em defesa |
+| Shield & Sword | `005B5830` | o ATK dele não supera o que o oponente mostra, mas a DEF sim |
+| Megamorph | `005B5950` | tem menos LP e um monstro com ATK ≥ 1500 |
+| Metalmorph | `005B5A00` | tem Red-Eyes B. Dragon visível |
+| Karate Man | `005B5C60` | pode atacar, e há monstro com 1000 a 1999 no valor que conta |
+| Cyber-Stein | `005B5DA0` | há batalha, e o oponente está sem monstros ou ele está atrás |
+
+Card Destruction e Exchange (`005B58B0`, `005B5920`) olham a **mão do oponente** (`005B0420`) e não foram portadas. As que faltam
+usam a dica da própria carta (`CpuDuelController.WantsFixedSpell`).
+
+**Ele não volta atrás:** depois de acertar as posições na etapa 6, só restam a última lista e os Sets. O controlador guarda isso.
 
 ## Sets (`005B6BEC`)
 

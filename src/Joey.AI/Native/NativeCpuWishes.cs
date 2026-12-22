@@ -13,6 +13,8 @@ public static class NativeCpuWishes
         MysticalSpaceTyphoon = 1079, GiantTrunade = 1080, PrematureBurial = 1160, TremendousFire = 346,
         DarkHole = 335, Raigeki = 336, ColdWave = 1312, FusionGate = FusionRules.FusionGate, TimeWizard = 15, AmazonArcher = 1432;
 
+    internal const ushort Graverobber = 1091;
+
     /// <summary>Null: the original's function for this card has not been read.</summary>
     public static bool? Wants(Duel duel, int side, Card card)
     {
@@ -37,8 +39,23 @@ public static class NativeCpuWishes
             Raigeki => Pressed(duel, side) || new NativeCpuField(duel, side).Balance < 0 || Monsters(duel, enemy) > 2,
             TimeWizard => new NativeCpuField(duel, side).Balance <= 0, // 005B5B60
             AmazonArcher => duel.Life[enemy] <= 1200 || Monsters(duel, side) > 2, // 005B5BA0
-            _ => null,
+            Graverobber => GraverobberPick(duel, side) is not null,
+            _ => new NativeCpuBoardWishes(duel, side).Wants(card),
         };
+    }
+
+    /// <summary>005B5650: with more than 2000 LP to pay for it, the first Spell of his own Main Phase list that lies in the opponent's
+    /// Graveyard and that he would want to play now.</summary>
+    public static Card? GraverobberPick(Duel duel, int side)
+    {
+        if (duel.Life[side] <= 2000) return null;
+        foreach (var entry in NativeCpuActivations.AfterSummon)
+        {
+            if (entry.Card == Graverobber) break;
+            if (duel.Graveyard(1 - side).FirstOrDefault(card => card.Id == entry.Card && card.ClassCode == 22) is { } spell &&
+                (Wants(duel, side, spell) ?? (entry.Always || duel.CpuWantsToActivate(spell, side)))) return spell;
+        }
+        return null;
     }
 
     /// <summary>005B3D30: the opponent's ATK beyond his own reaches his Life Points.</summary>

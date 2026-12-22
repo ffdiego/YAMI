@@ -65,7 +65,7 @@ public sealed partial class CpuDuelController
         return refused!;
     }
 
-    /// <summary>The move for the current state, without changing the duel.</summary>
+    /// <summary>The move for the current state, without changing the duel. The controller remembers how far into the turn it is.</summary>
     public CpuDecision Decide(Duel duel)
     {
         ArgumentNullException.ThrowIfNull(duel);
@@ -73,6 +73,7 @@ public sealed partial class CpuDuelController
         {
             observedDuel = duel; observedTurn = duel.Turn;
             ActionsThisTurn = tacticalActions = 0;
+            closingTurn = -1;
         }
         if (duel.GameOver) return CpuDecision.Wait(CpuStepStatus.GameOver, "Duel finished.");
         if (duel.ActionQueueBusy) return CpuDecision.Wait(CpuStepStatus.Blocked, "Waiting for the current action to finish.");

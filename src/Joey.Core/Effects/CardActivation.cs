@@ -108,7 +108,7 @@ public sealed partial class Duel
         for (int slot = 0; slot < 5; slot++)
             if (Monsters[side, slot] is Card monster)
                 monsters.Add(Monster(side, slot, monster));
-        IReadOnlyList<CardInfo>[] graveyards = [graves[0].Select(CardEffects.Info).ToArray(), graves[1].Select(CardEffects.Info).ToArray()];
+        IReadOnlyList<CardInfo>[] graveyards = [graves[0].Select(InfoInPlace).ToArray(), graves[1].Select(InfoInPlace).ToArray()];
         var spellTraps = SpellTrapViews();
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {

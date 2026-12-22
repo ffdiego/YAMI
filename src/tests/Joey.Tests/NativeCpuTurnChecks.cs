@@ -42,6 +42,8 @@ internal static class NativeCpuTurnChecks
         Battles(check);
         Summons(check);
         SpellbindingCircle(check);
+        Revivals(check);
+        BoardWishes(check);
     }
 
     private sealed class OpenGate : IPresentationGate
@@ -107,5 +109,57 @@ internal static class NativeCpuTurnChecks
         if (duel.CanDraw) later &= Play(new TurnDrawIntent());
         check(later && duel.ActivePlayer == 0 && !duel.CouldAttackInBattle(0) && !duel.CanChangePosition(0),
             "Spellbinding Circle holds the monster on later turns: no attack, no change of position");
+    }
+
+    // 00568BD0: a monster that only a Special Summon brings out is revived only after it came out once.
+    private static void Revivals(Action<bool, string> check)
+    {
+        const uint light = 1u << 29;
+        Card reborn = Spell(1008, "Monster Reborn"), wall = Monster(368, "Wall Shadow", 1600), soul = Monster(PurityId, "Soul of Purity and Light", 2000);
+        Card first = Monster(20, "Light A", 1000), second = Monster(21, "Light B", 1000);
+        first = first with { Properties = first.Properties | light };
+        second = second with { Properties = second.Properties | light };
+        const uint effect = 1u << 18;
+        soul = soul with { Properties = soul.Properties | light | effect };
+        wall = wall with { Properties = wall.Properties | effect };
+        Duel With(Card[] hand, params Card[] graveyard)
+        {
+            var made = Duel.FromPartialObservation(0, hand, new Card?[5], new Card?[5], 8000, side0Graveyard: graveyard, checkpoint: new(3, DrawTaken: true));
+            made.ConfigureActionQueue(new OpenGate());
+            return made;
+        }
+        check(!With([reborn], wall).CanQueueFixedSpellActivation(DuelZone.Hand, 0) && With([reborn], first).CanQueueFixedSpellActivation(DuelZone.Hand, 0),
+            "Monster Reborn cannot take a Wall Shadow that was never summoned");
+
+        var duel = With([soul, reborn], first, second);
+        var queue = duel.Actions;
+        void Drain() { for (int tick = 0; tick < 300 && queue.IsBusy; tick++) queue.Tick(); }
+        duel.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var source);
+        var cost = duel.QueuedGraveyardBanishSummonCandidates(source).Take(2).Select(candidate => candidate.Target).ToArray();
+        bool summoned = duel.Submit(new GraveyardBanishSummonIntent(source, 0, cost, false), out _, ActionOrigin.Test);
+        Drain();
+        duel.TryCaptureCardTarget(0, DuelZone.Monster, 0, out var onField);
+        queue.Enqueue(new DestroyCommand(0, onField), ActionOrigin.Test);
+        Drain();
+        check(summoned && duel.Graveyard(0).Any(card => card.Id == PurityId) && duel.CanQueueFixedSpellActivation(DuelZone.Hand, 0),
+            "Monster Reborn may take a Special Summon monster that has been on the field");
+    }
+
+    private const ushort PurityId = 1515;
+
+    private static void BoardWishes(Action<bool, string> check)
+    {
+        bool? Wish(Duel duel, Card card) => NativeCpuWishes.Wants(duel, 0, card);
+        Card swords = Spell(347, "Swords of Revealing Light"), megamorph = Spell(656, "Megamorph"), block = Spell(1043, "Block Attack"), share = Spell(1059, "Share the Pain");
+        Card?[] Row(params Card?[] cards) => [.. cards, .. new Card?[5 - cards.Length]];
+        var behind = Table([swords], Row(Monster(3, "Weak", 1000)), Row(Monster(4, "Huge", 2500)));
+        var ahead = Table([swords], Row(Monster(4, "Huge", 2500)), Row(Monster(3, "Weak", 1000)));
+        check(Wish(behind, swords) == true && Wish(ahead, swords) == false, "I03 Swords of Revealing Light only when he is behind");
+        behind.Spells[0, 0] = swords;
+        check(Wish(behind, behind.Hand[0]) == false, "I03 not a second copy of Swords of Revealing Light");
+        check(Wish(ahead, megamorph) == false && Wish(ahead, share) == false, "I03 Megamorph waits until his Life Points are lower, Share the Pain until he has more monsters");
+        ahead.Life[0] = 3000;
+        check(Wish(ahead, megamorph) == true, "I03 Megamorph with lower Life Points and a monster of 1500 ATK");
+        check(Wish(behind, block) == true && Wish(ahead, block) == false, "I03 Block Attack for an attacker he could only beat in Defense Position");
     }
 }

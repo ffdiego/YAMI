@@ -7,6 +7,7 @@
 - `DuelLayout` só dá posições; a mesa inteira é desenhada, e o mouse lido, alguns pixels para o lado (`CanvasShift`), sem mudar as coordenadas dela.
 - `CardFaceRenderer.Scale` compõe as cartas maiores sem mudar o desenho.
 - **Conferido** sob Xvfb: os quatro layouts em 1280×720, "Floating card" também em 800×600; F2 no duelo; Options; menu → abertura → pedra-papel-tesoura → duelo contra a CPU com "Full card"; lista do Monster Reborn; cena de batalha e reação do Joey com a mesa deslocada; "Large text" no Classic; marcas do Match Duel nos quatro. O Classic, comparado com a versão anterior em duas cenas, não mudou nenhum pixel, com e sem `--enhanced`. Suíte com verificação de que nada sai da tela nem cobre a mesa em cinco formatos de janela.
+- **Teste longo:** três replays do original do início ao fim, a 1,5×, com a batalha 3D: `jam` em "Full card", `exodia2` em "Floating card" e `exodia` em "Large text". Nenhum erro no log.
 - **Não conferido:** tela de resultado nos layouts novos, duelo online, placa de vídeo real e monitores mais largos que 16:9.
 
 <a id="e12"></a>

@@ -23,6 +23,8 @@ Limite: equivalência com o original continua fora de escopo (I01/I03).
 
 <a id="i03"></a>
 
+**22/12/2026 — As últimas três decisões.** Alvo de Monster Reborn e Premature Burial (`CpuRevival`), Graverobber e a invocação especial na etapa 1: 686 de 686. Regra nova no motor: `InfoInPlace` impede reviver monstro só de Invocação Especial que nunca saiu. Mais 20 condições de cartas do turno dele (`NativeCpuBoardWishes`) lidas e portadas; o placar não mudou. Suíte com 51945 verificações; os oito replays continuam `Match`.
+
 **22/12/2026 — Batalha, invocações e posições do original.** `NativeCpuField`, `NativeCpuSummons` e mais condições em `NativeCpuWishes` substituem as heurísticas do controlador: de 435 para 683 decisões iguais em 686. Regras do motor corrigidas: Spellbinding Circle impede ataques enquanto fica em campo; quem atacou não muda de posição no turno. Os oito replays continuam `Match`; 60 de 60 duelos de fumaça terminam (967 ataques). Suíte com 51896 verificações.
 
 **22/12/2026 — Ordem do turno e listas de ativação do original.** A Main Phase da CPU segue as etapas nativas; de 317 para 435 decisões iguais em 686. 60 de 60 duelos de fumaça terminam (1096 ataques). Os logs de fumaça de antes (`scratch/i02/smoke-base`) deixam de servir de base, porque a CPU joga diferente. Suíte com 51889 verificações; os testes históricos, desligados por padrão, já falhavam antes ("Piercing damage precedes a supported battle FLIP").

@@ -151,6 +151,7 @@ public static class YdrDecisionComparer
         string Spells(int player) => string.Join(", ", Enumerable.Range(0, 5).Where(z => duel.Spells[player, z] is not null)
             .Select(z => Name(duel.Spells[player, z]!) + (duel.SpellFaceDown[player, z] ? " set" : "")));
         return $"LP {duel.Life[side]}/{duel.Life[1 - side]} | hand: {string.Join(", ", duel.HandFor(side).Select(Name))} | " +
-            $"Joey: {Field(side)} + {Spells(side)} | player: {Field(1 - side)} + {Spells(1 - side)}";
+            $"Joey: {Field(side)} + {Spells(side)} | player: {Field(1 - side)} + {Spells(1 - side)} | " +
+            $"Graveyards: {string.Join(", ", duel.Graveyard(side).Select(Name))} / {string.Join(", ", duel.Graveyard(1 - side).Select(Name))}";
     }
 }

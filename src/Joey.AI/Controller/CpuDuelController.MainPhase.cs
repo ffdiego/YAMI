@@ -3,8 +3,8 @@ using Joey.Core;
 namespace Joey.AI;
 
 // Main Phase, in the original's order (stages of 005B7B50, RE/docs/research/ai-turn-order-2026-12-22.md):
-// 1 the first list of Spells; 2 the Normal Summon that improves the battle and, while no attack is worth it, monster
-// effects, the second list and the other summons; 3 effects and the monsters that will attack; 4 the Battle Phase, only to
+// 1 the first list of Spells and the Special Summons from the hand; 2 the Normal Summon that improves the battle and, while no attack is worth it, monster
+// effects, the second list and a summon by strength; 3 effects and the monsters that will attack; 4 the Battle Phase, only to
 // attack; then, there or in Main Phase 2, 5 the summon not made yet, 6 effects and positions, 7 the last list and the Sets.
 // Null: nothing to do (end the turn).
 public sealed partial class CpuDuelController
@@ -12,14 +12,23 @@ public sealed partial class CpuDuelController
     private CpuChoice? DecideMainPhase(Duel duel)
     {
         var summons = new NativeCpuSummons(duel, Player);
-        if (!duel.IsMainPhase2 && DecideBeforeBattle(duel, summons) is { } choice) return choice;
-        return DecideFieldSummon(duel, summons, attackOnly: false) ?? DecideMonsterEffect(duel, summons) ?? DecidePositionChange(duel, summons, battleAhead: null) ??
-            DecideActivation(duel, NativeCpuActivations.EndOfTurn) ?? DecideSet(duel);
+        if (closingTurn != duel.Turn)
+        {
+            if (!duel.IsMainPhase2 && DecideBeforeBattle(duel, summons) is { } choice) return choice;
+            if ((DecideFieldSummon(duel, summons, attackOnly: false) ?? DecideMonsterEffect(duel, summons)) is { } late) return late;
+        }
+        closingTurn = duel.Turn;
+        return DecidePositionChange(duel, summons, battleAhead: null) ?? DecideActivation(duel, NativeCpuActivations.EndOfTurn) ?? DecideSet(duel);
     }
+
+    /// <summary>The turn whose last positions (stage 6) he is already settling: he does not go back to summons or effects.</summary>
+    private int closingTurn = -1;
 
     private CpuChoice? DecideBeforeBattle(Duel duel, NativeCpuSummons summons)
     {
         if (DecideActivation(duel, NativeCpuActivations.BeforeSummon) is { } opening) return opening;
+        // 005B62F0 looks for these once, before the Normal Summon: what its Tributes make possible waits for the next turn.
+        if (duel.NormalSummonAvailable(Player) && DecideSpecialSummon(duel) is { } special) return special;
         if (duel.NormalSummonAvailable(Player) && summons.ForBattle() is >= 0 and var fighter && Placement(duel, summons, fighter, faceDown: false) is { } summon) return summon;
         var battle = summons.Outlook();
         if (battle.Score == 0)
@@ -28,7 +37,6 @@ public sealed partial class CpuDuelController
             int gate = Enumerable.Range(0, 2).FirstOrDefault(duel.CanUseFusionGate, -1);
             if (gate >= 0) return new(CpuAction.Selection, new FusionGateIntent(gate));
             if (DecideActivation(duel, NativeCpuActivations.AfterSummon) is { } spell) return spell;
-            if (DecideSpecialSummon(duel) is { } special) return special;
             if (DecideFieldSummon(duel, summons, attackOnly: true) is { } strongest) return strongest;
         }
         if (DecideMonsterEffect(duel, summons) is { } second) return second;
@@ -149,7 +157,7 @@ public sealed partial class CpuDuelController
             OpponentTribute: offered.Any(tribute => tribute.Lent) ? duel.LentTributeSlot(duel.ActivePlayer) : null), duel.Hand[index], TargetZone: destination, HandIndex: index);
     }
 
-    /// <summary>The summons from the hand that are not the turn's Normal Summon. Where the original decides them was not read.</summary>
+    /// <summary>The summons from the hand that are not the turn's Normal Summon (005B6452).</summary>
     private CpuChoice? DecideSpecialSummon(Duel duel)
     {
         for (int index = 0; index < duel.Hand.Count; index++)

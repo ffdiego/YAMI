@@ -13,12 +13,19 @@ public sealed class MonsterReborn : SpellCard
     public override bool CanActivate(EffectContext ctx) =>
         ctx.CanSpecialSummon && ctx.FreeMonsterZones > 0 && Candidates(ctx).Any();
 
-    // The CPU brings back something worth having on the field.
-    public override bool CpuWantsToActivate(EffectContext ctx) => Candidates(ctx).Any(card => card.Attack >= 1000);
+    // 005B5300: nor does Joey take a monster of the opponent whose effect works for its owner's Graveyard or Deck (005AE8F0).
+    public override bool CpuWantsToActivate(EffectContext ctx) =>
+        Candidates(ctx).MaxBy(card => CpuRevival.Preference(ctx, card)) is { } best && CpuRevival.Worthwhile(ctx, best) &&
+        (ctx.Board.GraveyardOf(ctx.Owner).Contains(best) || !ServesItsOwner(best.Id));
+
+    // Sangan, Immortal of Thunder, Cockroach Knight, Witch of the Black Forest, Unhappy Maiden, Giant Rat, UFO Turtle, Giant Germ, Nimble
+    // Momonga, Spear Cretin, Shining Angel, Mother Grizzly, Flying Kamakiri #1, Mystic Tomato, Beast of Gilfer, 0x4E9, Revival Jam.
+    private static bool ServesItsOwner(ushort id) => id is 0x2F or 0x1CD or 0x1DE or 0x23D or 0x414 or 0x454 or 0x456 or 0x45A or 0x45B or 0x45C or
+        0x45D or 0x45F or 0x460 or 0x463 or 0x4DA or 0x4E9 or 0x57D;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var pick = ctx.ChooseFromBothGraveyards(Revivable, min: 1, max: 1, card => card.Attack).OnActivation();
+        var pick = ctx.ChooseFromBothGraveyards(Revivable, min: 1, max: 1, card => CpuRevival.Preference(ctx, card)).OnActivation();
         yield return pick;
         foreach (var card in pick.Chosen) yield return ctx.SpecialSummonAskingPosition(card, toSide: ctx.Owner);
     }

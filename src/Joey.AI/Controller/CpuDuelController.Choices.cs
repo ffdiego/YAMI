@@ -23,8 +23,9 @@ public sealed partial class CpuDuelController
         }
         if (duel.PendingCardSelection is { } zoneSelection && duel.UsesZoneChoice(zoneSelection))
         {
+            var robbed = zoneSelection.EffectResourceId == NativeCpuWishes.Graverobber ? NativeCpuWishes.GraverobberPick(duel, Player) : null;
             var picks = zoneSelection.EligibleCards
-                .OrderByDescending(option => zoneSelection.CpuPreference?.Invoke(option.Card) ?? 0)
+                .OrderByDescending(option => ReferenceEquals(option.Card, robbed)).ThenByDescending(option => zoneSelection.CpuPreference?.Invoke(option.Card) ?? 0)
                 .ThenBy(option => option.SourceIndex)
                 .Take(zoneSelection.CpuSelections ?? zoneSelection.MaxSelections).Select(option => option.SourceIndex).ToArray();
             bool setDefense = zoneSelection.MaySelectFaceDownDefense && picks.Length == 1 &&

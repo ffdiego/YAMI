@@ -172,7 +172,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 - [ ] **I01 — Corpus de decisões nativas IA vs IA.** Status: `Pronto`. Capturar estado pré-decisão, escolhas, RNG/contexto e resultado. [Detalhes](docs/plans/AI.md#i01)
 - [x] **I02 — Extrair Joey.AI.** Status: `Concluído`. Projeto `src/Joey.AI` (Controller/, Native/); `Decide` só lê e devolve intents, `Step` submete pela API comum. [Detalhes](docs/plans/AI.md#i02)
-- [ ] **I03 — Comparador de decisões.** Status: `Parcial`. `ydr-decisions` compara a CPU com o Joey dos oito replays: 683/686 (99,6%; era 46%). Próximo: alvos escolhidos dentro dos efeitos e replays novos para validar. [Detalhes](docs/plans/AI.md#i03)
+- [ ] **I03 — Comparador de decisões.** Status: `Parcial`. `ydr-decisions` compara a CPU com o Joey dos oito replays: 686/686 (era 46%). Próximo: replays novos do original, para medir sem ajustar, e as listas de resposta. [Detalhes](docs/plans/AI.md#i03)
 - [ ] **I04 — Validação IA vs IA ponta a ponta.** Status: `Pronto`. Duelos equivalentes, corpus separado de ajuste e validação. [Detalhes](docs/plans/AI.md#i04)
 - [x] **I05 — Battle Phase só para atacar.** Status: `Concluído`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1; confirmado no despachante nativo. [Detalhes](docs/plans/AI.md#i05)
 - [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Próximo: Kaiba/Yugi quando o .dat chegar; O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)

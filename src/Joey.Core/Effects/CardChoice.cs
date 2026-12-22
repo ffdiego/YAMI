@@ -92,6 +92,7 @@ public sealed partial class Duel
     {
         if (Monsters[side, slot] is not Card monster) return;
         if (kind == DuelEventKind.MonsterSummoned) RecordSummon(side);
+        if (specialSummon && NormalSummonRules.RequiresSpecialSummon(monster)) properlySummoned.Add(monster);
         var view = Monster(side, slot, monster);
         RaiseEvent(new(kind, side)
         {
