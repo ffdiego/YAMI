@@ -25,10 +25,9 @@
         627
       ],
       "evidence": [
-        "src/Joey.Core/Rules/MonsterAuraRules.cs",
+        "src/Joey.Cards/Cards/Monsters/ElementalAuras.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
         "RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
-        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
       ],
       "limitations": [
@@ -1575,7 +1574,6 @@
         "src/tests/Joey.Tests/QueuedGraveyardBanishSummonChecks.cs",
         "docs/cards/c16-queued-graveyard-banish-summon.md",
         "src/Joey.Cards/Cards/Monsters/ElementalSpirits.cs",
-        "src/Joey.Core/Rules/ElementalPositionRules.cs",
         "src/tests/Joey.Tests/ElementalPositionRuleChecks.cs",
         "docs/cards/c16-elemental-position-opportunities.md"
       ],
@@ -1604,7 +1602,7 @@
         "src/Joey.App/Dialogs/BanishSummonSelectionScreen.cs",
         "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
         "src/Joey.Core/Commands/QueuedGraveyardBanishSummon.cs",
-        "src/Joey.Core/Rules/ElementalBattleAttributeRules.cs",
+        "src/Joey.Cards/Cards/Monsters/ElementalSpirits.cs",
         "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/QueuedGraveyardBanishSummonChecks.cs",
         "src/tests/Joey.Tests/ElementalBattleAttributeChecks.cs",
@@ -1808,7 +1806,7 @@
       ],
       "evidence": [
         "src/Joey.Core/Rules/NormalSummonRules.cs",
-        "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
+        "src/Joey.Cards/Cards/Monsters/CountedStatMonsters.cs",
         "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
         "RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
@@ -1831,7 +1829,7 @@
       ],
       "evidence": [
         "src/Joey.Core/Rules/NormalSummonRules.cs",
-        "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
+        "src/Joey.Cards/Cards/Monsters/CountedStatMonsters.cs",
         "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
         "RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
       ],
@@ -2168,14 +2166,14 @@
         "Use the same effective stats for combat, player display, and CPU decisions"
       ],
       "evidence": [
-        "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
+        "src/Joey.Cards/Cards/Monsters/CountedStatMonsters.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/CountedMonsterAttributeChecks.cs",
         "RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
         "RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
       "limitations": [
-        "Queue-backed sandbox. Field type matching uses the DAT class. Dynamic type changes and native differential validation are pending."
+        "Queue-backed sandbox. Native differential validation is pending."
       ]
     },
     {

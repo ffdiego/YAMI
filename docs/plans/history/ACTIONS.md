@@ -930,6 +930,15 @@ Com MST, De-Spell, Remove Trap e Spiritualism como classes, o caminho legado est
 - **O que ainda vai por ID:** Rituais, Fusão, Equipamentos e Magias de Campo, que são mecânicas próprias.
 - **Validação:** 51990 checks, 8 replays em `Match`, 117 duelos com as mesmas decisões, 60 de 60 duelos de fumaça.
 
+### A10.24 — ATK/DEF contínuos e traços de batalha por classe (22/12/2026)
+
+- **Classes novas:** os 12 monstros que contam cartas (Machine King, Buster Blader, Muka Muka, Nuvia…), as seis auras de atributo, Soul of Purity and Light, Spirit of Flames, The Rock Spirit, Kinetic Soldier, Insect Soldiers of the Sky, Mad Sword Beast e Hayabusa Knight.
+- **Ganchos:** `StatBonus` recebe um `StatBoard` (campo, mãos, Cemitérios, fase). `MonsterCard` ganhou `BattleBonus`, `Pierces`, `AttacksPerTurn` e `DestroyedByNormalSummon`.
+- **Corrigido pela leitura de `0056DD30` e `005B7DA2`:** as contagens e os bônus de batalha usam o Tipo e o Atributo com que o monstro é **tratado** (DNA Surgery, Dragonic Attack, Scroll of Bewitchment); um nome proibido pela Prohibition não dá bônus; um monstro que a batalha já vai destruir não dá aura aos outros; com Umi em campo, a Legendary Fisherman e a Deepsea Warrior ficam fora das auras e da Lightning Blade.
+- **Apagado:** `CountedMonsterAttributes`, `ElementalBattleAttributeRules`, `MonsterAuraRules`, `ElementalPositionRules`, `GraveyardArrivalRules`, `TimedEquipmentRules` e a parte morta de `DeckFlowRules`.
+- **O que ainda vai por ID** (dentro das 771): 41 Magias (Equipamentos simples, Rituais, Polymerization, Spirit Messages) e 17 monstros (Exodia, substitutos de Fusão, os quatro com efeito no dano de batalha, Goblin Attack Force, Dark Zebra…).
+- **Validação:** 52003 checks, 8 replays em `Match`, 208 duelos da demonstração com as mesmas 21227 decisões, 60 de 60 duelos de fumaça.
+
 ## A11 — Replays `.ydr` do original como gabarito
 
 Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../../../RE/docs/29-replay-ydr.md))

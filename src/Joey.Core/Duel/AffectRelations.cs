@@ -1,3 +1,4 @@
+using Joey.Cards;
 namespace Joey.Core;
 
 public enum DuelAffectKind { Equipment, Field, Power, Restriction }
@@ -50,8 +51,8 @@ public sealed partial class Duel
             for(int z=0;z<5;z++)
             {
                 if(Monsters[side,z] is not Card other || MonsterFaceDown[side,z])continue;
-                if(MonsterAuraRules.AttackDelta(other.Id,(byte)(card.Properties>>29))!=0 ||
-                   MonsterAuraRules.AttackDelta(card.Id,(byte)(other.Properties>>29))!=0)
+                if(AuraReaches(other,card) ||
+                   AuraReaches(card,other))
                     Add(side,DuelZone.Monster,z,DuelAffectKind.Power);
                 if(Modifiers(other).Any(modifier => ReferenceEquals(modifier.Source,card)) ||
                    Modifiers(card).Any(modifier => ReferenceEquals(modifier.Source,other)))
@@ -60,6 +61,9 @@ public sealed partial class Duel
         }
         return result.AsReadOnly();
     }
+
+    private static bool AuraReaches(Card source,Card monster) => CardRegistry.For(source.Id) is ElementalAura aura &&
+        aura.AttackFor((CardAttribute)(monster.Properties>>29))!=0;
 
     private bool FaceUp(int side,DuelZone zone,int slot) => zone switch
     {

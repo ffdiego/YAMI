@@ -31,7 +31,7 @@ public sealed partial class Duel
             var card = Monsters[side, slot]!;
             bool mayAttack = side == ActivePlayer ? MayAttackInBattle(slot)
                 : !AttackRestrictedByContinuousSpells(side, card) && !CannotAttack(card) && !Prohibited(card, onField: true) && CanPayAttackCost(side, slot, card);
-            return new(EquipmentStats(side, slot), mayAttack, CountOccupiedMonsters(1 - side) > 0 && DirectAttackAllowed(side, card),
+            return new(EquipmentStats(side, slot), mayAttack, MonstersInPlay(1 - side) > 0 && DirectAttackAllowed(side, card),
                 CardEffects.Behavior(card).CannotAttackDirectly);
         }
         finally

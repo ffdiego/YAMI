@@ -5,11 +5,8 @@ namespace Joey.Core;
 public static class NormalSummonRules
 {
     internal const ushort BoarSoldier = 1118;
-    internal const ushort NuviaTheWicked = 1413;
 
     internal static bool IsFlipOnlySummon(Card card) => card.Id == BoarSoldier;
-
-    internal static bool DestroysAfterNormalSummon(Card card) => card.Id is BoarSoldier or NuviaTheWicked;
 
     private static readonly HashSet<ushort> specialOnly =
     [

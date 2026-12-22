@@ -14,7 +14,6 @@ public sealed class SwordHunter : EffectMonster
             yield return ctx.EquipFromGraveyard(victim, self);
     }
 
-    public override (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
-        StatTarget? self) =>
+    public override (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) =>
         self is { } me && monster.Side == me.Side && monster.Slot == me.Slot ? (200 * me.EquippedMonsters, 0) : default;
 }

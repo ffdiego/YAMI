@@ -10,6 +10,9 @@
     <Compile Remove="EndTurnTests.cs" />
     <!-- C12: historical card fixtures for removed direct resolvers; baseline preserved in source. -->
     <Compile Remove="DimensionalWarriorChecks.cs" />
+    <Compile Remove="ElementalBattleAttributeChecks.cs" />
+    <Compile Remove="ElementalPositionRuleChecks.cs" />
+    <Compile Remove="GraveyardArrivalRuleChecks.cs" />
     <Compile Remove="FlipBanishBurnChecks.cs" />
     <Compile Remove="FlipDeckFlowChecks.cs" />
     <Compile Remove="MorphingJar2Checks.cs" />

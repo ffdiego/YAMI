@@ -5,7 +5,6 @@ namespace Joey.Cards;
 [CardId(492)]
 public sealed class MahaVailo : EffectMonster
 {
-    public override (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
-        StatTarget? self) =>
+    public override (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) =>
         self is { } me && monster.Side == me.Side && monster.Slot == me.Slot ? (500 * me.EquipCount, 0) : default;
 }

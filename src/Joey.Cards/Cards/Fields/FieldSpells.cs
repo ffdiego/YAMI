@@ -9,8 +9,7 @@ public abstract class FieldSpell : CardBehavior
     /// <summary>ATK/DEF this field gives a face-up monster (its type and attribute come from the DAT).</summary>
     public virtual (int Attack, int Defense) BonusFor(CardInfo monster, bool inDefensePosition) => default;
 
-    public sealed override (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters,
-        StatTarget monster, StatTarget? self) =>
+    public sealed override (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) =>
         monster.Card.IsMonster && !monster.FaceDown ? BonusFor(monster.Card, monster.InDefensePosition) : default;
 }
 

@@ -108,12 +108,11 @@ public abstract class CardBehavior
 
     /// <summary>
     /// While this card is face-up on the field (owned by <paramref name="owner"/>), the ATK/DEF it adds
-    /// to the face-up <paramref name="monster"/>. <paramref name="monsters"/> lists every monster on the
-    /// field; <paramref name="self"/> is this card when it is a monster. Recalculated on demand: the bonus
+    /// to the face-up <paramref name="monster"/>. <paramref name="board"/> shows the monsters, hands and
+    /// Graveyards; <paramref name="self"/> is this card when it is a monster. Recalculated on demand: the bonus
     /// ends as soon as its condition does.
     /// </summary>
-    public virtual (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
-        StatTarget? self) => default;
+    public virtual (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) => default;
 
     /// <summary>An Equip Card's battle rider: ATK the equipped monster gains while it attacks a monster whose
     /// current ATK is <paramref name="targetAttack"/>, during that damage calculation (Metalmorph).</summary>
@@ -169,6 +168,19 @@ public class MonsterCard : CardBehavior
 
     /// <summary>From the hand, the owner may discard this card to take no battle damage from one battle (Kuriboh).</summary>
     public virtual bool CancelsBattleDamageFromHand => false;
+
+    /// <summary>What it gains only while it battles <paramref name="opponent"/> (Kinetic Soldier); <paramref name="attacking"/>
+    /// tells its own attacks from the opponent's.</summary>
+    public virtual (int Attack, int Defense) BattleBonus(CardInfo opponent, bool attacking) => default;
+
+    /// <summary>Its attack on a Defense Position monster inflicts the difference as damage (Mad Sword Beast).</summary>
+    public virtual bool Pierces => false;
+
+    /// <summary>Attacks it may declare in one Battle Phase (Hayabusa Knight: 2).</summary>
+    public virtual int AttacksPerTurn => 1;
+
+    /// <summary>Normal Summoned face-up, it is destroyed right after the answers to the summon (Boar Soldier).</summary>
+    public virtual bool DestroyedByNormalSummon => false;
 
     /// <summary>While this card attacks, the monster it attacked loses this much ATK in that battle (Rocket Warrior).</summary>
     public virtual int AttackedMonsterAttackReduction => 0;

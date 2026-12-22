@@ -3,12 +3,6 @@ namespace Joey.Core;
 
 public sealed partial class Duel
 {
-    private const ushort KineticSoldier = 1253;
-    private const ushort MadSwordBeast = 1341;
-    private const ushort HayabusaKnight = 1336;
-    private const ushort InsectSoldiersOfTheSky = 477;
-    private const int WarriorType = 15;
-    private const int WindAttribute = 6;
 
     // Roles are not player numbers: 0 attacker, 1 defender. These are
     // reserved transient card records, NOT an additional action queue.
@@ -54,7 +48,7 @@ public sealed partial class Duel
 
     private bool AllowsQueuedAttackUse(int side, int slot, Card attacker, bool declared) =>
         declared ? HasDeclaredAttack(side, slot) :
-            attackDeclarations[side, slot] < (attacker.Id == HayabusaKnight ? 2 : 1);
+            attackDeclarations[side, slot] < CardEffects.Behavior(attacker).AttacksPerTurn;
 
     public bool TryQueueTargetedAttack(int attackerSlot, int defenderSlot, out string message,
         ActionOrigin origin = ActionOrigin.Player) =>
@@ -297,8 +291,8 @@ public sealed partial class Duel
         int defenderSide = defenderSideOverride ?? 1 - attackerSide;
         var attacker = Monsters[attackerSide, source]!;
         var defender = Monsters[defenderSide, target]!;
-        var defenderStats = EquipmentStats(defenderSide, target, BattleStatBonus(defender, attacker, attacking: false));
-        var attackerStats = EquipmentStats(attackerSide, source, BattleStatBonus(attacker, defender, attacking: true));
+        var defenderStats = EquipmentStats(defenderSide, target, BattleStatBonus(defender, attackerSide, attacker, attacking: false));
+        var attackerStats = EquipmentStats(attackerSide, source, BattleStatBonus(attacker, defenderSide, defender, attacking: true));
         // An Equip Card rider adds part of the target's ATK while the equipped monster attacks (Metalmorph).
         foreach (var link in equipment)
             if (ReferenceEquals(link.TargetCard, attacker) && ReferenceEquals(Spells[link.Owner, link.SourceZone], link.Card) &&
@@ -346,12 +340,13 @@ public sealed partial class Duel
                 SetModifier(opponent, new BattlePhaseEndDestructionModifier(Turn));
     }
 
-    private static NativeAiAttributeDelta BattleStatBonus(Card card, Card opponent, bool attacking) => card.Id switch
+    // 005B7DA2: by the Type and Attribute the opponent is treated as; nothing for a name Prohibition forbids (0056B440).
+    private NativeAiAttributeDelta BattleStatBonus(Card card, int opponentSide, Card opponent, bool attacking)
     {
-        KineticSoldier when opponent.ClassCode == WarriorType => new(2000, 2000),
-        InsectSoldiersOfTheSky when attacking && opponent.Properties >> 29 == WindAttribute => new(1000, 0),
-        _ => default
-    };
+        if (!Overrides(card, nameof(MonsterCard.BattleBonus)) || Prohibited(card, onField: true)) return default;
+        var (attack, defense) = CardEffects.Behavior(card).BattleBonus(TreatedInfo(opponentSide, opponent), attacking);
+        return new(attack, defense);
+    }
 
     private bool UnhurtWhileAttacking(Card card) => CardEffects.Behavior(card).TakesNoDamageWhileAttacking && !FlipEffectsNegated;
 
@@ -405,7 +400,7 @@ public sealed partial class Duel
         if (!defender.Defense)
             return [new DamageCommand(defender.Target.Side, amount) { AffectedCombatantSlot = defender.Slot, Battle = true, Inflictor = attacker.Card }];
 
-        bool damageDefender = attacker.Card.Id == MadSwordBeast;
+        bool damageDefender = CardEffects.Behavior(attacker.Card).Pierces;
         bool damageAttacker = false;
         foreach (var equip in equipment)
         {

@@ -19,9 +19,8 @@ public sealed class InsectQueen : EffectMonster
 
     private const ushort InsectMonsterToken = 1920;
 
-    public override (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
-        StatTarget? self) =>
+    public override (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) =>
         self is { } queen && (monster.Side, monster.Slot) == (queen.Side, queen.Slot)
-            ? (200 * monsters.Count(other => !other.FaceDown && other.Card.MonsterType == Insect), 0)
+            ? (200 * board.CountType(Insect), 0)
             : default;
 }

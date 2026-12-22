@@ -12,7 +12,6 @@ public sealed class AquaChorus : TrapCard
         ctx.Board.MonstersOf(ctx.Owner).Where(m => !m.FaceDown)
             .GroupBy(m => m.Card.Id).Any(group => group.Count() >= 2);
 
-    public override (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
-        StatTarget? self) =>
-        monsters.Count(other => !other.FaceDown && other.Card.Name == monster.Card.Name) >= 2 ? (500, 500) : default;
+    public override (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) =>
+        board.CountFaceUp(other => other.Card.Name == monster.Card.Name) >= 2 ? (500, 500) : default;
 }

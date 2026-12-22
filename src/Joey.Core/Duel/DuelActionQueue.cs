@@ -870,7 +870,7 @@ public sealed partial class Duel
                 return new(CommandOutcome.Skipped, "Placed occurrence gone.");
             string message = "";
             duel.FinishNormalPlacement(finish.Side, slot, finish.FaceDown, ref message);
-            if (!finish.FaceDown && NormalSummonRules.DestroysAfterNormalSummon(card))
+            if (!finish.FaceDown && CardEffects.Behavior(card).DestroyedByNormalSummon)
             {
                 // Summon responses first; then the monster destroys itself if still there.
                 duel.OfferRaisedEvents(followups);

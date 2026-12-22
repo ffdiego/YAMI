@@ -23,8 +23,7 @@ public sealed class CastleOfDarkIllusions : FlipMonster
             yield return ctx.AddCounter(self);
     }
 
-    public override (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
-        StatTarget? self) =>
+    public override (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) =>
         self is { Counters: > 0 } castle && !monster.FaceDown && monster.Card.MonsterType == Zombie
             ? (200 * castle.Counters, 200 * castle.Counters) : default;
 }
@@ -47,10 +46,9 @@ public sealed class PumpkingTheKingOfGhosts : EffectMonster
             yield return ctx.AddCounter(self);
     }
 
-    public override (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
-        StatTarget? self) =>
+    public override (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) =>
         self is { } me && monster.Side == me.Side && monster.Slot == me.Slot &&
-        CastleFaceUp(monsters.Select(m => (m.Card.Id, m.FaceDown)))
+        CastleFaceUp(board.Monsters.Select(m => (m.Card.Id, m.FaceDown)))
             ? (100 * (1 + me.Counters), 100 * (1 + me.Counters)) : default;
 
     private static bool CastleFaceUp(IEnumerable<(ushort Id, bool FaceDown)> monsters) =>

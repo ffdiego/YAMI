@@ -45,6 +45,9 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
 /// </summary>
 public sealed record StatTarget(int Side, int Slot, CardInfo Card, bool FaceDown, bool InDefensePosition)
 {
+    /// <summary>Spell Cards do not affect it now (<see cref="MonsterCard.UnaffectedBySpells"/>).</summary>
+    public bool UnaffectedBySpells { get; init; }
+
     /// <summary>Face-up Equip Cards currently linked to this monster.</summary>
     public int EquipCount { get; init; }
 

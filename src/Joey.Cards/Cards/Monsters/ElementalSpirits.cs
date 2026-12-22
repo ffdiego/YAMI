@@ -40,3 +40,27 @@ public sealed class GarudaTheWindSpirit : EffectMonster
     public override IEnumerable<EffectStep> OnEndPhase(EffectContext ctx) =>
         ElementalSpirit.ChangeOpponentPosition(ctx, locksForTurn: false);
 }
+
+// "...Decreases the ATK of all your opponent's monsters by 300 points during your opponent's Battle Phase only." (0056E512)
+[CardId(1515)]
+public sealed class SoulOfPurityAndLight : EffectMonster
+{
+    public override (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) =>
+        monster.Side != owner && !monster.FaceDown && board.BattlePhase && board.ActivePlayer == monster.Side ? (-300, 0) : default;
+}
+
+// "...Increase the ATK of this card by 300 points during your Battle Phase only." (0056E3E0)
+[CardId(1516)]
+public sealed class SpiritOfFlames : CountedStatMonster
+{
+    protected override (int Attack, int Defense) OwnBonus(int owner, StatBoard board) =>
+        board.BattlePhase && board.ActivePlayer == owner ? (300, 0) : default;
+}
+
+// "...Increase the ATK of this card by 300 points during your opponent's Battle Phase only." (0056E3FA)
+[CardId(1518)]
+public sealed class TheRockSpirit : CountedStatMonster
+{
+    protected override (int Attack, int Defense) OwnBonus(int owner, StatBoard board) =>
+        board.BattlePhase && board.ActivePlayer != owner ? (300, 0) : default;
+}

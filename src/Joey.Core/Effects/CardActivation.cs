@@ -1868,21 +1868,23 @@ public sealed partial class Duel
     // Continuous stat bonuses of face-up cards (a Trap only while Traps are not negated).
     private (int Attack, int Defense) ContinuousStatBonus(int side, int slot)
     {
-        List<StatTarget>? view = null;
+        StatBoard? board = null;
         int attack = 0, defense = 0;
         void Add(Card source, int owner, int sourceSlot)
         {
             if (!Overrides(source, nameof(CardBehavior.StatBonus))) return;
-            view ??= StatTargets();
-            var target = view.First(m => m.Side == side && m.Slot == slot);
-            var self = sourceSlot < 0 ? null : view.First(m => m.Side == owner && m.Slot == sourceSlot);
-            var (a, d) = CardRegistry.For(source.Id).StatBonus(owner, view, target, self);
+            board ??= new(StatTargets(), of => hands[of].Count, of => graves[of].Select(CardEffects.Info), ActivePlayer, Phase == DuelPhase.Battle);
+            var target = board.Monsters.First(m => m.Side == side && m.Slot == slot);
+            var self = sourceSlot < 0 ? null : board.Monsters.First(m => m.Side == owner && m.Slot == sourceSlot);
+            var (a, d) = CardRegistry.For(source.Id).StatBonus(owner, board, target, self);
             attack += a; defense += d;
         }
         for (int owner = 0; owner < 2; owner++)
         for (int zone = 0; zone < 5; zone++)
         {
-            if (Monsters[owner, zone] is Card monster && !MonsterFaceDown[owner, zone]) Add(monster, owner, zone);
+            // A name Prohibition forbids gives nothing (0056B440), nor does a monster this battle destroys to the others (00569820).
+            if (Monsters[owner, zone] is Card monster && !MonsterFaceDown[owner, zone] && !Prohibited(monster, onField: true) &&
+                ((owner, zone) == (side, slot) || !IsMarkedForBattleDestruction(owner, zone))) Add(monster, owner, zone);
             if (Spells[owner, zone] is Card spell && !SpellFaceDown[owner, zone] &&
                 !CardEffectsNegated(spell, owner)) Add(spell, owner, -1);
         }
@@ -1909,6 +1911,7 @@ public sealed partial class Duel
                     EquipCount = equipment.Count(e => CountsAsEquipOf(e, monster)),
                     EquippedMonsters = equipment.Count(e => CountsAsEquipOf(e, monster) && e.Card.IsMonster),
                     Counters = Counters(monster),
+                    UnaffectedBySpells = UnaffectedBySpells(side, slot),
                 });
         return list;
     }

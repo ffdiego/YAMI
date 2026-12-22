@@ -662,13 +662,15 @@ public sealed partial class Duel
     /// things animate, and goes once the monster has attacked.</summary>
     public bool ShowsAttackReady(int zone) => Phase == DuelPhase.Battle && !GameOver && MayAttackInBattle(zone);
 
+    private int MonstersInPlay(int side) => Enumerable.Range(0, 5).Count(slot => Monsters[side, slot] is not null);
+
     // Whether the monster could declare an attack in a Battle Phase, whatever the current phase.
     private bool MayAttackInBattle(int zone) =>
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } attacker &&
         !BlockedByDefense(ActivePlayer, zone, attacker) && !MonsterFaceDown[ActivePlayer, zone] &&
         (!HasDeclaredAttack(ActivePlayer, zone) ||
             AllowsQueuedAttackUse(ActivePlayer, zone, attacker, declared: false)) &&
-        (!CardEffects.Behavior(attacker).CannotAttackDirectly || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
+        (!CardEffects.Behavior(attacker).CannotAttackDirectly || MonstersInPlay(1 - ActivePlayer) > 0) &&
         !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker) &&
         !Prohibited(attacker, onField: true) &&
         !AttacksTooSoon(attacker) && CanPayAttackCost(ActivePlayer, zone, attacker);
@@ -904,7 +906,7 @@ public sealed partial class Duel
         var stats = new NativeAiStats((ushort)monster.Index, (byte)(MonsterFaceDown[p, z] ? monster.ClassCode : EffectiveMonsterType(p, monster)),
             (byte)(MonsterFaceDown[p, z] ? (int)(monster.Properties >> 29) : (int)EffectiveAttribute(p, monster)), monster.Attack, monster.Defense);
         if (MonsterFaceDown[p, z]) return stats; // Native calculation returns before equipment deltas.
-        var sum = CountedMonsterAttributes(p, monster.Id);
+        var sum = default(NativeAiAttributeDelta);
         foreach (var e in equipment.Where(e => e.TargetPlayer == p && e.TargetZone == z))
         {
             // A sandbox identity check, not a reconstruction of the native selection key.
@@ -948,8 +950,8 @@ public sealed partial class Duel
             sum = new(unchecked(sum.Attack + delta.Value.Attack), unchecked(sum.Defense + delta.Value.Defense));
         }
         // Global effects are derived from live links, never from a detached
-        // card or a cached modifier. This includes the equipped WATER monster.
-        foreach (var e in equipment)
+        // card or a cached modifier. This includes the equipped WATER monster, not one Spell Cards do not affect (0056E48A).
+        foreach (var e in UnaffectedBySpells(p, z) ? [] : equipment)
         {
             if (!ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) ||
                 SpellFaceDown[e.Owner, e.SourceZone] ||
@@ -958,19 +960,7 @@ public sealed partial class Duel
             sum = new(sum.Attack + Joey.Cards.EquipmentEffects.GlobalAttackDelta(
                 e.Card.Id, stats.AttributeCode), sum.Defense);
         }
-        // The active Field Spell adds its bonus through the continuous stat bonuses below.
-        for (int side = 0; side < 2; side++)
-        for (int zone = 0; zone < 5; zone++)
-        {
-            if (Monsters[side, zone] is Card source && !MonsterFaceDown[side, zone])
-                sum = new(sum.Attack + MonsterAuraRules.AttackDelta(source.Id, stats.AttributeCode), sum.Defense);
-        }
-        // Native 0056DD30: phase-dependent elemental summon effects.
-        int opposingSouls = Enumerable.Range(0,5).Count(slot =>
-            Monsters[1-p,slot]?.Id == ElementalBattleAttributeRules.SoulOfPurityAndLight &&
-            !MonsterFaceDown[1-p,slot] && !IsMarkedForBattleDestruction(1-p,slot));
-        sum = new(sum.Attack + ElementalBattleAttributeRules.AttackDelta(
-            monster.Id, p, ActivePlayer, Phase == DuelPhase.Battle, opposingSouls), sum.Defense);
+        // Field Spells and face-up monsters add theirs through the continuous stat bonuses of their classes.
         var continuous = ContinuousStatBonus(p, z);
         sum = new(sum.Attack + continuous.Attack, sum.Defense + continuous.Defense);
         var modified = StatDelta(monster);
