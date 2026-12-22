@@ -59,7 +59,8 @@ Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para
 **Referência:** [a tela original](../../RE/docs/research/deck-construction-screen-2026-12-21.md), observada sob Proton: disposição, gaveta da mala, filtros, ordenação e arrasto.
 
 Diferenças em relação ao original:
-- A mala mostra o catálogo inteiro, sem cartas bloqueadas. O limite é o de cópias por carta.
+- A mala mostra o catálogo inteiro, sem cartas bloqueadas. O limite é o de cópias por carta, com o selo vermelho do original.
+- **Cartas proibidas:** seguem a caixa FORBIDDEN CARDS do original, na [U6](#u6). Permitidas: uma cópia de cada. Não permitidas: não entram no deck. [Lista e evidência](../../RE/docs/research/joey-native-banlist.md).
 - Export e Import viram salvar e abrir decks em texto, com a lista dos arquivos.
 - No layout largo, a gaveta fica sempre aberta, sem cobrir o deck.
 
@@ -128,6 +129,7 @@ Feito em 21/12/2026 (`OptionsScreen.cs`):
 - As escolhas ficam em `options.json`, na pasta do usuário: `user/` ao lado do executável ou, se ela não aceitar gravação, `%appdata%/YugiRE` (`UserDirectory`; `--user-dir=` muda). A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
 
 Falta:
+- **Forbidden Cards** (permitir ou não), como no original. Padrão proposto: permitir, porque 44 dos 58 decks do Joey, que também são os decks prontos do jogador, usam alguma. Vem junto com a U4, que é onde faz efeito.
 - **Gráficos:** animações 3D ([E9](ENHANCEMENTS.md#e9), [E11](ENHANCEMENTS.md#e11)), shaders e partículas ([E10](ENHANCEMENTS.md#e10)) e reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
 - Escolher o Enhanced pela tela: hoje só por `--enhanced`, porque os recursos são carregados na abertura.
 - Volume de música, efeitos e voz: não foi pedido; sugestão.

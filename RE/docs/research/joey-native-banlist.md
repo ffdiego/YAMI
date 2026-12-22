@@ -76,3 +76,13 @@ cartas já presentes nele que Sangan, Witch ou um recrutador podem
 selecionar. Não usar `maxCopies` como filtro de elegibilidade durante
 o duelo. Diferenciar igualmente disponibilidade em `card_pack.bin`
 e número de cópias no save.
+
+## Opção "Forbidden Cards" (22/12/2026)
+
+- A tela Options do original (`j/title/joey_menu_op_e.bmp`) tem uma caixa **FORBIDDEN CARDS**, marcada com
+  `op_limited.bmp` em (557, 514), segundo `option.txt`.
+- Na tabela extraída, 7 cartas têm limite 0, 28 têm limite 1 e 3 têm limite 2; as demais, 3.
+- Observado sob Proton com um prefixo novo: Change of Heart, limite **0** na tabela, aparece na mala com o selo "1".
+  Isso combina com o comportamento atribuído pelo mod: com a opção marcada, proibida vale uma cópia. Falta desmarcar a
+  caixa e ver o selo mudar, e ler a flag `0x00A54DAE`. O valor inicial "permitidas" é inferido dessa captura.
+- 44 dos 58 decks do Joey usam ao menos uma carta de limite 0, e nenhum passa de uma cópia dela nem dos outros limites.
