@@ -24,7 +24,8 @@ static partial class Game
     }
 
     static DeckDialog? deckDialog;
-    const int DeckSignX = 226, DeckSignY = 150, DeckListRows = 7, DeckListPitch = 15;
+    static int DeckSignX => 226 + (logicalWidth - 800) / 2;
+    const int DeckSignY = 150, DeckListRows = 7, DeckListPitch = 15;
 
     static void OpenDeckFiles(DeckDialogKind kind)
     {
@@ -161,7 +162,8 @@ static partial class Game
 
     static void DrawDeckOverwrite(bool click)
     {
-        const int x = 229, y = 248;
+        const int y = 248;
+        int x = DeckSignX + 3;
         Raylib.DrawTexture(graphics.Texture(DeckArt + "overwrite\\w_overwrite_e.bmp"), x, y, Color.White); // green key, not in its corner
         if (SignButton("overwrite\\over_ok_1.bmp", "overwrite\\over_ok_2.bmp", x + 58, y + 60, click)) ExportDeck();
         else if (SignButton("overwrite\\over_cancel_1_e.bmp", "overwrite\\over_cancel_2_e.bmp", x + 177, y + 60, click)) OpenDeckFiles(DeckDialogKind.Export);
@@ -169,16 +171,16 @@ static partial class Game
 
     static void DrawDeckQuestion(DeckDialog dialog, bool click)
     {
-        var box = new Rectangle(210, 240, 380, 96);
+        var box = new Rectangle(DeckSignX - 16, 240, 380, 96);
         Raylib.DrawRectangleRec(box, new Color(16, 20, 28, 240));
         Raylib.DrawRectangleLinesEx(box, 1, Gold);
-        BeginLogicalScissor(222, 250, 356, 24);
-        UiText(dialog.Text, 224, 252, Color.White);
+        BeginLogicalScissor((int)box.X + 12, 250, 356, 24);
+        UiText(dialog.Text, box.X + 14, 252, Color.White);
         Raylib.EndScissorMode();
         (string Caption, Action? Run)[] answers = [("Yes", dialog.Yes), ("No", dialog.No), ("Cancel", null)];
         for (int i = 0; i < answers.Length; i++)
         {
-            var button = new Rectangle(224 + i * 120, 290, 110, 30);
+            var button = new Rectangle(box.X + 14 + i * 120, 290, 110, 30);
             bool over = Hit(button);
             Raylib.DrawRectangleRec(button, over ? Gold : new Color(60, 70, 88, 255));
             UiText(answers[i].Caption, button.X + (button.Width - UiTextWidth(answers[i].Caption)) / 2, button.Y + 6, over ? new Color(24, 20, 10, 255) : Color.White);

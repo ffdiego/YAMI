@@ -36,6 +36,14 @@
 - **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
 - **Não conferido:** uma partida inteira jogada à mão até o resultado.
 
+<a id="u3"></a>
+
+### 21/12/2026 — U3 telas largas
+
+- Largura lógica por tela, trocada só entre quadros; mouse, recorte e canvas do Enhanced acompanham.
+- **Conferido** sob Xvfb: 1280×720 com deck importado, clique duplo, arrasto para o Side Deck e para fora, ordenação, rolagem e Enhanced; Card List com 14 colunas; 1280×800 com a mala de uma coluna; 800×600 igual a antes; volta ao menu em 4:3.
+- **Não conferido:** monitor real, Windows e proporções acima de 16:9 (o código limita a 16:9 e centraliza).
+
 ### 21/12/2026 — U2 Replay Mode
 
 - Gravação pelas jogadas admitidas na fila (`IntentAdmitted`, da trilha online) e reprodução pela mesma API, com a apresentação normal do duelo.

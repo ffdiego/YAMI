@@ -6,7 +6,7 @@
 
 ## Foco atual
 
-**Telas e jogo completo (desde 21/12/2026).** Com o A11 encerrado pelo mantenedor, o foco é a trilha UI: o layout largo ([U3](docs/plans/UI.md#u3)). Validação do dia a dia: build, testes, `RE/scripts/duel_smoke.sh`, `RE/scripts/replay_regression.sh` e o harness de replay (`app_replay_timing.sh`) quando a apresentação do duelo mudar.
+**Telas e jogo completo (desde 21/12/2026).** Com o A11 encerrado pelo mantenedor, o foco é a trilha UI e as melhorias visuais: opções gráficas ([U6](docs/plans/UI.md#u6)) com E9–E11 em [ENHANCEMENTS](docs/plans/ENHANCEMENTS.md). Validação do dia a dia: build, testes, `RE/scripts/duel_smoke.sh`, `RE/scripts/replay_regression.sh` e o harness de replay (`app_replay_timing.sh`) quando a apresentação do duelo mudar.
 
 <a id="trilhas-de-trabalho-como-despachar-um-agente"></a>
 
@@ -212,9 +212,9 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 - [ ] **U1 — Remover a UI provisória da raylib.** Status: `Parcial`. Menus, decks e lista de cartas limpos; console só na tecla. Restam sobras do duelo (V48). [Detalhes](docs/plans/UI.md#u1)
 - [ ] **U2 — Submenu Duel Mode completo.** Status: `Parcial`. As quatro opções e as estrelas contra o Joey funcionam. Falta confirmar com o mantenedor quanto vale um Match em estrelas. [Detalhes](docs/plans/UI.md#u2)
-- [ ] **U3 — Layout widescreen.** Status: `Não iniciado`. Área lógica larga para U4 e U5; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
-- [ ] **U4 — Deck Construction.** Status: `Parcial`. Tela completa em 4:3: montar, buscar, salvar e abrir decks em texto, limites, deck dos duelos e giro da carta. Falta o layout largo (U3). [Detalhes](docs/plans/UI.md#u4)
-- [ ] **U5 — Card List.** Status: `Parcial`. Busca por nome, total de cartas na placa, transparências e carregamento HD em segundo plano. Falta o layout largo (U3). [Detalhes](docs/plans/UI.md#u5)
+- [x] **U3 — Layout widescreen.** Status: `Concluído`. Deck Construction e Card List até 16:9; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
+- [x] **U4 — Deck Construction.** Status: `Concluído`. Montar, buscar, salvar e abrir decks em texto, limites, deck dos duelos e giro da carta. [Detalhes](docs/plans/UI.md#u4)
+- [x] **U5 — Card List.** Status: `Concluído`. Busca por nome, total de cartas na placa, transparências e carregamento HD em segundo plano. [Detalhes](docs/plans/UI.md#u5)
 - [ ] **U6 — Options.** Status: `Parcial`. Velocidade (0,5×, 1×, 1,5×), Joey, movimento suave e tela cheia (F11), salvos na pasta do usuário. Faltam 3D e shaders (E9–E11). [Detalhes](docs/plans/UI.md#u6)
 - [ ] **U7 — Componentes comuns.** Status: `Parcial`. Campo de texto e carregamento de cartas com indicador prontos; botão direito volta nos menus. Falta nas cenas de abertura e no 2-Player. [Detalhes](docs/plans/UI.md#u7)
 

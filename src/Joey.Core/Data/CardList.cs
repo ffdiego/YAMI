@@ -3,15 +3,18 @@ using System.Buffers.Binary;
 namespace Joey.Core;
 
 // Native hit testing: 0x0047DE80; drawing loop: 0x0047E750.
-public readonly record struct CardGrid(int X, int Y)
+public readonly record struct CardGrid(int X, int Y, int Columns = 10)
 {
-    public const int Columns = 10, Rows = 5, PageSize = Columns * Rows;
+    public const int Rows = 5;
+    public int PageSize => Columns * Rows;
     public const int PitchX = 55, PitchY = 87, CardWidth = 50, CardHeight = 72;
     public (int X, int Y) Cell(int slot)
     {
         if (slot < 0 || slot >= PageSize) throw new ArgumentOutOfRangeException(nameof(slot));
         return (X + slot % Columns * PitchX, Y + slot / Columns * PitchY);
     }
+    /// <summary>The grid with as many columns as fit in <paramref name="extra"/> more pixels, centred in them.</summary>
+    public CardGrid Widened(int extra) => this with { X = X + extra % PitchX / 2, Columns = Columns + extra / PitchX };
     public int Hit(float x, float y)
     {
         x -= X; y -= Y;
@@ -19,7 +22,7 @@ public readonly record struct CardGrid(int X, int Y)
             x % PitchX >= CardWidth || y % PitchY >= CardHeight) return -1;
         return (int)(x / PitchX) + (int)(y / PitchY) * Columns;
     }
-    public static int LastPage(int count) => Math.Max(0, (count - 1) / PageSize);
+    public int LastPage(int count) => Math.Max(0, (count - 1) / PageSize);
 }
 
 public sealed record CardListResources(CardGrid Grid, SceneSprite Previous, SceneSprite Next,

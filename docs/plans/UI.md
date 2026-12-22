@@ -52,13 +52,16 @@ Status: `Parcial`. [Relato](history/UI.md#u2)
 
 <a id="u3"></a>
 
-Hoje tudo é desenhado numa tela lógica de 800×600, ampliada para a janela. Deck Construction (U4) e Card List (U5) são as primeiras telas a ganhar layout largo.
-- Definir a área lógica larga (ex. altura 600 e largura conforme a proporção) e como o mouse é convertido.
-- As telas sem versão larga continuam em 4:3, centralizadas.
+**Feito em 21/12/2026 para as duas telas que ganham com isso.** A tela lógica tem sempre 600 de altura; a largura segue a janela, de 800 até 16:9 (1067), só em Deck Construction e Card List.
+- **Deck Construction:** a mala fica aberta ao lado do deck, sem gaveta, a partir de 908 de largura (3:2). Em 16:9 mostra duas colunas, 18 cartas por vez. A arte da mala é repetida para a direita.
+- **Card List:** mais colunas (14 em 16:9, 70 cartas por página). O fundo é esticado só nas ripas e no chão escuro; placa, setas e desenhos mantêm o tamanho.
+- Em janela 4:3, as duas telas ficam como antes.
+- **As outras telas continuam em 4:3**, centralizadas entre faixas pretas. O Card Swap também, para não mudar de largura no meio da partida.
 - O tabuleiro do duelo não faz parte deste item: mudar suas posições afeta a fidelidade e é decisão à parte.
-- Os fundos originais são 4:3; falta decidir como preencher as laterais.
 
-Status: `Não iniciado`.
+Ideia, se incomodar: preencher as faixas pretas das telas 4:3.
+
+Status: `Concluído`. [Relato](history/UI.md#u3)
 
 ## U4 — Deck Construction
 
@@ -67,7 +70,7 @@ Status: `Não iniciado`.
 Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para o widescreen (U3).
 **Referência:** [a tela original](../../RE/docs/research/deck-construction-screen-2026-12-21.md), observada sob Proton.
 
-**A tela está pronta em 4:3 (21/12/2026)**, com a arte do original (`DeckConstructionScreen.cs`, `DeckFilesDialog.cs`, regras em `DeckEditor` e `DeckLibrary`):
+**A tela está pronta (21/12/2026)**, com a arte do original (`DeckConstructionScreen.cs`, `DeckFilesDialog.cs`, regras em `DeckEditor` e `DeckLibrary`):
 - Main, Side e Fusion Deck, contadores por tipo (vermelhos fora do tamanho), carta grande com o texto, gaveta que abre e fecha, filtro por categoria, janela de ordenação e barra de rolagem.
 - **Mala com as 771 cartas:** busca por nome na primeira linha, cópias já usadas ("2/3"), carta escura quando não cabe outra e selo vermelho nas limitadas. Dois registros de Kuriboh, Blue-Eyes e Dark Magician contam juntos.
 - **Pôr e tirar:** arrastar, com a moldura verde, ou clique duplo. Monstro de fusão solto no Main Deck vai para o Fusion Deck. O motivo de uma recusa aparece na tela.
@@ -76,7 +79,7 @@ Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para
 - **Giro da carta grande:** a carta fecha em 8 updates e a nova abre em 8, com a largura pelo cosseno e transparência (`CardPreviewSpin`), medido quadro a quadro no original.
 - O botão direito volta (no original, ele abria a ordenação).
 
-Falta: layout largo ([U3](#u3)). As peças da arte somam 908 px, então a gaveta cabe aberta ao lado do deck. Não portado: a posição exata das cartas mágicas dentro da ordem do Main Deck original.
+Não portado: a posição exata das cartas mágicas dentro da ordem do Main Deck original.
 
 **Já pronto (21/12/2026):**
 - Leitura e gravação do formato (`DeckSpec`), usadas pelo duelo e pelo `Joey.Tools`.
@@ -107,7 +110,7 @@ Formato:
 - Nome do deck vira nome de arquivo: tratar caracteres proibidos e confirmar antes de sobrescrever.
 - **Pasta:** `user/decks`, na pasta do executável; se ela não aceitar gravação, `%appdata%/YugiRE` (mantenedor, 21/12/2026).
 
-Status: `Parcial`. [Relato](history/UI.md#u2)
+Status: `Concluído`. [Relato](history/UI.md#u4)
 
 ## U5 — Card List
 
@@ -121,9 +124,7 @@ Feito em 21/12/2026 (`CardListScreen.cs`), sobre os recursos originais (`j/list`
 - A roda do mouse troca de página sobre a grade e rola o texto sobre o painel. O botão direito volta.
 - **Carregamento:** ver a U7.
 
-Falta: layout largo ([U3](#u3)).
-
-Status: `Parcial`. [Relato](history/UI.md#u5)
+Status: `Concluído`. [Relato](history/UI.md#u5)
 
 ## U6 — Options
 

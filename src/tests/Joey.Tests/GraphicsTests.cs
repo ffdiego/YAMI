@@ -55,8 +55,11 @@ static class GraphicsTests
             "Grid hit testing at first, next-row and final cards");
         check(grid.Hit(275, 110) == -1 && grid.Hit(225, 182) == -1 && grid.Hit(224, 110) == -1 &&
             grid.Hit(775, 110) == -1 && grid.Hit(225, 545) == -1, "Grid gaps and outside clicks do not select cards");
-        check(CardGrid.LastPage(0) == 0 && CardGrid.LastPage(50) == 0 && CardGrid.LastPage(51) == 1 &&
-            CardGrid.LastPage(100) == 1 && CardGrid.LastPage(1114) == 22, "Pagination handles empty, exact and partial pages");
+        check(grid.LastPage(0) == 0 && grid.LastPage(50) == 0 && grid.LastPage(51) == 1 &&
+            grid.LastPage(100) == 1 && grid.LastPage(1114) == 22, "Pagination handles empty, exact and partial pages");
+        var wide = grid.Widened(267);
+        check(wide == new CardGrid(248, 110, 14) && wide.PageSize == 70 && wide.Cell(13) == (963, 110) && wide.Hit(963, 458) == 69 &&
+            wide.LastPage(771) == 11 && grid.Widened(0) == grid, "U3 a wide window shows more columns, centred");
         check(CardArtwork.MiniResourceName(@"card\fmr001.bmp") ==
                   @"mini\fmr001.bmp" &&
               CardArtwork.MiniResourceName(@"CARD\LOB000.BMP") ==

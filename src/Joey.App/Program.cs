@@ -72,6 +72,14 @@ static partial class Game
     /// <summary>Canvas pixels per logical pixel; 1 outside --enhanced.</summary>
     static float canvasZoom = 1;
 
+    /// <summary>The logical screen is 600 high and 800 wide; Deck Construction and the Card List are as wide as the window,
+    /// up to 16:9 (U3). It changes only between frames.</summary>
+    static int logicalWidth = 800;
+    const int WidestLogicalWidth = 1068;
+
+    static int LogicalWidth() => screen is "deck" or "cards"
+        ? Math.Clamp((int)MathF.Round(600f * Raylib.GetScreenWidth() / Math.Max(1, Raylib.GetScreenHeight())), 800, WidestLogicalWidth) : 800;
+
     /// <summary>BeginScissorMode in logical 800x600 coordinates (the camera does not scale scissors).</summary>
     static void BeginLogicalScissor(int x, int y, int width, int height) =>
         Raylib.BeginScissorMode((int)MathF.Floor(x * canvasZoom), (int)MathF.Floor(y * canvasZoom),
@@ -377,21 +385,23 @@ static partial class Game
             if (screen == "duel" && pendingJanken) BeginLiveJanken();
             if (Raylib.IsKeyPressed(KeyboardKey.F11)) ToggleFullscreen();
             ApplyFrameRate(); // the window may have moved to another monitor
-            const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1], nativeMode: liveMatch is null ? 0 : 1) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
             CaptureJankenExit();
             CaptureSceneTransition(canvas);
             PumpResources();
+            logicalWidth = LogicalWidth();
+            int width = logicalWidth;
+            const int height = 600;
             float scale = Math.Min(Raylib.GetScreenWidth() / (float)width, Raylib.GetScreenHeight() / (float)height);
             Vector2 origin = new((Raylib.GetScreenWidth() - width * scale) / 2, (Raylib.GetScreenHeight() - height * scale) / 2);
             mouse = (Raylib.GetMousePosition() - origin) / scale;
             AdvanceClickFeedback();
             debugOverlay.ResetFrame();
             if (enhanced is not null && Raylib.IsKeyPressed(KeyboardKey.F4) && !ConsoleCapturesInput)
-                ToggleEnhancedView(ref canvas);
-            if (enhanced is not null && enhancedView) ResizeEnhancedCanvas(ref canvas, scale);
+                ToggleEnhancedView();
+            ResizeCanvas(ref canvas, scale);
             ActiveCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             Raylib.BeginTextureMode(canvas); Raylib.ClearBackground(Background);
             if (canvasZoom != 1) Raylib.BeginMode2D(new Camera2D { Zoom = canvasZoom });
@@ -638,32 +648,28 @@ static partial class Game
     }
 
     /// <summary>F4: switches between the Enhanced resources and the classic ones (see <see cref="enhancedView"/>).</summary>
-    static void ToggleEnhancedView(ref RenderTexture2D canvas)
+    static void ToggleEnhancedView()
     {
         enhancedView = !enhancedView;
         if (spriteOverlay is not null) spriteOverlay.Paused = !enhancedView;
-        if (!enhancedView)
-        {
-            Raylib.UnloadRenderTexture(canvas);
-            canvas = Raylib.LoadRenderTexture(800, 600);
-            Raylib.SetTextureFilter(canvas.Texture, TextureFilter.Point);
-            canvasZoom = 1;
-        }
         Console.WriteLine($"[enhanced] F4: {(enhancedView ? "enhanced" : "classic")} view");
     }
 
-    /// <summary>Matches the --enhanced canvas to the window: 800x600 times the fit scale, at most MaxCanvasScale.</summary>
-    static void ResizeEnhancedCanvas(ref RenderTexture2D canvas, float windowScale)
+    /// <summary>The canvas is the logical screen, one pixel each. Under --enhanced it is as large as the window shows it, at
+    /// most MaxCanvasScale times.</summary>
+    static void ResizeCanvas(ref RenderTexture2D canvas, float windowScale)
     {
-        float zoom = Math.Clamp(windowScale, 1, Math.Max(1, enhanced!.MaxCanvasScale));
-        int width = (int)MathF.Round(800 * zoom), height = (int)MathF.Round(600 * zoom);
+        bool fine = enhanced is not null && enhancedView;
+        float zoom = fine ? Math.Clamp(windowScale, 1, Math.Max(1, enhanced!.MaxCanvasScale)) : 1;
+        int width = (int)MathF.Round(logicalWidth * zoom), height = (int)MathF.Round(600 * zoom);
         if (canvas.Texture.Width != width || canvas.Texture.Height != height)
         {
             Raylib.UnloadRenderTexture(canvas);
             canvas = Raylib.LoadRenderTexture(width, height);
-            Raylib.SetTextureFilter(canvas.Texture, TextureFilter.Bilinear);
         }
-        canvasZoom = width / 800f;
+        // The classic pixels stay discrete when the window is larger.
+        Raylib.SetTextureFilter(canvas.Texture, fine ? TextureFilter.Bilinear : TextureFilter.Point);
+        canvasZoom = width / (float)logicalWidth;
     }
     static string? Option(string[] args, string prefix) =>
         args.FirstOrDefault(arg => arg.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..];

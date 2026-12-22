@@ -1,6 +1,7 @@
 using Joey.Core;
 using Joey.LookAndFeel;
 using Raylib_cs;
+using System.Numerics;
 
 // U5: the Card List, on the original's own resources (j/list), with a name search the original does not have.
 static partial class Game
@@ -9,21 +10,27 @@ static partial class Game
     static readonly CardBounds cardListText = new(14, 398, 180, 190);
     static List<Card>? cardListMatches;
     static bool cardListMatchesJoey;
+    static int cardListColumns;
 
     static void DrawCards()
     {
-        Raylib.DrawTexture(graphics.Texture(@"j\list\list_bg.bmp"), 0, 0, Color.White);
+        // On a wide window the shutter is wider and has more columns; what is on its right moves along (U3).
+        int extra = logicalWidth - 800;
+        DrawCardListBackground(extra);
         Raylib.DrawTexture(graphics.Texture(@"j\list\e_cardlistmoji2.bmp"), 205, 0, Color.White);
-        bool back = Raylib.CheckCollisionPointRec(mouse, new Rectangle(692, 0, 108, 93));
-        Raylib.DrawTexture(graphics.Texture(back ? @"j\list\e_back2.bmp" : @"j\list\e_back1.bmp"), 692, 0, Color.White);
+        bool back = Raylib.CheckCollisionPointRec(mouse, new Rectangle(692 + extra, 0, 108, 93));
+        Raylib.DrawTexture(graphics.Texture(back ? @"j\list\e_back2.bmp" : @"j\list\e_back1.bmp"), 692 + extra, 0, Color.White);
         if (back && Raylib.IsMouseButtonPressed(MouseButton.Left) || Raylib.IsMouseButtonPressed(MouseButton.Right)) ReturnToMenu();
 
         var resources = graphics.CardList;
+        var grid = resources.Grid.Widened(extra);
+        if (grid.Columns != cardListColumns) (page, cardListColumns) = (selected / grid.PageSize, grid.Columns); // keeps the card in sight
+        SceneSprite Moved(SceneSprite sprite, int by) => sprite with { X = sprite.X + by };
         void Restart() { page = selected = detailScroll = 0; cardListMatches = null; }
-        if (TextField(cardSearch, new(225, 83, 455, 26), "Search by name")) Restart();
+        if (TextField(cardSearch, new(225, 83, 455 + extra, 26), "Search by name")) Restart();
         if (SpriteButton(joeyOnly ? CardListResources.All : CardListResources.AllSelected, resources.AllPosition, joeyOnly))
         { joeyOnly = false; Restart(); }
-        if (SpriteButton(joeyOnly ? CardListResources.JoeySelected : CardListResources.Joey, resources.JoeyPosition, !joeyOnly))
+        if (SpriteButton(joeyOnly ? CardListResources.JoeySelected : CardListResources.Joey, Moved(resources.JoeyPosition, extra), !joeyOnly))
         { joeyOnly = true; Restart(); }
         if (cardListMatches is null || cardListMatchesJoey != joeyOnly)
         {
@@ -32,42 +39,65 @@ static partial class Game
         }
         var found = cardListMatches;
 
-        int lastPage = CardGrid.LastPage(found.Count);
+        int lastPage = grid.LastPage(found.Count);
         page = Math.Clamp(page, 0, lastPage);
         int wheel = Math.Sign(Raylib.GetMouseWheelMove());
-        int turn = PageArrow(CardListResources.Left, resources.Previous, page > 0) ? -1 : 0;
-        if (PageArrow(CardListResources.Right, resources.Next, page < lastPage)) turn = 1;
+        int turn = PageArrow(CardListResources.Left, Moved(resources.Previous, extra / 2), page > 0) ? -1 : 0;
+        if (PageArrow(CardListResources.Right, Moved(resources.Next, extra / 2), page < lastPage)) turn = 1;
         if (KeyTyped(KeyboardKey.PageUp)) turn = -1;
         if (KeyTyped(KeyboardKey.PageDown)) turn = 1;
         if (mouse.X >= 210 && wheel != 0) turn = -wheel;
         if (turn != 0 && Math.Clamp(page + turn, 0, lastPage) is var next && next != page)
         {
             page = next;
-            selected = page * CardGrid.PageSize;
+            selected = page * grid.PageSize;
             detailScroll = 0;
         }
-        SpriteNumber(found.Count == 0 ? 0 : page + 1, resources.CurrentPage);
-        SpriteNumber(found.Count == 0 ? 0 : lastPage + 1, resources.TotalPages);
+        SpriteNumber(found.Count == 0 ? 0 : page + 1, Moved(resources.CurrentPage, extra / 2));
+        SpriteNumber(found.Count == 0 ? 0 : lastPage + 1, Moved(resources.TotalPages, extra / 2));
         // The original counts the unlocked cards here; nothing is locked in this one, so it is matches / all.
-        DrawCardCount(found.Count, (joeyOnly ? joeyCards : orderedCards).Count, resources.CountPosition);
+        DrawCardCount(found.Count, (joeyOnly ? joeyCards : orderedCards).Count, Moved(resources.CountPosition, extra));
         if (found.Count == 0) { UiText("No card has that name.", 232, 122, Color.Black); return; }
 
-        int first = page * CardGrid.PageSize, hover = resources.Grid.Hit(mouse.X, mouse.Y);
+        int first = page * grid.PageSize, hover = grid.Hit(mouse.X, mouse.Y);
         if (hover >= 0 && first + hover < found.Count && selected != first + hover) { selected = first + hover; detailScroll = 0; }
         selected = Math.Clamp(selected, 0, found.Count - 1);
-        for (int slot = 0; slot < CardGrid.PageSize && first + slot < found.Count; slot++)
+        for (int slot = 0; slot < grid.PageSize && first + slot < found.Count; slot++)
         {
-            var (x, y) = resources.Grid.Cell(slot);
+            var (x, y) = grid.Cell(slot);
             DrawLoadingArtwork(found[first + slot], x, y, CardGrid.CardWidth, CardGrid.CardHeight);
             if (first + slot == selected) Raylib.DrawTexture(graphics.Texture(CardListResources.Frame), x - 4, y - 4, Color.White);
         }
         // Once this page is ready, the next one starts loading.
         if (ActiveCardFaces is { Pending: 0 } faces)
-            foreach (var card in found.Skip(first + CardGrid.PageSize).Take(CardGrid.PageSize)) faces.Request(card);
+            foreach (var card in found.Skip(first + grid.PageSize).Take(grid.PageSize)) faces.Request(card);
 
         DrawLoadingArtwork(found[selected], 6, 87, 200, 290);
         if (mouse.X < 210) detailScroll -= wheel * 3;
         DrawCardListText(found[selected]);
+    }
+
+    /// <summary>list_bg.bmp, pulled apart where that does not show: the shutter's slats and the dark floor are stretched, the
+    /// bricks above repeated, and the drawings, the sign and the page plate keep their size.</summary>
+    static void DrawCardListBackground(int extra)
+    {
+        var art = graphics.Texture(@"j\list\list_bg.bmp");
+        if (extra == 0) { Raylib.DrawTexture(art, 0, 0, Color.White); return; }
+        void Piece(int from, int to, int top, int bottom, int x, int width) => Raylib.DrawTexturePro(art,
+            new Rectangle(from, top, to - from, bottom - top), new Rectangle(x, top, width, bottom - top), Vector2.Zero, 0, Color.White);
+        const int bricks = 83, floor = 543;
+        Piece(0, 560, 0, bricks, 0, 560);
+        Piece(560 - extra, 560, 0, bricks, 560, extra);
+        Piece(560, 800, 0, bricks, 560 + extra, 240);
+        Piece(0, 250, bricks, floor, 0, 250);
+        Piece(250, 740, bricks, floor, 250, 490 + extra);
+        Piece(740, 800, bricks, floor, 740 + extra, 60);
+        int half = extra / 2;
+        Piece(0, 340, floor, 600, 0, 340);
+        Piece(340, 385, floor, 600, 340, 45 + half);
+        Piece(385, 620, floor, 600, 385 + half, 235);
+        Piece(620, 655, floor, 600, 620 + half, 35 + extra - half);
+        Piece(655, 800, floor, 600, 655 + extra, 145);
     }
 
     static void DrawCardCount(int shown, int total, SceneSprite topRight)

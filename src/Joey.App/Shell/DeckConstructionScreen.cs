@@ -9,8 +9,9 @@ using Raylib_cs;
 static partial class Game
 {
     const string DeckArt = @"j\deck_c\";
-    // The original opens the trunk like a drawer over the Deck; its right edge never moves.
-    const int TrunkOpenX = 575, TrunkClosedX = 683, TrunkRightX = 767, TrunkRowTop = 44, TrunkRowPitch = 55, TrunkRows = 10;
+    // The original opens the trunk like a drawer over the Deck. On a wide window it fits beside the Deck, so it stays open,
+    // and shows two columns when there is room (U3).
+    const int TrunkClosedX = 683, TrunkArtWidth = 192, TrunkTwoColumns = 330, TrunkRowTop = 44, TrunkRowPitch = 55, TrunkRows = 10;
     const int DeckLeft = 263, DeckCardWidth = 50, DeckCardHeight = 72;
     static readonly int[] mainRowTops = [24, 119, 214, 309];
     const int SideTop = 413, FusionTop = 514;
@@ -39,7 +40,11 @@ static partial class Game
     static string deckNotice = "";
     static double deckNoticeUntil;
 
-    static int TrunkX => CardSwapOpen ? TrunkClosedX : trunkOpen ? TrunkOpenX : TrunkClosedX;
+    static int TrunkRightX => logicalWidth - 33;
+    static int TrunkOpenX => Math.Min(TrunkClosedX, TrunkRightX - TrunkArtWidth);
+    static bool TrunkBeside => TrunkOpenX == TrunkClosedX;
+    static bool TrunkShown => trunkOpen || TrunkBeside;
+    static int TrunkX => CardSwapOpen ? TrunkClosedX : TrunkShown ? TrunkOpenX : TrunkClosedX;
 
     static void OpenDeckConstruction()
     {
@@ -240,44 +245,59 @@ static partial class Game
     static Card? DrawTrunk(bool input)
     {
         int x = TrunkX;
-        BeginLogicalScissor(x, 0, TrunkRightX - x + 33, 600);
-        DrawKeyed("kabegami\\kaban.bmp", x, 0);
-        Raylib.EndScissorMode();
+        DrawTrunkPanel(x);
         bool ready = input && !deckDragging;
-        if (trunkOpen) DrawTrunkBar(x, ready);
-        if (ready && Hit(new Rectangle(x + 8, 8, 31, 24)))
+        if (TrunkShown) DrawTrunkBar(x, ready);
+        if (!TrunkBeside && ready && Hit(new Rectangle(x + 8, 8, 31, 24)))
         {
             Raylib.DrawTexture(graphics.Texture(DeckArt + "kabegami\\yajirusi_2.bmp"), x + 8, 8, Color.White);
             if (PointerPressed(MouseButton.Left)) { trunkOpen = !trunkOpen; return null; }
         }
 
         // The first row of the open trunk is the search.
-        int first = trunkOpen ? 1 : 0, rows = TrunkRows - first;
-        if (trunkOpen && ready && TextField(trunkSearch, new(x + 9, TrunkRowTop + 10, 180, 26), "Search by name")) RefreshTrunk();
-        else if (trunkOpen && !ready) DrawIdleField(trunkSearch.Text, new(x + 9, TrunkRowTop + 10, 180, 26));
+        int first = TrunkShown ? 1 : 0, rows = TrunkRows - first;
+        var search = new Rectangle(x + 9, TrunkRowTop + 10, TrunkRightX - x - 12, 26);
+        if (TrunkShown && ready && TextField(trunkSearch, search, "Search by name")) RefreshTrunk();
+        else if (TrunkShown && !ready) DrawIdleField(trunkSearch.Text, search);
         var found = TrunkCards();
+        int columns = TrunkRightX - x >= TrunkTwoColumns ? 2 : 1, pitch = (TrunkRightX - x - (columns - 1) * 4) / columns;
+        int lines = (found.Count + columns - 1) / columns;
         if (ready && mouse.X >= x) trunkScroll -= Math.Sign(Raylib.GetMouseWheelMove()) * 3;
         if (ready && Raylib.IsKeyPressed(KeyboardKey.PageDown)) trunkScroll += rows;
         if (ready && Raylib.IsKeyPressed(KeyboardKey.PageUp)) trunkScroll -= rows;
-        int last = Math.Max(0, found.Count - rows);
-        DrawTrunkScroll(found.Count, rows, last, input);
+        int last = Math.Max(0, lines - rows);
+        DrawTrunkScroll(lines, rows, last, input);
         trunkScroll = Math.Clamp(trunkScroll, 0, last);
 
         Card? hovered = null;
-        BeginLogicalScissor(x, 0, TrunkRightX - x, 600);
-        for (int row = 0; row < rows && trunkScroll + row < found.Count; row++)
+        for (int cell = 0; cell < rows * columns && trunkScroll * columns + cell < found.Count; cell++)
         {
-            var card = found[trunkScroll + row];
-            int y = TrunkRowTop + (row + first) * TrunkRowPitch;
-            bool over = ready && Hit(new Rectangle(x + 6, y - 2, TrunkRightX - x - 6, TrunkRowPitch - 2));
-            DrawTrunkRow(card, x, y, over);
+            var card = found[trunkScroll * columns + cell];
+            int left = x + cell % columns * (pitch + 4), y = TrunkRowTop + (cell / columns + first) * TrunkRowPitch;
+            bool over = ready && Hit(new Rectangle(left + 6, y - 2, pitch - 6, TrunkRowPitch - 2));
+            BeginLogicalScissor(left, 0, pitch, 600);
+            DrawTrunkRow(card, left, y, pitch, over);
+            Raylib.EndScissorMode();
             if (!over) continue;
             hovered = card;
             if (PointerPressed(MouseButton.Left)) GripDeckCard(card, null);
         }
-        Raylib.EndScissorMode();
-        if (trunkOpen && found.Count == 0) UiText("No card found.", x + 14, TrunkRowTop + TrunkRowPitch + 14, Color.White);
+        if (TrunkShown && found.Count == 0) UiText("No card found.", x + 14, TrunkRowTop + TrunkRowPitch + 14, Color.White);
         return hovered;
+    }
+
+    /// <summary>The trunk's art, repeated to the right when it is wider than the original's.</summary>
+    static void DrawTrunkPanel(int x)
+    {
+        BeginLogicalScissor(x, 0, logicalWidth - x, 600);
+        DrawKeyed("kabegami\\kaban.bmp", x, 0);
+        var art = graphics.CornerKeyedBitmapTexture(DeckArt + "kabegami\\kaban.bmp");
+        const int from = 126, piece = 64;
+        for (int at = x + from + piece; at < TrunkRightX; at += piece)
+            Raylib.DrawTextureRec(art, new Rectangle(from, 0, Math.Min(piece, TrunkRightX - at), 600), new(at, 0), Color.White);
+        // Beside the Deck there is nothing to open: hatched metal in place of the button.
+        if (TrunkBeside) Raylib.DrawTextureRec(art, new Rectangle(46, 6, 36, 28), new(x + 7, 6), Color.White);
+        Raylib.EndScissorMode();
     }
 
     static void DrawTrunkBar(int x, bool ready)
@@ -301,9 +321,9 @@ static partial class Game
         if (ready && Hit(new Rectangle(left + 113, top + 8, 22, 21)) && PointerPressed(MouseButton.Left)) trunkSortOpen = true;
     }
 
-    static void DrawTrunkRow(Card card, int x, int y, bool over)
+    static void DrawTrunkRow(Card card, int x, int y, int width, bool over)
     {
-        if (over) Raylib.DrawRectangle(x + 46, y, TrunkRightX - x - 46, 44, new Color(255, 255, 255, 40));
+        if (over) Raylib.DrawRectangle(x + 46, y, width - 46, 44, new Color(255, 255, 255, 40));
         int allowed = DeckRules.CopiesAllowed(card), left = deckEditor.CopiesLeft(card);
         // Darkened when every copy it may have is already in the Deck, as the original does with the copies owned.
         DrawArtwork(card, x + 10, y, 34, 48, tint: left > 0 ? Color.White : new Color(90, 90, 110, 255));
@@ -315,14 +335,14 @@ static partial class Game
             Raylib.DrawRectangle(x + 10, y + 34, 34, 14, new Color(16, 20, 40, 220));
             Raylib.DrawTextEx(SmallFont, copies, new(x + 27 - MathF.Round(Raylib.MeasureTextEx(SmallFont, copies, SmallTextSize, 0).X / 2), y + 35), SmallTextSize, 0, Color.White);
         }
-        if (!trunkOpen)
+        if (!TrunkShown)
         {
             if (!card.IsMonster) return;
             DrawTrunkNumber(card.Attack, 4, x + 72, y + 7);
             DrawTrunkNumber(card.Defense, 4, x + 72, y + 24);
             return;
         }
-        Raylib.DrawTextEx(SmallFont, card.Name, new(x + 50, y + 5), SmallTextSize, 0, new Color(255, 224, 64, 255));
+        Raylib.DrawTextEx(SmallFont, FitSmallText(card.Name, width - 54), new(x + 50, y + 5), SmallTextSize, 0, new Color(255, 224, 64, 255));
         int attribute = NativeDetailPanel.AttributeCode(card.ClassCode, card.Properties);
         if (!card.IsMonster)
         {
@@ -334,14 +354,24 @@ static partial class Game
             DrawTrunkNumber(card.Attack, 4, x + 74, y + 25);
             DrawKeyed("font\\font_k_sura.bmp", x + 74, y + 25);
             DrawTrunkNumber(card.Defense, 4, x + 104, y + 25);
-            if (attribute >= 1) DrawStrip("icon\\icon_zokusei.bmp", 10, attribute - 1, x + 112, y + 24);
-            DrawStrip("icon\\icon_syuzoku.bmp", 20, card.ClassCode - 1, x + 129, y + 24);
-            DrawKeyed("icon\\icon_star.bmp", x + 149, y + 24);
-            if (card.Level is >= 1 and <= 12) DrawStrip("font\\font_k_star.bmp", 12, card.Level - 1, x + 169, y + 27);
+            // The icons close up in the narrower rows of two columns.
+            int close = width < TrunkArtWidth - 8 ? 1 : 0;
+            if (attribute >= 1) DrawStrip("icon\\icon_zokusei.bmp", 10, attribute - 1, x + 112 - close * 4, y + 24);
+            DrawStrip("icon\\icon_syuzoku.bmp", 20, card.ClassCode - 1, x + 129 - close * 5, y + 24);
+            DrawKeyed("icon\\icon_star.bmp", x + 149 - close * 9, y + 24);
+            if (card.Level is >= 1 and <= 12) DrawStrip("font\\font_k_star.bmp", 12, card.Level - 1, x + 169 - close * 12, y + 27);
         }
     }
 
     const int SmallTextSize = 13;
+
+    static string FitSmallText(string text, float width)
+    {
+        if (Raylib.MeasureTextEx(SmallFont, text, SmallTextSize, 0).X <= width) return text;
+        while (text.Length > 1 && Raylib.MeasureTextEx(SmallFont, text + "...", SmallTextSize, 0).X > width) text = text[..^1];
+        return text.TrimEnd() + "...";
+    }
+
     static Font SmallFont => duelTheme.SmallTextFont() ?? Raylib.GetFontDefault();
 
     static void DrawTrunkNumber(int value, int digits, int right, int y)
@@ -367,7 +397,8 @@ static partial class Game
 
     static void DrawTrunkSortMenu()
     {
-        const int x = 193, y = 222;
+        const int y = 222;
+        int x = 193 + (logicalWidth - 800) / 2;
         Raylib.DrawTexture(graphics.Texture(DeckArt + "filter_small_e\\w_filter_small.bmp"), x, y, Color.White);
         (TrunkSort Sort, string Art, int X, int Y)[] buttons =
         [
