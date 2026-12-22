@@ -35,6 +35,9 @@ public class DuelLookAndFeel
     public virtual bool PlayAnimations => true;
     public virtual bool PlayJoeyVoice => true;
 
+    /// <summary>E13: the arrangements of the duel screen the player may choose; the first is the default.</summary>
+    public virtual IReadOnlyList<DuelLayout> Layouts { get; } = [new ClassicDuelLayout(), new LargeTextDuelLayout()];
+
     /// <summary>
     /// One native hand-motion step. The presentation clock decides when to call it.
     /// </summary>

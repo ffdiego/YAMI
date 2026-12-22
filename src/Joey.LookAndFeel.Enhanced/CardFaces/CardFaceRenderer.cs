@@ -63,7 +63,7 @@ public class CardFaceRenderer : IDisposable
             if (!templateTried && template is not null)
             {
                 templateTried = true;
-                templateAssets = TemplateAssets.Load(template, T);
+                templateAssets = TemplateAssets.Load(template, T * Scale);
                 if (templateAssets is null && !template.IsComplete)
                     Console.Error.WriteLine($"[enhanced] no complete card template in {template.Directory} " +
                         "(Joey.Tools card-template fetch); keeping the procedural card frame.");
@@ -77,6 +77,8 @@ public class CardFaceRenderer : IDisposable
 
     /// <summary>Most composed faces kept on the GPU (about 1.7 MB each with mipmaps).</summary>
     public int Capacity { get; init; } = 160;
+    /// <summary>The faces are composed this many times larger than <see cref="Width"/>×<see cref="Height"/>.</summary>
+    public int Scale { get; init; } = 1;
     /// <summary>Faces queued, being decoded or waiting to be composed.</summary>
     public int Pending => queued.Count;
     /// <summary>The face will come: the App may show that it is loading.</summary>
@@ -93,7 +95,7 @@ public class CardFaceRenderer : IDisposable
         if (faces.TryGetValue(card.Id, out var entry))
         {
             entry.LastUsed = frame;
-            Raylib.DrawTexturePro(entry.Target.Texture, new Rectangle(0, 0, Width, -Height),
+            Raylib.DrawTexturePro(entry.Target.Texture, new Rectangle(0, 0, entry.Target.Texture.Width, -entry.Target.Texture.Height),
                 destination, origin, rotation, tint);
             return true;
         }
@@ -177,15 +179,17 @@ public class CardFaceRenderer : IDisposable
         Raylib.SetTextureFilter(art, TextureFilter.Trilinear);
         var assets = Template;
         if (assets is null) _ = Fonts;
-        var target = Raylib.LoadRenderTexture(Width, Height);
+        var target = Raylib.LoadRenderTexture(Width * Scale, Height * Scale);
         Raylib.BeginTextureMode(target);
         Raylib.ClearBackground(Color.Blank);
         // Blend colour normally but accumulate alpha, so translucent text keeps the face opaque.
         Rlgl.SetBlendFactorsSeparate(0x0302, 0x0303, 1, 0x0303, 0x8006, 0x8006);
         Raylib.BeginBlendMode(BlendMode.CustomSeparate);
         Rlgl.DisableBackfaceCulling();
+        if (Scale != 1) Raylib.BeginMode2D(new Camera2D { Zoom = Scale });
         if (assets is not null) DrawTemplateFace(assets, CardFaceModel.From(card), art);
         else DrawFace(CardFaceModel.From(card), art);
+        if (Scale != 1) Raylib.EndMode2D();
         Raylib.EndBlendMode();
         Rlgl.EnableBackfaceCulling();
         Raylib.EndTextureMode();

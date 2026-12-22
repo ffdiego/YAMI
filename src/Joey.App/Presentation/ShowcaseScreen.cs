@@ -134,6 +134,9 @@ static partial class Game
         ActiveCardFaces is { } faces && faces.TryTexture(card, out var face) ? (face, true)
             : (graphics.Texture(DuelArtworkPolicy.Require(card, graphics.Artwork.For(card), false)), false);
 
+    /// <summary>The whole screen, wherever the table is.</summary>
+    static void CoverCanvas(Color color) => Raylib.DrawRectangle(-canvasShift, 0, logicalWidth, 600, color);
+
     static void DrawFloatingCard(Card card, Vector2 center, float scale, float degrees, float opacity)
     {
         var (texture, upsideDown) = LargeCard(card);
@@ -148,7 +151,7 @@ static partial class Game
     {
         float update = activation.ElapsedUpdates + (float)UpdateFraction(ActivationTravelClock), lift = ActivationShowcase.Lift(update);
         var from = new Vector2(zone.X + zone.Width / 2f, zone.Y + zone.Height / 2f);
-        Raylib.DrawRectangle(0, 0, 800, 600, new Color(0, 0, 0, (int)(90 * lift)));
+        CoverCanvas(new Color(0, 0, 0, (int)(90 * lift)));
         float small = zone.Width / (float)LargeCardWidth;
         // The opponent's card turns to the player on its way.
         DrawFloatingCard(card, Vector2.Lerp(from, showcaseCenter, lift), small + (1 - small) * lift, nearSide ? 0 : 180 * (1 - lift), 1);
@@ -158,7 +161,7 @@ static partial class Game
     {
         float update = BattleShowcase.Clock(elapsed, scene.Reveals), presence = BattleShowcase.Presence(update), outside = BattleShowcase.Outside(update);
         if (sceneHiddenTarget is { } hidden) DrawHiddenAttackTarget(hidden);
-        Raylib.DrawRectangle(0, 0, 800, 600, new Color(0, 0, 0, (int)(150 * presence)));
+        CoverCanvas(new Color(0, 0, 0, (int)(150 * presence)));
         const float scale = 0.95f, apart = 132;
         float attackerSide = scene.Attacker.Side == ViewPlayer ? -1 : 1; // the player's card on the left
         var shake = BattleShowcase.Flash(update) * 7 * new Vector2(MathF.Sin(update * 2.7f), MathF.Cos(update * 3.9f));
@@ -177,7 +180,7 @@ static partial class Game
         if (scene.Defender is { } defender) Draw(defender, target);
         Draw(scene.Attacker, Place(attackerSide, BattleShowcase.Lunge(update) * (scene.Defender is null ? 2.4f : 1)));
         if (BattleShowcase.Flash(update) is > 0 and var flash)
-            Raylib.DrawRectangle(0, 0, 800, 600, new Color(255, 250, 235, (int)(85 * flash)));
+            CoverCanvas(new Color(255, 250, 235, (int)(85 * flash)));
         foreach (var damage in scene.Damage)
             DrawSceneDamage(damage.Amount, damage.Side == scene.Attacker.Side ? Place(attackerSide, 0) : target, update);
     }

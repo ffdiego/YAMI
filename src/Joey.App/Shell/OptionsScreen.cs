@@ -24,6 +24,8 @@ sealed record PlayerOptions
     public bool? Lights { get; init; }
     /// <summary>E11: the activated card and the battling monsters shown large. Unset: only with --enhanced.</summary>
     public bool? ExtraAnimations { get; init; }
+    /// <summary>E13: <see cref="DuelLayout.Id"/> of the duel screen. Unset: the original's.</summary>
+    public string? DuelLayout { get; init; }
     public JoeyBehavior Joey { get; init; } = JoeyBehavior.Full;
     /// <summary>The deck of the duels (<see cref="SavedDeck.Id"/>), the last one opened or saved in Deck Construction.</summary>
     public string? Deck { get; init; }
@@ -72,10 +74,10 @@ static partial class Game
         ApplyPlayerOptions();
     }
 
-    static void ChangePlayerOptions(PlayerOptions options)
+    static void ChangePlayerOptions(PlayerOptions options, bool applyStyle = true)
     {
         playerOptions = options;
-        ApplyPlayerOptions();
+        if (applyStyle) ApplyPlayerOptions();
         SavePlayerOptions();
     }
 
@@ -120,24 +122,27 @@ static partial class Game
         Raylib.DrawRectangle(90, 366, 620, 226, new Color(16, 20, 28, 215));
 
         var options = playerOptions;
-        OptionRow(371, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
+        OptionRow(369, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
-        OptionRow(397, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
+        OptionRow(393, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
             pick => options = options with { Joey = (JoeyBehavior)pick });
-        OptionRow(423, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
+        OptionRow(417, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
             pick => options = options with { SmoothMotion = pick == 1 });
-        OptionRow(449, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
+        OptionRow(441, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
             pick => options = options with { Turns3D = pick == 1 });
-        OptionRow(475, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
+        OptionRow(465, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
             pick => options = options with { Lights = pick == 1 });
-        OptionRow(501, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
+        OptionRow(489, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
             pick => options = options with { ExtraAnimations = pick == 1 });
-        OptionRow(527, "Graphics", ["Original", "High definition"], options.Enhanced ? 1 : 0,
+        OptionRow(513, "Graphics", ["Original", "High definition"], options.Enhanced ? 1 : 0,
             pick => options = options with { Enhanced = pick == 1 });
-        if (options.Enhanced != (enhanced is not null)) UiText("from the next start", 550, 530, Gold);
-        OptionRow(553, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
+        if (options.Enhanced != (enhanced is not null)) UiText("from the next start", 550, 516, Gold);
+        var layouts = DuelLayouts;
+        OptionRow(537, "Duel layout (F2)", [.. layouts.Select(layout => layout.Name)], layouts.ToList().IndexOf(ActiveDuelLayout),
+            pick => options = options with { DuelLayout = layouts[pick].Id });
+        OptionRow(561, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
-        UiText("Right click: back", 550, 556, new Color(170, 176, 186, 255));
+        UiText("Right click: back", 550, 564, new Color(170, 176, 186, 255));
 
         if (options != playerOptions)
         {
@@ -150,18 +155,18 @@ static partial class Game
 
     static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick)
     {
-        UiText(label, 110, y + 3, Color.White);
+        UiText(label, 110, y + 2, Color.White);
         int x = 300;
         for (int i = 0; i < choices.Length; i++)
         {
-            int width = (int)UiTextWidth(choices[i]) + 20;
-            var box = new Rectangle(x, y, width, 25);
+            int width = (int)UiTextWidth(choices[i]) + 18;
+            var box = new Rectangle(x, y, width, 23);
             bool hover = Raylib.CheckCollisionPointRec(mouse, box);
             if (i == current) Raylib.DrawRectangleRec(box, Gold);
             else if (hover) Raylib.DrawRectangleRec(box, new Color(80, 92, 110, 255));
-            UiText(choices[i], x + 10, y + 3, i == current ? new Color(24, 20, 10, 255) : Color.White);
+            UiText(choices[i], x + 9, y + 2, i == current ? new Color(24, 20, 10, 255) : Color.White);
             if (hover && i != current && PointerPressed(MouseButton.Left)) pick(i);
-            x += width + 8;
+            x += width + 6;
         }
     }
 }

@@ -64,6 +64,7 @@ static partial class Game
 
     /// <summary>A list window is under the pointer: the cards of the table behind it are not inspected.</summary>
     static bool listUnderPointer;
+    static Card? listCardPointed;
 
     static void ShowListedCardDetail(Card card)
     {
@@ -85,6 +86,7 @@ static partial class Game
             Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
             if (!dragging) onCard = FocusSelectionUnderPointer(view, candidateAt, texture.Height);
             listUnderPointer = Hit(ToRectangle(bounds));
+            listCardPointed = onCard && view.Window.SelectedCardIndex is >= 0 and var pointed && pointed < view.Window.TotalCards ? candidateAt(pointed) : null;
             if (view.Window.SelectedCardIndex is >= 0 and var focus && focus < view.Window.TotalCards && (onCard || focus != view.ShownFocus))
             {
                 view.ShownFocus = focus;

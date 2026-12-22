@@ -50,6 +50,7 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | `--duel` | Abre direto o duelo contra a CPU (`YUGIRE_DUEL_SEED` fixa a seed). |
 | `--classic`, `--instant` | Metade da velocidade ou sem animação; o padrão é Fast (igual ao original em `-speedy`). |
 | `--speed=0.5\|1\|1.5`, `--user-dir=DIR` | Velocidade do duelo só nesta execução; pasta das opções e dos decks (padrão: `user/` ao lado do executável). |
+| `--duel-layout=ID` | Disposição da tela do duelo nesta execução: `classic`, `large-text` e, com `--enhanced`, `full-card` e `floating-card`. F2 troca durante o duelo e salva a escolha. |
 | `--hotseat`, `--test-fixture` | Desenvolvimento: duelo local com os dois lados na mão (aceita `--deck=`, `--deck-1=`), ou o mesmo com mãos cheias de cartas de teste. |
 | `--mute-joey` | Joey sem bustos e sem voz. |
 | `--disable-ai-reactions` | Sem as reações da persona (Joey) durante o duelo: sem busto, fala nem pausa. Mantém o perfil de velocidade e os bustos de abertura e de resultado. |

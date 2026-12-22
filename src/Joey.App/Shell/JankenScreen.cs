@@ -222,9 +222,9 @@ static partial class Game
 
     static void WarpLogicalMouse(int x, int y)
     {
-        float scale = Math.Min(Raylib.GetScreenWidth() / 800f, Raylib.GetScreenHeight() / 600f);
-        Vector2 origin = new((Raylib.GetScreenWidth() - 800 * scale) / 2, (Raylib.GetScreenHeight() - 600 * scale) / 2);
-        Raylib.SetMousePosition((int)(origin.X + x * scale), (int)(origin.Y + y * scale));
+        float scale = Math.Min(Raylib.GetScreenWidth() / (float)logicalWidth, Raylib.GetScreenHeight() / 600f);
+        Vector2 origin = new((Raylib.GetScreenWidth() - logicalWidth * scale) / 2, (Raylib.GetScreenHeight() - 600 * scale) / 2);
+        Raylib.SetMousePosition((int)(origin.X + (x + canvasShift) * scale), (int)(origin.Y + y * scale));
         mouse = new(x, y);
     }
 

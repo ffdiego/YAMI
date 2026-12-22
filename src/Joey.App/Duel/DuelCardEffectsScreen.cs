@@ -696,10 +696,10 @@ static partial class Game
 
     static void DrawDuelDim(int level)
     {
-        if (level >= 0x100) { Raylib.DrawRectangle(0, 0, 800, 600, new Color(0, 0, 0, NativeDuelDim.DarkIntensity)); return; }
+        if (level >= 0x100) { CoverCanvas(new Color(0, 0, 0, NativeDuelDim.DarkIntensity)); return; }
         for (int y = 0; y < NativeDuelDim.Height; y++)
             if (NativeDuelDim.RowIntensity(y, level) is > 0 and var intensity)
-                Raylib.DrawRectangle(0, y, 800, 1, new Color(0, 0, 0, NativeDuelDim.DarkIntensity * intensity >> 8));
+                Raylib.DrawRectangle(-canvasShift, y, logicalWidth, 1, new Color(0, 0, 0, NativeDuelDim.DarkIntensity * intensity >> 8));
     }
 
     static void DrawTributePlacement(TributePlacement placement, int elapsedUpdates)

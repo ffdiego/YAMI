@@ -77,12 +77,12 @@ static partial class Game
     static int logicalWidth = 800;
     const int WidestLogicalWidth = 1068;
 
-    static int LogicalWidth() => screen is "deck" or "cards"
+    static int LogicalWidth() => screen is "duel" ? DuelWidth() : screen is "deck" or "cards"
         ? Math.Clamp((int)MathF.Round(600f * Raylib.GetScreenWidth() / Math.Max(1, Raylib.GetScreenHeight())), 800, WidestLogicalWidth) : 800;
 
     /// <summary>BeginScissorMode in logical 800x600 coordinates (the camera does not scale scissors).</summary>
     static void BeginLogicalScissor(int x, int y, int width, int height) =>
-        Raylib.BeginScissorMode((int)MathF.Floor(x * canvasZoom), (int)MathF.Floor(y * canvasZoom),
+        Raylib.BeginScissorMode((int)MathF.Floor((x + canvasShift) * canvasZoom), (int)MathF.Floor(y * canvasZoom),
             (int)MathF.Ceiling(width * canvasZoom), (int)MathF.Ceiling(height * canvasZoom));
 
     public static int Run(string[] args)
@@ -405,6 +405,7 @@ static partial class Game
                 ToggleEnhancedView();
             ResizeCanvas(ref canvas, scale);
             ActiveCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
+            if (enhancedView) largeCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             Raylib.BeginTextureMode(canvas); Raylib.ClearBackground(Background);
             if (canvasZoom != 1) Raylib.BeginMode2D(new Camera2D { Zoom = canvasZoom });
             if (screen == "break-review")
@@ -527,6 +528,7 @@ static partial class Game
                 if (screen == "cards") DrawCards();
                 else if (screen == "duel")
                 {
+                    using var table = new CanvasShift(DuelTableShift);
                     debugOverlay.BeginDuelFrame(Raylib.IsKeyPressed(KeyboardKey.F3),
                         !ConsoleCapturesInput && Raylib.IsMouseButtonPressed(MouseButton.Left), !ConsoleCapturesInput && Raylib.IsMouseButtonPressed(MouseButton.Right),
                         mouse.X, mouse.Y, HotSeat);
@@ -589,6 +591,7 @@ static partial class Game
         if (useNativeCursor) Raylib.ShowCursor();
         Raylib.UnloadRenderTexture(canvas);
         cardFaces?.Dispose();
+        largeCardFaces?.Dispose();
         duelTheme.Dispose();
         graphics.Dispose(); Raylib.CloseWindow();
         LeaveOnline();

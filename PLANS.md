@@ -206,6 +206,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **E10 — Iluminação e partículas leves.** Status: `Parcial`. Faixa de luz e partículas, sem shader. Falta medir o custo numa placa de vídeo real. [Detalhes](docs/plans/ENHANCEMENTS.md#e10)
 - [x] **E11 — Animações extras de ativação e batalha.** Status: `Concluído`. A carta ativada sobe para o jogador; na batalha, a destruída se despedaça. [Detalhes](docs/plans/ENHANCEMENTS.md#e11)
 - [x] **E12 — Batalha inteira em 3D.** Status: `Concluído`. Sem o voo da espada: cena com ATK/DEF, virada do monstro oculto e LP perdidos. [Detalhes](docs/plans/ENHANCEMENTS.md#e12)
+- [x] **E13 — Layouts do duelo.** Status: `Concluído`. Classic, Full card, Floating card e Large text; F2 ou Options. [Detalhes](docs/plans/ENHANCEMENTS.md#e13)
 
 ## Trilha UI
 

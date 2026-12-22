@@ -236,3 +236,25 @@ Status: `Concluído`. [Relato](history/UI.md#e11)
 - Mesma opção do E11 ("Extra scenes"); F4 volta ao ataque original.
 
 Status: `Concluído`. [Relato](history/UI.md#e12)
+
+## E13
+
+<a id="e13"></a>
+
+**Layouts do duelo: feito** (22/12/2026; pedido do mantenedor). O campo é sempre o do original; muda o que fica em volta. Escolha nas Options ("Duel layout") ou com **F2 durante o duelo**, que troca na hora e salva.
+
+| Layout | O que é | Precisa do Enhanced |
+| --- | --- | --- |
+| **Classic** (padrão) | A tela do original, pelo mesmo caminho de antes | não |
+| **Full card** | A carta na altura inteira da tela, para ler nela mesma; pontos de vida em barras em pé ao lado | sim |
+| **Floating card** | Só a mesa e as duas barras; a carta sob o mouse sobe grande do lado oposto, depois de 0,35 s. Um clique a guarda. | sim |
+| **Large text** | Carta do tamanho original e o texto ao lado em letra grande | não |
+
+- "Full card" e "Large text" são 16:9; em janela 4:3 sobram faixas pretas. "Floating card" se ajusta de 4:3 a 16:9.
+- As cartas desses layouts são compostas ao dobro do tamanho (`CreateLargeCardFaces`), para o texto continuar nítido em tela cheia.
+- **Para criar outro:** uma classe que deriva de `DuelLayout` (`Joey.LookAndFeel/Board`) e devolve posições, listada em `DuelLookAndFeel.Layouts`. O Enhanced sobrescreve essa lista (`EnhancedDuelLayouts.cs`). O App só desenha (`DuelLayoutScreen.cs`), com a arte do painel original.
+- O harness de tempo (A11) usa sempre o Classic.
+
+Ideias, se fizerem falta: histórico das jogadas no espaço livre do "Large text" e do "Floating card" em 16:9.
+
+Status: `Concluído`. [Relato](history/UI.md#e13)

@@ -1,4 +1,5 @@
 using Joey.Core;
+using Joey.LookAndFeel.Enhanced.Board;
 using Joey.LookAndFeel.Enhanced.CardFaces;
 
 namespace Joey.LookAndFeel.Enhanced;
@@ -46,6 +47,14 @@ public class EnhancedLookAndFeel : DuelLookAndFeel
     /// <c>--card-template=DIR</c>). Without a complete template the faces keep their procedural frame.
     /// </summary>
     public virtual string CardTemplateDirectory { get; init; } = CardTemplate.DefaultDirectory;
+
+    /// <summary>E13: the high-definition cards can be read, so there are layouts that show them large.</summary>
+    public override IReadOnlyList<DuelLayout> Layouts { get; } =
+        [new ClassicDuelLayout(), new FullCardDuelLayout(), new FloatingCardDuelLayout(), new LargeTextDuelLayout()];
+
+    /// <summary>The same faces at twice the size, for the one card shown as tall as the screen.</summary>
+    public virtual CardFaceRenderer CreateLargeCardFaces() =>
+        new(new HdArtworkStore(ArtworkDirectory), new CardTemplate(CardTemplateDirectory)) { Scale = 2, Capacity = 12 };
 
     /// <summary>The card face renderer; the App owns and disposes the returned instance.</summary>
     public virtual CardFaceRenderer CreateCardFaces() =>

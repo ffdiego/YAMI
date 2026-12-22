@@ -289,6 +289,7 @@ static partial class Game
     static void DrawDuelDetail()
     {
         activatedDetail = false;
+        if (ActiveDuelLayout is not ClassicDuelLayout) { DrawLayoutPanel(); return; }
 
         // detail/detail.bmp has already been drawn as the background in
         // DuelScreen. Do NOT cover its native LP top/bottom frames or card

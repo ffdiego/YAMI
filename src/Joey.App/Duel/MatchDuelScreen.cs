@@ -117,7 +117,7 @@ static partial class Game
     }
 
     /// <summary>The three squares by the Life Points of each side.</summary>
-    static void DrawMatchMarks()
+    static void DrawMatchMarks(Func<bool, CardPoint>? place = null)
     {
         if (liveMatch is not { } live || matchMarks is not { } marks) return;
         matchMarkUpdates += matchMarkClock.Advance(TimeSpan.FromSeconds(Raylib.GetFrameTime()), presentation.Style);
@@ -131,7 +131,7 @@ static partial class Game
             foreach (bool near in new[] { true, false })
             {
                 var strip = graphics.CornerKeyedBitmapTexture(marks.Strip(near, result, i == current, matchMarkUpdates));
-                Raylib.DrawTextureRec(strip, new Rectangle(0, top, strip.Width, bottom - top), new(marks.X, (near ? marks.NearY : marks.FarY) + top), Color.White);
+                Raylib.DrawTextureRec(strip, new Rectangle(0, top, strip.Width, bottom - top), place?.Invoke(near) is { } at ? new(at.X, at.Y + top) : new(marks.X, (near ? marks.NearY : marks.FarY) + top), Color.White);
             }
         }
     }

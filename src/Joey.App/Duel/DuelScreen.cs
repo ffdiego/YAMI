@@ -838,7 +838,7 @@ static partial class Game
         bool turnInput = labSession is null && !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !cpuBlocked && CanPlayTurn && pendingOwner is null;
         bool actionInput = turnInput && CanPlayMainOrBattle;
         bool choiceInput = !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !cpuBlocked && HumanChoice;
-        Raylib.DrawTexture(graphics.Texture(DatGraphics.DuelDetailBackground), 0, 0, Color.White);
+        DrawDuelSurround();
         if (duelTheme.Board is Texture2D board)
             Raylib.DrawTexturePro(board, new Rectangle(0, 0, board.Width, board.Height),
                 ToRectangle(DuelSurfaceLayout.Board), Vector2.Zero, 0, Color.White);
@@ -935,6 +935,9 @@ static partial class Game
         DrawSpellActivation();
         DrawLights();
         DrawLifeFloatingDigits();
+        ReadDuelLayoutKey();
+        DrawFloatingInspection(!joeySpeaking && !CardMotionBusy);
+        listCardPointed = null; // set again by a list drawn later in the frame
         DrawPhaseNotice();
         DrawLiveHelp(hoverUpdates, actionInput && !joeySpeaking && hoverCpuHand < 0 &&
             !selectingCard && !MotionBusy && !PhaseBusy && queuedDuel?.IsBusy == false, handHovered);
@@ -985,6 +988,7 @@ static partial class Game
         AdvanceAndDrawDiscardCountDialog(frameElapsed);
         AdvanceAndDrawRitualDialog(frameElapsed);
         AdvanceAndDrawIconChoiceDialog(frameElapsed);
+        DrawLayoutNotice();
         DrawConsoleLab();
     }
     static void DrawDuelDebug(bool selectingCard)

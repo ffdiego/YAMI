@@ -46,6 +46,26 @@ sealed class DuelTheme : IDisposable
         return small ?? DialogTextFont();
     }
     private Font? small;
+
+    /// <summary>E13: the text to be read at length. Loaded large and scaled down, so it stays smooth at any window size.</summary>
+    public Font? ReadingFont(bool bold)
+    {
+        if (!readingTried)
+        {
+            readingTried = true;
+            readingRegular = LoadAvailableFont(56, "arial.ttf", "Arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf");
+            readingBold = LoadAvailableFont(56, "arialbd.ttf", "Arial Bold.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf");
+            foreach (var font in new[] { readingRegular, readingBold })
+                if (font is { } loaded)
+                {
+                    Raylib.GenTextureMipmaps(ref loaded.Texture);
+                    Raylib.SetTextureFilter(loaded.Texture, TextureFilter.Trilinear);
+                }
+        }
+        return bold ? readingBold ?? readingRegular : readingRegular;
+    }
+    private Font? readingRegular, readingBold;
+    private bool readingTried;
     private bool smallTried;
 
     /// <summary>
