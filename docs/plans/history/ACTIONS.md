@@ -362,6 +362,8 @@ A05 enfileira entrada e saída de batalha no sandbox. O roteiro 11 já foi receb
 
   *A07.2 — supressão de fases:* assembly v14 confirma flags de Draw (bit 1), Standby (bit 2) e supressão mais ampla (bit 23) no DWORD A56430 + side*D44h. Draw suprimida termina sem compra; Standby suprimida ainda executa subestado 200; End com bit 23 ainda passa pelo trabalho de encerramento. Distinguir estágio e fase publicada. Roteiro 57 de VISUALS já coleta ambas as tabelas necessárias ao dispatcher; reutilizar a saída, sem nova coleta. [Evidência e critérios](../../../RE/docs/20-turn-scheduling.md#a072--supressão-de-fases-não-equivale-a-suprimir-trabalho). Sem mudança no motor; A07 continua parcial.
 
+  *A07.3 — fechamento (22/12):* as tabelas `005B9AEC` e `005B9838`, lidas do executável, ligam `50`..`55` a seis stubs que passam 0 a 5 para `00404920`, e `61` à compra. O ciclo do C# confere com os oito replays e os 208 duelos da demonstração. Não medidos em execução: os bits de supressão de A07.2 em `A56430`. [Evidência](../../../RE/docs/20-turn-scheduling.md).
+
 ## A08 — Extrair `Joey.Cards` e definir `EffectContext`
 
 <a id="a08"></a>
@@ -944,6 +946,15 @@ Com MST, De-Spell, Remove Trap e Spiritualism como classes, o caminho legado est
 - **Corrigido pela leitura de `0056FD40` e `0056DD30`:** o Tipo ou Atributo exigido é conferido sempre que o ATK é lido, então um Guerreiro tratado como Dragão perde o bônus da Legendary Sword mas fica com a carta; com Umi em campo, a Legendary Fisherman e a Deepsea Warrior não ganham nada de um Equipamento que não seja Armadilha.
 - **The Emperor's Holiday** (a CPU) passa a contar qualquer Equipamento do oponente, não só os da tabela antiga.
 - **Validação:** 52011 checks, 8 replays em `Match`, 208 duelos da demonstração com as mesmas 21227 decisões, 60 de 60 duelos de fumaça.
+
+### A10.26 — Efeitos do dano de batalha e os últimos monstros por classe (22/12/2026)
+
+- **Um caminho só:** White Magical Hat, Masked Sorcerer, The Bistro Butcher, Drill Bug e Kycoo usam `OnBattleDamageInflicted`, entre a queda dos LP e a explosão do monstro destruído (`00578540`). Saíram `BattleDamageEffectRules` e quatro comandos próprios.
+- **Corrigido:** Kycoo escolhe antes de o monstro destruído chegar ao Cemitério (antes escolhia depois); a Kuriboh agora pode responder ao dano desses monstros também numa batalha; e a Wall of Illusion atacada por um deles também age.
+- **Outras classes:** Goblin Attack Force, Dark Zebra, The Wicked Worm Beast e os quatro substitutos de Fusão. O Core não pergunta mais por eles.
+- **App:** o sorteio de uma carta da mão (`0x21`) passa a mostrar a moldura correndo pelas cartas em todo efeito que sorteia, não só no White Magical Hat; antes a tela só esperava o tempo.
+- **O que fica como tabela do original:** receitas de Fusão, pares de Ritual, Exodia, Destiny Board e a lista de monstros que só entram por Invocação-Especial.
+- **Validação:** 52019 checks, 8 replays em `Match`, 208 duelos da demonstração com as mesmas 21227 decisões, 60 de 60 duelos de fumaça.
 
 ## A11 — Replays `.ydr` do original como gabarito
 

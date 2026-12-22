@@ -234,14 +234,8 @@ public sealed partial class Duel
             // The executor itself must use only the legacy rule blockers.
             if (command is FinishGraveyardBanishSummonCommand finishBanishSummon)
                 return FinishGraveyardBanishSummon(finishBanishSummon.Side);
-            if (command is ResolveBattleDamageDrawCommand battleDraw)
-                return ResolveBattleDamageDraw(battleDraw, followups);
-            if (command is ResolveBattleDamageDiscardCommand battleDiscard)
-                return ResolveBattleDamageDiscard(battleDiscard, followups);
-            if (command is ResolveBattleParasiteSearchCommand parasiteSearch)
-                return ResolveBattleParasiteSearch(parasiteSearch, followups);
-            if (command is FinishBattleDamageDrawCommand finishBattleDraw)
-                return FinishBattleDamageDraw(finishBattleDraw);
+            if (command is PlaceOnDeckTopCommand place)
+                return PlaceOnDeckTop(place, followups);
             if (command is ContinueAttackCommand continueAttack)
                 return ContinueAttack(continueAttack, followups);
             if (command is ResumeAttackAfterCostCommand resumeAttack)
@@ -406,7 +400,7 @@ public sealed partial class Duel
                     // do not answer it.
                     if (damage.Amount > 0 && !damage.DeferDuelResult && !damage.Paid)
                         duel.RaiseEvent(new(DuelEventKind.DamageTaken, damage.Side)
-                            { Amount = damage.Amount, ByBattle = damage.Battle, DirectAttack = damage.DirectAttack }, damage.Inflictor);
+                            { Amount = damage.Amount, ByBattle = damage.Battle, DirectAttack = damage.DirectAttack });
                     return new(CommandOutcome.Applied);
                 case ApplyBattleDestructionStatChangeCommand statChange when finishBattleRemovalEffect:
                     return duel.ApplyBattleDestructionStatChange(statChange);
@@ -529,7 +523,9 @@ public sealed partial class Duel
                 case AutomaticEffectNoticeCommand or ShowLinkNegatedCommand:
                     return new(CommandOutcome.Applied);
                 case PickRandomFromHandCommand pick:
-                    return duel.TryResolveCardTarget(pick.Target, out _, out _) ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The hand card is gone.");
+                    if (!duel.TryResolveCardTarget(pick.Target, out _, out _)) return new(CommandOutcome.Skipped, "The hand card is gone.");
+                    if (duel.hands[pick.Side].Count >= 2) duel.HandRouletteShown?.Invoke(pick.Side);
+                    return new(CommandOutcome.Applied);
                 case RevealDeckTopCommand reveal:
                     return duel.DeckCount(reveal.Side) > 0 ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "Empty Deck.");
                 case RevealFaceUpAttackCommand reveal:
@@ -1116,7 +1112,7 @@ public sealed partial class Duel
                 return new(CommandOutcome.Skipped, "Special Summon source occurrence gone.");
             if (duel.SpecialSummonsLocked(summon.Side))
                 return new(CommandOutcome.Skipped, "Summons are locked for this side.");
-            if (!card.IsMonster || NormalSummonRules.IsFlipOnlySummon(card) ||
+            if (!card.IsMonster || CardEffects.Behavior(card).CannotBeSpecialSummoned ||
                 duel.Monsters[summon.Side, summon.Slot] is not null || duel.ZoneBlocked(summon.Side, summon.Slot))
                 return new(CommandOutcome.Rejected, "Special Summon requires a monster and a free slot.");
             if (summon.Source.Zone == DuelZone.Hand)

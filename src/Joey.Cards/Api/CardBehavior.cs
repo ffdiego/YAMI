@@ -183,6 +183,22 @@ public class MonsterCard : CardBehavior
     /// <summary>Its attack on a Defense Position monster inflicts the difference as damage (Mad Sword Beast).</summary>
     public virtual bool Pierces => false;
 
+    /// <summary>After it attacked, it turns to Defense Position at the end of the Battle Phase and keeps that position until
+    /// this many turns later (Goblin Attack Force).</summary>
+    public virtual int? DefenseTurnsAfterAttack => null;
+
+    /// <summary>It turns to Defense Position at its controller's Standby Phase while it is alone (Dark Zebra).</summary>
+    public virtual bool TurnsToDefenseWhenAlone => false;
+
+    /// <summary>It goes back to its owner's hand at the end of its controller's turn (The Wicked Worm Beast).</summary>
+    public virtual bool ReturnsToHandAtEndOfTurn => false;
+
+    /// <summary>It can stand for one Fusion-Material Monster (00568580).</summary>
+    public virtual bool FusionSubstitute => false;
+
+    /// <summary>It is only Normal, Tribute or Flip Summoned (Boar Soldier).</summary>
+    public virtual bool CannotBeSpecialSummoned => false;
+
     /// <summary>Attacks it may declare in one Battle Phase (Hayabusa Knight: 2).</summary>
     public virtual int AttacksPerTurn => 1;
 
@@ -328,8 +344,8 @@ public abstract class EffectMonster : MonsterCard
     public virtual IEnumerable<EffectStep> OnAttackedFaceDown(EffectContext ctx) => [];
 
     /// <summary>This face-up monster's battle just inflicted battle damage to its controller's opponent
-    /// (<c>e.Amount</c>; native 00578540 hands it to the monster's trigger).</summary>
-    public virtual IEnumerable<EffectStep> OnBattleDamageInflicted(EffectContext ctx, DuelEventView e) => [];
+    /// (native 00578540); it runs before a monster destroyed in the same battle leaves the field.</summary>
+    public virtual IEnumerable<EffectStep> OnBattleDamageInflicted(EffectContext ctx) => [];
 
     /// <summary>CPU hint: change this face-up Attack Position card to Defense now for its effect?</summary>
     public virtual bool CpuWantsToChangeToDefense(EffectContext ctx) => false;

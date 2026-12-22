@@ -10,7 +10,7 @@ public static class StarterDeck
         (1123, 1), (421, 1),                  // Mystic Tomato (A10 BattleRecruiter), Jinzo #7
         (500, 1), (590, 1), (427, 1), (101, 1), // FLIP: Bug, Jar, Faith, Mask
         (1338, 1), (539, 1),
-        (Joey.Cards.DiceSpellEffects.GracefulDice, 1),
+        (1203, 1),                             // Graceful Dice
         (FusionRules.Polymerization, 1), (FusionRules.FusionGate, 1),
         (671, 1),                              // Harpie's Feather Duster
         (SpellTrapTargetRules.MysticalSpaceTyphoon, 1),
@@ -37,8 +37,7 @@ public static class StarterDeck
             {
                 21 => Duel.HasCardActivation(card),
                 22 => Duel.HasCardActivation(card) || EquipmentRules.Supports(id) ||
-                    FusionRules.Supports(card) || id == FusionRules.FusionGate ||
-                    id == Joey.Cards.DiceSpellEffects.GracefulDice,
+                    FusionRules.Supports(card) || id == FusionRules.FusionGate,
                 _ => card.IsMonster && card.Level is >= 1 and <= 4 && !NormalSummonRules.RequiresSpecialSummon(card)
             };
             if (!supported) throw new InvalidDataException("Unexpected properties for alpha resource " + id);

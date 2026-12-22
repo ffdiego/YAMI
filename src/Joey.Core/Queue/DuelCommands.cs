@@ -68,10 +68,8 @@ public sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, i
 }
 internal sealed record DetachBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side);
 /// <summary>Drill Bug: take 1 Parasite Paracide from the Deck, shuffle the Deck and put it face-down on top.</summary>
-internal sealed record ResolveBattleParasiteSearchCommand(int Side) : DuelCommand(Side);
-internal sealed record ResolveBattleDamageDrawCommand(int Side, BattleDamageEffectIntent Intent) : DuelCommand(Side);
-internal sealed record ResolveBattleDamageDiscardCommand(int Side, int DamagedSide) : DuelCommand(Side);
-internal sealed record FinishBattleDamageDrawCommand(int Side, BattleDamageEffectIntent Intent, int Drawn) : DuelCommand(Side);
+/// <summary>The Deck is shuffled and its first card of that name goes to the top (Drill Bug).</summary>
+internal sealed record PlaceOnDeckTopCommand(int Side, ushort ResourceId) : DuelCommand(Side);
 internal sealed record FinishBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.BattleDestruction;
@@ -179,8 +177,6 @@ public sealed record DamageCommand(int Side, int Amount) : DuelCommand(Side)
     /// <summary>Battle damage (0xB9), and whether it came from a direct attack.</summary>
     internal bool Battle { get; init; }
     internal bool DirectAttack { get; init; }
-    /// <summary>For battle damage: the monster whose battle inflicted it (it hears <c>OnBattleDamageInflicted</c>).</summary>
-    internal Card? Inflictor { get; init; }
 }
 internal sealed record FinishJointDamageCommand(int Side) : DuelCommand(Side);
 /// <summary>Runs after the damage response window it follows: schedules the commands that must come after that window
@@ -296,13 +292,7 @@ internal static class DuelCommandValidation
             case LabDiceResultCommand die when die.Result.Region is >= 0 and <= 10 &&
                 die.Result.Index is >= 1 and <= 6:
                 break;
-            case ResolveBattleDamageDiscardCommand discard when discard.DamagedSide == 1 - discard.Side:
-                break;
-            case ResolveBattleParasiteSearchCommand:
-                break;
-            case ResolveBattleDamageDrawCommand battleDraw when IsValidBattleDamageDraw(battleDraw.Intent, battleDraw.Side):
-            case FinishBattleDamageDrawCommand finishDraw when IsValidBattleDamageDraw(finishDraw.Intent, finishDraw.Side) &&
-                finishDraw.Drawn >= 0 && finishDraw.Drawn <= finishDraw.Intent.MaximumCount:
+            case PlaceOnDeckTopCommand:
                 break;
             case OfferAttackResponsesCommand response:
                 Target(response.Attacker, response.Side, DuelZone.Monster);
@@ -681,11 +671,6 @@ internal static class DuelCommandValidation
         };
         if (!valid) throw new ArgumentException("Invalid laboratory destination.");
     }
-
-    private static bool IsValidBattleDamageDraw(BattleDamageEffectIntent intent, int side) =>
-        intent.Controller == side &&
-        BattleDamageEffectRules.AfterBattleDamage(intent.SourceResourceId, side, 1 - side, 1, false) is
-            { Kind: BattleDamageEffectKind.Draw } draw && draw == intent;
 
     private static void Target(CardTarget target, int side, params DuelZone[] allowed)
     {

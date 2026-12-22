@@ -16,7 +16,7 @@ public sealed class KycooTheGhostDestroyer : EffectMonster
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
         [new(FieldRule.CannotBanishFromGraveyards, RuleScope.Opponent)];
 
-    public override IEnumerable<EffectStep> OnBattleDamageInflicted(EffectContext ctx, DuelEventView e)
+    public override IEnumerable<EffectStep> OnBattleDamageInflicted(EffectContext ctx)
     {
         bool substitute = ctx.Board.BanishesFromFieldInstead(ctx.Owner);
         if (!ctx.Board.CanBanishFromGraveyards(ctx.Owner) || (substitute

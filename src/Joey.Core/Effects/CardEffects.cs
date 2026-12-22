@@ -17,7 +17,7 @@ internal static class CardEffects
             FusionMaterials = FusionRules.Recipe(card) ?? [],
             IsRitualSpell = RitualSearchRules.IsRitualSpell(card),
             IsRitualMonster = RitualSearchRules.IsRitualMonster(card),
-            CanBeSpecialSummoned = card.IsMonster && !NormalSummonRules.IsFlipOnlySummon(card),
+            CanBeSpecialSummoned = card.IsMonster && !Behavior(card).CannotBeSpecialSummoned,
             RequiresSpecialSummon = card.IsMonster && NormalSummonRules.RequiresSpecialSummon(card),
             IsSpell = card.ClassCode == 22,
             MonsterType = card.IsMonster ? card.ClassCode : 0,

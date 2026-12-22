@@ -249,6 +249,9 @@ public sealed record ReturnGraveyardToDeck(int Side) : EffectStep;
 /// <summary>Shuffle a player's Deck.</summary>
 public sealed record ShuffleDeck(int Side) : EffectStep;
 
+/// <summary>Shuffles the Deck, puts its first card of that name on top and shows it (Drill Bug).</summary>
+public sealed record PlaceOnDeckTop(int Side, ushort ResourceId) : EffectStep;
+
 /// <summary>Destroy a monster on the field (it goes to its owner's Graveyard).</summary>
 public sealed record Destroy(FieldMonster Monster) : EffectStep
 {

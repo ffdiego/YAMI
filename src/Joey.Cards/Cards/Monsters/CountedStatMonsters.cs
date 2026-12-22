@@ -97,6 +97,7 @@ public sealed class FlashAssailant : CountedStatMonster
 [CardId(1118)]
 public sealed class BoarSoldier : CountedStatMonster
 {
+    public override bool CannotBeSpecialSummoned => true;
     public override bool DestroyedByNormalSummon => true;
 
     protected override (int Attack, int Defense) OwnBonus(int owner, StatBoard board) =>

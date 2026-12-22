@@ -248,14 +248,19 @@ as permissões e as respostas do motor. Não inferir ordem universal
 de efeitos por essa única amostra. Perfis headless/Classic devem manter
 a sequência lógica de comandos, independentemente do tempo de gate.
 
-Limites: ainda não há prova direta dos bytes da tabela 005B9AEC ligando
-cada opcode ao stub, nem confronto em execução de A577FA, A577FE,
-A550A0 e rótulo apresentado nos dois modos de controle. Não promover
-A07 a Concluído e não mudar o adaptador de trace apenas por esta
-correlação. Próximo: recuperar tabela comprimida (índices 0x50..0x55
-e os destinos) no Ghidra e comparar o ciclo C# com os três caminhos
-observados, incluindo fase pulada, gates, decisão de descarte e limpeza
-02. Não há alteração C# neste checkpoint.
+**Fechado em 22/12/2026**, lendo as duas tabelas do executável (SHA-256 `db8fe7b7…`; endereços virtuais). `005B9AEC[opcode - 1]`
+é o índice em `005B9838`, e os stubs são:
+
+| Opcode | Stub | O que faz |
+| --- | --- | --- |
+| `01`, `02`, `03` | `005B949E`, `005B94A3`, `005B94A8` | saltam para `005740E0`, `00574230`, `004048C0` |
+| `50`..`55` | `005B958B`..`005B95C2`, um a cada 11 bytes | `push 0`..`push 5` e chamam `00404920` |
+| `56` | `005B95CD` | salta para `00407860` |
+| `61` | `005B95E6` | salta para `00571E30` (a compra do turno) |
+
+Os seis avisos recebem então 0 a 5: Draw, Standby, Main1, Battle, Main2 e End, na ordem dos nomes do DAT. O ciclo do C# foi
+comparado com os oito replays e com os 208 duelos da demonstração, que passam pelos três caminhos (sem batalha, com Main2 e da
+batalha direto para o fim), pelo descarte obrigatório e pelas compras puladas: todos vão até o fim com os mesmos registros.
 
 ### A07.2 — Supressão de fases não equivale a suprimir trabalho
 

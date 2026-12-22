@@ -2,7 +2,6 @@ namespace Joey.Core;
 
 public sealed partial class Duel
 {
-    private const ushort WickedWormBeast = Joey.Cards.TurnPhaseEffects.WickedWormBeast;
     private bool queuedEndTurn;
     private bool admittingQueuedEndDiscard;
     /// <summary>The End Phase effects of face-up cards run before the hand-size discard (perdi-por-cartas 839-841: 079 then 08E).</summary>
@@ -119,7 +118,7 @@ public sealed partial class Duel
     }
 
     private bool IsEndPhaseReturnMonster(int side, int slot) =>
-        Monsters[side, slot] is { IsMonster: true, Id: WickedWormBeast } && !MonsterFaceDown[side, slot];
+        Monsters[side, slot] is Card card && CardEffects.Behavior(card).ReturnsToHandAtEndOfTurn && !MonsterFaceDown[side, slot];
 
     private void ContinueQueuedEndTurn(IActionCommandSink followups)
     {

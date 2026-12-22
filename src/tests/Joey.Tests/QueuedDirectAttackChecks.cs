@@ -233,7 +233,7 @@ internal static class QueuedDirectAttackChecks
         foreach(var enemy in new[]{false,true})
         {
             var blocked=Duel.FromPartialObservation(1,[],Slots(enemy?Monster(1000):null),
-                Slots(Monster(1000,BattleDamageEffectRules.DrillBug)),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
+                Slots(Monster(1000,1328)),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
             var bq=blocked.CreatePrimitiveActionQueue();
             // A06 denylist: an effect monster attacks; an unqueued after-damage effect just does not occur.
             check(blocked.TryQueueDirectAttack(2,out _) != enemy && (enemy ? bq.Trace.Count==0 : bq.IsBusy),

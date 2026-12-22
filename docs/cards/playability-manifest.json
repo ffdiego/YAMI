@@ -3776,7 +3776,7 @@
         "RE/docs/evidence/c-chain-destruction-drill-bug.txt"
       ],
       "limitations": [
-        "Native 00582860 (a Parasite Paracide in the Deck) and 0058F640 (a human is asked dlg 0x47, the CPU always places it) read. Order: Life Points (043), activation (072), the question, the search, then the battle explosion (07C); the 8 replays answer the question from their own records (jam, 1062 and relinquished) and still match. Debt: the effect still lives in the legacy BattleDamageEffectRules table keyed by resource ID, not in a card class. Console-validated on 2026-12-11 (direct attack, yes and no)."
+        "Native 00582860 (a Parasite Paracide in the Deck) and 0058F640 (a human is asked dlg 0x47, the CPU always places it) read. Order: Life Points (043), activation (072), the question, the search, then the battle explosion (07C); the 8 replays answer the question from their own records (jam, 1062 and relinquished) and still match. The effect is the card class DrillBug (Cards/Monsters/BattleDamageMonsters.cs). Console-validated on 2026-12-11 (direct attack, yes and no)."
       ]
     },
     {

@@ -80,8 +80,7 @@ public static class FusionRules
     public static bool IsFusionMonster(Card card) =>
         card.IsMonster && NormalSummonRules.Category(card) == 2;
 
-    // 00568580 checks these exact resource IDs.
-    public static bool IsSubstitute(Card card) => card.IsMonster && card.Id is 108 or 257 or 268 or 641;
+    public static bool IsSubstitute(Card card) => CardEffects.Behavior(card).FusionSubstitute;
 
     internal static IReadOnlyList<ushort>? Recipe(Card card)
     {

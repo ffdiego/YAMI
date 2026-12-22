@@ -4,7 +4,6 @@ namespace Joey.Core;
 
 public sealed partial class Duel
 {
-    private const ushort GoblinAttackForce = Joey.Cards.TurnPhaseEffects.GoblinAttackForce;
 
     public bool TryQueueBattlePhaseChange(bool enterBattle, out string message, ActionOrigin origin = ActionOrigin.Player)
     {
@@ -123,10 +122,10 @@ public sealed partial class Duel
     }
 
     private bool IsGoblinForcedDefenseSource(int side, int slot) =>
-        Monsters[side, slot] is { IsMonster: true, Id: GoblinAttackForce } &&
+        Monsters[side, slot] is Card card && CardEffects.Behavior(card).DefenseTurnsAfterAttack is not null &&
         !MonsterFaceDown[side, slot] && HasDeclaredAttack(side, slot) &&
         // 0x94, after 0x35: an attack stopped at its declaration does not count (1797952948 #52-111, Magic Cylinder).
-        Modifier<AttackStoppedModifier>(Monsters[side, slot]!)?.Turn != Turn;
+        Modifier<AttackStoppedModifier>(card)?.Turn != Turn;
 
     private bool IsManualPositionLocked(int side, int slot, Card card) =>
         changedPosition[side, slot] || IsPositionLocked(card) || PositionsLocked(side) || PositionHeldByCards(side, slot);
@@ -137,7 +136,7 @@ public sealed partial class Duel
             !TryResolveCardTarget(command.Source, out int slot, out var card) || !IsGoblinForcedDefenseSource(command.Side, slot))
             return new(CommandOutcome.Skipped, "Goblin Attack Force is no longer eligible.");
 
-        SetModifier(card, new PositionLockModifier(Turn + Joey.Cards.TurnPhaseEffects.GoblinPositionLockTurnOffset));
+        SetModifier(card, new PositionLockModifier(Turn + CardEffects.Behavior(card).DefenseTurnsAfterAttack!.Value));
         if (!DefensePosition[command.Side, slot])
             CommitManualPosition(command.Side, slot);
         else

@@ -4,10 +4,6 @@ namespace Joey.Core;
 // This does not implement any of the corresponding special summon procedures.
 public static class NormalSummonRules
 {
-    internal const ushort BoarSoldier = 1118;
-
-    internal static bool IsFlipOnlySummon(Card card) => card.Id == BoarSoldier;
-
     private static readonly HashSet<ushort> specialOnly =
     [
         0x37, 0x38, 0x3e, 0x42, 0x170, 0x175, 0x187,

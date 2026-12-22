@@ -396,9 +396,9 @@ public sealed partial class Duel
         int side = attacker.Target.Side;
         int amount = Math.Min(Math.Abs(difference), ushort.MaxValue);
         if (amount == 0) return [];
-        if (difference < 0) return [new DamageCommand(side, amount) { AffectedCombatantSlot = attacker.Slot, Battle = true, Inflictor = defender.Card }];
+        if (difference < 0) return [new DamageCommand(side, amount) { AffectedCombatantSlot = attacker.Slot, Battle = true }];
         if (!defender.Defense)
-            return [new DamageCommand(defender.Target.Side, amount) { AffectedCombatantSlot = defender.Slot, Battle = true, Inflictor = attacker.Card }];
+            return [new DamageCommand(defender.Target.Side, amount) { AffectedCombatantSlot = defender.Slot, Battle = true }];
 
         bool damageDefender = CardEffects.Behavior(attacker.Card).Pierces;
         bool damageAttacker = false;
@@ -412,11 +412,11 @@ public sealed partial class Duel
         }
         if (damageDefender && damageAttacker)
             return [
-                new DamageCommand(defender.Target.Side, amount) { DeferDuelResult = true, Battle = true, Inflictor = attacker.Card },
+                new DamageCommand(defender.Target.Side, amount) { DeferDuelResult = true, Battle = true },
                 new DamageCommand(side, amount) { DeferDuelResult = true, Battle = true },
                 new FinishJointDamageCommand(side)
             ];
-        if (damageDefender) return [new DamageCommand(defender.Target.Side, amount) { Battle = true, Inflictor = attacker.Card }];
+        if (damageDefender) return [new DamageCommand(defender.Target.Side, amount) { Battle = true }];
         return damageAttacker ? [new DamageCommand(side, amount) { Battle = true }] : [];
     }
 
@@ -438,7 +438,9 @@ public sealed partial class Duel
         int damaged = delta < 0 ? p : e;
         int amount = damage.OfType<DamageCommand>().FirstOrDefault(command => command.Side == damaged)?.Amount ?? 0;
         // A battle between monsters of one side (Ancient Lamp) gives no "damage to the opponent" effect.
-        var effect = p == e ? [] : BattleEffectAfterDamage(delta < 0 ? b.Card : a.Card, 1 - damaged, amount);
+        var inflictor = delta < 0 ? b.Card : a.Card;
+        bool acts = p != e && amount > 0 && ActsOnBattleDamage(inflictor);
+        ActionContinuationStep Inflicted(Func<ActionContinuationStep> then) => acts ? BattleDamageInflicted(inflictor, 1 - damaged, then) : then();
         // Native order: the damage number (031) comes first, then the removal snapshot (03C), the Life Points (043)
         // and only then the battle explosion (07C) of the destroyed monster. Probe 90 fixed 043 before 07C; the
         // chainlink replay (records 70-74, side 0 loses a 800-point battle) fixes 03C before 043.
@@ -446,7 +448,7 @@ public sealed partial class Duel
         // skipped when the attacker itself is destroyed, because its planned removal would be stale.
         System.Collections.Generic.IEnumerator<EffectStep>? attacked = null;
         bool showsAttacked = false;
-        if (!removeA && effect.Length == 0 && CardRegistry.For(b.Card.Id) is EffectMonster reactor &&
+        if (!removeA && CardRegistry.For(b.Card.Id) is EffectMonster reactor &&
             !FlipEffectsNegated && reactor.OnAttacked(FieldContext(b.Card, e, b.Slot) with { BattleAttacker = Monster(p, a.Slot, a.Card), DestroyedByBattle = removeB }) is { } found &&
             found.GetEnumerator() is { } steps && steps.MoveNext())
         {
@@ -459,7 +461,7 @@ public sealed partial class Duel
         if (removeA) removals.Add(new SnapshotBattleRemovalCommand(p, a.Target, 0) { RecordOnly = true });
         if (removeB) removals.Add(new SnapshotBattleRemovalCommand(e, b.Target, 1) { RecordOnly = true });
         int snapshots = removals.Count;
-        if (effect.Length == 0 && attacked is null) removals.AddRange(damage);
+        if (attacked is null) removals.AddRange(damage);
         // The damage response window (Numinous Healer, Attack and Receive) opens between the Life Points (043) and the
         // battle explosion (07C): jam replay records 500-509.
         int beforeRemoval = removals.Count;
@@ -474,7 +476,7 @@ public sealed partial class Duel
             if (!removeB) removals.Add(new BanishCommand(e, b.Target));
         }
         removals.AddRange(destroyedInstead);
-        int guardIndex = effect.Length == 0 && attacked is null && damage.Length != 0 && !GameOver
+        int guardIndex = attacked is null && damage.Length != 0 && !GameOver
             ? hands[damaged].FindIndex(card => CardEffects.Behavior(card).CancelsBattleDamageFromHand) : -1;
         if (guardIndex >= 0 && damage.OfType<DamageCommand>().Any(d => d.Side == damaged))
         {
@@ -493,9 +495,16 @@ public sealed partial class Duel
             queue.EnqueueBatch(removals.Take(beforeRemoval).Where(c => c is not DamageCommand and not FinishJointDamageCommand and not ShowCardEffectCommand));
             queue.ScheduleContinuation(_ => ShowBeforeGuardDiscard(RunSteps(guard, Ask().GetEnumerator(), () => cancelled
                 ? new(restAfter)
+                : acts ? new([.. damage], _ => Inflicted(() => new(restAfter)))
                 : new([.. damage, new ContinueAfterResponsesCommand(p, restAfter)])), () => cancelled, damaged, guard));
         }
-        else if (effect.Length == 0 && attacked is null)
+        else if (acts && attacked is null)
+        {
+            var rest = removals.Skip(beforeRemoval).ToList();
+            queue.EnqueueBatch(removals.Take(beforeRemoval));
+            queue.ScheduleContinuation(_ => Inflicted(() => new(rest)));
+        }
+        else if (attacked is null)
         {
             if (damage.Length != 0 && beforeRemoval < removals.Count && Life[damaged] > amount)
             {
@@ -503,7 +512,7 @@ public sealed partial class Duel
             }
             else queue.EnqueueBatch(removals);
         }
-        else if (attacked is not null)
+        else
         {
             // Snapshot (03C) first, then the damage (043), then the defender's effect and the removal (07C): perdi-por-cartas 199-202.
             // The effect is announced (0x72, 20) after the damage: exodia k5fSE9 and replaycomrelinquishe (Wall of Illusion).
@@ -513,25 +522,9 @@ public sealed partial class Duel
             var afterEffect = removals.Skip(snapshots).ToList();
             var survivorShown = afterEffect.OfType<ShowCardEffectCommand>().Where(show => show.Source == a.Target).ToList();
             afterEffect.RemoveAll(command => survivorShown.Contains(command));
-            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. survivorShown, .. shown]);
-            queue.ScheduleContinuation(_ => RunSteps(b.Card, attacked, () => new(afterEffect)));
-        }
-        else
-        {
-            // The removal snapshot (03C) still precedes the damage (043) and the effect that follows it (Drill Bug, jam replay 648-652).
-            var rest = removals.Skip(snapshots).ToList();
-            if (effect.OfType<ResolveBattleParasiteSearchCommand>().FirstOrDefault() is { } search)
-            {
-                // Drill Bug asks after its activation (072), before the battle explosion (07C).
-                queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. effect.Where(command => command != search)]);
-                var source = delta < 0 ? b.Card : a.Card;
-                queue.ScheduleContinuation(_ => AskParasiteSearch(source, search, rest));
-            }
-            else
-            {
-                queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. effect]);
-                if (rest.Count > 0) queue.ScheduleContinuation(_ => new(rest));
-            }
+            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. survivorShown, .. acts ? [] : shown]);
+            queue.ScheduleContinuation(_ => Inflicted(() => acts && shown.Length > 0
+                ? new(shown, _ => RunSteps(b.Card, attacked, () => new(afterEffect))) : RunSteps(b.Card, attacked, () => new(afterEffect))));
         }
         queuedBattleRemoved[0]=removeA?a:null;
         queuedBattleRemoved[1]=removeB?b:null;

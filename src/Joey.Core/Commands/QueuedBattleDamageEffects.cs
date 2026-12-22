@@ -1,56 +1,41 @@
+using Joey.Cards;
+
 namespace Joey.Core;
 
 public sealed partial class Duel
 {
-    /// <summary>A random hand pick is shown on this side before the chosen card leaves.</summary>
+    /// <summary>A random pick runs through this side's hand (0x21) before the picked card leaves.</summary>
     public event Action<int>? HandRouletteShown;
 
-    // Native order (probe 91): the card's activation glow (072) plays after the
-    // Life Points drop (043) and before the effect itself, all before the battle
-    // explosion (07C) of a monster destroyed in the same battle.
-    private DuelCommand[] BattleEffectAfterDamage(Card source, int controller, int amount)
-    {
-        DuelCommand? effect = BattleDamageEffectRules.AfterBattleDamage(source.Id, controller, 1 - controller, amount, false) switch
-        {
-            { Kind: BattleDamageEffectKind.Draw } draw => new ResolveBattleDamageDrawCommand(controller, draw),
-            { Kind: BattleDamageEffectKind.SearchParasite } search => new ResolveBattleParasiteSearchCommand(search.Controller),
-            { Kind: BattleDamageEffectKind.RandomDiscard } discard =>
-                new ResolveBattleDamageDiscardCommand(controller, discard.AffectedSide),
-            _ => null
-        };
-        if (effect is null) return [];
-        // Jam replay: with no Paracide left in the Deck the original shows no use (072) and goes on to 07C.
-        if (effect is ResolveBattleParasiteSearchCommand { Side: var searcher } &&
-            !decks[searcher].Any(card => card.Id == BattleDamageEffectRules.ParasiteParacide)) return [];
-        return CardEffectShown(source, controller) is { } show ? [show, effect] : [effect];
-    }
+    // Native 00578540: the monster that inflicted battle damage acts after the Life Points drop (0x43) and before the battle
+    // explosion (0x7C) of a monster destroyed in the same battle (jam 648-658, Drill Bug).
+    private static bool ActsOnBattleDamage(Card source) => Overrides(source, nameof(EffectMonster.OnBattleDamageInflicted));
 
-    // Drill Bug's "you may" (native 0058F640): a human is asked dlg 0x47 with the card's name; the CPU always places it
-    // (DAT_00a558b4 = 1). Declined, the battle goes on without it.
-    private ActionContinuationStep AskParasiteSearch(Card source, ResolveBattleParasiteSearchCommand search, IReadOnlyList<DuelCommand> rest)
+    private ActionContinuationStep BattleDamageInflicted(Card source, int controller, Func<ActionContinuationStep> after)
     {
-        var confirm = new Joey.Cards.Confirm(search.Side) { Question = "Do you wish to place @2Parasite Paracide@0 at the top of the Deck?" };
-        IEnumerable<Joey.Cards.EffectStep> Ask() { yield return confirm; }
-        return RunSteps(source, Ask().GetEnumerator(), () => confirm.Accepted
-            ? new([search], rest.Count > 0 ? _ => new(rest) : null)
-            : new(rest));
+        int zone = GameOver ? -1 : Enumerable.Range(0, 5).FirstOrDefault(slot => ReferenceEquals(Monsters[controller, slot], source) && !MonsterFaceDown[controller, slot], -1);
+        if (zone < 0 || Prohibited(source, onField: true) || CardRegistry.For(source.Id) is not EffectMonster monster) return after();
+        var context = new EffectContext(CardEffects.Info(source), controller, CardZone.Field, true) { Board = Board(), SelfOnField = Monster(controller, zone, source) };
+        var steps = monster.OnBattleDamageInflicted(context).GetEnumerator();
+        if (!steps.MoveNext()) return after();
+        var started = Prepend(steps.Current, steps);
+        return CardEffectShown(source, controller) is { } show
+            ? new([show], _ => RunSteps(source, started, after)) : RunSteps(source, started, after);
     }
 
     /// <returns>The planned hit, for the battle result's Life Points ramp (a plan: Kuriboh can still cancel it).</returns>
     private DamageCommand[] EnqueueDirectBattleDamage(Card source, int controller, int damage, IActionBatchSink queue)
     {
         if (damage <= 0 || BattleDamagePrevented(1 - controller)) return [];
-        DuelCommand[] hit = [new DamageCommand(1 - controller, damage) { Battle = true, DirectAttack = true, Inflictor = source }, .. BattleEffectAfterDamage(source, controller, damage)];
+        DuelCommand[] hit = [new DamageCommand(1 - controller, damage) { Battle = true, DirectAttack = true }];
+        ActionContinuationStep Inflicted() => BattleDamageInflicted(source, controller, () => new([]));
+        bool acts = ActsOnBattleDamage(source);
         int damaged = 1 - controller;
         int guardIndex = GameOver ? -1 : hands[damaged].FindIndex(card => CardEffects.Behavior(card).CancelsBattleDamageFromHand);
         if (guardIndex < 0)
         {
-            if (hit.OfType<ResolveBattleParasiteSearchCommand>().FirstOrDefault() is { } search)
-            {
-                queue.EnqueueBatch(hit.Where(command => command != search));
-                queue.ScheduleContinuation(_ => AskParasiteSearch(source, search, []));
-            }
-            else queue.EnqueueBatch(hit);
+            queue.EnqueueBatch(hit);
+            if (acts) queue.ScheduleContinuation(_ => Inflicted());
             return hit.OfType<DamageCommand>().ToArray();
         }
         // Kuriboh against a direct attack: asked before the Life Points drop, as in a monster battle (exodia2 624-630);
@@ -65,7 +50,7 @@ public sealed partial class Duel
             if (cancelled && hands[damaged].FindIndex(card => ReferenceEquals(card, guard)) is >= 0 and int at)
                 yield return new Joey.Cards.Discard(new Joey.Cards.ZoneCard(damaged, Joey.Cards.CardZone.Hand, at, CardEffects.Info(guard)));
         }
-        queue.ScheduleContinuation(_ => ShowBeforeGuardDiscard(RunSteps(guard, Ask().GetEnumerator(), () => cancelled ? new([]) : new(hit)), () => cancelled, damaged, guard));
+        queue.ScheduleContinuation(_ => ShowBeforeGuardDiscard(RunSteps(guard, Ask().GetEnumerator(), () => cancelled ? new([]) : new(hit, acts ? _ => Inflicted() : null)), () => cancelled, damaged, guard));
         return hit.OfType<DamageCommand>().ToArray();
     }
 
@@ -84,74 +69,21 @@ public sealed partial class Duel
 
     private sealed partial class PrimitiveActionExecutor
     {
-        private FinishBattleDamageDrawCommand? pendingBattleDrawFinish;
-
-        // Drill Bug: the Paracide goes from the Deck to the top of it after the shuffle (asked first: AskParasiteSearch).
-        private CommandResult ResolveBattleParasiteSearch(ResolveBattleParasiteSearchCommand command, IActionCommandSink followups)
+        // Drill Bug: the whole Deck is shuffled with the card still in it, then the card moves to the top.
+        private CommandResult PlaceOnDeckTop(PlaceOnDeckTopCommand command, IActionCommandSink followups)
         {
             var deck = duel.decks[command.Side].ToList();
-            int at = deck.FindIndex(card => card.Id == BattleDamageEffectRules.ParasiteParacide);
-            if (at < 0) return new(CommandOutcome.Applied, "No Parasite Paracide in the Deck.");
-            // "Shuffle your Deck and place it on top": the whole Deck is shuffled with the Paracide still in it, then it moves to the top.
+            int at = deck.FindIndex(card => card.Id == command.ResourceId);
+            if (at < 0) return new(CommandOutcome.Skipped, "The card is no longer in the Deck.");
             var all = deck.ToArray();
             Duel.ShuffleLikeNative(all, duel.NextShuffleSeed());
-            var paracide = deck[at];
+            var placed = deck[at];
             duel.decks[command.Side].Clear();
-            duel.decks[command.Side].Enqueue(paracide);
-            foreach (var card in all.Where(card => !ReferenceEquals(card, paracide))) duel.decks[command.Side].Enqueue(card);
+            duel.decks[command.Side].Enqueue(placed);
+            foreach (var card in all.Where(card => !ReferenceEquals(card, placed))) duel.decks[command.Side].Enqueue(card);
             duel.DeckShuffled?.Invoke(command.Side);
             // Native 0x6C, then the top card turns over, 0xF1 15 and turns back (0x20 twice): jam BMbYGj, 4 times.
             followups.Enqueue(new RevealDeckTopCommand(command.Side, TurnBack: true));
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ResolveBattleDamageDiscard(ResolveBattleDamageDiscardCommand command,
-            IActionCommandSink followups)
-        {
-            if (duel.GameOver) return new(CommandOutcome.Skipped, "Battle damage ended the duel.");
-            if (followups is not IActionBatchSink { PendingCount: 0 })
-                return new(CommandOutcome.Rejected, "Battle discard requires an isolated damage result.");
-
-            int side = command.DamagedSide;
-            int? index = BattleDamageEffectRules.ChooseRandomDiscardIndex(duel.hands[side].Count, duel.effectRandom.Next);
-            if (index is null) return new(CommandOutcome.Applied, "The opponent's hand is empty.");
-            if (!duel.TryCaptureCardTarget(side, DuelZone.Hand, index.Value, out var target))
-                return new(CommandOutcome.Skipped, "The selected hand occurrence is unavailable.");
-            // Presentation only: the native random pick (021) runs before the discard.
-            if (duel.hands[side].Count >= 2) duel.HandRouletteShown?.Invoke(side);
-            followups.Enqueue(new DiscardCommand(side, target));
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ResolveBattleDamageDraw(ResolveBattleDamageDrawCommand command, IActionCommandSink followups)
-        {
-            if (duel.GameOver) return new(CommandOutcome.Skipped, "Battle damage ended the duel.");
-            if (pendingBattleDrawFinish is not null || reservedMandatoryDrawEffects.Count != 0 ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Battle draws require an isolated damage result.");
-
-            var intent = command.Intent;
-            int count = Math.Min(intent.MaximumCount, duel.DeckCount(intent.AffectedSide));
-            var draws = Enumerable.Range(0, count).Select(_ => new DrawCommand(intent.AffectedSide)).ToArray();
-            var finish = new FinishBattleDamageDrawCommand(command.Side, intent, count);
-            queue.EnqueueBatch(draws.Cast<DuelCommand>().Append(finish)
-                .Concat(count > 0 ? [new CardsDrawnCommand(intent.AffectedSide, count)] : Array.Empty<DuelCommand>()));
-            foreach (var draw in draws) reservedMandatoryDrawEffects.Enqueue(draw);
-            pendingBattleDrawFinish = finish;
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult FinishBattleDamageDraw(FinishBattleDamageDrawCommand command)
-        {
-            if (!ReferenceEquals(command, pendingBattleDrawFinish) || reservedMandatoryDrawEffects.Count != 0)
-                return new(CommandOutcome.Rejected, "No matching battle draw batch to finish.");
-
-            pendingBattleDrawFinish = null;
-            var intent = command.Intent;
-            bool shortfall = command.Drawn < intent.MaximumCount;
-            if (shortfall && !duel.GameOver) duel.Winner = 1 - intent.AffectedSide;
-            duel.LastDeckFlow = new(intent.SourceResourceId, command.Side, intent.AffectedSide,
-                intent.MaximumCount, command.Drawn, command.Drawn, 0, 0, shortfall);
             return new(CommandOutcome.Applied);
         }
     }

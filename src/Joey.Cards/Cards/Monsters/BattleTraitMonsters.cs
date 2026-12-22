@@ -33,3 +33,11 @@ public sealed class HayabusaKnight : MonsterCard
 {
     public override int AttacksPerTurn => 2;
 }
+
+// "If this card attacks, it is changed to Defense Position at the end of the Battle Phase. This position cannot be changed
+// during your next turn."
+[CardId(1344)]
+public sealed class GoblinAttackForce : MonsterCard
+{
+    public override int? DefenseTurnsAfterAttack => 2;
+}

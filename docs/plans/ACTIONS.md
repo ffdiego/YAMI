@@ -95,7 +95,7 @@ Status: `Concluído` (22/12/2026). Toda mudança de estado de um duelo passa pel
 
 <a id="a07"></a>
 
-Status: `Parcial`. Completar turno/fases na fila e correlacionar dispatcher, bits de fase e rótulos.
+Status: `Concluído` (22/12/2026). Compra, Standby, batalha, fim, descarte e troca de turno são comandos da fila; opcodes `50`..`55` ligados às fases 0 a 5 pelos bytes do executável ([evidência](../../RE/docs/20-turn-scheduling.md)).
 
 [Histórico](history/ACTIONS.md#a07--turno-e-fases-como-comandosestágios-da-fila)
 
@@ -103,7 +103,7 @@ Status: `Parcial`. Completar turno/fases na fila e correlacionar dispatcher, bit
 
 <a id="a08"></a>
 
-Status: `Parcial`. Modifiers genéricos por instância (ataque, ATK/DEF, trava de posição, retorno de controle); cartas como dados em Joey.Cards. Próximo: seguir C12 e converter famílias por ID em tabelas de propriedades.
+Status: `Concluído` (22/12/2026). `Joey.Cards` guarda as cartas e o `EffectContext`; modificadores por instância no Core. As famílias por ID viraram classes no A10 (A10.24 a A10.26).
 
 [Histórico](history/ACTIONS.md#a08--extrair-joeycards-e-definir-effectcontext)
 
@@ -137,7 +137,7 @@ comando por objeto que ainda não tem Draw/contrato de conclusão.
 
 ## A10 — API de cartas por classes e passos genéricos
 
-Status: `Em andamento`. Buscadores (Sangan, Witch), armadilhas normais, De-Spell (A10.19), Remove Trap e Spiritualism (A10.20) como classes; guia em card-api.md. Os caminhos legados de alvo, destruição, compra, LP, busca e mão foram apagados (A10.21 a A10.23); Rituais, Fusão, Equipamentos e Magias de Campo ainda têm produtor próprio.
+Status: `Concluído` (22/12/2026). Toda carta com efeito é uma classe em `Joey.Cards/Cards`; o Core fica com as tabelas do original (receitas de Fusão, pares de Ritual, Exodia, Destiny Board). Guia em [card-api.md](../architecture/card-api.md).
 
 [Histórico](history/ACTIONS.md#a10--api-de-cartas-por-classes-e-passos-genéricos)
 

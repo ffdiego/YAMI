@@ -1175,6 +1175,8 @@ public sealed partial class Duel
                 return PlanHats(hats).ToList();
             case ShuffleHats shuffleHats:
                 return [new ShuffleHatsCommand(shuffleHats.Monster.Side, shuffleHats.Monster.Slot)];
+            case PlaceOnDeckTop place:
+                return [new PlaceOnDeckTopCommand(place.Side, place.ResourceId)];
             case Joey.Cards.ShuffleDeck shuffle:
                 return [new ShuffleDeckCommand(shuffle.Side)];
             case AddToHand toHand:

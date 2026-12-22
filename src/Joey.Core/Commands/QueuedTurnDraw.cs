@@ -3,7 +3,6 @@ namespace Joey.Core;
 public sealed partial class Duel
 {
     // Shared aliases for the partial-class combat eligibility checks.
-    private const ushort DarkZebra = Joey.Cards.TurnPhaseEffects.DarkZebra;
 
 
     public bool TryQueueTurnDraw(out string message, ActionOrigin origin = ActionOrigin.Player)
@@ -53,7 +52,7 @@ public sealed partial class Duel
             followups.Enqueue(new ReturnHeldMonsterCommand(command.Side, command.ExpectedTurn));
         if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
             followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
-        if (Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
+        if (Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot] is Card alone && CardEffects.Behavior(alone).TurnsToDefenseWhenAlone))
             followups.ScheduleContinuation(_ => new(GameOver ? [] : PlanStandbyEffects(command.Side, command.ExpectedTurn)));
         var standby = StandbyCards(command.Side);
         if (FindDueStandbyRevival() >= 0)
@@ -82,7 +81,7 @@ public sealed partial class Duel
         if (Enumerable.Range(0, 5).Count(slot => Monsters[side, slot] is not null) != 1)
             return -1;
         return Enumerable.Range(0, 5).FirstOrDefault(slot =>
-            Monsters[side, slot] is { IsMonster: true, Id: DarkZebra } && !MonsterFaceDown[side, slot], -1);
+            Monsters[side, slot] is Card card && CardEffects.Behavior(card).TurnsToDefenseWhenAlone && !MonsterFaceDown[side, slot], -1);
     }
 
     private CommandResult ExecuteStandbyDefense(StandbyDefenseCommand command)
