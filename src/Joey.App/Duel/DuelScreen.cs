@@ -959,7 +959,7 @@ static partial class Game
         DrawSummonCutIn();
         DrawDuelOpening();
         DrawJankenWipe();
-        if (watching is { } replay) DrawReplayStatus(replay);
+        if (WatchingReplay) DrawReplayStatus();
         if (duelDebug) DrawDuelDebug(selectingCard);
         if (!ConsoleCapturesInput && !visualReviewPaused && !cpuBlocked && !MotionBusy && (!PhaseBusy || PhaseWaitsOnQueue) &&
             queuedDuel?.PendingDecision is { Owner: var decisionOwner } && decisionOwner == ViewPlayer &&

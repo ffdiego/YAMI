@@ -14,7 +14,6 @@ static partial class Game
     static DuelRecording? finishedRecording;
     static bool replayAsked;
     static DuelReplay? watching;
-    static string watchingName = "";
 
     static ReplayLibrary Replays => new(Path.Combine(duelUserDir, "replays"));
 
@@ -77,7 +76,7 @@ static partial class Game
         string name = $"{stamp} {opponent}";
         deckNameField.Set(DeckLibrary.NameProblem(name) is null ? name : stamp);
         deckNoticeUntil = 0;
-        deckDialog = new(DeckDialogKind.SaveReplay) { Replays = Replays.List() };
+        deckDialog = new(DeckDialogKind.SaveReplay) { Replays = [.. Replays.List().Where(replay => !replay.Original)] };
     }
 
     // ------------------------------------------------------------------ the list
@@ -105,20 +104,21 @@ static partial class Game
     {
         bool save = dialog.Kind == DeckDialogKind.SaveReplay;
         DrawKeyed(save ? "replay_e\\w_replay_s.bmp" : "replay_e\\w_replay_l.bmp", DeckSignX, DeckSignY);
-        bool accept = DrawSignList(dialog, dialog.Replays.Count, index => (dialog.Replays[index].Name, SignInk), click, index =>
+        bool accept = DrawSignList(dialog, dialog.Replays.Count, index =>
+            (dialog.Replays[index].Name, dialog.Replays[index].Original ? new Color(110, 60, 20, 255) : SignInk), click, index =>
         {
             if (save) deckNameField.Set(dialog.Replays[index].Name);
         });
         var field = new Rectangle(DeckSignX + 47, DeckSignY + 184, 250, 21);
         if (save) TextField(deckNameField, field, "Name of the replay");
         else if (dialog.Selected >= 0)
-            Raylib.DrawTextEx(SignFont, dialog.Replays[dialog.Selected].Saved.ToString("g"), new(field.X + 5, field.Y + 3), SignTextSize, 0, SignInk);
+            Raylib.DrawTextEx(SignFont, dialog.Replays[dialog.Selected].Saved.ToString("g") + (dialog.Replays[dialog.Selected].Original ? "  original game" : ""), new(field.X + 5, field.Y + 3), SignTextSize, 0, SignInk);
         string button = save ? "replay_e\\replay_s_" : "replay_e\\replay_l_";
         if (SignButton(button + "1.bmp", button + "2.bmp", DeckSignX + 95, DeckSignY + 219, click)) accept = true;
         if (SignButton("export\\cancel_e_1_e.bmp", "export\\cancel_e_2_e.bmp", DeckSignX + 195, DeckSignY + 219, click)) { deckDialog = null; return; }
         if (!accept) return;
         if (save) SaveReplay(dialog);
-        else if (dialog.Selected >= 0) WatchReplay(dialog.Replays[dialog.Selected].Name);
+        else if (dialog.Selected >= 0) WatchReplay(dialog.Replays[dialog.Selected]);
     }
 
     static void SaveReplay(DeckDialog dialog)
@@ -143,20 +143,31 @@ static partial class Game
 
     // ------------------------------------------------------------------ watching
 
-    static void WatchReplay(string name)
+    static bool WatchingReplay => watching is not null || originalReplay is not null;
+
+    /// <summary>Back to the list, from the end of a replay or in the middle.</summary>
+    static void LeaveReplay()
     {
+        LeaveDuel("duel-menu");
+        OpenReplayList();
+    }
+
+    static void WatchReplay(SavedReplay saved)
+    {
+        string name = saved.Name;
+        if (saved.Original) { WatchOriginalReplay(saved); return; }
         DuelReplay replay;
         try { replay = new(Replays.Load(name), cards); }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { DeckNotice($"{name}: {ex.Message}"); return; }
         PlayDuelSound(DuelSoundCue.Decide);
         deckDialog = null;
-        LeaveDuel("duel"); // nothing of the last duel stays: online, Match, stars
+        LeaveDuel("duel-menu"); // nothing of the last duel stays: online, Match, stars
         (duelRecorder, finishedRecording) = (null, null);
         duel = replay.Duel;
         cpuOpponent = new(1);
         (cpuBlocked, cpuDelay, fixedViewPlayer) = (false, TimeSpan.Zero, null);
         StartDuelPresentation();
-        (watching, watchingName) = (replay, name);
+        watching = replay;
         QueueDuelOpening();
         QueueOpeningDeal();
         QueueInitialExodiaOpening();
@@ -169,11 +180,12 @@ static partial class Game
         if (replay.Diverged is { } reason) message = reason;
     }
 
-    static void DrawReplayStatus(DuelReplay replay)
+    static void DrawReplayStatus()
     {
-        if (!ConsoleCapturesInput && Raylib.IsKeyPressed(KeyboardKey.Space)) visualReviewPaused = !visualReviewPaused;
-        if (replay.Diverged is not null)
+        if (Raylib.IsKeyPressed(KeyboardKey.Space)) visualReviewPaused = !visualReviewPaused;
+        if (watching?.Diverged is not null)
             UiMessage("This replay was made with other rules and stops here. Esc: back.", 525, 300);
+        else if (originalReplay is { Ended: { } why } && !duel.GameOver) UiMessage(why + " Esc: back.", 525, 300);
         else if (visualReviewPaused) UiMessage("Paused. Space: play. Esc: back.", 525, 300);
     }
 }

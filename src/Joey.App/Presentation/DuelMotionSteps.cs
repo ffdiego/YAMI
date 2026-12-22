@@ -33,7 +33,11 @@ static partial class Game
         var stepElapsed = PresentationStepClock.StepElapsed(rate);
         int steps = duelSteps.Advance(realElapsed, rate);
         updates = 0;
-        for (int step = 0; step < steps; step++) updates += AdvanceDuelFrame(stepElapsed);
+        for (int step = 0; step < steps; step++)
+        {
+            updates += AdvanceDuelFrame(stepElapsed);
+            AdvanceOriginalReplay();
+        }
         return stepElapsed * steps;
     }
 

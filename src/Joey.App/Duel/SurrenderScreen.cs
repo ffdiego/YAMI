@@ -48,6 +48,8 @@ static partial class Game
     {
         joeyDuelCounts = false;
         (liveMatch, matchBoard, watching, duelRecorder) = (null, null, null, null);
+        fixedViewPlayer = null;
+        LeaveOriginalReplay();
         StopLiveActivationReaction();
         LeaveOnline();
         screen = next;

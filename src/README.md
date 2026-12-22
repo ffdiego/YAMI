@@ -46,7 +46,7 @@ executa essa etapa caso a restauração automática esteja desabilitada.
 
 - Menu: fundo e botões originais lidos do DAT em 800×600. Duel Mode abre
   Single Duel, Match Duel (até três duelos, com troca pelo Side Deck), Replay
-  Mode (duelos gravados em `user/replays`) e 2-Player Duel. Deck Construction, Card List e Options
+  Mode (duelos gravados em `user/replays`, e os `.ydr` do original postos lá) e 2-Player Duel. Deck Construction, Card List e Options
   funcionam.
 - Card List: grade de 10 colunas × 5 linhas, 50 cartas por página, em ordem
   alfabética pela tabela inglesa do DAT. Passe o mouse sobre a miniatura para

@@ -33,12 +33,12 @@ A aparência fica como está ([V53](VISUALS.md#v53)). As opções passam a ser q
   - Tela Card Swap entre os duelos. O número de cartas de cada deck precisa ser o mesmo do começo. Vale só para aquela partida: o deck salvo não muda.
   - **Estrelas (escolha nossa, a confirmar):** a partida inteira vale uma estrela. Desistir no meio perde só aquele duelo, como no original, mas partida encerrada por desistência não tira estrela.
   - Joey não troca cartas.
-- **Replay Mode: feito para os duelos do próprio jogo** (21/12/2026; `DuelRecording`, `ReplayLibrary`, `ReplayScreen.cs`):
+- **Replay Mode: feito** (21/12/2026; `DuelRecording`, `ReplayLibrary`, `ReplayScreen.cs`):
   - Todo duelo terminado contra o Joey fica guardado como "Last duel" ou "Last match - duel N". Depois de um Single Duel vem a pergunta do original, "Would you like to save the duel as replay data?", para dar um nome.
   - Arquivos `.replay` (texto JSON) em `user/replays`: decks, semente, quem começou, as jogadas dos dois lados e o resultado. O duelo é refeito pelas regras; se uma regra mudar, um replay antigo pode seguir outro rumo, e a tela avisa.
   - Espaço pausa, Esc volta à lista. A velocidade é a das Options.
   - Não são gravados: duelo com o console aberto, desistência no Single Duel e partidas online.
-  - Falta tocar os `.ydr` do original, que hoje só rodam no harness (`--replay-timing`).
+  - **Replays do original:** um `.ydr` posto em `user/replays` aparece na mesma lista, em marrom, e toca com a apresentação normal (`OriginalReplayScreen.cs`, sobre o `YdrReplayRunner`). Se ele usar algo que o jogo ainda não acompanha, para e avisa.
 - **2-Player Duel:** é o modo online; já abre a tela.
 - **Duelist Lv.: feito** (21/12/2026). É a placa das estrelas, não um botão, como no original (`00489490`, `title.txt`).
   - Regra do mantenedor: vitória contra o Joey dá uma estrela, derrota tira uma, de 1 a 9; empate não muda. As estrelas escolhem os decks dele (`JoeyDecks.At`), das duas tabelas do jogo.

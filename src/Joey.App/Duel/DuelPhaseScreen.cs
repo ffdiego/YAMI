@@ -17,8 +17,10 @@ static partial class Game
     static bool replayTurnDrawDue;
     // The turn draw follows the Draw notice's hold, as the original's 0x61 follows 0x50.
     static bool turnDrawDue;
-    static bool LivePhasePresentation => labSession is null || replayFrameElapsed is not null;
-    static bool ReplayOwnsCommands => labSession is not null && replayFrameElapsed is not null;
+    static bool LivePhasePresentation => labSession is null || OriginalReplayRuns;
+    static bool ReplayOwnsCommands => labSession is not null && OriginalReplayRuns;
+    /// <summary>An original replay plays, timed by the harness or watched in Replay Mode.</summary>
+    static bool OriginalReplayRuns => replayFrameElapsed is not null || originalReplay is not null;
     // The turn draw comes from outside this App: from the replay, or online from the remote seat (O04). The Draw
     // banner then waits for that draw to be admitted, as for a replay.
     static bool TurnDrawFromOutside => ReplayOwnsCommands || online is { } match && duel.ActivePlayer != match.Side;

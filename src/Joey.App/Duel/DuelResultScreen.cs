@@ -61,13 +61,17 @@ static partial class Game
                 : duel.Winner == ViewPlayer ? DatGraphics.DuelWinEnglish
                 : DatGraphics.DuelLoseEnglish, new CardPoint(400, 300), 0, 0x10000, opacity);
 
+        if (WatchingReplay)
+        {
+            if (bannerWasReady && acknowledged) LeaveReplay();
+            return;
+        }
         if (!liveCpuResult || !bannerWasReady || boarding) return;
         // In a Match the board follows by itself. A single duel's result waits to be acknowledged, then comes the
         // original's question about the replay.
         if (liveMatch is { } live) { BeginMatchBoard(live); return; }
         duelResultAcknowledged |= acknowledged;
         if (!duelResultAcknowledged) return;
-        if (watching is not null) { LeaveDuel("duel-menu"); OpenReplayList(); }
-        else if (!AskingForReplay()) BeginLiveResultBust(duel.IsDraw ? 3 : duel.Winner == ViewPlayer ? 1 : 2);
+        if (!AskingForReplay()) BeginLiveResultBust(duel.IsDraw ? 3 : duel.Winner == ViewPlayer ? 1 : 2);
     }
 }

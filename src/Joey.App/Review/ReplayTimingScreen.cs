@@ -16,7 +16,7 @@ sealed class ReplayDriver
 {
     private readonly SemaphoreSlim toMain = new(0), toWorker = new(0);
     private Action? mainJob;
-    private volatile bool finished;
+    private volatile bool finished, cancelled;
     public int ExitCode { get; set; }
 
     public void Start(Action body) => new Thread(() =>
@@ -26,10 +26,23 @@ sealed class ReplayDriver
     }) { IsBackground = true }.Start();
 
     /// <summary>Worker: run <paramref name="job"/> on the render thread (GL and App state live there).</summary>
-    public void OnMain(Action job) { mainJob = job; toMain.Release(); toWorker.Wait(); }
+    public void OnMain(Action job) { mainJob = job; toMain.Release(); WaitForMain(); }
 
     /// <summary>Worker: block until the render thread has drawn one frame.</summary>
-    public void WaitFrame() { toMain.Release(); toWorker.Wait(); }
+    public void WaitFrame() { toMain.Release(); WaitForMain(); }
+
+    private void WaitForMain()
+    {
+        toWorker.Wait();
+        if (cancelled) throw new OperationCanceledException();
+    }
+
+    /// <summary>Render thread: the worker, waiting for a frame, unwinds instead and never comes back.</summary>
+    public void Cancel()
+    {
+        cancelled = true;
+        toWorker.Release();
+    }
 
     /// <summary>Render thread, top of every loop: false once the worker has finished.</summary>
     public bool BeginFrame()
@@ -84,6 +97,27 @@ static partial class Game
         Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-{kind}-{cardEffects.ElapsedUpdates}-{replayDraw}"));
     }
 
+    /// <summary>The duel of an original replay on the screen, with the replay as its only player.</summary>
+    static DuelConsoleSession CreateReplaySession(Duel replayDuel, IReadOnlyList<Card> catalog, int nearSide)
+    {
+        duel = replayDuel;
+        cpuOpponent = new(nearSide); // as the console lab: fixed near/far view, never stepped while a lab session exists
+        cpuBlocked = false;
+        fixedViewPlayer = nearSide; // native Replay Mode: native side 1 near, Joey (native 0) far; engine side 0 takes turn 1
+        ResetDuelPresentation();
+        labSession = new DuelConsoleSession(replayDuel, new AppActionPresentationGate(), catalog);
+        queuedDuel = labSession.Queue; // phases start from the reset, as a live duel: turn 1 shows its Draw banner
+        return labSession;
+    }
+
+    static ActionTickResult ReplayTickResult(DuelConsoleSession session) =>
+        cpuBlocked ? ActionTickResult.Blocked
+        : session.Queue.PendingDecision is not null ? ActionTickResult.WaitingForDecision
+        : session.Queue.IsBusy || MotionBusy || PhaseBusy || CardEffectsBusy ? ActionTickResult.Continued : ActionTickResult.Idle;
+
+    // The turn draw may be issued while the Draw notice runs: the phase screen holds it (admitted) until the notice ends.
+    static bool ReplayVisualsBusy => MotionBusy || PhaseBusy && !replayTurnDrawDue && !turnDrawDue || CardEffectsBusy;
+
     static ReplayDriver StartReplayTiming(string[] args, string replayPath, string outPath)
     {
         var driver = new ReplayDriver();
@@ -117,14 +151,7 @@ static partial class Game
                 driver.OnMain(() =>
                 {
                     presentation.SetStyle(style);
-                    duel = replayDuel;
-                    cpuOpponent = new(nearSide); // as the console lab: fixed near/far view, never stepped while a lab session exists
-                    cpuBlocked = false;
-                    fixedViewPlayer = nearSide; // native Replay Mode: native side 1 near, Joey (native 0) far; engine side 0 takes turn 1
-                    ResetDuelPresentation();
-                    created = new DuelConsoleSession(replayDuel, new AppActionPresentationGate(), catalog);
-                    labSession = created;
-                    queuedDuel = created.Queue; // phases start from the reset, as a live duel: turn 1 shows its Draw banner
+                    created = CreateReplaySession(replayDuel, catalog, nearSide);
                 });
                 return created!;
             },
@@ -138,13 +165,10 @@ static partial class Game
                     Console.Error.WriteLine($"[timing] frame {frame}: busy, active {session.Queue.Active?.Command}, motion {MotionBusy}, phase {PhaseBusy}, " +
                         $"card effects {CardEffectsBusy}, decision {session.Queue.PendingDecision?.Kind}, choice {session.HasPendingChoice}, " +
                         $"pending {session.Queue.PendingCount}, last {session.Queue.Trace[^1].Stage} {session.Queue.Trace[^1].Entry.Command}");
-                if (cpuBlocked) return ActionTickResult.Blocked;
-                return session.Queue.PendingDecision is not null ? ActionTickResult.WaitingForDecision
-                    : session.Queue.IsBusy || MotionBusy || PhaseBusy || CardEffectsBusy ? ActionTickResult.Continued : ActionTickResult.Idle;
+                return ReplayTickResult(session);
             },
             OnMappedRow = (sequence, words) => mapped.Add((sequence, words)),
-            // The turn draw may be issued while the Draw notice runs: the phase screen holds it (admitted) until the notice ends.
-            VisualsBusy = () => MotionBusy || PhaseBusy && !replayTurnDrawDue && !turnDrawDue || CardEffectsBusy,
+            VisualsBusy = () => ReplayVisualsBusy,
         };
 
         driver.Start(() =>

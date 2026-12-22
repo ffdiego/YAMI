@@ -75,6 +75,11 @@ static class DuelReplayChecks
             try { library.Load("../First"); } catch (InvalidDataException) { outside = true; }
             check(empty && library.List().Select(r => r.Name).SequenceEqual(["First", "Second"]) && library.Load("First").Write() == kept.Write() && outside,
                 "U2 replays are files by name, the newest first");
+            File.WriteAllText(Path.Combine(root, "Second.YDR"), "");
+            File.WriteAllText(Path.Combine(root, "notes.txt"), "");
+            var original = library.List().Single(r => r.Original);
+            check(library.List().Count == 3 && original.Name == "Second" && library.OriginalPath(original).EndsWith("Second.YDR", StringComparison.Ordinal) &&
+                library.Load("Second").Write() == kept.Write(), "U2 the original's replays are listed beside the game's own");
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
