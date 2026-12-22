@@ -236,7 +236,6 @@ else DeckTraceChecks.Run(Check);
 if (historicalCards) CountedMonsterAttributeChecks.Run(Check);
 if (historicalCards) DynamicEquipmentLifecycleChecks.Run(Check);
 if (historicalCards) QueuedStandbyPositionChecks.Run(Check);
-if (historicalCards) QueuedDrawSpellChecks.Run(Check);
 DuelConsoleChecks.Run(Check);
 DuelConsoleHandSelectionChecks.Run(Check);
 DuelConsoleLabEditChecks.Run(Check);

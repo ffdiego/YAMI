@@ -501,7 +501,7 @@ internal static class CardActivationChecks
         check(soldier.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), "A10 zone choice: Graveyard pick activates");
         Drain(soldier.Actions);
         var request = soldier.PendingCardSelection;
-        check(request is { Destination: CardSelectionDestination.Effect, MinSelections: 1, MaxSelections: 3 } &&
+        check(request is { MinSelections: 1, MaxSelections: 3 } &&
               request.EligibleCards.Select(c => c.Card.Id).Order().SequenceEqual(new ushort[] { 1, 40, 73 }),
             "A10 zone choice: only cards passing the card's filter are listed");
         check(request is not null && soldier.UsesZoneChoice(request) &&
@@ -647,7 +647,7 @@ internal static class CardActivationChecks
         duel.TryQueueAttack(0, 0, out _, ActionOrigin.Test);
         Drain(duel.Actions);
         var request = duel.PendingCardSelection;
-        check(request is { FromCardEffect: true, Owner: 0 } && request.EligibleCards.Select(c => c.Card.Id).SequenceEqual(new ushort[] { 52 }),
+        check(request is { Owner: 0 } && request.EligibleCards.Select(c => c.Card.Id).SequenceEqual(new ushort[] { 52 }),
             "A10 recruit: battle loss opens the Deck selection with only the card's eligible monsters");
         check(request is not null && duel.UsesZoneChoice(request) &&
               duel.TrySubmitZoneChoice(request, [request.EligibleCards[0].SourceIndex], out _, ActionOrigin.Test),

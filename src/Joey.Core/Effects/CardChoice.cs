@@ -405,7 +405,7 @@ public sealed partial class Duel
     }
 
     internal bool CanAdmitCardChoice() => admittingCardChoice &&
-        (PendingCardChoice is not null || PendingCardSelection is { Destination: CardSelectionDestination.Effect });
+        (PendingCardChoice is not null || PendingCardSelection is not null);
 
     /// <summary>Answer the pending choice with one of its options.</summary>
     public bool TrySubmitCardChoice(PendingCardChoice choice, CardTarget? target, out string message,

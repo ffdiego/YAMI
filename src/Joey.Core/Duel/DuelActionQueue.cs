@@ -41,20 +41,13 @@ public sealed partial class Duel
     private ActionQueue BuildActionQueue() =>
         new(new PrimitiveActionExecutor(this), externalAdmission:
             () => (!LegacyActionsBlocked ||
-                admittingHandManipulationAnswer && CanAdmitHandManipulationAnswer() ||
-                admittingQueuedDeckSearch && CanAdmitQueuedDeckSearch() ||
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
                 CanAdmitCardChoice()) &&
                 (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()))
         { AdmissionPrelude = HandPlayCostPrelude, ChoiceOpen = () => EffectPaused };
 
     /// <summary>Existing fixed-effect executors; no target or cost selection at admission.</summary>
-    public static bool SupportsQueuedFixedSpell(Card card) => HasCardActivation(card) || FieldSpellRules.Supports(card.Id) ||
-        SupportsQueuedContinuousSpell(card) || card.ClassCode == 21 &&
-        (DrawSpellRules.SupportsQueued(card) || LifePointSpellRules.SupportsQueued(card)) ||
-        card.ClassCode == 22 &&
-        (DrawSpellRules.SupportsQueued(card) || DeckSearchSpellRules.Filter(card.Id) is not null ||
-         LifePointSpellRules.SupportsQueued(card.Id) || IsHandManipulationSpell(card));
+    public static bool SupportsQueuedFixedSpell(Card card) => HasCardActivation(card) || FieldSpellRules.Supports(card.Id);
 
     /// <summary>Read-only UI/CPU admission query. Reuses the same source and target
     /// validators as the producer; does not reserve, spend or enqueue a card.</summary>
@@ -68,14 +61,7 @@ public sealed partial class Duel
             Prohibited(card, onField: sourceZone != DuelZone.Hand))
             return false;
         if (HasCardActivation(card)) return CanActivateCard(source);
-        if (FieldSpellRules.Supports(card.Id)) return TryPlanFieldActivation(source, out _);
-        if (SupportsQueuedContinuousSpell(card)) return CanActivateContinuousSpell(source, out _);
-        if (IsHandManipulationSpell(card)) return CanResolveHandManipulationSpell(source);
-        if (DrawSpellRules.SupportsQueued(card))
-            return CanResolveQueuedDrawSpell(source, out _);
-        if (DeckSearchSpellRules.Filter(card.Id) is not null)
-            return CanResolveDeckSearchSpell(source, out _);
-        return CanResolveQueuedLifePointSpell(source, out _);
+        return TryPlanFieldActivation(source, out _);
     }
 
     /// <summary>Dispatch to the single C12 producer for each supported activation family.</summary>
@@ -91,17 +77,7 @@ public sealed partial class Duel
             return false;
         if (Prohibited(card, onField: fromSet)) return false;
         if (HasCardActivation(card)) return TryQueueCardActivation(source, out message, origin);
-        if (SupportsQueuedContinuousSpell(card)) return TryQueueContinuousSpell(source,out message,origin);
-        if (FieldSpellRules.Supports(card.Id))
-            return TryQueueFieldSpellActivation(zone,index,out message,origin);
-        if (card.ClassCode != 22 && !(card.ClassCode == 21 &&
-            (DrawSpellRules.SupportsQueued(card) || LifePointSpellRules.SupportsQueued(card)))) return false;
-        if (IsHandManipulationSpell(card)) return TryQueueHandManipulationSpell(source,out message,origin);
-        if (DrawSpellRules.SupportsQueued(card))
-            return TryQueueDrawSpell(zone, index, out message, origin);
-        if (DeckSearchSpellRules.Filter(card.Id) is not null)
-            return TryQueueDeckSearchSpell(zone, index, out message, origin);
-        return LifePointSpellRules.SupportsQueued(card) && TryQueueLifePointSpell(zone, index, out message, origin);
+        return FieldSpellRules.Supports(card.Id) && TryQueueFieldSpellActivation(zone, index, out message, origin);
     }
 
     /// <summary>Opt-in normal Summon or monster Set; all costs validated before admission.</summary>
@@ -220,10 +196,6 @@ public sealed partial class Duel
         private PrepareNormalPlacementCommand? placement;
         private readonly HashSet<CardTarget> paidTributes = [];
         private readonly Queue<DuelCommand> reservedMandatoryDrawEffects = new();
-        private CardTarget? drawSpellSource;
-        private bool drawSpellSourceSpent;
-        private CardTarget? searchSpellSource;
-        private bool searchSpellSourceSpent;
         private CardTarget? fieldActivationSource;
         private readonly Queue<CardTarget> fieldReplacementTargets=new();
         private bool fieldActivationFailed;
@@ -232,9 +204,6 @@ public sealed partial class Duel
         private int banishSummonPaid;
         private readonly Dictionary<CardTarget, DuelCommand[]> plannedLinks = new();
         private bool linkedRemovalBatch;
-        private readonly HashSet<CardTarget> reservedDeckSearch = [];
-        private int? reservedDeckSearchOwner;
-        private bool deckSearchMoved;
 
         public CommandResult Execute(DuelCommand command, IActionCommandSink followups)
         {
@@ -265,14 +234,6 @@ public sealed partial class Duel
             // The executor itself must use only the legacy rule blockers.
             if (command is FinishGraveyardBanishSummonCommand finishBanishSummon)
                 return FinishGraveyardBanishSummon(finishBanishSummon.Side);
-            if (command is ResolveDeckSearchCommand search)
-                return ResolveDeckSearch(search, followups);
-            if (command is FinishDeckSearchCommand finishSearch)
-                return FinishDeckSearch(finishSearch.Side);
-            if (command is ResolveHandManipulationCommand handAnswer)
-                return ResolveHandManipulation(handAnswer,followups);
-            if (command is AdvanceHandManipulationCommand handAdvance)
-                return AdvanceHandManipulation(handAdvance,followups);
             if (command is ResolveBattleDamageDrawCommand battleDraw)
                 return ResolveBattleDamageDraw(battleDraw, followups);
             if (command is ResolveBattleDamageDiscardCommand battleDiscard)
@@ -319,7 +280,6 @@ public sealed partial class Duel
                 return new(CommandOutcome.Skipped, "Ritual spell was not spent.");
             if (command is FinishNormalPlacementCommand finish)
                 return FinishPlacement(finish, followups);
-            if (command is FinishCardDestructionCommand cardDestruction) return FinishCardDestruction(cardDestruction);
             // Reserved battle removal consequences can finish after lethal battle damage.
             bool finishBattleRemovalEffect = duel.queuedBattlePostRemovalEffects.TryPeek(out var expectedBattleEffect) &&
                 ReferenceEquals(expectedBattleEffect, command);
@@ -330,7 +290,7 @@ public sealed partial class Duel
             if (command is not DrawCommand) deckOutDrawing = false;
             // Admitted mandatory batches still finish after Exodia or lethal damage.
             if (duel.LegacyActionsBlocked && !(duel.GameOver &&
-                ((command is DrawCommand && deckOutDrawing) || finishMandatoryDrawEffect || finishBattleRemovalEffect || (command is ShuffleDeckCommand reservedShuffle && reservedDeckSearchOwner == reservedShuffle.Side && deckSearchMoved) || placement is not null || linkedRemovalBatch)))
+                ((command is DrawCommand && deckOutDrawing) || finishMandatoryDrawEffect || finishBattleRemovalEffect || placement is not null || linkedRemovalBatch)))
                 return new(CommandOutcome.Rejected, "Duel has ended or a legacy decision is pending.");
 
             if (duel.HasQueuedEndDiscard && command is not EndTurnDiscardCommand)
@@ -437,7 +397,7 @@ public sealed partial class Duel
                         deckOutDrawing = true;
                         return new(CommandOutcome.Applied, "Empty deck: player loses (sandbox policy).");
                     }
-                    duel.DrawToHand(draw.Side, checkExodia: !resolvingCardDestructionDraws && !DeferHandManipulationExodia);
+                    duel.DrawToHand(draw.Side);
                     duel.OfferDrawnCardEffect(draw.Side, followups);
                     return new(CommandOutcome.Applied);
                 case DamageCommand damage:
@@ -479,22 +439,10 @@ public sealed partial class Duel
                     return duel.TossEffectCoin(coin);
                 case TossCoinsCommand coins:
                     return duel.TossEffectCoins(coins);
-                case ActivateHandManipulationSpellCommand handSpell:
-                    return ActivateHandManipulation(handSpell,followups);
-                case ActivateDrawSpellCommand drawSpell:
-                    return ActivateDrawSpell(drawSpell, followups);
-                case ActivateDeckSearchSpellCommand searchSpell:
-                    return ActivateDeckSearchSpell(searchSpell, followups);
-                case OpenDeckSearchSpellCommand openSearch:
-                    return OpenDeckSearchSpell(openSearch);
-                case ActivateLifePointSpellCommand lp:
-                    return ActivateLifePointSpell(lp, followups);
                 case PrepareFieldSpellActivationCommand fieldPrepare:
                     return PrepareFieldActivation(fieldPrepare,followups);
                 case ActivateFieldSpellCommand fieldActivate:
                     return ApplyFieldActivation(fieldActivate, followups);
-                case ActivateContinuousSpellCommand continuous:
-                    return duel.ApplyContinuousSpell(continuous);
                 case PrepareRitualSummonCommand prepareRitual:
                     return PrepareRitualSummon(prepareRitual, followups);
                 case BeginRitualSummonCommand beginRitual:
@@ -641,10 +589,7 @@ public sealed partial class Duel
                     }
                     return BanishFromSource(banish.Target);
                 case DiscardCommand discard:
-                    var discarded = SendHandToGraveyard(discard.Target, discard: true);
-                    if (discarded.Outcome == CommandOutcome.Applied && cardDestructionDiscards is { } counts)
-                        counts[discard.Side]++;
-                    return discarded;
+                    return SendHandToGraveyard(discard.Target, discard: true);
                 case SpecialSummonCommand specialSummon:
                     return SpecialSummonFromSource(specialSummon);
                 case BorrowFromGraveyardCommand borrow:
@@ -717,10 +662,6 @@ public sealed partial class Duel
         private CommandResult ObserveFixedSpellSpend(CardTarget target, CommandResult result)
         {
             if (ritualSummon?.Spell == target) ritualSpellSpent = result.Outcome == CommandOutcome.Applied;
-            if (handManipulation is { } handBatch && handBatch.Source == target)
-                handBatch.SourceSpent = result.Outcome == CommandOutcome.Applied;
-            if (drawSpellSource == target) drawSpellSourceSpent = result.Outcome == CommandOutcome.Applied;
-            if (searchSpellSource == target) searchSpellSourceSpent = result.Outcome == CommandOutcome.Applied;
             return result;
         }
 
@@ -776,119 +717,17 @@ public sealed partial class Duel
             {Placement=new(command.Source,card.Id,index,DuelZone.FieldSpell,0,false,false,0)}:result;
         }
 
-        private CommandResult ActivateDeckSearchSpell(ActivateDeckSearchSpellCommand activate, IActionCommandSink followups)
-        {
-            if (searchSpellSource is not null || reservedDeckSearchOwner is not null ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Search spell requires isolated activation.");
-            if (!duel.TryResolveCardTarget(activate.Source, out _, out var card))
-                return new(CommandOutcome.Skipped, "Search spell occurrence gone.");
-            if (!duel.CanResolveDeckSearchSpell(activate.Source, out _))
-                return new(CommandOutcome.Rejected, "Search spell no longer legal.");
-            searchSpellSource = activate.Source;
-            searchSpellSourceSpent = false;
-            queue.EnqueueBatch([new SendToGraveyardCommand(activate.Side, activate.Source),
-                new OpenDeckSearchSpellCommand(activate.Side, activate.Source, card.Id)]);
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult OpenDeckSearchSpell(OpenDeckSearchSpellCommand open)
-        {
-            if (searchSpellSource != open.Source)
-                return new(CommandOutcome.Rejected, "No matching reserved search spell.");
-            bool spent = searchSpellSourceSpent;
-            searchSpellSource = null;
-            searchSpellSourceSpent = false;
-            if (!spent) return new(CommandOutcome.Skipped, "Search spell was not spent.");
-            if (DeckSearchSpellRules.Filter(open.ResourceId) is not { } filter)
-                return new(CommandOutcome.Rejected, "Unknown search spell.");
-            var candidates = CardSelectionRules.Candidates(duel.decks[open.Side].ToArray(), filter);
-            if (candidates.Count == 0)
-                return new(CommandOutcome.Skipped, "No eligible cards remain.");
-            duel.selectedBatchIndices.Clear();
-            duel.PendingCardSelection = new(open.Side, CardSelectionSource.Deck,
-                CardSelectionDestination.Hand, filter, candidates, 1, 1, open.ResourceId);
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ActivateDrawSpell(ActivateDrawSpellCommand activate, IActionCommandSink followups)
-        {
-            if (reservedMandatoryDrawEffects.Count != 0 || drawSpellSource is not null ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Draw spell requires isolated activation.");
-            if (!duel.TryResolveCardTarget(activate.Source, out _, out _))
-                return new(CommandOutcome.Skipped, "Draw spell occurrence gone.");
-            if (!duel.CanResolveQueuedDrawSpell(activate.Source, out var card))
-                return new(CommandOutcome.Rejected, "Draw spell no longer legal.");
-            // Spending is a separate command; the continuation below is pure
-            // with respect to duel state and emits effects only after a successful spend.
-            drawSpellSource = activate.Source;
-            drawSpellSourceSpent = false;
-            queue.Enqueue(new SendToGraveyardCommand(activate.Side, activate.Source));
-            queue.ScheduleContinuation(_ =>
-            {
-                bool spent = drawSpellSourceSpent;
-                drawSpellSource = null;
-                drawSpellSourceSpent = false;
-                if (!spent || duel.GameOver) return new([]);
-                if (DrawSpellRules.IsCardDestruction(card)) return PlanCardDestruction(activate.Side);
-                var effect = DrawSpellRules.QueuedEffect(card) ??
-                    throw new InvalidOperationException("Reserved draw spell has no effect.");
-                // Recheck availability before issuing the reserved batch.
-                // No other admitted action can run between these draws.
-                if (duel.DeckCount(activate.Side) < effect.Cards)
-                    throw new InvalidOperationException("Reserved draw spell deck changed during activation.");
-                var context = new CommandPlan();
-                context.Draw(activate.Side, effect.Cards);
-                context.ChangeLifePoints(1 - activate.Side, effect.OpponentLifeGain);
-                foreach (var next in context.Commands) reservedMandatoryDrawEffects.Enqueue(next);
-                return duel.SplitWatchedDraws(context.Commands, null);
-            });
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult ActivateLifePointSpell(ActivateLifePointSpellCommand activate, IActionCommandSink followups)
-        {
-            if (followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "LP spell requires an isolated activation.");
-            if (!duel.TryResolveCardTarget(activate.Source, out _, out var card))
-                return new(CommandOutcome.Skipped, "LP spell occurrence gone.");
-            if (!duel.CanResolveQueuedLifePointSpell(activate.Source, out var change))
-                return new(CommandOutcome.Rejected, "LP spell no longer legal.");
-            var context = new CommandPlan();
-            context.SendToGraveyard(activate.Source);
-            if (change.JointDamage)
-            {
-                // Resolve the two losses in emission order. Check for a
-                // winner only after both commands complete their gates.
-                context.ChangeLifePoints(1 - activate.Side, change.OpponentDelta, deferDuelResult: true);
-                context.ChangeLifePoints(activate.Side, change.CasterDelta, deferDuelResult: true);
-                queue.EnqueueBatch(context.Commands);
-                queue.Enqueue(new FinishJointDamageCommand(activate.Side));
-                return new(CommandOutcome.Applied);
-            }
-            // Existing spells retain caster-first order.
-            context.ChangeLifePoints(activate.Side, change.CasterDelta);
-            context.ChangeLifePoints(1 - activate.Side, change.OpponentDelta);
-            queue.EnqueueBatch(context.Commands);
-            return new(CommandOutcome.Applied);
-        }
-
         private CommandResult SpendSetActivation(CardTarget target, bool toDeck = false)
         {
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Set spell occurrence gone.");
-            bool fixedSpell = card.ClassCode == 22 && (LifePointSpellRules.SupportsQueued(card.Id) ||
-                DrawSpellRules.SupportsQueued(card) ||
-                DeckSearchSpellRules.Filter(card.Id) is not null ||
-                handManipulation?.Source == target && IsHandManipulationSpell(card) ||
-                ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card));
+            bool ritual = ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card);
             bool ownMainTrap = HasCardActivation(card) &&
                 (card.ClassCode == 21 ? duel.CanActivateOwnMainTrap(target, slot) : duel.CanActivateOwnSpell(target, slot)) ||
                 duel.IsRespondingCard(target);
             // A chain link stays face-up on the field until it has resolved.
             bool resolvedLink = duel.IsRespondingCard(target) && !duel.SpellFaceDown[target.Side, slot];
-            if (!(fixedSpell || ownMainTrap) ||
+            if (!(ritual || ownMainTrap) ||
                 !duel.SpellFaceDown[target.Side, slot] && !resolvedLink ||
                 duel.equipment.Any(e => e.Owner == target.Side && e.SourceZone == slot))
                 return new(CommandOutcome.Rejected, "Only supported unlinked Set activations are migrated here.");
@@ -1269,40 +1108,7 @@ public sealed partial class Duel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ResolveDeckSearch(ResolveDeckSearchCommand answer, IActionCommandSink followups)
-        {
-            if (reservedDeckSearchOwner is not null || followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                !duel.TryPlanQueuedDeckSearch(answer.Request, answer.Target))
-                return new(CommandOutcome.Rejected, "Deck search request or target changed.");
 
-            ReserveDeckTransfer(answer.Side, answer.Target is { } chosen
-                ? [new MoveToHandCommand(answer.Side, chosen)] : [], queue);
-            return new(CommandOutcome.Applied);
-        }
-
-
-
-        private void ReserveDeckTransfer(int side, IReadOnlyList<DuelCommand> movements, IActionBatchSink queue)
-        {
-            duel.PendingCardSelection = null;
-            duel.selectedBatchIndices.Clear();
-            reservedDeckSearchOwner = side;
-            reservedDeckSearch.Clear();
-            foreach (var movement in movements)
-                reservedDeckSearch.Add(movement switch
-                {
-                    MoveToHandCommand toHand => toHand.Source,
-                    SpecialSummonCommand summon => summon.Source,
-                    _ => throw new InvalidOperationException("Unsupported deck transfer.")
-                });
-            deckSearchMoved = false;
-            if (movements.Count != 0) queue.EnqueueBatch(movements);
-            // Exactly one shuffle after the complete reserved batch if at
-            // least one transfer succeeded; none on decline or total failure.
-            queue.ScheduleContinuation(_ => new(deckSearchMoved
-                ? [new ShuffleDeckCommand(side), new FinishDeckSearchCommand(side)]
-                : [new FinishDeckSearchCommand(side)]));
-        }
 
         private CommandResult SpecialSummonFromSource(SpecialSummonCommand summon)
         {
@@ -1347,7 +1153,6 @@ public sealed partial class Duel
                     DuelZone.FusionDeck => (Joey.Cards.CardZone?)null,
                     _ => Joey.Cards.CardZone.Deck,
                 });
-            if (reservedDeckSearch.Contains(summon.Source)) deckSearchMoved = true;
             return new(CommandOutcome.Applied);
         }
 
@@ -1394,16 +1199,16 @@ public sealed partial class Duel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult FinishDeckSearch(int side)
+
+        private CommandResult ReturnHandToDeck(CardTarget target)
         {
-            if (reservedDeckSearchOwner != side)
-                return new(CommandOutcome.Rejected, "No matching deck search to finalize.");
-            reservedDeckSearchOwner = null;
-            reservedDeckSearch.Clear();
-            deckSearchMoved = false;
+            if (target.Zone != DuelZone.Hand || !duel.TryResolveCardTarget(target,out int index,out var card))
+                return new(CommandOutcome.Rejected,"No reserved hand return.");
+            duel.hands[target.Side].RemoveAt(index);
+            duel.decks[target.Side].Enqueue(card);
+            duel.MarkFaceUpInDeck(card, false);
             return new(CommandOutcome.Applied);
         }
-
 
         private CommandResult MoveSelectedCardToHand(CardTarget source)
         {
@@ -1419,7 +1224,6 @@ public sealed partial class Duel
             }
             else return new(CommandOutcome.Rejected, "Unsupported source zone.");
             duel.hands[source.Side].Add(card);
-            if (reservedDeckSearch.Contains(source)) deckSearchMoved = true;
             // Recovery is not a draw; do not emit the deck-draw event.
             duel.CheckExodia(source.Side);
             return new(CommandOutcome.Applied);

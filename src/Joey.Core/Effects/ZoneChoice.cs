@@ -30,7 +30,7 @@ public sealed partial class Duel
 
     /// <summary>A selection opened by a card class; its answer resumes that card's effect.</summary>
     public bool UsesZoneChoice(PendingCardSelection request) =>
-        ReferenceEquals(PendingCardSelection, request) && request.Destination == CardSelectionDestination.Effect;
+        ReferenceEquals(PendingCardSelection, request);
 
     /// <summary>Monsters that only a Special Summon brings out and that came out once. 00568BD0 reads bit 14 of the card's record, set by
     /// 00573C30 on such a summon; that it stays with the card when it leaves the Graveyard is inferred.</summary>
@@ -102,11 +102,9 @@ public sealed partial class Duel
                 CardZone.FusionDeck => CardSelectionSource.FusionDeck,
                 _ => CardSelectionSource.Deck,
             },
-            CardSelectionDestination.Effect, CardSelectionFilter.CardEffect, options,
-            choose.Min, Math.Min(choose.Max, options.Length), source.Id,
-            HandSourceSide: choose.Side, MaySelectFaceDownDefense: choose.OffersFaceDownDefense,
-            Predicate: card => ZoneChoiceAllows(choose, source, card),
-            CpuPreference: card => choose.CpuPreference(InfoInPlace(card)))
+            options, choose.Min, Math.Min(choose.Max, options.Length), source.Id,
+            card => ZoneChoiceAllows(choose, source, card), card => choose.CpuPreference(InfoInPlace(card)),
+            choose.OffersFaceDownDefense, choose.Side)
             {
                 Discards = choose.Discards && choose.Zone == CardZone.Hand, Prompt = choose.Prompt,
                 HandAndDeck = choose.AlsoFromDeck && choose.Zone == CardZone.Hand,
@@ -154,7 +152,7 @@ public sealed partial class Duel
 
     private CommandResult ResolveZoneChoice(ResolveZoneChoiceCommand command, IActionCommandSink followups)
     {
-        if (PendingCardSelection is not { Destination: CardSelectionDestination.Effect } || zoneChoiceResume is not { } resume)
+        if (PendingCardSelection is null || zoneChoiceResume is not { } resume)
             return new(CommandOutcome.Rejected, "No matching card-effect selection.");
         var chosen = new List<ZoneCard>();
         var listed = Catalog.Listed;

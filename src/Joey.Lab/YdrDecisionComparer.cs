@@ -150,7 +150,6 @@ public static class YdrDecisionComparer
             NormalPlacementIntent i => (i.FaceDown ? "set " : "summon ") + Hand(i.HandIndex),
             SpellTrapSetIntent i => "set " + Hand(i.HandIndex),
             ActivationIntent i => "activate " + At(i.FromSet ? DuelZone.SpellTrap : DuelZone.Hand, i.Index),
-            ZoneSpellIntent i => "activate " + At(i.SourceZone, i.Index),
             FusionGateIntent => "activate Fusion Gate",
             FusionSummonIntent i => Fusion(duel, side, i.DeckIndex, i.Materials.Select(part => (part.Zone == FusionMaterialZone.Field, part.Index))),
             BeginFusionSelectionIntent i => "activate " + At(i.Zone, i.Index),

@@ -82,14 +82,6 @@ public sealed partial class Duel
             case HandMonsterEffectIntent i: return TryQueueHandMonsterEffect(i.Index, out message, origin);
             case EquipmentAtIntent i: return TryQueueEquipment(i.SourceZone, i.Index, i.TargetPlayer, i.TargetZone, out message, origin);
             case EquipmentIntent i: return TryQueueEquipment(i.Source, i.Target, out message, origin);
-            case ZoneSpellIntent i:
-                return i.Family switch
-                {
-                    ZoneSpellFamily.DeckSearch => TryQueueDeckSearchSpell(i.SourceZone, i.Index, out message, origin),
-                    ZoneSpellFamily.Draw => TryQueueDrawSpell(i.SourceZone, i.Index, out message, origin),
-                    ZoneSpellFamily.LifePoints => TryQueueLifePointSpell(i.SourceZone, i.Index, out message, origin),
-                    _ => Refuse(out message, "Unknown spell family."),
-                };
             case AttackIntent i: return TryQueueAttack(i.AttackerSlot, i.DefenderSlot, out message, origin);
             case DirectAttackIntent i: return TryQueueDirectAttack(i.Slot, out message, origin);
             case TargetedAttackIntent i: return TryQueueTargetedAttack(i.AttackerSlot, i.DefenderSlot, out message, origin);
@@ -104,10 +96,6 @@ public sealed partial class Duel
             case ZoneChoiceIntent i:
                 return CurrentSelection(out var selection, out message) &&
                     TrySubmitZoneChoice(selection, i.SourceIndices, out message, origin, i.FaceDownDefense);
-            case HandSelectionIntent i:
-                return CurrentSelection(out selection, out message) && TrySubmitQueuedHandSelection(selection, i.SourceIndex, out message, origin);
-            case DeckSearchIntent i:
-                return CurrentSelection(out selection, out message) && TryQueueDeckSearch(selection, i.Target, out message, origin);
             case DecisionIntent i:
                 if (primitiveActionQueue.PendingDecision?.Id != i.DecisionId)
                     return Refuse(out message, $"Decision {i.DecisionId} is not pending.");

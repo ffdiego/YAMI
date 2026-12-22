@@ -88,7 +88,6 @@ public sealed partial class Duel
     // Serial choice resolution shared by post-graveyard effects and P165
     // Normal/Flip Summon triggers. Preserve provenance: battle and Graveyard
     // events must not be interpreted as a Summon, or vice versa.
-    private readonly List<int> selectedBatchIndices = [];
     private readonly List<PendingDelayedRevival> delayedRevivals = [];
     // Crush Card: victim, first and last turn (Turn numbers) whose draws are checked, minimum ATK destroyed.
     private readonly List<(int Victim, int FirstTurn, int LastTurn, int MinAttack, Card Source)> drawWatches = [];
@@ -128,7 +127,6 @@ public sealed partial class Duel
     public bool[,] MonsterWasFlipped { get; } = new bool[2, 5];
     /// <summary>Turn in which each monster was Normal, Flip or Special Summoned; 0 if it was not.</summary>
     public int[,] MonsterSummonTurn { get; } = new int[2, 5];
-    public IReadOnlyList<int> SelectedBatchIndices => selectedBatchIndices.AsReadOnly();
     public bool[,] SpellFaceDown { get; } = new bool[2, 5];
     private bool summoned, drawn;
     public PendingCardSelection? PendingCardSelection { get; private set; }
@@ -300,9 +298,7 @@ public sealed partial class Duel
         ExodiaCompleted?.Invoke(new(player, complete));
     }
     public const int EndTurnHandLimit = 6;
-    // Native suppression/negation is not modeled; setting a spell does not activate it.
-    public bool HandLimitDisabled => Enumerable.Range(0, 2).Any(p =>
-        Enumerable.Range(0, 5).Any(z => Spells[p, z]?.Id == 0x593 && !SpellFaceDown[p, z]));
+    public bool HandLimitDisabled => FieldRuleActive(Joey.Cards.FieldRule.NoHandLimit, ActivePlayer);
     public int PendingEndDiscards => Phase == DuelPhase.End && queuedEndReturn is null && !endPhaseEffectsRunning ? ExcessEndTurnCards : 0;
     private int ExcessEndTurnCards => HandLimitDisabled ? 0 : Math.Max(0, Hand.Count - EndTurnHandLimit);
     private Duel() { primitiveActionQueue = BuildActionQueue(); }
@@ -415,8 +411,8 @@ public sealed partial class Duel
         return duel;
     }
 
-    // Spells dealt to the sandbox hand besides Equip, Field and LP Spells: field wipes and Remove Trap.
-    private static readonly ushort[] SandboxHandSpells = [335, 336, 652, 659, 661, 662, 663, 1036, 1037, 671, 1061, SpellTrapTargetRules.RemoveTrap];
+    // Spells dealt to the sandbox hand besides Equip, and Field Spells: LP, field wipes and Remove Trap.
+    private static readonly ushort[] SandboxHandSpells = [338, 339, 340, 341, 342, 343, 344, 345, 1007, 1315, 335, 336, 652, 659, 661, 662, 663, 1036, 1037, 671, 1061, SpellTrapTargetRules.RemoveTrap];
 
     public Duel(IEnumerable<Card> cards) : this()
     {
@@ -436,7 +432,7 @@ public sealed partial class Duel
             monsters.Insert(0, flip);
         }
         var spells = all.Where(c => EquipmentRules.Supports(c.Id) ||
-            LifePointSpellRules.Supports(c.Id) || FieldSpellRules.Supports(c.Id) ||
+            FieldSpellRules.Supports(c.Id) ||
             c.ClassCode == 22 && SandboxHandSpells.Contains(c.Id))
             .OrderBy(c => c.Id == 300 ? 1 : 0).ToList();
         // Fixed reproducible fixture; both players have an opening hand and a small deck.
@@ -626,8 +622,7 @@ public sealed partial class Duel
         (FieldSpellRules.Supports(Hand[index].Id) && !HandSpellsMustBeSet ||
         (HandSpellZone() >= 0 && ((Hand[index].ClassCode == 22 && EquipmentRules.Supports(Hand[index].Id)) ||
             (FusionRules.Supports(Hand[index]) && HasFusionCombination()) ||
-            Hand[index].Id == 0x593 || LifePointSpellRules.Supports(Hand[index].Id) ||
-            DrawSpellRules.Effect(Hand[index]) is { } draw && DeckCount(ActivePlayer) >= draw.Cards)));
+            HasCardActivation(Hand[index]) && TryCaptureCardTarget(ActivePlayer, DuelZone.Hand, index, out var source) && CanActivateCard(source))));
     private static bool SummonedInDefense(Card monster) =>
         CardEffects.Behavior(monster) is MonsterCard { SummonedInDefense: true };
 
@@ -1097,13 +1092,13 @@ public sealed partial class Duel
         firstBattleAttacker = null;
     }
 
-    private void DrawToHand(int player, bool checkExodia = true)
+    private void DrawToHand(int player)
     {
         Card card = decks[player].Dequeue();
         int index = hands[player].Count;
         hands[player].Add(card);
         HandTransferred?.Invoke(new(player, index, card, FromDeck: true));
-        if (checkExodia) CheckExodia(player);
+        CheckExodia(player);
     }
 
 

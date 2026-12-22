@@ -83,57 +83,33 @@ static partial class Game
             focus < request.EligibleCards.Count)
             heading = request.EligibleCards[focus].Card.Name;
         if (!nativeList) Label(heading, 250, 95, 21, Gold);
-        string rule = request.RequiredAttributeCode is byte attribute
-            ? $"attribute {attribute}, ATK <= 1500" : request.Filter.ToString();
-        if (!nativeList) Label($"P{request.SourceSide + 1} {request.Source} -> {request.Destination} | {rule}", 250, 126, 17);
-        if (!nativeList) Label(request.MinSelections == 0
-            ? request.MaxSelections > 1
-                ? $"Choose up to {request.MaxSelections} copies, then Done (or Skip)."
-                : request.Destination == CardSelectionDestination.Hand
-                    ? "Optional search: select a card to add to hand, or Skip."
-                    : "Optional recruit: select a monster or Skip."
-            : "Select one card (mandatory).", 250, 151, 13);
+        if (!nativeList) Label($"P{request.SourceSide + 1} {request.Source}", 250, 126, 17);
+        if (!nativeList) Label(request.MinSelections > 0 ? "Select a card (mandatory)." : request.MaxSelections > 1
+            ? $"Choose up to {request.MaxSelections}, then Done (or Skip)." : "Select a card, or Skip.", 250, 151, 13);
 
-        bool queuedHandSelection = queuedDuel is not null && duel.UsesQueuedHandSelection(request);
-        // A card-class selection (A10) collects picks like the field selection; the effect moves them.
-        bool zoneChoice = queuedDuel is not null && duel.UsesZoneChoice(request);
-        bool multiPick = zoneChoice;
-        if (!queuedHandSelection && !multiPick)
-        {
-            message = "Legacy card selection is unsupported.";
-            return;
-        }
-        int SelectedCount() => multiPick ? queuedFieldPicks.Count : 0;
+        // The picks are collected like the field selection; the card's effect moves them.
+        if (queuedDuel is null || !duel.UsesZoneChoice(request)) return;
+        int SelectedCount() => queuedFieldPicks.Count;
         int visibleSlots = cardSelectionList?.Window.VisibleCount ?? CardSelectionPageSize;
         for (int slot = 0; slot < visibleSlots; slot++)
         {
             int index = cardSelectionList?.Window.CardIndexAtSlot(slot) ?? cardSelectionPage * CardSelectionPageSize + slot;
             if (index < 0 || index >= request.EligibleCards.Count) break;
             var option = request.EligibleCards[index];
-            bool chosen = multiPick && queuedFieldPicks.Any(p => p.Index == option.SourceIndex);
+            bool chosen = queuedFieldPicks.Any(p => p.Index == option.SourceIndex);
             if (cardSelectionList is { } list ? DrawNativeSelectionCard(list, option.Card, slot, chosen)
                 : DrawSelectionCard(option.Card, slot, chosen))
             {
-                if (zoneChoice)
+                if (chosen)
                 {
-                    if (chosen)
-                    {
-                        // 0043AF42: a click on a picked card takes it back and renumbers the rest.
-                        if (nativeList) queuedFieldPicks.RemoveAll(p => p.Index == option.SourceIndex);
-                        return;
-                    }
-                    queuedFieldPicks.Add((option.SourceIndex, default));
-                    // 0043AF1D: the list ends by itself on the last pick it allows.
-                    if (queuedFieldPicks.Count == request.MaxSelections) FinishZonePicks(request, option.Card);
-                    else message = $"Selected {queuedFieldPicks.Count}/{request.MaxSelections}.";
+                    // 0043AF42: a click on a picked card takes it back and renumbers the rest.
+                    if (nativeList) queuedFieldPicks.RemoveAll(p => p.Index == option.SourceIndex);
                     return;
                 }
-                bool resolved = duel.Submit(new HandSelectionIntent(option.SourceIndex), out message);
-                if (resolved && !ReferenceEquals(request, duel.PendingCardSelection))
-                {
-                    cardSelectionPage = 0;
-                    ClearDuelSelection();
-                }
+                queuedFieldPicks.Add((option.SourceIndex, default));
+                // 0043AF1D: the list ends by itself on the last pick it allows.
+                if (queuedFieldPicks.Count == request.MaxSelections) FinishZonePicks(request, option.Card);
+                else message = $"Selected {queuedFieldPicks.Count}/{request.MaxSelections}.";
                 return;
             }
         }
@@ -145,12 +121,9 @@ static partial class Game
             if (!debugOverlay.CapturesPointerPress && PointerPressed(MouseButton.Right))
             {
                 int count = SelectedCount();
-                if (zoneChoice && count > 0 && count >= request.MinSelections)
+                if (count > 0 && count >= request.MinSelections)
                     FinishZonePicks(request, request.EligibleCards.First(o => o.SourceIndex == queuedFieldPicks[^1].Index).Card);
-                else if (count == 0 && request.MinSelections == 0 &&
-                         (queuedHandSelection ? duel.Submit(new HandSelectionIntent(null), out message)
-                             : zoneChoice && SubmitZonePicks(request)))
-                    ClearDuelSelection();
+                else if (count == 0 && request.MinSelections == 0 && SubmitZonePicks(request)) ClearDuelSelection();
                 return;
             }
             DrawNativeSelectionNavigation(cardSelectionList!);
@@ -168,7 +141,7 @@ static partial class Game
                 449, 500, 13, Gold);
             if (Button("Done", 608, 493, 110, 30, SelectedCount() > 0 && SelectedCount() >= request.MinSelections))
             {
-                if (zoneChoice && SubmitZonePicks(request))
+                if (SubmitZonePicks(request))
                 {
                     cardSelectionPage = 0;
                     ClearDuelSelection();
@@ -181,10 +154,7 @@ static partial class Game
             SelectedCount() == 0 &&
             Button("Skip", 247, 531, 85, 30))
         {
-            bool skipped = queuedHandSelection
-                ? duel.Submit(new HandSelectionIntent(null), out message)
-                : zoneChoice && SubmitZonePicks(request);
-            if (skipped)
+            if (SubmitZonePicks(request))
             {
                 cardSelectionPage = 0;
                 ClearDuelSelection();
@@ -209,59 +179,45 @@ static partial class Game
     /// "Select ... from the list" (0x16, 0x33, 0x3C). No window opens; the cards in hand are clicked.</summary>
     static bool IsOwnHandPick(PendingCardSelection request) =>
         request is { Source: CardSelectionSource.Hand } && request.Owner == ViewPlayer &&
-        request.SourceSide == ViewPlayer && queuedDuel is not null &&
-        (duel.UsesQueuedHandSelection(request) || duel.UsesZoneChoice(request));
+        request.SourceSide == ViewPlayer && queuedDuel is not null && duel.UsesZoneChoice(request);
 
     /// <summary>The hand card under the pointer (hoverHand, lifted by the usual hand hover) answers the pick when
     /// it is eligible. The original marks no eligible card (maintainer, 09/12/2026), so nothing is outlined; the
     /// prompt line with the pick count and the Skip/Done buttons are client adapters (native hand-pick cursor pending).</summary>
     static void ReadOwnHandPick(PendingCardSelection request)
     {
-        if (request.Discards && duel.UsesZoneChoice(request) && LoadDialogResources() && LoadDialogTable() is { } table)
+        if (request.Discards && LoadDialogResources() && LoadDialogTable() is { } table)
         {
             ReadEffectDiscard(request, table);
             return;
         }
-        if (duel.UsesZoneChoice(request) && LoadDialogResources())
+        if (LoadDialogResources())
         {
             ReadNativeHandPick(request);
             return;
         }
-        bool zoneChoice = duel.UsesZoneChoice(request);
         var visible = VisibleHand(ViewPlayer);
         CardSelectionCandidate? OptionAt(int slot) => slot < 0 || slot >= visible.Count ? null :
             request.EligibleCards.FirstOrDefault(option => ReferenceEquals(option.Card, visible[slot]));
-        string what = request.Destination == CardSelectionDestination.Graveyard ||
-                      request.Destination == CardSelectionDestination.Effect && request.Source == CardSelectionSource.Hand
-            ? "Select from your hand" : $"Select from your hand ({request.Destination})";
+        const string what = "Select from your hand";
         Label(request.MaxSelections > 1 ? $"{what}: {queuedFieldPicks.Count}/{request.MaxSelections}" : what + ".",
             10, 587, 11, Gold);
         if (OptionAt(hoverHand) is { } hovered && PointerPressed(MouseButton.Left))
         {
-            if (zoneChoice)
-            {
-                if (queuedFieldPicks.Any(p => p.Index == hovered.SourceIndex)) return;
-                queuedFieldPicks.Add((hovered.SourceIndex, default));
-                if (queuedFieldPicks.Count == request.MaxSelections && !SubmitZonePicks(request))
-                    queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
-                return;
-            }
-            if (duel.Submit(new HandSelectionIntent(hovered.SourceIndex), out message) &&
-                !ReferenceEquals(request, duel.PendingCardSelection))
-                ClearDuelSelection();
+            if (queuedFieldPicks.Any(p => p.Index == hovered.SourceIndex)) return;
+            queuedFieldPicks.Add((hovered.SourceIndex, default));
+            if (queuedFieldPicks.Count == request.MaxSelections && !SubmitZonePicks(request))
+                queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
             return;
         }
         if (request.MaxSelections > 1 && queuedFieldPicks.Count >= Math.Max(1, request.MinSelections) &&
-            Button("Done", 608, 562, 110, 30) && zoneChoice && SubmitZonePicks(request))
+            Button("Done", 608, 562, 110, 30) && SubmitZonePicks(request))
         {
             ClearDuelSelection();
             return;
         }
-        if (request.MinSelections == 0 && queuedFieldPicks.Count == 0 && Button("Skip", 247, 562, 85, 30))
-        {
-            bool skipped = zoneChoice ? SubmitZonePicks(request) : duel.Submit(new HandSelectionIntent(null), out message);
-            if (skipped) ClearDuelSelection();
-        }
+        if (request.MinSelections == 0 && queuedFieldPicks.Count == 0 && Button("Skip", 247, 562, 85, 30) && SubmitZonePicks(request))
+            ClearDuelSelection();
     }
 
     static bool handPickIntroShown;

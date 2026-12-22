@@ -65,9 +65,9 @@ internal static class CommandScopedPresentationChecks
         var d=Duel.FromPartialObservation(0,[upstart,sparks],empty,empty,8000,side0Deck:[low]);
         var gate=new Gate(d);d.HandTransferred+=gate.Transfer;
         var q=d.CreatePrimitiveActionQueue(gate);
-        check(d.TryQueueDrawSpell(DuelZone.Hand,0,out _),"A03.2 Upstart admitted");
-        q.Tick();check(d.Hand.Count==2 && d.Life[1]==8000 && gate.Previews.Count==1,
-            "A03.2 activation preview before source spending");
+        check(d.TryQueueActivation(0,false,out _),"A03.2 Upstart admitted");
+        q.Tick();check(d.Hand.Count==1 && d.Spells[0,0]==upstart && d.Life[1]==8000 && gate.Previews.Count==1,
+            "A03.2 activation preview before its effect");
         void Drain()
         {
             for(int i=0;i<1000 && q.IsBusy;i++){q.Tick();gate.Update();}
@@ -77,7 +77,7 @@ internal static class CommandScopedPresentationChecks
         check(d.Hand.Count==2 && d.Life[1]==9000 && gate.Transfers.Count==1 &&
             gate.Transfers.Single()==q.Trace.Single(t=>t.Stage==ActionTraceStage.Executed && t.Entry.Command is DrawCommand).Entry.Sequence,
             "A03.2 draw event belongs to its DrawCommand and LP completes");
-        check(d.TryQueueLifePointSpell(DuelZone.Hand,0,out _),"A03.2 Sparks admitted");
+        check(d.TryQueueActivation(0,false,out _),"A03.2 Sparks admitted");
         Drain();
         check(d.Life[1]==8800 && gate.Previews.Count==2 &&
             gate.Finished.SequenceEqual(q.Trace.Where(t=>t.Stage==ActionTraceStage.Completed).Select(t=>t.Entry.Sequence)),

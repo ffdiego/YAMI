@@ -36,8 +36,8 @@ public static class StarterDeck
             bool supported = card.ClassCode switch
             {
                 21 => Duel.HasCardActivation(card),
-                22 => Duel.HasCardActivation(card) || LifePointSpellRules.Supports(id) || EquipmentRules.Supports(id) ||
-                    DrawSpellRules.Effect(card) is not null || FusionRules.Supports(card) || id == FusionRules.FusionGate ||
+                22 => Duel.HasCardActivation(card) || EquipmentRules.Supports(id) ||
+                    FusionRules.Supports(card) || id == FusionRules.FusionGate ||
                     id == Joey.Cards.DiceSpellEffects.GracefulDice,
                 _ => card.IsMonster && card.Level is >= 1 and <= 4 && !NormalSummonRules.RequiresSpecialSummon(card)
             };

@@ -1297,7 +1297,7 @@ public sealed partial class Duel
         {
             int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[source.Side, z] is null, -1);
             if (slot < 0) return new(CommandOutcome.Skipped, "No free Spell & Trap Zone.");
-            CommitContinuousSpellActivation(source.Side, slot, index);
+            CommitSpellTrapActivation(source.Side, slot, index);
             if (!TryCaptureCardTarget(source.Side, DuelZone.SpellTrap, slot, out var placed))
                 return new(CommandOutcome.Rejected, "The placed link has no occurrence.");
             chainLinks.Add(placed);

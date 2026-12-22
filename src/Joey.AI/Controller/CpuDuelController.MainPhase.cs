@@ -99,8 +99,6 @@ public sealed partial class CpuDuelController
                 ? new(CpuAction.Spell, new ActivationIntent(index, false), card, HandIndex: index, FieldOwner: Player) : null;
         if (duel.CanQueueFixedSpellActivation(zone, index) && (always || wish == true || duel.CpuWantsToActivate(card, Player, zone, index)))
             return new(CpuAction.Spell, new ActivationIntent(index, zone == DuelZone.SpellTrap));
-        if (duel.CanQueueDeckSearchSpell(zone, index))
-            return new(CpuAction.Selection, new ZoneSpellIntent(ZoneSpellFamily.DeckSearch, zone, index));
         if (zone == DuelZone.Hand && duel.CanBeginQueuedFusionSelection(zone, index))
             return new(CpuAction.Selection, new BeginFusionSelectionIntent(zone, index));
         if (duel.TryCaptureCardTarget(Player, zone, index, out var ritualSpell) &&

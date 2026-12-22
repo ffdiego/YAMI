@@ -31,7 +31,6 @@ namespace Joey.Core;
 [JsonDerivedType(typeof(HandMonsterEffectIntent), "handMonsterEffect")]
 [JsonDerivedType(typeof(EquipmentAtIntent), "equipmentAt")]
 [JsonDerivedType(typeof(EquipmentIntent), "equipment")]
-[JsonDerivedType(typeof(ZoneSpellIntent), "zoneSpell")]
 [JsonDerivedType(typeof(AttackIntent), "attack")]
 [JsonDerivedType(typeof(DirectAttackIntent), "directAttack")]
 [JsonDerivedType(typeof(TargetedAttackIntent), "targetedAttack")]
@@ -40,8 +39,6 @@ namespace Joey.Core;
 [JsonDerivedType(typeof(SpellTrapChoiceIntent), "spellTrapChoice")]
 [JsonDerivedType(typeof(DeclineCardChoiceIntent), "declineCardChoice")]
 [JsonDerivedType(typeof(ZoneChoiceIntent), "zoneChoice")]
-[JsonDerivedType(typeof(HandSelectionIntent), "handSelection")]
-[JsonDerivedType(typeof(DeckSearchIntent), "deckSearch")]
 [JsonDerivedType(typeof(DecisionIntent), "decision")]
 public abstract record DuelIntent;
 
@@ -83,9 +80,6 @@ public sealed record MonsterEffectIntent(int Slot) : DuelIntent;
 public sealed record HandMonsterEffectIntent(int Index) : DuelIntent;
 public sealed record EquipmentAtIntent(DuelZone SourceZone, int Index, int TargetPlayer, int TargetZone) : DuelIntent;
 public sealed record EquipmentIntent(CardTarget Source, CardTarget Target) : DuelIntent;
-public enum ZoneSpellFamily { DeckSearch, Draw, LifePoints }
-/// <summary>The spell producers that take only a source zone and index, one per family.</summary>
-public sealed record ZoneSpellIntent(ZoneSpellFamily Family, DuelZone SourceZone, int Index) : DuelIntent;
 
 // Battle.
 /// <summary>Attack with <paramref name="AttackerSlot"/>; a negative <paramref name="DefenderSlot"/> attacks directly.</summary>
@@ -99,8 +93,6 @@ public sealed record CardChoiceAtIntent(long ChoiceId, int Side, int Slot) : Due
 public sealed record SpellTrapChoiceIntent(long ChoiceId, int Side, int Slot) : DuelIntent;
 public sealed record DeclineCardChoiceIntent(long ChoiceId) : DuelIntent;
 public sealed record ZoneChoiceIntent(IReadOnlyList<int> SourceIndices, bool FaceDownDefense = false) : DuelIntent;
-public sealed record HandSelectionIntent(int? SourceIndex) : DuelIntent;
-public sealed record DeckSearchIntent(CardTarget? Target) : DuelIntent;
 /// <param name="Option">A ChooseOption decision's 0-based option (with Accept; null: its default).</param>
 public sealed record DecisionIntent(long DecisionId, EffectDecisionAnswer Answer, CardTarget? Choice = null,
     int? Option = null) : DuelIntent;

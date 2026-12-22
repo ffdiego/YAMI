@@ -24,10 +24,7 @@ public sealed partial class DuelConsoleSession
     }
 
     private PendingCardSelection? PendingHandSelection =>
-        duel.PendingCardSelection is { } request &&
-        (request.MaxSelections == 1 && duel.UsesQueuedHandSelection(request) || duel.UsesZoneChoice(request))
-            ? request
-            : null;
+        duel.PendingCardSelection is { } request && duel.UsesZoneChoice(request) ? request : null;
 
     public static Duel EmptyLabDuel() => Duel.FromPartialObservation(0, [], new Card?[5],
         new Card?[5], 8000, equipmentContextResolved: true);
@@ -445,13 +442,9 @@ public sealed partial class DuelConsoleSession
     {
         if (Queue.IsBusy || PendingHandSelection is not { } request)
             return new(false, "No pending hand selection available.");
-        var choices = request.Source == CardSelectionSource.Hand || duel.UsesZoneChoice(request)
-            ? request.EligibleCards.Select(item => (item.SourceIndex,item.Card))
-            : request.Source == CardSelectionSource.Deck
-                ? duel.QueuedDeckSearchCandidates(request).Select(item => (item.SourceIndex, item.Card))
-                : [];
+        var choices = request.EligibleCards.Select(item => (item.SourceIndex, item.Card));
         var lines = choices.Select(item => $"{item.SourceIndex}: {item.Card.Id}").ToArray();
-        string prompt = $"Chooser {request.Owner}: side {request.SourceSide} {request.Source} → {request.Destination} (source indices):";
+        string prompt = $"Chooser {request.Owner}: side {request.SourceSide} {request.Source} (source indices):";
         if (request.MinSelections == 0) prompt += " select-hand decline is available.";
         else if (request.MinSelections > 1) prompt += $" select-hand takes {request.MinSelections} distinct indices.";
         else if (request.MaxSelections > 1) prompt += $" select-hand takes 1 to {request.MaxSelections} distinct indices.";
@@ -462,44 +455,18 @@ public sealed partial class DuelConsoleSession
     {
         if (PendingHandSelection is not { } request)
             return new(false, "No pending hand selection available.");
-        // A card-class Deck/Graveyard choice (A10): one or more source indices, or decline.
-        if (duel.UsesZoneChoice(request))
-        {
-            var picks = new List<int>();
-            if (words.Length < 2) return new(false, "Expected select-hand INDEX [INDEX...] [set]|decline.");
-            bool setDefense = words[^1] == "set";
-            if (words[1] != "decline")
-                foreach (var word in words.Skip(1).Where(word => word != "set"))
-                {
-                    if (!Index(word, out int pick)) return new(false, "Choose listed source indices.");
-                    picks.Add(pick);
-                }
-            bool admitted = duel.TrySubmitZoneChoice(request, picks, out string zoneMessage, ActionOrigin.Console, setDefense);
-            return new(admitted, zoneMessage, admitted);
-        }
-        if (words.Length != 2)
-            return new(false, "Expected select-hand INDEX|decline.");
-
-        if (request.Source == CardSelectionSource.Hand)
-        {
-            if (!Index(words[1],out int handIndex)) return new(false,"Choose a hand index.");
-            bool ok = duel.TrySubmitQueuedHandSelection(request,handIndex,out string handMessage,ActionOrigin.Console);
-            return new(ok,handMessage,ok);
-        }
-        bool fromDeck = request.Source == CardSelectionSource.Deck;
-        CardTarget? target = null;
+        // One or more source indices, or decline.
+        if (words.Length < 2) return new(false, "Expected select-hand INDEX [INDEX...] [set]|decline.");
+        var picks = new List<int>();
+        bool setDefense = words[^1] == "set";
         if (words[1] != "decline")
-        {
-            if (!Index(words[1], out int index) ||
-                !duel.TryCaptureCardTarget(request.Owner, fromDeck ? DuelZone.Deck : DuelZone.Graveyard,
-                    index, out var selected))
-                return new(false, "Choose a tracked source index for the pending request.");
-            target = selected;
-        }
-
-        string message = "Only a Deck search is a legacy hand selection.";
-        bool accepted = fromDeck && duel.TryQueueDeckSearch(request, target, out message, ActionOrigin.Console);
-        return new(accepted, message, accepted);
+            foreach (var word in words.Skip(1).Where(word => word != "set"))
+            {
+                if (!Index(word, out int pick)) return new(false, "Choose listed source indices.");
+                picks.Add(pick);
+            }
+        bool admitted = duel.TrySubmitZoneChoice(request, picks, out string message, ActionOrigin.Console, setDefense);
+        return new(admitted, message, admitted);
     }
 
     private static bool Index(string value, out int index) =>

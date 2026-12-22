@@ -4,12 +4,6 @@ namespace Joey.Core;
 
 public sealed partial class Duel
 {
-    private const ushort InfiniteCardsId = 0x593;
-    private const ushort TheDarkDoorId = 1538;
-
-    private static bool SupportsQueuedContinuousSpell(Card card) =>
-        card is { Id: InfiniteCardsId, ClassCode: 21 or 22 or 23 } || IsAttackRestrictionSpell(card);
-
     // Face-up cards whose class forbids this attacker (Gravity Bind, Insect Barrier...).
     private bool ContinuousCardsPreventAttack(int side, Card attacker)
     {
@@ -111,33 +105,9 @@ public sealed partial class Duel
         Enumerable.Range(0, 2).Any(side => !TrapEffectsNegated(side) && Enumerable.Range(0, 5).Any(slot =>
             !SpellFaceDown[side, slot] && Spells[side, slot] is { ClassCode: 21 } trap && trap.Id == id));
 
-    private static bool IsAttackRestrictionSpell(Card? card) =>
-        card is { Id: TheDarkDoorId, ClassCode: 22 };
-
-    private bool HasFaceUpAttackRestrictionSpell(int side, ushort id) =>
-        Enumerable.Range(0, 5).Any(slot => !SpellFaceDown[side, slot] &&
-            Spells[side, slot] is { ClassCode: 22 } spell && spell.Id == id);
-
     private bool AttackRestrictedByContinuousSpells(int side, Card attacker) =>
         ContinuousCardsPreventAttack(side, attacker) ||
-        firstBattleAttacker is { } first && !ReferenceEquals(first, attacker) &&
-            (HasFaceUpAttackRestrictionSpell(side, TheDarkDoorId) ||
-             HasFaceUpAttackRestrictionSpell(1 - side, TheDarkDoorId));
-
-    internal bool ShouldPlayAttackRestrictionSpell(int side, Card card)
-    {
-        if (!IsAttackRestrictionSpell(card) || HasFaceUpAttackRestrictionSpell(side, card.Id)) return false;
-        int enemy = 1 - side;
-        return card.Id switch
-        {
-            TheDarkDoorId => !HasFaceUpAttackRestrictionSpell(enemy, card.Id) &&
-                CountVisibleAttackers(side) <= 1 && CountVisibleAttackers(enemy) > 1,
-            _ => false
-        };
-    }
-
-    private int CountVisibleAttackers(int side) => Enumerable.Range(0, 5).Count(slot =>
-        Monsters[side, slot] is not null && !MonsterFaceDown[side, slot] && !DefensePosition[side, slot]);
+        firstBattleAttacker is { } first && !ReferenceEquals(first, attacker) && FieldRuleActive(FieldRule.OneAttackerPerBattle, side);
 
     // Shared commit primitives; only admission and scheduling differ.
     private void CommitFieldActivation(int side, int? handIndex)
@@ -151,7 +121,7 @@ public sealed partial class Duel
         FieldSpellFaceDown[side] = false;
     }
 
-    private void CommitContinuousSpellActivation(int side, int slot, int? handIndex)
+    private void CommitSpellTrapActivation(int side, int slot, int? handIndex)
     {
         if (handIndex is int index)
         {
@@ -215,40 +185,4 @@ public sealed partial class Duel
         return true;
     }
 
-    private bool CanActivateContinuousSpell(CardTarget source,out int slot)
-    {
-        slot=-1;
-        if(LegacyActionsBlocked || PendingEndDiscards!=0 || source.Side!=ActivePlayer ||
-            Phase!=DuelPhase.Main || source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
-            !TryResolveCardTarget(source,out int index,out var card) || !SupportsQueuedContinuousSpell(card) ||
-            card.ClassCode == 21 && !CanActivateOwnMainTrap(source, index)) return false;
-        slot=source.Zone==DuelZone.Hand?(card.ClassCode==22?HandSpellZone():FirstFreeSpellZone()):index;
-        // An out parameter cannot be captured by a lambda (CS1628).
-        int destination = slot;
-        return destination>=0 && (source.Zone==DuelZone.Hand || SpellFaceDown[source.Side,destination] && (card.ClassCode!=22 || SetSpellReady(source.Side,destination))) &&
-            !equipment.Any(e=>e.Owner==source.Side&&e.SourceZone==destination);
-    }
-
-    private bool TryQueueContinuousSpell(CardTarget source,out string message,ActionOrigin origin)
-    {
-        message="Choose a legal Continuous Spell activation.";
-        if(primitiveActionQueue is not {IsBusy:false} queue || ActionsBlocked ||
-            !CanActivateContinuousSpell(source,out int slot)) return false;
-        queue.Enqueue(new ActivateContinuousSpellCommand(source.Side,source,slot),origin);
-        message="Continuous Spell activation admitted.";
-        return true;
-    }
-
-    private CommandResult ApplyContinuousSpell(ActivateContinuousSpellCommand command)
-    {
-        if(!CanActivateContinuousSpell(command.Source,out int slot)||slot!=command.Slot ||
-            !TryResolveCardTarget(command.Source,out int index,out var card))
-            return new(CommandOutcome.Rejected,"Continuous Spell source or destination changed.");
-        CommitContinuousSpellActivation(command.Side, slot,
-            command.Source.Zone == DuelZone.Hand ? index : null);
-        spellSetTurn[command.Side,slot]=0;
-        var result=new CommandResult(CommandOutcome.Applied);
-        return command.Source.Zone==DuelZone.Hand?result with
-        {Placement=new(command.Source,card.Id,index,DuelZone.SpellTrap,slot,false,false,0)}:result;
-    }
 }

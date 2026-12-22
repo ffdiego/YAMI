@@ -46,20 +46,6 @@ public sealed partial class CpuDuelController
                 pickCard.Defense > pickCard.Attack;
             return CpuDecision.Single(new(CpuAction.Selection, new ZoneChoiceIntent(picks, setDefense)));
         }
-        if (duel.PendingCardSelection is { } selection)
-        {
-            var candidate = selection.EligibleCards
-                .Where(c => !duel.SelectedBatchIndices.Contains(c.SourceIndex))
-                .OrderByDescending(c => selection.Source == CardSelectionSource.Hand && selection.SourceSide == Player
-                    ? -CardValue(c.Card) : CardValue(c.Card)).ThenBy(c => c.SourceIndex).FirstOrDefault();
-            if (duel.UsesQueuedHandSelection(selection))
-            {
-                if (candidate is not null || selection.MinSelections == 0)
-                    return CpuDecision.Single(new(CpuAction.Selection, new HandSelectionIntent(candidate?.SourceIndex), candidate?.Card));
-                return CpuDecision.Wait(CpuStepStatus.Blocked, "Mandatory queued hand selection has no candidate.");
-            }
-            return CpuDecision.Wait(CpuStepStatus.Blocked, "Unsupported card selection.");
-        }
         return null;
     }
 

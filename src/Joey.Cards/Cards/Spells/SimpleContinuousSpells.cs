@@ -23,6 +23,20 @@ public sealed class ToonWorld : SpellCard
     }
 }
 
+// "Both players can only attack with 1 monster during each Battle Phase."
+[CardId(1538)]
+public sealed class TheDarkDoor : SpellCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.OneAttackerPerBattle)];
+}
+
+// "There is no limit to the number of cards in the hands of both players."
+[CardId(1427)]
+public sealed class InfiniteCards : SpellCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.NoHandLimit)];
+}
+
 // "Destroys all Field Spell Cards on the field. In addition, both players take 500 points of
 // Direct Damage during each of their respective Standby Phases."
 [CardId(1311)]

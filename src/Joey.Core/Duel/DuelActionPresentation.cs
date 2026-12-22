@@ -56,15 +56,6 @@ public sealed partial class Duel
             case ActivateFieldSpellCommand field:
                 target = field.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.FieldSpell; slot = 0; break;
-            case ActivateContinuousSpellCommand continuous:
-                target = continuous.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = continuous.Slot; break;
-            case ActivateDeckSearchSpellCommand search:
-                target = search.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
-            case ActivateHandManipulationSpellCommand handSpell:
-                target = handSpell.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
             case ActivateCardCommand { Source.Zone: DuelZone.Monster } ignition:
                 target = ignition.Source; kind = ActionPresentationKind.Flip;
                 destination = DuelZone.Monster; slot = -1; break;
@@ -72,12 +63,6 @@ public sealed partial class Duel
                 target = activateCard.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.SpellTrap;
                 slot = activateCard.Source.Zone == DuelZone.Hand ? FirstFreeSpellZone() : -1; break;
-            case ActivateDrawSpellCommand draw:
-                target = draw.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
-            case ActivateLifePointSpellCommand lp:
-                target = lp.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
             case RevealResponseActivationCommand { Source.Zone: DuelZone.Monster } quick:
                 target = quick.Source; kind = ActionPresentationKind.Flip;
                 destination = DuelZone.Monster; slot = -1; break;

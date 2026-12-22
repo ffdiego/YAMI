@@ -50,7 +50,6 @@ public sealed partial class Duel
         BeginFusionSelectionIntent i => i.Zone == DuelZone.Hand,
         FieldSpellActivationIntent i => i.Zone == DuelZone.Hand,
         EquipmentAtIntent i => i.SourceZone == DuelZone.Hand,
-        ZoneSpellIntent i => i.SourceZone == DuelZone.Hand,
         GraveyardBanishSummonIntent i => i.Source.Zone == DuelZone.Hand,
         RitualSummonIntent i => i.Spell.Zone == DuelZone.Hand,
         BeginRitualSummonIntent i => i.Spell.Zone == DuelZone.Hand,
@@ -68,12 +67,7 @@ public sealed partial class Duel
         BeginRitualSummonCommand c => c.Spell,
         PrepareRitualSummonCommand c => c.Spell,
         PrepareGraveyardBanishSummonCommand c => c.Source,
-        ActivateDrawSpellCommand c => c.Source,
-        ActivateHandManipulationSpellCommand c => c.Source,
-        ActivateDeckSearchSpellCommand c => c.Source,
-        ActivateLifePointSpellCommand c => c.Source,
         PrepareFieldSpellActivationCommand c => c.Source,
-        ActivateContinuousSpellCommand c => c.Source,
         _ => null,
     };
 }

@@ -74,12 +74,8 @@ public sealed class MatchLog
             CardChoiceAtIntent c when choice is not null => $"chose {FieldName(c.Side, c.Slot, false)} for {Name(choice.Source)}",
             SpellTrapChoiceIntent c when choice is not null => $"chose {FieldName(c.Side, c.Slot, true)} for {Name(choice.Source)}",
             DeclineCardChoiceIntent when choice is not null => $"declined the choice of {Name(choice.Source)}",
-            HandSelectionIntent h when selection is not null => h.SourceIndex is int index
-                ? $"selected {Name(selection.EligibleCards.FirstOrDefault(c => c.SourceIndex == index)?.Card)}"
-                : "selected nothing",
             ZoneChoiceIntent z when selection is not null => "selected " + string.Join(", ", z.SourceIndices.Select(index =>
                 Name(selection.EligibleCards.FirstOrDefault(c => c.SourceIndex == index)?.Card))),
-            DeckSearchIntent s => $"searched {Name(s.Target)}",
             _ => null,
         };
         return text;

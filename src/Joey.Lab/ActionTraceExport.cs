@@ -67,8 +67,8 @@ public static class ActionTraceExport
             for (int i=0;i<128 && queue.IsBusy;i++) queue.Tick();
             return !queue.IsBusy;
         }
-        if (!duel.TryQueueDrawSpell(DuelZone.Hand,0,out _) || !Drain() ||
-            !duel.TryQueueLifePointSpell(DuelZone.Hand,0,out _) || !Drain() ||
+        if (!duel.TryQueueActivation(0,false,out _) || !Drain() ||
+            !duel.TryQueueActivation(0,false,out _) || !Drain() ||
             !duel.TryQueueNormalPlacement(0,0,false,out _) || !Drain())
         { error.WriteLine("Synthetic action trace pilot did not complete."); return 1; }
         output.WriteLine(Serialize(Capture(queue,"synthetic-rule-pilot-upstart-sparks-summon")));

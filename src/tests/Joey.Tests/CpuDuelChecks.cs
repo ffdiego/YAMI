@@ -33,7 +33,9 @@ internal static class CpuDuelChecks
         public bool CanComplete(QueuedDuelCommand command, CommandResult result) => Release;
     }
 
-    private const ushort Feather = 671, Storm = 1061, Trunade = 1080, Raigeki = 336, EternalRest = 655;
+    private const ushort Feather = 671, Storm = 1061, Trunade = 1080, Raigeki = 336, EternalRest = 655, TremendousFire = 346, PotOfGreed = 1010, UpstartGoblin = 1065;
+
+    private static (int Own, int Theirs)? LifeChange(ushort id) => id switch { 338 => (500, 0), 345 => (0, -800), 1006 => (400, 0), TremendousFire => (-500, -1000), _ => null };
 
     private static void QueuedFixedSpells(Action<bool, string> check)
     {
@@ -41,8 +43,8 @@ internal static class CpuDuelChecks
         foreach (bool fromSet in new[] { false, true })
         foreach (ushort id in new ushort[]
         {
-            338, 345, LifePointSpellRules.BlueMedicine, LifePointSpellRules.TremendousFire,
-            DrawSpellRules.PotOfGreed, DrawSpellRules.UpstartGoblin,
+            338, 345, 1006, TremendousFire,
+            PotOfGreed, UpstartGoblin,
             Feather, Storm,
             Trunade
         })
@@ -102,13 +104,13 @@ internal static class CpuDuelChecks
                 duel.Spells[side, 0] is null &&
                 queue.Trace.Where(e => e.Stage == ActionTraceStage.Executed).All(e => e.Result?.Outcome == CommandOutcome.Applied),
                 "C12 fixed spell resolves through typed commands");
-            if (LifePointSpellRules.ResolveQueued(id, side) is { } lp)
-                check(duel.Life[side] == 8000 + lp.CasterDelta &&
-                    duel.Life[enemy] == 8000 + lp.OpponentDelta && duel.Hand.Count == 0,
+            if (LifeChange(id) is { } lp)
+                check(duel.Life[side] == 8000 + lp.Own &&
+                    duel.Life[enemy] == 8000 + lp.Theirs && duel.Hand.Count == 0,
                     "C12 LP spell matches existing resolver");
-            else if (DrawSpellRules.Effect(spell) is { } draw)
-                check(duel.DeckCount(side) == 4 - draw.Cards && duel.Hand.Count == draw.Cards &&
-                    duel.Life[enemy] == 8000 + draw.OpponentLifeGain,
+            else if (id is PotOfGreed or UpstartGoblin)
+                check(duel.DeckCount(side) == (id == PotOfGreed ? 2 : 3) && duel.Hand.Count == (id == PotOfGreed ? 2 : 1) &&
+                    duel.Life[enemy] == (id == PotOfGreed ? 8000 : 9000),
                     "C12 draw spell keeps ordered draws and opponent heal");
             else
                 check(duel.Spells[enemy, 0] is null && (id == Trunade
@@ -120,7 +122,7 @@ internal static class CpuDuelChecks
         foreach (bool set in new[] { false, true })
         {
             var zone = set ? DuelZone.SpellTrap : DuelZone.Hand;
-            foreach (ushort id in new ushort[] { DrawSpellRules.PotOfGreed, Raigeki,
+            foreach (ushort id in new ushort[] { PotOfGreed, Raigeki,
                 EternalRest, Feather, Trunade })
             {
                 var duel = State(0, [Spell(id)]);
@@ -168,7 +170,7 @@ internal static class CpuDuelChecks
 
         foreach (int opponentLife in new[] { 999, 1000 }) // 005B4910: only below his own LP + 500
         {
-            var fire = State(1, [Spell(LifePointSpellRules.TremendousFire)], deck: [weak]);
+            var fire = State(1, [Spell(TremendousFire)], deck: [weak]);
             fire.Life[0] = opponentLife;
             fire.Life[1] = 500;
             check(DrawThroughQueue(fire), "CPU: Tremendous Fire fixture drew for the turn");

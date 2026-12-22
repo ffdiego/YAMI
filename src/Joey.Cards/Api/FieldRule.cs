@@ -52,6 +52,10 @@ public enum FieldRule
     /// <summary>The affected player may Normal Summon or Set again after the turn's Normal Summon, paying 500 Life Points
     /// each time (Ultimate Offering, native cost table 0057C450 id 0x3F9).</summary>
     ExtraNormalSummonForLifePoints,
+    /// <summary>Only the first monster to attack may attack in each Battle Phase (The Dark Door, native 005699C0(0x602)).</summary>
+    OneAttackerPerBattle,
+    /// <summary>No limit of cards in the hand at the end of the turn (Infinite Cards, native 005699C0(0x593)).</summary>
+    NoHandLimit,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>

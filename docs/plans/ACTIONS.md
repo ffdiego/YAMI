@@ -137,7 +137,7 @@ comando por objeto que ainda não tem Draw/contrato de conclusão.
 
 ## A10 — API de cartas por classes e passos genéricos
 
-Status: `Em andamento`. Buscadores (Sangan, Witch), armadilhas normais, De-Spell (A10.19), Remove Trap e Spiritualism (A10.20) como classes; guia em card-api.md. Os caminhos legados de alvo e de destruição em massa foram apagados (A10.21, A10.22).
+Status: `Em andamento`. Buscadores (Sangan, Witch), armadilhas normais, De-Spell (A10.19), Remove Trap e Spiritualism (A10.20) como classes; guia em card-api.md. Os caminhos legados de alvo, destruição, compra, LP, busca e mão foram apagados (A10.21 a A10.23); Rituais, Fusão, Equipamentos e Magias de Campo ainda têm produtor próprio.
 
 [Histórico](history/ACTIONS.md#a10--api-de-cartas-por-classes-e-passos-genéricos)
 

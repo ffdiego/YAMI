@@ -132,7 +132,6 @@ public sealed record PauseCommand(int Side, int Updates) : DuelCommand(Side);
 /// Sword) and pointed at before it leaves; the rules do not change.</summary>
 public sealed record PickRandomFromHandCommand(int Side, CardTarget Target) : DuelCommand(Side);
 public sealed record RevealDeckTopCommand(int Side, bool TurnBack = false) : DuelCommand(Side);
-internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
 public sealed record SummonCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side)
 {
     /// <summary>A Normal Summon in face-up Defense Position: a Set under Light of Intervention ("considered summoned").</summary>
@@ -254,18 +253,8 @@ internal sealed record FinishRitualSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record BeginRitualSummonCommand(int Side, CardTarget Spell, CardTarget Monster) : DuelCommand(Side);
 internal sealed record PrepareGraveyardBanishSummonCommand(int Side, CardTarget Source, int Slot, bool Defense, CardTarget First, CardTarget? Second, CardTarget? Third) : DuelCommand(Side);
 internal sealed record FinishGraveyardBanishSummonCommand(int Side) : DuelCommand(Side);
-internal sealed record ResolveDeckSearchCommand(int Side, PendingCardSelection Request, CardTarget? Target) : DuelCommand(Side);
-internal sealed record FinishDeckSearchCommand(int Side) : DuelCommand(Side);
-internal sealed record ActivateDrawSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record ActivateHandManipulationSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record AdvanceHandManipulationCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record ResolveHandManipulationCommand(int Side, PendingCardSelection Request, CardTarget Target) : DuelCommand(Side);
-internal sealed record ActivateDeckSearchSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record OpenDeckSearchSpellCommand(int Side, CardTarget Source, ushort ResourceId) : DuelCommand(Side);
-internal sealed record ActivateLifePointSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record PrepareFieldSpellActivationCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateFieldSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record ActivateContinuousSpellCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side);
 internal sealed record FinishFieldRemovalCommand(int Side) : DuelCommand(Side);
 internal sealed record PrepareNormalPlacementCommand(int Side, CardTarget Source, int Slot, bool FaceDown,
     CardTarget? FirstTribute, CardTarget? SecondTribute) : DuelCommand(Side)
@@ -441,7 +430,6 @@ internal static class DuelCommandValidation
             case BlockZonesCommand:
             case RevealHandCardCommand reveal when reveal.Target.Zone == DuelZone.Hand:
             case ShuffleFieldCommand:
-            case FinishDeckSearchCommand:
             case FinishGraveyardBanishSummonCommand:
             case FinishFusionSummonCommand:
             case FinishRitualSummonCommand:
@@ -486,9 +474,6 @@ internal static class DuelCommandValidation
             case BorrowFromGraveyardCommand borrow:
                 Target(borrow.Source, borrow.Side, DuelZone.Graveyard);
                 break;
-            case ResolveDeckSearchCommand search when search.Request is not null && search.Request.Owner == search.Side:
-                if (search.Target is { } searchPick) Target(searchPick, search.Side, DuelZone.Deck);
-                break;
             case ReturnToDeckCommand returnDeck:
                 Target(returnDeck.Target, returnDeck.Side, DuelZone.Monster, DuelZone.Hand);
                 break;
@@ -508,36 +493,11 @@ internal static class DuelCommandValidation
                 break;
             case TossCoinsCommand coins when coins.Region is >= 0 and <= 9 && coins.Step.Count is >= 1 and <= 3:
                 break;
-            case ActivateHandManipulationSpellCommand handSpell:
-                Target(handSpell.Source,handSpell.Side,DuelZone.Hand,DuelZone.SpellTrap);
-                break;
-            case AdvanceHandManipulationCommand handAdvance:
-                Target(handAdvance.Source,handAdvance.Side,DuelZone.Hand,DuelZone.SpellTrap);
-                break;
-            case ResolveHandManipulationCommand handAnswer when handAnswer.Request is not null &&
-                handAnswer.Request.Owner == handAnswer.Side:
-                Target(handAnswer.Target,handAnswer.Request.SourceSide,DuelZone.Hand);
-                break;
-            case ActivateDrawSpellCommand drawSpell:
-                Target(drawSpell.Source, drawSpell.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case ActivateDeckSearchSpellCommand searchSpell:
-                Target(searchSpell.Source, searchSpell.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case OpenDeckSearchSpellCommand openSearch when DeckSearchSpellRules.Filter(openSearch.ResourceId) is not null:
-                Target(openSearch.Source, openSearch.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case ActivateLifePointSpellCommand lp:
-                Target(lp.Source, lp.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
             case PrepareFieldSpellActivationCommand fieldPrepare:
                 Target(fieldPrepare.Source,fieldPrepare.Side,DuelZone.Hand,DuelZone.FieldSpell);
                 break;
             case ActivateFieldSpellCommand fieldActivate:
                 Target(fieldActivate.Source,fieldActivate.Side,DuelZone.Hand,DuelZone.FieldSpell);
-                break;
-            case ActivateContinuousSpellCommand continuous when continuous.Slot is >=0 and <5:
-                Target(continuous.Source,continuous.Side,DuelZone.Hand,DuelZone.SpellTrap);
                 break;
             case PrepareNormalPlacementCommand prepare when prepare.Slot is >= 0 and < 5:
                 Target(prepare.Source, prepare.Side, DuelZone.Hand);
@@ -560,7 +520,6 @@ internal static class DuelCommandValidation
             case FinishJointDamageCommand:
             case ContinueAfterResponsesCommand:
             case OfferRaisedEventsCommand:
-            case FinishCardDestructionCommand:
             case HealCommand { Amount: > 0 }:
                 break;
             case SummonCommand summon when summon.Slot is >= 0 and < 5:

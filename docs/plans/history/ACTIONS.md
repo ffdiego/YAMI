@@ -922,6 +922,14 @@ Com MST, De-Spell, Remove Trap e Spiritualism como classes, o caminho legado est
 - **App e console:** saiu a seleção provisória de alvo (`fissureSelection`); `activate` não recebe mais alvo.
 - **Validação:** 51987 checks, 8 replays em `Match`, 117 duelos da demonstração até o fim com as mesmas decisões, 60 de 60 duelos de fumaça.
 
+### A10.23 — O resto das magias por catálogo apagado (22/12/2026)
+
+- **The Dark Door** e **Infinite Cards** viraram classes, com as regras de campo `OneAttackerPerBattle` e `NoHandLimit`. Eram as únicas Contínuas fora da API: agora podem ser respondidas em corrente e perdem o efeito com as Magias negadas.
+- **Apagado no Core:** compra, LP, busca no Deck, manipulação de mão e Card Destruction por ID, a resposta de seleção antiga (`QueuedDeckSearch`, `QueuedHandSelection`), `CardSelectionFilter`, `CardSelectionDestination` e os comandos deles. As cartas já eram classes, então nada disso rodava.
+- **Intents apagadas:** `ZoneSpellIntent`, `HandSelectionIntent` e `DeckSearchIntent`. Toda lista é respondida por `ZoneChoiceIntent`.
+- **O que ainda vai por ID:** Rituais, Fusão, Equipamentos e Magias de Campo, que são mecânicas próprias.
+- **Validação:** 51990 checks, 8 replays em `Match`, 117 duelos com as mesmas decisões, 60 de 60 duelos de fumaça.
+
 ## A11 — Replays `.ydr` do original como gabarito
 
 Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../../../RE/docs/29-replay-ydr.md))

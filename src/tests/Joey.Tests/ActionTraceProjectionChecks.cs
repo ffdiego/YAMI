@@ -95,17 +95,19 @@ internal static class ActionTraceProjectionChecks
                 }
                 check(!q.IsBusy,"A05.5 drain");
             }
-            check(d.TryQueueDrawSpell(DuelZone.Hand,0,out _),"A05.5 Upstart admitted");
+            check(d.TryQueueActivation(0,false,out _),"A05.5 Upstart admitted");
             check(!ActionTraceExport.Capture(q,"test").Complete,"A05.5 pending trace is incomplete");
             Drain();
-            check(d.TryQueueLifePointSpell(DuelZone.Hand,0,out _),"A05.5 Sparks admitted");Drain();
+            check(d.TryQueueActivation(0,false,out _),"A05.5 Sparks admitted");Drain();
             check(d.TryQueueNormalPlacement(0,0,false,out _),"A05.5 summon admitted");Drain();
             var doc=ActionTraceExport.Capture(q,"test");
             var mapped=doc.Rows.Where(x=>x.Mapping=="mapped").Select(x=>x.Args!).ToArray();
-            check(doc.Complete && mapped.Length==4 && mapped[0].SequenceEqual(new ushort[]{0x61,1,1,0}) &&
-                mapped[1].SequenceEqual(new ushort[]{0x8042,1000,0,1}) &&
-                mapped[2].SequenceEqual(new ushort[]{0x8043,200,0,1}) &&
-                mapped[3].SequenceEqual(new ushort[]{0xCE,24,0,1}) &&
+            check(doc.Complete && mapped.Length==6 && mapped[0].SequenceEqual(new ushort[]{0xCF,1065,1280,1}) &&
+                mapped[1].SequenceEqual(new ushort[]{0x61,1,1,0}) &&
+                mapped[2].SequenceEqual(new ushort[]{0x8042,1000,0,1}) &&
+                mapped[3].SequenceEqual(new ushort[]{0xCF,342,1280,1}) &&
+                mapped[4].SequenceEqual(new ushort[]{0x8043,200,0,1}) &&
+                mapped[5].SequenceEqual(new ushort[]{0xCE,24,0,1}) &&
                 doc.Rows.Any(x=>x.Command=="SummonCommand" && x.Placement is { HandIndex:0, ResourceId:24, FaceDown:false }),
                 "A05.6 actual rule producers and captured summon");
             return ActionTraceExport.Serialize(doc);
