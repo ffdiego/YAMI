@@ -90,6 +90,7 @@ Blast Sphere em corrente). Com todas, os 298 duelos gravados vão até o fim, co
 | Beast of Gilfer é mostrada, mas não equipa ninguém quando uma invocação ou um dano veio depois da chegada dela ao Cemitério, como ao ser tributada | `005965E0`; 1797924843, 405; 1797948972, 607 |
 | Um ataque direto cancelado só pode ser declarado de novo se for o próximo ataque; se outro monstro ataca antes, ele está gasto | 1797963271, 429–455 |
 | O efeito da Blast Sphere e da Kiseitai atacadas viradas para baixo é o primeiro elo de uma corrente, ainda no passo de batalha | 1797965240, 198–211 |
+| O bônus de um Equipamento só entra quando ele resolve (`0xB2`), não enquanto a corrente está aberta; destruído nela, nunca chega | 1797925032, 152–167 (sem `0xB2`), contra as que resolvem |
 | Jowgen só ativa com um monstro Invocado por Invocação-Especial em campo | `0059DD90` |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
@@ -104,4 +105,3 @@ O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é pergu
 
 - 1797961618, 216: o Joey tributa Morphing Jar #2 para invocar Jinzo; o nosso invoca Dunames Dark Witch, que não custa nada, como
   manda `005B72A0`. A Dunames está na mão pelo nosso embaralhar, e o replay nunca a mostra. Sem explicação ainda.
-- Com a corrente de um Equipamento aberta, o bônus já conta; no original ele só entra na resolução.

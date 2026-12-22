@@ -1758,6 +1758,7 @@ public sealed partial class Duel
                 released.Add(index);
                 return new([new ReleaseChainLinkCommand(link.Side, link, index + 1)], freed => Resolve(duel, index));
             }
+            if (ReferenceEquals(card, duel.unresolvedEquip)) duel.unresolvedEquip = null;
             // A negated link does nothing; its card was destroyed when negated.
             // An Equip, Field or Continuous card destroyed while it waits on the chain does nothing: its effect lasts only while it is
             // on the field (relinquished 603-615: Mystical Space Typhoon answers Snatch Steal and no control changes; demo duel

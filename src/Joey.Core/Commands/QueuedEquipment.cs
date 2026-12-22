@@ -101,6 +101,9 @@ public sealed partial class Duel
         equipment.Add(new(card, owner, slot, targetSide, targetIndex, monster) { Turn = Turn });
     }
 
+    // The Equip Spell whose activation is still link 1 of an open chain.
+    private Card? unresolvedEquip;
+
     private CommandResult ApplyQueuedEquipment(EquipCommand command, IActionCommandSink followups)
     {
         if (!TryResolveCardTarget(command.Source, out _, out _) ||
@@ -122,10 +125,11 @@ public sealed partial class Duel
             Monster = Monster(command.Target.Side, targetIndex, monster),
             SpellTrap = new(owner, slot, CardEffects.Info(card), false),
         }, monster);
-        // Link 1 of a chain (demo duel 1797925032 #152-167: Mystical Space Typhoon answers United We Stand). The bonus already counts
-        // while the chain is open, which the original leaves for its resolution; a card destroyed there takes it away again.
+        // Link 1 of a chain (demo duel 1797925032 #152-167: Mystical Space Typhoon answers United We Stand). The monster gains nothing
+        // before it resolves: 0xB2, the link, comes then, and never when the card is destroyed on the chain.
         if (TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var at))
         {
+            unresolvedEquip = card;
             // The card's own steps after its target (7 Completed's ATK/DEF window), run once the link is made.
             var view = Monster(command.Target.Side, targetIndex, monster);
             followups.ScheduleContinuation(_ => BeginEquipChain(at, card, () => Overrides(card, nameof(Joey.Cards.CardBehavior.OnEquipActivated))

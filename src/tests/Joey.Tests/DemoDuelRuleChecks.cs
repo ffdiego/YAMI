@@ -168,6 +168,15 @@ internal static class DemoDuelRuleChecks
         Play(twice, new AttackIntent(0, 0));
         check(interrupted && twice.Monsters[1, 0] is null && twice.Life[1] == 7000, "Demo: a called-off attack's Tribute still counts that turn");
 
+        // 0xB2 comes when the Equip Spell resolves: the monster gains nothing while the opponent may still answer it.
+        var gaining = Table(0, [Spell(sword, 3)], Row(Monster(7, 1000) with { Properties = Monster(7, 1000).Properties | 1u << 29 }), [], DuelPhase.Main, theirSets: Row(Spell(typhoon, 5)));
+        gaining.Submit(new EquipmentAtIntent(DuelZone.Hand, 0, 0, 0), out _, ActionOrigin.Test);
+        for (int tick = 0; tick < 100 && gaining.Actions.PendingDecision is null; tick++) gaining.Actions.Tick();
+        int waiting = gaining.AttackValue(0, 0);
+        if (gaining.Actions.PendingDecision is { } answer) gaining.Actions.SubmitDecision(answer.Id, EffectDecisionAnswer.Decline);
+        for (int tick = 0; tick < 100 && gaining.Actions.IsBusy; tick++) gaining.Actions.Tick();
+        check(waiting == 1000 && gaining.AttackValue(0, 0) > 1000, "Demo: an Equip Spell gives its bonus when it resolves");
+
         // 1797963271 #429-455: a called-off direct attack is declared again at once or not at all.
         foreach (bool other in new[] { false, true })
         {

@@ -912,7 +912,7 @@ public sealed partial class Duel
         {
             // A sandbox identity check, not a reconstruction of the native selection key.
             if (!ReferenceEquals(e.TargetCard, monster) || !ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) ||
-                SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly && Joey.Cards.EquipmentEffect.For(e.Card.Id) is null ||
+                SpellFaceDown[e.Owner, e.SourceZone] || ReferenceEquals(e.Card, unresolvedEquip) || e.LinkOnly && Joey.Cards.EquipmentEffect.For(e.Card.Id) is null ||
                 CardEffectsNegated(e.Card, e.Owner)) continue;
             // 0056DD30 case 5: the absorbed card's printed ATK/DEF become the base (a face-down one was skipped above: 0).
             if (e.Absorbed)
