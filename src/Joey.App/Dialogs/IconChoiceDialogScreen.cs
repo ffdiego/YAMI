@@ -100,7 +100,7 @@ static partial class Game
                     // The arrows warp the pointer to the next icon (0047FC80 at its origin + 0x10) and play 0044EF40(0).
                     int next = model.Step(view.Right);
                     var (x, y) = model.IconOrigin(next, NativeYesNoDialog.CenterX, NativeYesNoDialog.CenterY);
-                    WarpLogicalMouse(x + 0x10 + view.Drag.OffsetX, y + 0x10 + view.Drag.OffsetY);
+                    GlidePointer(x + 0x10, y + 0x10, view.Drag);
                     model.Hovered = next;
                     PlayDuelSound(DuelSoundCue.Cursor);
                 }

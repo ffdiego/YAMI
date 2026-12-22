@@ -45,13 +45,12 @@ static partial class Game
         if (model.AcceptsInput && !dragging && !ConsoleCapturesInput)
         {
             using var space = new WindowSpace(view.Drag, draw: false);
-            // 00440FA5..00440FEC: left/right put the pointer on a coin.
+            // 00440FA5..00440FEC: left/right take the pointer to a coin.
             if (Raylib.IsKeyPressed(KeyboardKey.Left) || Raylib.IsKeyPressed(KeyboardKey.Right))
             {
                 int coin = Raylib.IsKeyPressed(KeyboardKey.Left) ? 0 : 1;
                 var (x, y) = NativeCoinCallDialog.CoinOrigin(coin, frameHeight, coinWidth, strip.Height);
-                WarpPointer(x + coinWidth / 2 + view.Drag.OffsetX, y + strip.Height / 2 + view.Drag.OffsetY);
-                mouse = new System.Numerics.Vector2(mouse.X - view.Drag.OffsetX, mouse.Y - view.Drag.OffsetY);
+                GlidePointer(x + coinWidth / 2, y + strip.Height / 2, view.Drag);
             }
             int? hovered = HoveredCoin(frameHeight, coinWidth, strip.Height);
             model.SetHover(hovered);
@@ -117,14 +116,5 @@ static partial class Game
             if (opaque[py * stripWidth + NativeCoinCallDialog.Frame(coin) * coinWidth + px]) return coin;
         }
         return null;
-    }
-
-    static void WarpPointer(int x, int y)
-    {
-        const int width = 800, height = 600;
-        float scale = Math.Min(Raylib.GetScreenWidth() / (float)width, Raylib.GetScreenHeight() / (float)height);
-        float ox = (Raylib.GetScreenWidth() - width * scale) / 2, oy = (Raylib.GetScreenHeight() - height * scale) / 2;
-        Raylib.SetMousePosition((int)(ox + x * scale), (int)(oy + y * scale));
-        mouse = new System.Numerics.Vector2(x, y);
     }
 }

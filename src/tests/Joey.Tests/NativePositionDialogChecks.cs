@@ -19,5 +19,10 @@ internal static class NativePositionDialogChecks
         check(marked==15 && dialog.Answer==1,"position window: closes after the 16-Update mark with the card index");
         while(!dialog.Closed)dialog.Update();
         check(dialog.Closed,"position window: closes");
+        // 0047FD20: six Updates along a sine of 21, 42, 64... of 128 parts of a quarter turn.
+        var glide = new NativePointerGlide();
+        glide.Start((700, 300), (500, 330));
+        var path = Enumerable.Range(0, 6).Select(_ => glide.Update()).ToArray();
+        check(path[0] == (649, 307) && path[2] == (558, 321) && path[5] == (500, 330) && !glide.Active, "V42 the arrows take the pointer to a card in six Updates");
     }
 }

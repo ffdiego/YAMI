@@ -37,6 +37,8 @@ static partial class Game
         public NativeYesNoDialog Model { get; } = new();
         public NativeWindowDrag Drag { get; } = new();
         public PresentationTickClock Clock { get; } = new();
+        /// <summary>Option windows only: the option the arrows are at (+ECh).</summary>
+        public int Row { get; set; }
         public bool Submitted { get; set; }
     }
 
@@ -269,6 +271,23 @@ static partial class Game
         if (active && !dragging && !ConsoleCapturesInput)
         {
             using var space = new WindowSpace(view.Drag, draw: false);
+            // 0043FB80: left and right take the pointer to "yes" and "no"; 004402A0: up and down go through the options.
+            if (view.IsOptions)
+            {
+                view.Row = model.Hovered is { } over ? NativeYesNoDialog.OptionIndex(over) ?? view.Row : view.Row;
+                bool up = Raylib.IsKeyPressed(KeyboardKey.Up);
+                if (up || Raylib.IsKeyPressed(KeyboardKey.Down)) PointAt(view.Row = Math.Clamp(view.Row + (up ? -1 : 1), 0, view.Buttons.Length - 1));
+            }
+            else if (!view.IsPrompt)
+            {
+                if (Raylib.IsKeyPressed(KeyboardKey.Left)) PointAt(0);
+                else if (Raylib.IsKeyPressed(KeyboardKey.Right)) PointAt(1);
+            }
+            void PointAt(int button)
+            {
+                var (x, y) = YesNoButtonCenter(view, layout, view.Buttons[button]);
+                GlidePointer(x, y, view.Drag);
+            }
             var hovered = HoveredYesNoButton(view, layout);
             onButton = hovered is not null;
             model.SetHover(hovered);
@@ -283,8 +302,9 @@ static partial class Game
             {
                 if (PointerPressed(MouseButton.Left)) model.PointerDown();
                 if (Raylib.IsMouseButtonReleased(MouseButton.Left)) model.PointerUp();
-                if (Raylib.IsKeyPressed(KeyboardKey.Enter))
-                    model.Click(model.Hovered ?? view.Buttons[0]);
+                // Enter with nothing pointed at is "yes" (or OK), but no option (004403EB).
+                if (Raylib.IsKeyPressed(KeyboardKey.Enter) && (model.Hovered ?? (view.IsOptions ? null : view.Buttons[0])) is { } chosen)
+                    model.Click(chosen);
             }
         }
         if (!dragging) BeginWindowDrag(view.Drag, active && !model.AnswerPending, layout.BaseWidth, layout.FrameHeight, onButton);

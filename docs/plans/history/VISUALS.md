@@ -1023,6 +1023,8 @@ destino durante o movimento. A comparação pareada continua pendente.
 
 ## V42 — Janela nativa de posição (dlg 0xF7)
 
+**22/12/2026 — Teclado nas janelas.** `NativePointerGlide` e `PointerGlideScreen`: as setas levam o ponteiro ao botão, à carta ou à opção em seis updates, como em `0047FCB0`/`0047FD20`, e o Enter escolhe. O gate de `0047FC80`, que faltava no janken, é "o teclado foi usado depois do mouse". Conferido sob Xvfb a 800×600: Penguin Soldier (sim/não, ponteiro em 589 e 461) e Monster Reborn (posição, 575 e 475, invocado em Defesa pelo Enter). Janela de opções e tela larga não foram conferidas ao vivo. Suíte com 52038 verificações.
+
 Evidência estática (30/11/2026, SQLite e Ghidra headless): 005AC870 e 005AD210 (procedimentos de
 invocação especial da mão) mostram dlg 0xF7 "Select display position of card." e pedem a UI modo 6
 com o ID da carta e um bit de posição; a CPU decide por 005AE270. O despachante 005BF9C0 caso 6 aloca

@@ -399,6 +399,7 @@ static partial class Game
             float scale = Math.Min(Raylib.GetScreenWidth() / (float)width, Raylib.GetScreenHeight() / (float)height);
             Vector2 origin = new((Raylib.GetScreenWidth() - width * scale) / 2, (Raylib.GetScreenHeight() - height * scale) / 2);
             mouse = (Raylib.GetMousePosition() - origin) / scale;
+            AdvancePointerGlide();
             AdvanceClickFeedback();
             debugOverlay.ResetFrame();
             if (enhanced is not null && Raylib.IsKeyPressed(KeyboardKey.F4) && !ConsoleCapturesInput)

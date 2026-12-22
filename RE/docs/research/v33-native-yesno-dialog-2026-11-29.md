@@ -63,7 +63,7 @@ Comportamento observado pelo mantenedor no original:
 ## Limitações
 
 - **Fonte:** o Proton usa uma Arial com as métricas da Liberation. Com a mesma altura de maiúscula (12 px), os avanços do GDI saem cerca de 5% mais largos que os do raylib, que trunca os avanços sem hinting. A paridade horizontal do texto continua pendente, e a quebra de nomes longos pode divergir.
-- O deslizar do cursor até o "yes" ao assentar (`0047FCB0`, gate `+1068h`) não está implementado.
+- O deslizar do cursor até o "yes" ao assentar (`0047FCB0`; o gate `+1068h` é ligado em `0040F925` e nunca desligado) não está implementado, por decisão pendente (V42).
 - O hover usa o retângulo do sprite. O original testa o pixel da máscara (`0043E5F0` +6Ch).
-- Setas e Enter: o Enter pressiona o botão em foco, ou o "yes" se nenhum estiver em foco. O movimento do cursor por teclado (códigos 3/4) e o arrasto da janela ficam pendentes.
+- Setas e Enter: o Enter pressiona o botão em foco, ou o "yes" se nenhum estiver em foco. O movimento do cursor por teclado (códigos 3/4) está em `NativePointerGlide`.
 - A contagem exata de Updates por token com tags de cor (0xCC mostrou 7 tokens em 8 Updates) não foi isolada.

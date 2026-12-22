@@ -187,8 +187,8 @@ static partial class Game
                 jankenClick = jankenUp = jankenDown = jankenLeft = jankenRight = jankenConfirm = false;
                 foreach (var cue in scene.Update(input))
                     duelAudio?.Play(cue == JankenCue.Pick ? DuelSoundCue.Cursor : DuelSoundCue.Decide);
-                // 0047FC80 has a gate that is not recovered; the warp follows keyboard navigation only.
-                if (keyboard && scene.Warp is { } warp) WarpLogicalMouse(warp.X, warp.Y);
+                // 0047FC80 only moves the pointer when the keyboard was used after the mouse.
+                if (keyboard && scene.Warp is { } warp) GlidePointer(warp.X, warp.Y);
             }
             DrawJankenList(scene, resources);
         }
@@ -218,14 +218,6 @@ static partial class Game
         jankenWipe = new NativeSceneWipe();
         jankenWipeRemainder = 0;
         screen = "duel";
-    }
-
-    static void WarpLogicalMouse(int x, int y)
-    {
-        float scale = Math.Min(Raylib.GetScreenWidth() / (float)logicalWidth, Raylib.GetScreenHeight() / 600f);
-        Vector2 origin = new((Raylib.GetScreenWidth() - logicalWidth * scale) / 2, (Raylib.GetScreenHeight() - 600 * scale) / 2);
-        Raylib.SetMousePosition((int)(origin.X + (x + canvasShift) * scale), (int)(origin.Y + y * scale));
-        mouse = new(x, y);
     }
 
     static void DrawJankenList(NativeJankenScene scene, NativeJankenResources resources)

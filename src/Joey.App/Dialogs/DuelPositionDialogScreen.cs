@@ -60,6 +60,12 @@ static partial class Game
         if (active && !dragging && !ConsoleCapturesInput)
         {
             using var space = new WindowSpace(view.Drag, draw: false);
+            // 00440900: left and right take the pointer to a card; Enter takes the card under it (00440820).
+            if (Raylib.IsKeyPressed(KeyboardKey.Left) || Raylib.IsKeyPressed(KeyboardKey.Right))
+            {
+                var (x, y) = NativePositionDialog.CardCenter(Raylib.IsKeyPressed(KeyboardKey.Left) ? 0 : 1, NativeYesNoDialog.CenterY, frameHeight);
+                GlidePointer(x, y, view.Drag);
+            }
             int? hovered = null;
             for (int i = 0; i < 2; i++)
                 if (Hit(PositionCardBounds(i, NativeYesNoDialog.CenterY, frameHeight))) hovered = i;
