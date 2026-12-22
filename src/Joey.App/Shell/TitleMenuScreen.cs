@@ -23,6 +23,7 @@ static partial class Game
         if (titleMenu.Now == NativeTitleMenu.Stage.Switching && !presentation.Style.PlayAnimations) titleMenu.Open(duelStrip);
 
         Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
+        if (!duelStrip && chosen < 0 && !click && DemonstrationDue()) { StartDemonstration(); return -1; }
         int hover = menu.Hit(mouse.X, mouse.Y);
         if (duelStrip && hover == DuelistLevelRow) hover = -1;
         if (titleMenu.Now == NativeTitleMenu.Stage.Switching)

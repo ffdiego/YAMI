@@ -919,6 +919,7 @@ static partial class Game
         DrawLiveActivationReaction();
         DrawDuelResultNotice(frameElapsed);
         DrawOpponentMoveNotice(hoverUpdates);
+        DrawDemonstration(hoverUpdates);
         DrawOnlineNotice();
         DrawSummonCutIn();
         DrawDuelOpening();
@@ -927,7 +928,7 @@ static partial class Game
         if (duelDebug) DrawDuelDebug(selectingCard);
         if (!ConsoleCapturesInput && !visualReviewPaused && !cpuBlocked && !MotionBusy && (!PhaseBusy || PhaseWaitsOnQueue) &&
             queuedDuel?.PendingDecision is { Owner: var decisionOwner } && decisionOwner == ViewPlayer &&
-            watching is null && (online is null || decisionOwner == HumanSide && OnlineInputOpen))
+            watching is null && demoPlayer is null && (online is null || decisionOwner == HumanSide && OnlineInputOpen))
             DrawEffectDecisionOverlay();
         else if (actionInput && !joeySpeaking && shownBanishChoice is not null &&
                  ReferenceEquals(shownBanishChoice, banishSummonChoice))

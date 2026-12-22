@@ -16,6 +16,7 @@ A engenharia reversa que dá base ao projeto fica em [RE/](RE/README.md).
 - 📚 **As 771 cartas dos três jogos**, todas jogáveis. Cada carta com efeito é uma classe pequena em `Joey.Cards`.
 - 🎨 **Visual do original** em 800×600: fundos, sprites, fontes, animações e tempos tirados do assembly.
 - 🗣️ **Bustos, reações e voz do Joey**, com música e efeitos sonoros.
+- 📺 **Demonstração:** parado no menu, o jogo joga um duelo sozinho, como o original.
 - 📖 **Card List** com busca, filtros "All cards"/"Joey" e descrição completa.
 - 🧰 **Deck Construction** (inspetor) e ferramentas de linha de comando para montar e conferir decks `.ydc`.
 - ⌨️ **Console de laboratório** sobre a partida (`'` ou F10): monta cenários, compra, invoca e inspeciona o estado.

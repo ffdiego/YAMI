@@ -5,7 +5,7 @@ Denominador: **rotinas Draw nativas distintas identificadas** em
 compartilhada por várias famílias conta uma vez. Funções Draw ainda
 desconhecidas não entram no denominador, que poderá aumentar.
 
-**Implementadas (inclusive parciais): 40/41 (97.56%).**
+**Implementadas (inclusive parciais): 41/41 (100.00%).**
 **Validadas no Joey original: 0/41.**
 
 Partial indica um componente visual C# relacionado, mas divergências
@@ -51,7 +51,7 @@ desconhecido ainda não entram neste denominador. Ver
 | `00456B90` | Dado | Partial | `src/Joey.App/Presentation/DuelRandomBankPresentation.cs` |
 | `00454010` | Exodia | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
 | `004584C0` | Vija | Partial | `src/Joey.App/Duel/DuelSpiritMessageScreen.cs` |
-| `00455FF0` | Layerfont A | Pending | — |
+| `00455FF0` | Layerfont A | Partial | `src/Joey.App/Duel/DemonstrationScreen.cs` |
 | `00456360` | Layerfont B | Partial | `src/Joey.App/Duel/OnlineDuelScreen.cs` |
 | `00414DC0` | Invocação signature | Partial | `src/Joey.App/Joey/SummonCutInScreen.cs` |
 | `00415840` | Busto de abertura | Partial | `src/Joey.App/Joey/LiveOpeningBust.cs` |

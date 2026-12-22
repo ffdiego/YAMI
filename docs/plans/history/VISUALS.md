@@ -701,6 +701,12 @@ passou pelos testes offline e aguarda execução no Windows.
 
 Modelo Draw +4 módulo 256, modo 5/7, âncora 788/588, intensidade por C; revisão isolada com DAT. Compositor e integração em modo nativo ainda pendentes; roteiro 19. [Contrato](../../../RE/docs/research/native-layerfont-help-2026-11-24.md).
 
+V27.2 (22/12). O modo 7 do original entrou no jogo (`DemonstrationScreen`): 1800 updates no menu principal, os últimos 450 sem
+toque (`0048A513`), e começa um duelo com a CPU dos dois lados, dois decks do Joey e o lado que começa sorteado (`0044BEE0`). O
+letreiro "DEMONSTRATION" pulsa no canto, com o modelo que já existia. Qualquer tecla ou botão volta ao menu; o fim do duelo também,
+sem resultado, estrela ou replay. Conferido sob Xvfb: quatro duelos seguidos. Não observado no original: se ele mostra o resultado
+do duelo antes de voltar. Cobertura de Draw: 41 de 41.
+
 ## V28 — Layerfont B (00456360)
 
 <a id="v28"></a>

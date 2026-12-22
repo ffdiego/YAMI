@@ -49,6 +49,8 @@ static partial class Game
         joeyDuelCounts = false;
         (liveMatch, matchBoard, watching, duelRecorder) = (null, null, null, null);
         fixedViewPlayer = null;
+        if (demoPlayer is not null) titleMenu.Open(duel: false); // the wait for the next demonstration starts over
+        demoPlayer = null;
         LeaveOriginalReplay();
         StopLiveActivationReaction();
         LeaveOnline();

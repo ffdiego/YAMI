@@ -27,6 +27,7 @@ static partial class Game
 
         bool liveCpuResult = !HotSeat && labSession is null;
         if (liveCpuResult && (MotionBusy || queuedDuel?.IsBusy == true)) return;
+        if (demoPlayer is not null) { LeaveDuel("menu"); return; } // the demonstration gives no result
         KeepFinishedDuel();
         watching?.Step(); // compares the end with the recorded one
 

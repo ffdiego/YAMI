@@ -228,7 +228,7 @@ Status: `Parcial`. Efeito ligado a BanishCommand aplicado; confirmar transferên
 
 <a id="v27"></a>
 
-Status: `Parcial`. É o letreiro "DEMONSTRATION" da demonstração do menu, que o projeto não tem. Só a tela de revisão o mostra.
+Status: `Parcial` (22/12/2026). O letreiro aparece na demonstração: parado 1800 updates no menu, o jogo joga um duelo sozinho (`DemonstrationScreen`). Falta comparar pixels.
 
 [Histórico](history/VISUALS.md#v27--layerfont-a-00455ff0)
 
@@ -583,7 +583,7 @@ Status: `Concluído` (22/12/2026). Lido no Update `0048A150` e no Draw `00489490
 - **Duelist Lv.:** a estrela ganha entra pulando oito pixels e pisca por 256 updates; a perdida cai dezesseis e some; o aviso
   "level up" ou "level down" entra pela direita e fica até a próxima escolha.
 
-Conferido sob Xvfb. Fora daqui: a entrada da tela de título (logos e fade, estados 0 e 1) e a demonstração automática depois de 1800 updates parado.
+Conferido sob Xvfb. Fora daqui: a entrada da tela de título (logos e fade, estados 0 e 1). A demonstração está em V27.
 
 ## V54 — Cena de invocação do Red-Eyes (`bust_up/summon.txt`)
 

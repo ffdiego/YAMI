@@ -20,7 +20,7 @@ static partial class Game
     // The side the human clicks for: none in a replay, or when an online seat is played by a local CPU (--online-cpu).
     static int? HumanSide => HotSeat ? duel.ActivePlayer
         : online is { } match ? (match.LocalCpu ? null : match.Side)
-        : watching is not null ? null
+        : watching is not null || demoPlayer is not null ? null
         : 1 - cpuOpponent!.Player;
     static IReadOnlyList<Card> ViewHand => HotSeat ? duel.Hand : duel.HandFor(ViewPlayer);
     static bool HumanChoice => !duel.GameOver && OnlineInputOpen &&
@@ -181,6 +181,7 @@ static partial class Game
     static void ResetDuelPresentation()
     {
         Array.Clear(lifeDrainUnblocked);
+        demoPlayer = null;
         ResetLiveOpeningBust();
         ResetLiveResultBust();
         ResetLiveJanken();
@@ -495,12 +496,12 @@ static partial class Game
         // F7 steps presentation, never authorizes a new CPU decision.
         // Without this gate a paused idle duel could still mutate Joey.Core.
         if (visualReviewPaused) return;
-        if (labSession is not null || ConsoleCapturesInput || cpuOpponent is not { } cpu || cpuBlocked || duel.GameOver || MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true || !OnlineInputOpen) return;
+        if (labSession is not null || ConsoleCapturesInput || cpuOpponent is null || cpuBlocked || duel.GameOver || MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true || !OnlineInputOpen) return;
         cpuDelay -= elapsed;
         if (cpuDelay > TimeSpan.Zero) return;
         if (watching is { } replay) { AdvanceReplay(replay); return; }
         int? owner = CpuDuelController.PendingOwner(duel);
-        if ((owner ?? duel.ActivePlayer) != cpu.Player) return;
+        if (CpuPlaying(owner ?? duel.ActivePlayer) is not { } cpu) return;
         int handCount = duel.HandFor(cpu.Player).Count;
         // Legacy CPU combat resolves immediately. Capture hidden
         // targets before it can flip/destroy them; only the matching attack
@@ -538,7 +539,7 @@ static partial class Game
         {
             if (step.TargetZone is not int zone || zone < 0) return;
             int index = step.HandIndex.GetValueOrDefault();
-            var origin = CpuHandBounds(index, handCount);
+            var origin = step.Player == ViewPlayer ? HandBounds(index) : CpuHandBounds(index, handCount);
             handLayouts[step.Player].RemoveAt(index);
             BeginFlight(card, step.Player, zone, origin, !card.IsMonster, step.Action == CpuAction.Set);
             if (step.Action == CpuAction.Set)
@@ -549,7 +550,7 @@ static partial class Game
         else if ((step.SourceZone is not null || step.FieldOwner is not null) &&
                  step.Action is CpuAction.Equip or CpuAction.Spell or CpuAction.Response)
         {
-            Rectangle? origin = step.HandIndex is int index ? CpuHandBounds(index, handCount) : null;
+            Rectangle? origin = step.HandIndex is int index ? step.Player == ViewPlayer ? HandBounds(index) : CpuHandBounds(index, handCount) : null;
             var spent = step.AdditionalSpentHandIndices ?? [];
             if (step.HandIndex is int spellIndex) spent = [.. spent, spellIndex];
             foreach (int slot in spent.OrderDescending()) handLayouts[step.Player].RemoveAt(slot);

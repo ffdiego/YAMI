@@ -197,7 +197,8 @@
     {
       "address": "00455FF0",
       "family": "Layerfont A",
-      "status": "Pending"
+      "status": "Partial",
+      "client": "src/Joey.App/Duel/DemonstrationScreen.cs"
     },
     {
       "address": "00456360",

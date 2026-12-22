@@ -180,7 +180,7 @@ static partial class Game
             else if (TurnDrawFromOutside) replayTurnDrawDue = duel.CanDraw;
             else if (duel.CanDraw)
             {
-                var origin = cpuOpponent?.Player == duel.ActivePlayer ? ActionOrigin.Cpu : ActionOrigin.Player;
+                var origin = CpuPlaying(duel.ActivePlayer) is not null ? ActionOrigin.Cpu : ActionOrigin.Player;
                 queuedTurnDraw = duel.Submit(new TurnDrawIntent(), out message, origin);
             }
             if (queuedTurnDraw || replayTurnDrawDue) return;

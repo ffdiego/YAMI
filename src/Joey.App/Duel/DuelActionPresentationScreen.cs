@@ -378,7 +378,7 @@ static partial class Game
             // Original UI: holding the right mouse button skips the activation prompt (answers no).
             bool skipActivation = request.Kind == EffectDecisionKind.ActivateCard &&
                 !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Right);
-            bool cpuOwned = cpuOpponent is { } cpu && request.Owner == cpu.Player;
+            bool cpuOwned = CpuPlaying(request.Owner) is not null;
             var cpuDecision = cpuOwned ? CpuDuelController.DecideActivation(duel, request) : default;
             EffectDecisionAnswer? answer = cpuOwned
                 ? cpuDecision.Answer
