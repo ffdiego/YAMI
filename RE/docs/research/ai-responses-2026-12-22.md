@@ -49,7 +49,7 @@ Deal of Phantom conta o número de monstros no Cemitério, sem multiplicar por 1
 | Time Machine | `005B1C30` | perdeu monstro de nível acima de 4, Sangan ou Witch of the Black Forest |
 | Sebek's Blessing | `005B1E00` | LP ≤ 1000, dano ≥ 1500 ou Fire Princess visível |
 | Chain Destruction | `005B2310` | ATK ≤ 2000 e há outra cópia no Deck do oponente (**ele olha o Deck**) |
-| Jar of Greed, Time Seal | `005B2620` | no próprio turno |
+| Jar of Greed, Time Seal | `005B2620` | no próprio turno (a CPU é perguntada no fim dele, `005976F0`) |
 | Mask of Restrict | `005B1B50` | no turno do oponente |
 | Earthshaker | `005B1D60` | o oponente mostra mais de um atributo |
 | The Regulation of Tribe | `005B1E50` | compra da Draw Phase do oponente, há atacante visível e ele não está à frente |

@@ -24,6 +24,9 @@ public sealed record YdrFile(string Sha256, uint Version, uint Association, uint
 {
     public const int HeaderBytes = 0x1C;
 
+    /// <summary>A duel of the attract demo (RE/scripts/demo_replays.py leaves the save id at zero): the original's AI plays both sides.</summary>
+    public bool Demo { get; init; }
+
     public static YdrFile Read(string path) => Parse(File.ReadAllBytes(path));
 
     public static YdrFile Parse(byte[] data)
@@ -56,7 +59,7 @@ public sealed record YdrFile(string Sha256, uint Version, uint Association, uint
         for (int i = 0; i < records; i++, cursor += 8)
             list[i] = new(i, U16(cursor), U16(cursor + 2), U16(cursor + 4), U16(cursor + 6));
         return new(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data)),
-            U32(0x0C), U32(0x10), U32(0x14), U32(0x18), decks, list);
+            U32(0x0C), U32(0x10), U32(0x14), U32(0x18), decks, list) { Demo = U32(4) == 0 && U32(8) == 0 };
     }
 
     /// <summary>Shuffled main-deck order of both sides, top card first. Static reconstruction of the native

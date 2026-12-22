@@ -873,7 +873,7 @@ public sealed partial class Duel
                     }
                 {
                     var returned = bounce.Target.Zone == DuelZone.Monster ? ReturnQueuedMonster(bounce.Target, followups) : ReturnQueuedSpellTrap(bounce.Target);
-                    if (returned.Outcome == CommandOutcome.Applied) followups.Enqueue(new ShuffleHandCommand(bounce.Side));
+                    if (returned.Outcome == CommandOutcome.Applied && bounce.ShufflesHand) followups.Enqueue(new ShuffleHandCommand(bounce.Side));
                     return returned;
                 }
                 case DestroyCommand destroy when destroy.Target.Zone == DuelZone.Monster:

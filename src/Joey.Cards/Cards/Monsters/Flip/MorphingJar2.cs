@@ -20,12 +20,12 @@ public sealed class MorphingJar2 : FlipMonster
             if (ctx.FlippedByAttack && ctx.SelfOnField is { } self && (self.Side, self.Slot) == (monster.Side, monster.Slot)) continue;
             var back = ctx.ReturnToDeck(monster);
             yield return back;
-            if (back.ToMainDeck && Summonable(monster.Card)) returned[back.Owner]++; // only the Level 4 or lower ones count (relinquished 862-926: a Level 6 returned adds nothing)
+            if (back.ToMainDeck) returned[back.Owner]++; // whatever its Level (0058C4C5)
         }
-        // The original's player 0 first, whoever controls the Jar (esgota-cartas-2 #432-443, relinquished #925-979).
-        foreach (int side in ctx.Board.SidesInSeatOrder)
+        // The turn player's side first, whoever controls the Jar.
+        foreach (int side in ctx.Board.SidesInTurnOrder)
             if (returned[side] > 0) yield return ctx.ShuffleDeck(side);
-        foreach (int side in ctx.Board.SidesInSeatOrder)
+        foreach (int side in ctx.Board.SidesInTurnOrder)
             if (returned[side] > 0) yield return new ExcavateUntilMonsters(side, returned[side], Summonable);
         // Monsters Set by the effect swap zones, like after Cyber Jar (the maintainer observed it for Morphing Jar).
         for (int side = 0; side < 2; side++) yield return new ShuffleFaceDownMonsters(side);

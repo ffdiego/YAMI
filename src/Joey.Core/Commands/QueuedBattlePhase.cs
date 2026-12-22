@@ -33,6 +33,12 @@ public sealed partial class Duel
                 followups.ScheduleContinuation(_ => new([command]));
                 return new(CommandOutcome.Applied, "Destroyed at the end of the Battle Phase.");
             }
+            if (NextReturnAfterBattle() is { } giveBack)
+            {
+                followups.Enqueue(giveBack);
+                followups.ScheduleContinuation(_ => new([command]));
+                return new(CommandOutcome.Applied, "A borrowed monster goes back at the end of the Battle Phase.");
+            }
             if (NextBattleVictimClaim() is { } claim)
             {
                 battleVictims.Remove(claim.Entry);
@@ -106,7 +112,7 @@ public sealed partial class Duel
     }
 
     private bool HasBattlePhaseEndWork(int side) =>
-        NextBattlePhaseEndDestruction() is not null || NextBattleVictimClaim() is not null || QueuedBattleEndDefenses(side).Any();
+        NextBattlePhaseEndDestruction() is not null || NextReturnAfterBattle() is not null || NextBattleVictimClaim() is not null || QueuedBattleEndDefenses(side).Any();
 
     private IEnumerable<GoblinAttackForceDefenseCommand> QueuedBattleEndDefenses(int side)
     {

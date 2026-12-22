@@ -225,7 +225,13 @@ public sealed partial class Duel
             }
             if (!duel.TryPlanQueuedDirectAttack(command.Attacker, out int slot, out var source, out int damage,
                     out _, out var stats, declared: true))
-                return new(CommandOutcome.Skipped, "Declared attacker is no longer available.");
+            {
+                // The opponent got a monster in the response: a direct attack is off, and the attacker may declare again (demo duel
+                // 1797925227 #251-268, Call Of The Haunted).
+                if (duel.TryResolveCardTarget(command.Attacker, out int again, out _) && duel.attackDeclarations[command.Side, again] > 0)
+                    duel.attackDeclarations[command.Side, again]--;
+                return new(CommandOutcome.Skipped, "The direct attack is no longer possible.");
+            }
             var calculation = new BattleCalculationObservation(duel.CaptureBattleActor(command.Attacker, slot, source, stats),
                 null, null, damage);
             var planned = duel.EnqueueDirectBattleDamage(source, command.Attacker.Side, damage, queue);

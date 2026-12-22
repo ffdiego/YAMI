@@ -172,11 +172,11 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 - [ ] **I01 — Corpus de decisões nativas IA vs IA.** Status: `Pronto`. Capturar estado pré-decisão, escolhas, RNG/contexto e resultado. [Detalhes](docs/plans/AI.md#i01)
 - [x] **I02 — Extrair Joey.AI.** Status: `Concluído`. Projeto `src/Joey.AI` (Controller/, Native/); `Decide` só lê e devolve intents, `Step` submete pela API comum. [Detalhes](docs/plans/AI.md#i02)
-- [ ] **I03 — Comparador de decisões.** Status: `Parcial`. `ydr-decisions` compara a CPU com o Joey dos oito replays: 920/921, turno e respostas. Próximo: as condições de cartas ainda não lidas, pela lista de [I07](docs/plans/AI.md#i07). [Detalhes](docs/plans/AI.md#i03)
+- [ ] **I03 — Comparador de decisões.** Status: `Parcial`. `ydr-decisions` compara a CPU com o Joey dos oito replays: 1035/1036, turno e respostas. Próximo: as condições de cartas ainda não lidas, pela lista de [I07](docs/plans/AI.md#i07). [Detalhes](docs/plans/AI.md#i03)
 - [ ] **I04 — Validação IA vs IA ponta a ponta.** Status: `Pronto`. Duelos equivalentes, corpus separado de ajuste e validação. [Detalhes](docs/plans/AI.md#i04)
 - [x] **I05 — Battle Phase só para atacar.** Status: `Concluído`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1; confirmado no despachante nativo. [Detalhes](docs/plans/AI.md#i05)
 - [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Próximo: Kaiba/Yugi quando o .dat chegar; O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
-- [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 1590/1618 decisões iguais em 21 duelos inéditos. Próximo: as nove diferenças do motor e as da IA. [Detalhes](docs/plans/AI.md#i07)
+- [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 3415/3461 decisões iguais em 45 duelos, 31 seguidos até o fim. Próximo: as diferenças da IA e os catorze que param antes. [Detalhes](docs/plans/AI.md#i07)
 
 ## Trilha ONLINE
 

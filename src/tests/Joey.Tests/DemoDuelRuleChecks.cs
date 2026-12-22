@@ -90,5 +90,22 @@ internal static class DemoDuelRuleChecks
         check(!Play(quiet, new NormalPlacementIntent(0, 0, false)).Any(), "Demo: a summon asks nothing about Jar of Greed");
         var opened = Table(1, [Monster(8, 1000)], [], [], DuelPhase.Main, mySets: Row(Trap(1447), Trap(1425)));
         check(Play(opened, new NormalPlacementIntent(0, 0, false)).Contains((ushort)1447), "Demo: Torrential Tribute opens the window for the others");
+
+        // The same gate: the CPU is asked at the end of its own turn too (1797924740 #219), a player is not.
+        var own = Table(0, [], [], [], DuelPhase.Main, mySets: Row(Trap(1447)));
+        bool player = Play(own, new EndTurnIntent()).Contains((ushort)1447);
+        var cpu = Table(0, [], [], [], DuelPhase.Main, mySets: Row(Trap(1447)));
+        cpu.UseCpuPlayer(0);
+        check(!player && Play(cpu, new EndTurnIntent()).Contains((ushort)1447), "Demo: only the CPU is asked at the end of its own turn");
+
+        // Magic-Arm Shield needs a monster of its owner (00569D50), and gives the borrowed one back when the Battle Phase ends.
+        const ushort shield = 990;
+        var bare = Table(1, [], [], Row(Monster(9, 1000), Monster(10, 1500)), DuelPhase.Battle, mySets: Row(Trap(shield)));
+        check(!Play(bare, new AttackIntent(0, -1)).Contains(shield), "Demo: Magic-Arm Shield is not offered to a player with no monsters");
+        var borrowed = Table(1, [], Row(Monster(11, 500)), Row(Monster(9, 1000), Monster(10, 1500)), DuelPhase.Battle, mySets: Row(Trap(shield)));
+        Play(borrowed, new AttackIntent(0, 0), shield);
+        bool taken = borrowed.Monsters[0, 1]?.Id == 10 && borrowed.Monsters[1, 0] is null;
+        Play(borrowed, new BattlePhaseIntent(false));
+        check(taken && borrowed.Monsters[0, 1] is null && Enumerable.Range(0, 5).Any(z => borrowed.Monsters[1, z]?.Id == 10), "Demo: the monster taken by Magic-Arm Shield goes back after the Battle Phase");
     }
 }

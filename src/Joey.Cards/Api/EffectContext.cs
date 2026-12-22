@@ -252,6 +252,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public TossCoins TossCoins(int count) => new(Owner, count);
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);
     public EffectStep TakeControlUntilEndOfTurn(FieldMonster monster) => new TakeControlUntilEndOfTurn(monster, Owner);
+    public EffectStep TakeControlUntilEndOfBattlePhase(FieldMonster monster) => new TakeControlUntilEndOfTurn(monster, Owner) { ReturnsAfterBattle = true };
     public EffectStep GiveControl(FieldMonster monster, int side) => new GiveControl(monster, side);
     /// <summary>This card, now in its owner's Graveyard, acts in this turn's End Phase
     /// (<see cref="CardBehavior.OnEndPhaseInGraveyard"/>) if it is still there.</summary>

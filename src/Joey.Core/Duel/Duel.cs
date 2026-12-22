@@ -211,11 +211,15 @@ public sealed partial class Duel
     public int Turn { get; private set; } = 1;
     /// <summary>Side that plays turn 1 (decided before the duel, e.g. by the App's rock-paper-scissors scene).</summary>
     public int FirstPlayer { get; private set; }
-    /// <summary>The side the original numbers as its player 0: effects that act on both sides visit it first (Morphing Jar #2 shuffles
-    /// and picks up for player 0, then player 1, whoever controls the Jar; esgota-cartas-2 #432-443, relinquished #925-979).
-    /// 0 in the App; a replay whose turn 1 belongs to the original's player 1 maps it to side 1.</summary>
-    public int SeatZeroSide { get; set; }
     private bool firstPlayerLocked;
+
+    private readonly bool[] cpuPlayers = new bool[2];
+
+    /// <summary>
+    /// The original asks its own AI in more moments than a player (005976F0, events 1 and 3): at the draw and the end of its own turn too,
+    /// and with only a Quick-Play Spell. Whoever builds the duel says which sides play that way; nothing else depends on it.
+    /// </summary>
+    public void UseCpuPlayer(int side) => cpuPlayers[side] = true;
 
     /// <summary>Sets the side that plays turn 1 when it is decided after the duel is built (the App's
     /// rock-paper-scissors scene runs after Joey's opening, as the original does). Allowed only before the first

@@ -86,7 +86,11 @@ public sealed record ChangeBattlePhaseCommand(int Side, int ExpectedTurn, bool E
 internal sealed record FinishBattlePhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 public sealed record GoblinAttackForceDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record TransferMonsterControlCommand(int Side, CardTarget Source, int Destination,
-    int? ReturnTurn = null) : DuelCommand(Side);
+    int? ReturnTurn = null) : DuelCommand(Side)
+{
+    /// <summary>It returns when the Battle Phase ends, not at the end of the turn.</summary>
+    public bool ReturnsAfterBattle { get; init; }
+}
 internal sealed record ReturnMonsterControlCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
 public sealed record EndTurnCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 public sealed record SurrenderCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
@@ -227,6 +231,8 @@ public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelComm
 }
 public sealed record ReturnToHandCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
+    /// <summary>False when the shuffles of an effect that returns several cards follow it.</summary>
+    public bool ShufflesHand { get; init; } = true;
     public RemovalCause Cause => RemovalCause.ReturnToHand;
 }
 public sealed record EquipCommand(int Side, CardTarget Source, CardTarget Target, int SpellSlot) : DuelCommand(Side);
@@ -420,7 +426,7 @@ internal static class DuelCommandValidation
                 break;
             case ApplyBattleDestructionStatChangeCommand statChange:
                 Target(statChange.Survivor, statChange.Side, DuelZone.Monster);
-                Target(statChange.Destroyed, 1 - statChange.Side, DuelZone.Graveyard);
+                Target(statChange.Destroyed, statChange.Destroyed.Side, DuelZone.Graveyard); // its owner's, who may be the survivor's controller
                 break;
             case GoblinAttackForceDefenseCommand forcedDefense when forcedDefense.ExpectedTurn > 0:
                 Target(forcedDefense.Source, forcedDefense.Side, DuelZone.Monster);

@@ -60,6 +60,7 @@ static partial class Game
             liveMatch = next ?? (match ? new(player, cpu) : null);
             int seed = Random.Shared.Next();
             duel = Duel.FromDecks(player.Deck, cpu.Deck, seed, player.FusionDeck, cpu.FusionDeck);
+            duel.UseCpuPlayer(1);
             BeginDuelRecording(seed, player, cpu);
         }
         catch (InvalidDataException ex)
@@ -101,6 +102,8 @@ static partial class Game
         // Regression knob: side 1 plays first, set after the build as the App's rock-paper-scissors does.
         if (Environment.GetEnvironmentVariable("YUGIRE_FIRST_PLAYER") == "1") match.ChooseFirstPlayer(1);
         var queue = match.Actions;
+        match.UseCpuPlayer(0);
+        match.UseCpuPlayer(1);
         CpuDuelController[] sides = [new(0), new(1)];
         for (int i = 0; i < 5000 && !match.GameOver; i++)
         {

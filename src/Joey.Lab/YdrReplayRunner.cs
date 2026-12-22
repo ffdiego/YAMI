@@ -116,7 +116,8 @@ public static class YdrReplayRunner
         // The engine's side 0 is the player who takes turn 1, which is native side FirstSide: native = engine ^ first.
         int first = (int)replay.FirstSide;
         var duel = Duel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
-        duel.SeatZeroSide = first; // the original's player 0, whose side its two-sided effects visit first
+        duel.UseCpuPlayer(first); // the original's player 0 is Joey
+        if (replay.Demo) duel.UseCpuPlayer(1 - first);
         var session = host?.CreateSession?.Invoke(duel, catalog, 1 ^ first) ?? new DuelConsoleSession(duel, cards: catalog);
         var scripted = new ScriptedRandom(unchecked(1979 ^ 0x4D4A3220)); // the engine's own stream, as FromOrderedDecks seeds it
         duel.UseEffectRandom(scripted);
@@ -196,6 +197,8 @@ public static class YdrReplayRunner
             return ordinal >= 0 && ordinal < main.Length ? main[ordinal] : null;
         }
 
+        bool Redirected(int at) => at > 0 && r[at].Op == 0x33 && r[at - 1].Op == 0x83;
+
         // Records that may answer a question the engine raises now: what follows the current record, up to the next
         // record that starts a new player action (or 40 records).
         IEnumerable<YdrRecord> Lookahead(int reach = 40)
@@ -203,7 +206,7 @@ public static class YdrReplayRunner
             for (int i = cursor + 1; i < r.Count && i < cursor + 1 + reach; i++)
             {
                 int o = r[i].Op;
-                if (o is 0x01 or 0xCE or 0x33 or 0x34 or 0x32 or 0x55 || o == 0xCF && r[i].C == 0) yield break;
+                if (o is 0x01 or 0xCE or 0x34 or 0x32 or 0x55 || o == 0x33 && !Redirected(i) || o == 0xCF && r[i].C == 0) yield break;
                 yield return r[i];
             }
         }
@@ -263,7 +266,9 @@ public static class YdrReplayRunner
                     }
                     if (d.Kind is not (EffectDecisionKind.ActivateCard or EffectDecisionKind.OptionalEffect))
                     { stop = $"Engine asks a {d.Kind} question for {d.Source.Name} (resource {d.Source.Id}) that is not mapped."; return false; }
-                    var activations = Lookahead().Where(x => x.Op == 0x72 && (x.Side ^ first) == d.Owner && !usedActivations.Contains(x.Index)).ToList();
+                    // An answer to the turn's draw comes before the Standby Phase (0x51); a later 0x72 of that card is another activation.
+                    bool drawn = d.Event is { Kind: Joey.Cards.DuelEventKind.CardsDrawn, DuringDrawPhase: true };
+                    var activations = Lookahead().TakeWhile(x => !drawn || x.Op != 0x51).Where(x => x.Op == 0x72 && (x.Side ^ first) == d.Owner && !usedActivations.Contains(x.Index)).ToList();
                     var activatedIds = activations.Select(x => (int)x.A).ToHashSet();
                     bool yes = activatedIds.Contains(d.Source.Id);
                     // A same-name recruiter (Nimble Momonga) asks once per copy but the replay records one 072 and one 070 per copy.
@@ -629,6 +634,7 @@ public static class YdrReplayRunner
                     if (!Issue(rec, line, own: true)) goto done;
                     continue;
                 }
+                case 0x33 when Redirected(cursor): continue; // Magic-Arm Shield: the same attack, now aimed at the monster it took
                 case 0x33 when rec.C == 2 - rec.Side && rec.A < 5 && rec.B < 5:
                     inEffect = true;
                     if (!Issue(rec, $"attack {rec.A} {rec.B}", own: true)) goto done;
@@ -690,7 +696,8 @@ public static class YdrReplayRunner
                 }
                 // 00D 19 + 072 of a face-up monster of the turn player in the Main Phase: its own ignition effect (Relinquished #1038-1044,
                 // whose target comes from the 008 that follows). The engine's own command is `activate monster SLOT`.
-                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 1 && r[cursor - 1] is { Op: 0x0D, A: 19 } && duel.Phase == DuelPhase.Main &&
+                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 3 && (r[cursor - 1] is { Op: 0x0D, A: 19 } || r[cursor - 1].Op == 0x92 && r[cursor - 3].Op == 0xCE && r[cursor - 3].A == rec.A &&
+                        Joey.Cards.CardRegistry.For(rec.A).GetType().GetMethod(nameof(Joey.Cards.CardBehavior.OnActivate))!.DeclaringType != typeof(Joey.Cards.CardBehavior)) && duel.Phase == DuelPhase.Main &&
                     Enumerable.Range(0, 5).Any(z => duel.Monsters[rec.Side ^ first, z]?.Id == rec.A && !duel.MonsterFaceDown[rec.Side ^ first, z]) &&
                     (rec.Side ^ first) == duel.ActivePlayer:
                 {
@@ -732,7 +739,7 @@ public static class YdrReplayRunner
                 case 0x79 when rec.A == 10 && rec.B == 1 && rec.C == 2: continue; // the Field Spell zone (10) replaced by a new Field Spell: the engine sends the old one itself
                 case 0x79 when cursor > 0 && r[cursor - 1].Op == 0x1F: continue; // a checked card of the hand destroyed (Crush Card): zone code 11
                 case 0x72 when (rec.B & 0xFF) == 0x1F && rec.C == 0: inEffect = true; continue; // a drawn card acts (Parasite Paracide: 072, 04D, 079); the engine ran it with the draw
-                case 0x72 when rec.B < 100 && rec.C == 0: continue; // a continuous monster effect announced on arrival (Jinzo): not an activation
+                case 0x72 when rec.B < 100 && rec.C == 0: inEffect |= cursor > 0 && r[cursor - 1].Op == 0x51; continue; // in the Standby Phase it acts (Blast Sphere), else a continuous monster effect announced on arrival (Jinzo): not an activation
                 case 0x72 when cursor > 0 && r[cursor - 1].Op == 0x88: continue; // the automatic payout of a face-up card; the engine runs its own
                 case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used
                 case 0x57 when rec.B == 0 && rec.C == 0 && rec.A < 5: pendingTributes.Add(rec.A); continue;

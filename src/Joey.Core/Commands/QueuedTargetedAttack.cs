@@ -569,7 +569,7 @@ public sealed partial class Duel
             TryResolveCardTarget(survivor.Target, out _, out _))
         {
             var loss = new ApplyBattleDestructionStatChangeCommand(survivor.Target.Side, survivor.Target,
-                removed.Target with { Zone = DuelZone.Graveyard });
+                removed.Target with { Side = OwnerOr(removed.Card, removed.Target.Side), Zone = DuelZone.Graveyard });
             queuedBattlePostRemovalEffects.Enqueue(loss);
             batch.Add(loss);
         }

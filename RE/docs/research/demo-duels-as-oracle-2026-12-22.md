@@ -23,10 +23,18 @@ dotnet run --project src/Joey.Lab -c Release -- ydr-replay scratch/demo-set/demo
 Registros novos lidos pelo executor de replays: `0xE0` (escolha, resultado, zona) é a moeda, com acerto quando os dois são iguais
 (`005835F0`); `0xE2`/`0xE3` (face, zona) são os dados.
 
-## Primeira medida
+## Medidas
 
-Sem nenhum ajuste, nos três primeiros duelos: **298 de 303** decisões iguais (98%). As cinco diferenças eram uma regra do motor.
-Depois das correções abaixo: **1590 de 1618** (98,3%) em 21 duelos; os oito replays antigos ficam em 920 de 921.
+Sempre em duelos que não tinham influenciado nada até ali:
+
+| Duelos novos | Decisões iguais |
+| --- | --- |
+| os 3 primeiros | 298 de 303 (98,3%) |
+| os 26 primeiros, já com parte das correções abaixo | 1590 de 1618 (98,3%) |
+| os 19 seguintes | 856 de 876 (97,7%) |
+
+Com todas as correções, os 45 duelos dão **3415 de 3461** (98,7%), e 31 deles seguem o original até o fim. Os oito replays antigos
+ficam em 1035 de 1036.
 
 ## Regras do motor corrigidas
 
@@ -40,17 +48,25 @@ Depois das correções abaixo: **1590 de 1618** (98,3%) em 21 duelos; os oito re
 | Rocket Warrior não sofre nada quando ataca, sofre no turno do oponente, e o corte de ATK vem depois da batalha | 1797924616, 32–41; 1797924445, 107–115 |
 | Blast Sphere e Kiseitai são reveladas antes do efeito | 1797923792, 149; 1797924037, 157 |
 | Backup Soldier embaralha a mão uma vez, depois das três cartas | 1797923938, 245–256 |
+| A CPU é perguntada também na compra e no fim do **próprio** turno, e com qualquer carta; o jogador, só no turno do oponente | `005976F0`, casos 1 e 3; 1797924740, 219 |
+| Um efeito que devolve várias cartas embaralha cada mão uma vez, a do jogador da vez primeiro | exodia2, 834; 1797925103, 139 |
+| Morphing Jar #2 conta todo monstro devolvido e revelado, de qualquer nível, e começa pelo jogador da vez | `0058C490` |
+| Magic-Arm Shield exige um monstro do dono, e o monstro tomado volta no fim da Battle Phase | `00569D50`; 1797925227, 51–69 |
+| Premature Burial em Gearfried é destruída, e ele com ela | 1797925554, 101–112 |
+| Zombyra perde ATK também quando destrói uma carta que era do próprio dono | 1797925694, 120 |
+| Um ataque direto que perde o caminho (Call Of The Haunted) pode ser declarado de novo | 1797925227, 251–268 |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
 fim do turno abrem para qualquer Armadilha.
 
+O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é perguntada.
+
 ## Em aberto
 
-- Nove dos 21 duelos ainda param numa diferença do motor ou num registro não mapeado, e dois num embaralhamento sem semente. Em ordem de aparição: a mão depois de um
-  efeito que embaralha (1797924037, 1797924616, 1797924740, 1797924843, 1797925103), ataques (1797924445, 1797925227), uma busca no
-  Deck (1797925174) e um `0x79` (1797924655).
-- Diferenças da IA: Giant Trunade, Fusion Gate, United We Stand, Magic-Arm Shield sem monstros, Aqua Chorus e o ataque ao lado
-  de um monstro mais forte em defesa.
+- Catorze duelos param antes do fim. Nove numa mão em ordem diferente, sem causa achada (1797924037, 1797924499, 1797924616,
+  1797924740, 1797924843, 1797925315, 1797925554, 1797925828 e, numa ativação recusada, 1797925949); os outros em registros que o
+  executor não lê: Fusion Gate usada de novo (1797926222), escolhas no Cemitério do oponente e alvos (1797924445, 1797925435,
+  1797925572), e um ataque direto recusado (1797925694).
+- Diferenças da IA: Giant Trunade, Fusion Gate, United We Stand, Call Of The Haunted e o ataque ao lado de um monstro mais forte em
+  defesa.
 - Com a corrente de um Equipamento aberta, o bônus já conta; no original ele só entra na resolução.
-- Na compra do oponente, o original também pergunta ao humano que só tem Magia Rápida (`005976F0`, caso 1); aqui é preciso ter
-  uma Armadilha.

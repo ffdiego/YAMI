@@ -112,7 +112,7 @@ public static class YdrDecisionComparer
             case "activate" when words[1] == "monster": return "effect " + Name(duel.Monsters[side, At(2)]!);
             case "activate":
             {
-                var card = words[1] == "hand" ? duel.HandFor(side)[At(2)] : duel.Spells[side, At(2)]!;
+                var card = words[1] == "hand" ? duel.HandFor(side)[At(2)] : words[1] == "field" ? duel.FieldSpells[side]! : duel.Spells[side, At(2)]!;
                 return "activate " + Name(card);
             }
             case "equip": return "activate " + Name(words[1] == "hand" ? duel.HandFor(side)[At(2)] : duel.Spells[side, At(2)]!);

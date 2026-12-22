@@ -75,6 +75,7 @@ public sealed class DuelReplay
         try
         {
             Duel = Duel.FromDecks(Cards(first.Main), Cards(second.Main), recording.Seed, Cards(first.Fusion), Cards(second.Fusion));
+            Duel.UseCpuPlayer(1); // recordings are of duels against Joey
         }
         catch (ArgumentException ex) { throw new InvalidDataException(ex.Message, ex); }
         if (!Duel.GameOver) Duel.ChooseFirstPlayer(recording.FirstPlayer);

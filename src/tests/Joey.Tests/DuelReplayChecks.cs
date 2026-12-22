@@ -31,6 +31,7 @@ static class DuelReplayChecks
             var duel = Duel.FromDecks(main0, main1, seed, fusion0, fusion1);
             var recorder = new DuelRecorder(duel, seed, Side("A", main0, fusion0), Side("B", main1, fusion1));
             duel.ChooseFirstPlayer(seed % 2);
+            duel.UseCpuPlayer(1); // as the App's duels, which is what recordings are of
             CpuDuelController[] sides = [new(0), new(1)];
             for (int step = 0; step < 5000 && !duel.GameOver; step++)
             {

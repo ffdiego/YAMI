@@ -43,7 +43,7 @@ public sealed partial class Duel
 
         // Modifiers follow the instance across controllers; only the return is replaced.
         if (command.ReturnTurn is int expires)
-            SetModifier(card, new ControlReturnModifier(to, from, expires));
+            SetModifier(card, new ControlReturnModifier(to, from, expires, command.ReturnsAfterBattle));
         else
             RemoveModifiers(modifier => modifier is ControlReturnModifier, card);
 
@@ -53,6 +53,18 @@ public sealed partial class Duel
         RaiseEvent(new(Joey.Cards.DuelEventKind.MonsterControlChanged, to)
             { Card = view.Card, Monster = view, FieldSide = from, CardOwner = OwnerOr(card, from) }, card);
         return new(CommandOutcome.Applied);
+    }
+
+    /// <summary>A monster borrowed for the battle goes back now; one with no zone to return to is destroyed.</summary>
+    private DuelCommand? NextReturnAfterBattle()
+    {
+        for (int controller = 0; controller < 2; controller++)
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[controller, slot] is Card card && Modifier<ControlReturnModifier>(card) is { AfterBattle: true } pending &&
+                pending.Controller == controller && TryCaptureCardTarget(controller, DuelZone.Monster, slot, out var target))
+                return FreeControlSlot(pending.RestoreSide) < 0 ? new DestroyCommand(controller, target)
+                    : new TransferMonsterControlCommand(controller, target, pending.RestoreSide);
+        return null;
     }
 
     private ReturnMonsterControlCommand? PlanControlReturn(int endingPlayer, int turn)

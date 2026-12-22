@@ -113,7 +113,7 @@ public sealed partial class Duel
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
             SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
-            ActivePlayer = ActivePlayer, SeatZeroSide = SeatZeroSide, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
+            ActivePlayer = ActivePlayer, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SpecialSummonsLocked(0), SpecialSummonsLocked(1)], GraveyardBanishes = GraveyardBanishes,
             GraveyardBanishLocked = [GraveyardBanishLocked(0), GraveyardBanishLocked(1)],
             FieldBanishSubstitute = [BanishesFieldInsteadOfGraveyard(0), BanishesFieldInsteadOfGraveyard(1)],
@@ -440,7 +440,20 @@ public sealed partial class Duel
     {
         var step = RunStepsCore(source, steps, after);
         if (step.Commands.Count == 0 || ControllerOf(source) is not int side) return step;
-        return step with { Commands = [.. step.Commands.Select(command => command with { EffectOfSide = side })] };
+        return step with { Commands = [.. ShufflesLast(step.Commands).Select(command => command with { EffectOfSide = side })] };
+    }
+
+    // An effect that returns several cards shuffles each hand once, after the last one and the turn player's first (0xC6 after the
+    // 0x8F rows: Penguin Soldier and Tornado Bird in exodia2 834, demo duels 1797924298 #74 and 1797925103 #139).
+    private IEnumerable<DuelCommand> ShufflesLast(IReadOnlyList<DuelCommand> commands)
+    {
+        var returns = commands.OfType<ReturnToHandCommand>().ToList();
+        if (returns.Count < 2) return commands;
+        int last = commands.ToList().FindLastIndex(command => command is ReturnToHandCommand);
+        var ordered = commands.Select(command => command is ReturnToHandCommand one ? one with { ShufflesHand = false } : command).ToList();
+        ordered.InsertRange(last + 1, new[] { ActivePlayer, 1 - ActivePlayer }.Where(side => returns.Any(one => one.Side == side))
+            .Select(side => new ShuffleHandCommand(side)));
+        return ordered;
     }
 
     // The side that controls a card on the field (or, failing that, holds it in hand or Graveyard).
@@ -1006,11 +1019,11 @@ public sealed partial class Duel
                     // Each picked-up card is shown first, then summoned or discarded (esgota-cartas 681-712, Morphing Jar #2:
                     // 0x75/0x20/0xF1, then 0x62 or 0x70); the earlier picks have left, so it is the Deck's top by then.
                     commands.Add(new RevealDeckTopCommand(excavate.Side));
-                    // The picking goes on until that many monsters that can be summoned were found: a monster that cannot (a high Level)
-                    // is discarded and does not count (relinquished 878-923: 730, 1049, 1123 shown, two summoned).
-                    if (excavate.SummonIf(CardEffects.Info(deck[i])) && free.TryDequeue(out int slot))
+                    // Every monster counts, also one that cannot be summoned and is discarded (0058C6E6).
+                    var shown = CardEffects.Info(deck[i]);
+                    if (shown.IsMonster) found++;
+                    if (excavate.SummonIf(shown) && free.TryDequeue(out int slot))
                     {
-                        found++;
                         commands.Add(new SpecialSummonCommand(excavate.Side, picked, slot, FaceDownDefense: true));
                     }
                     else commands.Add(new SendToGraveyardCommand(excavate.Side, picked));
@@ -1180,7 +1193,7 @@ public sealed partial class Duel
             case TakeControlUntilEndOfTurn control:
                 return control.Monster.Side != control.Side &&
                     TryCaptureCardTarget(control.Monster.Side, DuelZone.Monster, control.Monster.Slot, out var taken)
-                    ? [new TransferMonsterControlCommand(control.Side, taken, control.Side, Turn)] : [];
+                    ? [new TransferMonsterControlCommand(control.Side, taken, control.Side, Turn) { ReturnsAfterBattle = control.ReturnsAfterBattle }] : [];
             case DestroyAtEndOfTurn doomed:
                 return TryCaptureCardTarget(doomed.Monster.Side, DuelZone.Monster, doomed.Monster.Slot, out var marked)
                     ? [new ScheduleEndPhaseDestructionCommand(doomed.Monster.Side, marked, doomed.TurnsLater)] : [];
@@ -1319,11 +1332,10 @@ public sealed partial class Duel
                     made.Add(target);
             made.AddRange(QuickSpellResponders(side, e));
             // The gate 005976F0 opens the window for the cards made for the event, or for any Trap at the opponent's Draw Phase draw
-            // (the original also asks a human who has only a Quick-Play Spell there; the CPU never);
-            // once it is open, every card that can be activated may be picked.
-            bool draw = e is { Kind: DuelEventKind.CardsDrawn, DuringDrawPhase: true } && side != ActivePlayer;
+            // (for the CPU any card, in its own turn too); once it is open, every card that can be activated may be picked.
+            bool draw = e is { Kind: DuelEventKind.CardsDrawn, DuringDrawPhase: true } && (side != ActivePlayer || cpuPlayers[side]);
             var others = PlainTrapOffers(side).ToList();
-            if (made.Count == 0 && !(draw && others.Any(offer => TryResolveCardTarget(offer, out _, out var card) && card.ClassCode == 21))) continue;
+            if (made.Count == 0 && !(draw && others.Any(offer => cpuPlayers[side] || TryResolveCardTarget(offer, out _, out var card) && card.ClassCode == 21))) continue;
             foreach (var target in made.Concat(others).Distinct()) yield return target;
         }
     }
@@ -1389,15 +1401,19 @@ public sealed partial class Duel
     /// <summary>The phase change, preceded by the other player's Trap offers when they have any.</summary>
     private DuelCommand WithPhaseTrapOffers(DuelCommand change) =>
         // 005976F0: any card at the end of the turn (event 3); at the end of the Battle Phase (0x16) only one made for it.
-        PlainTrapOffers(1 - ActivePlayer).Any(offer => change is EndTurnCommand || TryResolveCardTarget(offer, out _, out var card) &&
+        PhaseOffers(change).Any(offer => change is EndTurnCommand || TryResolveCardTarget(offer, out _, out var card) &&
             CardRegistry.For(card.Id) is TrapCard { OpensWindowAtBattleEnd: true })
             ? new OfferPhaseTrapsCommand(1 - ActivePlayer, change) : change;
+
+    // The turn player is asked first, and at the end of the turn only when the CPU plays that side.
+    private IEnumerable<CardTarget> PhaseOffers(DuelCommand change) =>
+        (change is EndTurnCommand && cpuPlayers[ActivePlayer] ? PlainTrapOffers(ActivePlayer) : []).Concat(PlainTrapOffers(1 - ActivePlayer));
 
     private CommandResult OfferPhaseTraps(OfferPhaseTrapsCommand command, IActionCommandSink followups)
     {
         var prompt = new ActivationPrompt(command.Then is EndTurnCommand
             ? ActivationPromptEvent.TurnEnding : ActivationPromptEvent.BattlePhaseEnding, ActivePlayer);
-        followups.ScheduleContinuation(start => AskEach(() => PlainTrapOffers(command.Side),
+        followups.ScheduleContinuation(start => AskEach(() => PhaseOffers(command.Then),
             (card, at) => CardRegistry.For(card.Id).OnActivate(ActivationContext(card, at.Side, at)),
             () => new([command.Then]), [], prompt));
         return new(CommandOutcome.Applied);
@@ -2086,6 +2102,14 @@ public sealed partial class Duel
         if (equipment.Any(e => e.Owner == command.Side && e.SourceZone == slot))
             return new(CommandOutcome.Rejected, "The card is already linked.");
         equipment.Add(new(card, command.Side, slot, command.Target.Side, zone, monster) { LinkOnly = true, Turn = Turn });
+        // An Equip Spell that is a card class (Premature Burial) equips like the others: Gearfried destroys it, and goes with it
+        // (demo duel 1797925554 #101-112).
+        if (card.ClassCode == 22 && card.SpellSubtype == 3)
+            RaiseEvent(new(DuelEventKind.EquipmentAttached, command.Target.Side)
+            {
+                Monster = Monster(command.Target.Side, zone, monster),
+                SpellTrap = new(command.Side, slot, CardEffects.Info(card), false),
+            }, monster);
         return new(CommandOutcome.Applied);
     }
 
