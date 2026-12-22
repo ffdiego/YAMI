@@ -28,6 +28,17 @@ public static class ActivationShowcase
 public static class BattleShowcase
 {
     public const int Enter = 14, Strike = 26, Break = 30, Leave = 66, Updates = 78;
+    /// <summary>What a Set defender adds: it is seen lying face-down, turns over, and is seen face-up.</summary>
+    public const int Reveal = 34, TurnStart = 6, TurnEnd = 26;
+
+    public static int Length(bool reveals) => Updates + (reveals ? Reveal : 0);
+
+    /// <summary>The time the other functions take: it stands still while the defender turns over.</summary>
+    public static float Clock(float update, bool reveals) => !reveals || update <= Enter ? update : Math.Max(Enter, update - Reveal);
+
+    /// <summary>0 a Set defender lies face-down, 1 face-up.</summary>
+    public static float FaceUp(float update, bool reveals) =>
+        reveals ? ActivationShowcase.Ease((update - Enter - TurnStart) / (TurnEnd - TurnStart)) : 1;
 
     /// <summary>1 outside the screen, 0 in place.</summary>
     public static float Outside(float update) => 1 - ActivationShowcase.Ease(update / Enter);

@@ -1,5 +1,14 @@
 # Histórico — trilha UI
 
+<a id="e12"></a>
+
+### 22/12/2026 — E12 batalha em 3D e listas de seleção com cartas HD
+
+- Pedidos do mantenedor depois de jogar. Cena única em `ShowcaseScreen.cs`, montada com o resultado que o Core calculou (`BattleCalculationObservation` ganhou `AttackerRemoved`, `FlipFollows` e `DamageBeforeFlip`; nenhuma regra mudou).
+- Listas de seleção (Monster Reborn, Fusão, Cemitério, removidas do jogo): miniaturas em HD no Enhanced, e a carta sob o mouse vai para o painel de detalhe em qualquer perfil.
+- **Conferido** sob Xvfb com `--duel-script`, quadro a quadro: destruir atacando, ser destruído, ataque direto, defesa virada que cai, defesa virada que resiste, Man-Eater Bug, e a pergunta de Mirror Force com alvo e sem alvo. Lista do Monster Reborn com quatro cartas.
+- **Não conferido:** som (`--no-audio`), duelo inteiro contra a CPU, dois destruídos ao mesmo tempo, modo online e placa de vídeo real.
+
 <a id="u1"></a>
 
 ### 21/12/2026 — U1 menu principal sem botões de depuração (e U7, botão direito)

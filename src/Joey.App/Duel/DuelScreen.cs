@@ -593,7 +593,7 @@ static partial class Game
                     Raylib.DrawRectangleLinesEx(monsterRect, 1, own ? Gold : Color.Gray);
                     Raylib.DrawRectangleLinesEx(spellRect, 1, own ? Gold : Color.Gray);
                 }
-                if (monster != null && !InFlight(player, zone, false) && !FusionResultHidden(player, zone) &&
+                if (monster != null && !InFlight(player, zone, false) && !MonsterHidden(player, zone) &&
                     !ControlTransferInFlight(player, zone, monster))
                 {
                     var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster, own, zone,

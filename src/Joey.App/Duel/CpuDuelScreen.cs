@@ -315,6 +315,11 @@ static partial class Game
         bool near = player == ViewPlayer;
         var from = NativeAttackFrame.SwordAnchor(source, near);
         var to = target >= 0 ? NativeDuelLayout.MonsterCenter(target, !near) : NativeAttackFrame.DirectTarget(near);
+        if (BattlesIn3D)
+        {
+            battleAim = new(player, source, target);
+            return;
+        }
         attackClock.Reset();
         attackUpdates = 0;
         PlayDuelSound(DuelSoundCue.Attack);
@@ -324,9 +329,11 @@ static partial class Game
     }
 
     static bool IsHiddenAttackTargetBeforeImpact(int player, int zone) =>
-        attackCue?.HiddenTarget is { } target &&
-        attackUpdates < NativeAttackFrame.ImpactStartUpdate &&
-        target.Player == player && target.Zone == zone;
+        HiddenAttackTargetShown is { } target && target.Player == player && target.Zone == zone;
+
+    /// <summary>The defender still drawn face-down: until the sword arrives, or until its scene turns it over.</summary>
+    static HiddenAttackTarget? HiddenAttackTargetShown => sceneHiddenTarget ??
+        (attackUpdates < NativeAttackFrame.ImpactStartUpdate ? attackCue?.HiddenTarget : null);
 
     static void DrawHiddenAttackTargetBeforeImpact()
     {
@@ -334,8 +341,12 @@ static partial class Game
         // underlying Core monster may already be face-up or destroyed, so
         // cover it with the captured back until contact. CardEffects draws
         // before this overlay; do not leak a queued destruction reveal.
-        if (attackCue?.HiddenTarget is not { } target ||
-            attackUpdates >= NativeAttackFrame.ImpactStartUpdate) return;
+        if (HiddenAttackTargetShown is not { } target || cardEffects.Current?.Kind is BattleScene) return; // the scene draws it under itself
+        DrawHiddenAttackTarget(target);
+    }
+
+    static void DrawHiddenAttackTarget(HiddenAttackTarget target)
+    {
         var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster,
             target.Player == ViewPlayer, target.Zone, target.Defense, faceDown: true);
         DrawDuelCard(target.Card, geometry);
@@ -343,6 +354,7 @@ static partial class Game
 
     static void DrawAttackCue()
     {
+        DrawBattleAim();
         if (attackCue is not { } cue || attackUpdates >= NativeAttackFrame.Updates) return;
         NativeAttackFrame At(int update) => NativeAttackFrame.Sample(update, cue.Origin, cue.Target, cue.NearSide,
             effectCosine, cue.AlreadyAimed);

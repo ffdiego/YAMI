@@ -47,7 +47,7 @@ public sealed record DeclareTargetedAttackCommand(int Side, CardTarget Attacker,
     /// <summary>The attacker's Tribute (Panther Warrior) is taken after the declaration, before the battle.</summary>
     public bool TributeAfter { get; init; }
 }
-internal sealed record RevealBattleDefenderCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
+public sealed record RevealBattleDefenderCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
 internal sealed record ResolveRevealedBattleCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
 internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record RunBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);

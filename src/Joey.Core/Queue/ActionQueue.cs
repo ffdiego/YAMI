@@ -23,6 +23,12 @@ public sealed record BattleCalculationObservation(BattleActorObservation Attacke
     public IReadOnlyList<DamageCommand> PlannedDamage { get; init; } = [];
     /// <summary>The defender leaves the field by this battle (its 0x31 flags carry 0x2).</summary>
     public bool DefenderRemoved { get; init; }
+    /// <summary>The attacker leaves the field by this battle.</summary>
+    public bool AttackerRemoved { get; init; }
+    /// <summary>The defender's FLIP effect comes next, before it leaves the field.</summary>
+    public bool FlipFollows { get; init; }
+    /// <summary>The damage when a FLIP effect follows: the original does not start the Life Points with that result.</summary>
+    public IReadOnlyList<DamageCommand> DamageBeforeFlip { get; init; } = [];
 }
 
 public sealed record CommandResult(CommandOutcome Outcome, string Detail = "")

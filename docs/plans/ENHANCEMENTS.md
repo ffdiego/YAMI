@@ -219,7 +219,20 @@ Status: `Parcial`. [Relato](history/UI.md#e10)
 - A fila espera por elas, como espera pelas reações do Joey. Por isso nunca entram no harness de tempo (A11).
 - Ligadas no Enhanced; nas Options ("Extra scenes") podem ser ligadas também no Classic. F4 desliga.
 
-Ideias, se fizerem falta: carta em defesa mostrada deitada, ATK/DEF na cena e uma cena para efeitos de monstro.
+A cena de batalha foi ampliada pelo [E12](#e12). Ideia, se fizer falta: uma cena para efeitos de monstro.
 
 Status: `Concluído`. [Relato](history/UI.md#e11)
 
+## E12
+
+<a id="e12"></a>
+
+**Batalha inteira em 3D: feito** (22/12/2026; pedido do mantenedor depois de jogar).
+- **Sem o voo da espada.** Escolhido o alvo, a cena começa. As espadas continuam na mesa como marca de quem pode atacar.
+- A cena vale para **toda** batalha, com ou sem destruição, e para o ataque direto. Mostra o ATK ou a DEF que contam, já com bônus, e os pontos de vida perdidos sobre a carta de quem os perde.
+- **Monstro em defesa** aparece deitado. Se estava virado para baixo, entra de costas, tomba para cima ainda em defesa e só então recebe o golpe (mais 34 updates).
+- O monstro que se despedaça na cena não explode de novo na mesa. Se ainda tem um efeito FLIP a resolver (Man-Eater Bug), ele volta à mesa, resolve e sai com a explosão original.
+- **Quando alguém pode responder** com uma armadilha, as duas cartas ficam acima da pergunta, com a espada apontando o alvo. No Classic, como no original, o ataque só aparece depois da resposta.
+- Mesma opção do E11 ("Extra scenes"); F4 volta ao ataque original.
+
+Status: `Concluído`. [Relato](history/UI.md#e12)

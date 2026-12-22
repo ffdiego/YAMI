@@ -14,6 +14,12 @@ static class ShowcaseChecks
             BattleShowcase.Broken(BattleShowcase.Strike) == 0 && BattleShowcase.Broken(BattleShowcase.Leave) == 1 && BattleShowcase.Presence(BattleShowcase.Updates) == 0,
             "E11 the attacker strikes before the other card breaks, and the scene goes away");
 
+        check(BattleShowcase.Clock(50, reveals: false) == 50 && BattleShowcase.Length(false) == BattleShowcase.Updates &&
+            BattleShowcase.FaceUp(BattleShowcase.Enter, true) == 0 && BattleShowcase.FaceUp(BattleShowcase.Enter + BattleShowcase.TurnEnd, true) == 1 && BattleShowcase.FaceUp(0, false) == 1 &&
+            Enumerable.Range(BattleShowcase.Enter, BattleShowcase.Reveal + 1).All(i => BattleShowcase.Clock(i, true) == BattleShowcase.Enter) &&
+            BattleShowcase.Clock(BattleShowcase.Length(true), true) == BattleShowcase.Updates,
+            "E12 a Set defender lies face-down, turns over and is seen face-up before the blow");
+
         var shards = new CardShards(new Random(3), new(1, 0));
         var whole = shards.At(0).ToArray();
         check(whole.Length == CardShards.Columns * CardShards.Rows && whole.All(s => s.Degrees == 0 && s.Opacity == 1 &&

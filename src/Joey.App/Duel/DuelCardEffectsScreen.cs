@@ -115,7 +115,7 @@ static partial class Game
         ResetSetCardReveal();
         ResetZoneCollapse();
         ResetLights();
-        battlePair = null;
+        ResetBattleScene();
         duel.MonsterPositionChanged += BeginFieldPoseTransition;
         lastSignatureCandidate = null;
         lastDestinyBoardCandidate = null;
@@ -150,8 +150,7 @@ static partial class Game
         duel.DiceRolled += result => QueueLiveDice(result.Side, result.Region, result.Face);
         duel.MonsterDestroyed += monster =>
         {
-            if (!presentation.Style.PlayAnimations) return;
-            QueueBattleScene(monster);
+            if (!presentation.Style.PlayAnimations || brokenInScene.Remove(monster.Card)) return;
             if (TryCreateLiveBreak(monster) is { } effect)
                 QueueCardEffect(effect,NativeLiveBreak.BlockingUpdates);
             else
@@ -382,8 +381,7 @@ static partial class Game
                 breakTails.Add(broken);
             }
         }
-        if (current.Kind is BattleScene && cardEffects.ElapsedUpdates < BattleShowcase.Break && cardEffects.ElapsedUpdates + consumed >= BattleShowcase.Break)
-            PlayDuelSound(DuelSoundCue.Break);
+        if (current.Kind is BattleScene battle) AdvanceBattleScene(battle, cardEffects.ElapsedUpdates, consumed);
         cardEffects.Advance(consumed);
         // Pay tribute(s) visually before revealing the new summon flight.
         // The flight has already been committed logically by Joey.Core.
@@ -583,8 +581,6 @@ static partial class Game
                 DrawLiveBreak(broken);
                 break;
             case BattleScene scene:
-                foreach (var step in cardEffects.Pending)
-                    if (step.Kind is Destruction { Monster: var waiting }) DrawDestructionCard(waiting);
                 DrawBattleScene(scene, cardEffects.ElapsedUpdates + (float)UpdateFraction(CardEffectTravelClock));
                 break;
             case Destruction { Monster: var monster }:

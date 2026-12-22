@@ -44,7 +44,7 @@ static partial class Game
             for (int player = 0; player < lifeDisplays.Length; player++)
                 if (lifeDisplays[player].Prepared && lifeDisplays[player].Displayed == NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]))
                     lifeDisplays[player].CancelNativeChange();
-        if (CardMotionBusy && presentation.Style.PlayAnimations) return;
+        if (CardMotionBusy && presentation.Style.PlayAnimations && cardEffects.Current?.Kind is not BattleScene) return;
         var damage = queuedDuel is { Active.Command: DamageCommand command, ActiveResult.Outcome: CommandOutcome.Applied }
             ? command : null;
         // Giving up empties the Life Points at once, without a falling number.
@@ -81,6 +81,12 @@ static partial class Game
             if (MotionBusy) return true; // the sword (033) first
             battleResultSequence = command.Sequence;
             battleResultUpdates = 0;
+            if (BattlesIn3D)
+            {
+                battleResultHold = 0; // the scene holds the duel and shows the result
+                QueueBattleScene(calculation);
+                return true;
+            }
             battleResultHold = NativeBattleResult.HoldUpdates +
                 (attackTargetWasFaceDown ? NativeBattleResult.FaceDownTargetUpdates : 0) +
                 (calculation.Defender is { } defender && !calculation.DefenderRemoved &&
@@ -187,7 +193,7 @@ static partial class Game
                 if (Hit(ZoneBounds(player, zone, false)) &&
                     IsHiddenAttackTargetBeforeImpact(player, zone))
                     return (null, true);
-                if (duel.Monsters[player, zone] is Card monster && !FusionResultHidden(player, zone) &&
+                if (duel.Monsters[player, zone] is Card monster && !MonsterHidden(player, zone) &&
                     !ControlTransferInFlight(player, zone, monster) && Hit(ZoneBounds(player, zone, false)))
                     return !own && duel.MonsterFaceDown[player, zone]
                         ? (null, true) : (monster, false);
@@ -247,7 +253,8 @@ static partial class Game
         for (int player = 0; player < 2; player++)
         {
             var counter = lifeDisplays[player];
-            if (counter.PendingDelta == 0) continue;
+            if (counter.PendingDelta == 0) { damageShownInScene[player] = false; continue; }
+            if (damageShownInScene[player]) continue;
             int variant = counter.PendingDelta > 0 ? 1 : 0;
             if (graphics.LifeFloatingGlyphColumns[variant] is not int columns) continue;
             var texture = graphics.Texture(DatGraphics.LifeFloatingFonts[variant]);

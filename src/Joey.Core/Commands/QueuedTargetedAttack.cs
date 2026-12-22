@@ -195,7 +195,9 @@ public sealed partial class Duel
             // Native order for an attacked FLIP monster: 031, 03C (record only), damage, the FLIP, then 07C.
             var flipBatch = new List<DuelCommand>();
             if (delta > 0) flipBatch.Add(new SnapshotBattleRemovalCommand(reserved.Defender.Target.Side, reserved.Defender.Target, 1) { RecordOnly = true });
-            flipBatch.AddRange(TargetedBattleDamage(reserved.Attacker, reserved.Defender, delta));
+            var flipDamage = TargetedBattleDamage(reserved.Attacker, reserved.Defender, delta);
+            calculation = calculation with { FlipFollows = true, DamageBeforeFlip = flipDamage.OfType<DamageCommand>().ToArray() };
+            flipBatch.AddRange(flipDamage);
             queue.EnqueueBatch(flipBatch);
             var defender = reserved.Defender.Target;
             queue.Enqueue(new RunBattleFlipCommand(defender.Side, defender));
@@ -522,7 +524,7 @@ public sealed partial class Duel
         }
         queuedBattleRemoved[0]=removeA?a:null;
         queuedBattleRemoved[1]=removeB?b:null;
-        return calculation with { PlannedDamage = damage.OfType<DamageCommand>().ToArray(), DefenderRemoved = removeB };
+        return calculation with { PlannedDamage = damage.OfType<DamageCommand>().ToArray(), DefenderRemoved = removeB, AttackerRemoved = removeA };
     }
 
     // Re-yields an enumerator whose first element has already been read.

@@ -13,9 +13,10 @@ static partial class Game
     static bool TurnsIn3D => playerOptions.Turns3D ?? enhanced is not null && enhancedView;
 
     /// <summary>A card part of the way through a turn, over its shadow. False leaves it to the original's drawing.</summary>
-    static bool TryDrawTurningCard(Card card, Vector2 center, float width, float height, float faceUp, float upDegrees, float downDegrees)
+    static bool TryDrawTurningCard(Card card, Vector2 center, float width, float height, float faceUp, float upDegrees, float downDegrees,
+        bool always = false)
     {
-        if (!TurnsIn3D || faceUp is <= 0 or >= 1) return false;
+        if (!TurnsIn3D && !always || faceUp is <= 0 or >= 1) return false;
         var turn = new TurningCard(center, width, height, faceUp, upDegrees, downDegrees);
         Texture2D texture;
         bool upsideDown = false;
