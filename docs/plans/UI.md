@@ -31,7 +31,9 @@ A aparência fica como está ([V53](VISUALS.md#v53)). As opções passam a ser q
 - **Match Duel:** melhor de 3. Falta a partida em si: placar, quem começa cada duelo e troca com o Side Deck entre duelos (o `DeckFile` já lê a lista 2 como Side). Conferir as regras do original antes de implementar.
 - **Replay Mode:** o App já toca `.ydr` do original no harness (`--replay-timing`). Falta a tela de escolha, os controles e gravar as partidas do próprio jogo.
 - **2-Player Duel:** é o modo online; já abre a tela.
-- A linha "Duelist Lv.", hoje cinza, não está no pedido: confirmar se sai.
+- **Duelist Lv.:** fica na tela, cinza, sem função por enquanto (mantenedor, 21/12/2026).
+  - Os decks do Joey por dificuldade já estão mapeados: 58 decks do DAT em níveis de 1 a 9 (`CpuDeckSelection`, [pesquisa](../../RE/docs/research/cpu-deck-selection.md)). A subida e a descida de nível por vitórias e derrotas também está portada e testada (`CpuDifficultyProgression`).
+  - Falta ligar: o duelo sorteia entre os 58 decks sem olhar o nível (`DuelDeckChooser`), e não há perfil salvo com nível e sequência.
 
 Status: `Não iniciado`.
 
@@ -56,12 +58,13 @@ Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para
 - **Imagens** com indicador de carregamento ([U7](#u7)).
 - **Formato de deck:** arquivo de texto com os nomes das cartas. O nome do deck é o nome do arquivo, e os arquivos ficam na pasta do usuário.
 
-Proposta de formato, ainda a aprovar:
+Formato (nomes e variação aprovados em 21/12/2026):
 
 ```
 # Main
 3 Baby Dragon
 1 Time Wizard
+2 Kuriboh 2
 
 # Fusion
 1 Thousand Dragon
@@ -69,12 +72,14 @@ Proposta de formato, ainda a aprovar:
 # Side
 ```
 
-- Leitura tolerante: aceita `3 Nome`, `3x Nome` e nomes repetidos linha a linha, sem diferenciar maiúsculas. Um nome desconhecido é mostrado ao jogador, nunca descartado em silêncio.
-- **Nomes repetidos no catálogo:** Kuriboh (57 e 1901) e Polymerization (1003 e 1034) têm dois registros cada. É preciso uma regra fixa de qual registro o nome escolhe.
+- **Variação:** nome repetido no catálogo ganha 2, 3… no fim; a primeira fica sem número. Entre as 771 cartas jogáveis só há três casos, a mesma carta com outra arte: Blue-Eyes White Dragon (0 e 2000), Dark Magician (34 e 2034) e Kuriboh (57 e 1901). O segundo registro de Polymerization (1034) não é jogável. A ordem segue o ID do recurso.
+- Não há conflito com nomes terminados em número: todos usam `#2` ou `T-34`.
+- **Quantidade** no começo, opcional (`3 Nome` ou `3x Nome`). Ler primeiro a linha inteira como nome: "7 Colored Fish" e "7 Completed" começam com número.
+- Leitura tolerante: nomes repetidos linha a linha somam, sem diferenciar maiúsculas. Um nome desconhecido é mostrado ao jogador, nunca descartado em silêncio.
 - **YGOPRODeck:** o arquivo `.ydk` dele também é texto, mas guarda códigos numéricos, não nomes; o site tem à parte um "Export to List", cujo formato não foi conferido. Importar `.ydk` pode ser um extra. Só entram cartas do catálogo do jogo.
 - O `.ydc` do original continua importável (`DeckFile`), para trazer decks antigos.
 - Nome do deck vira nome de arquivo: tratar caracteres proibidos e confirmar antes de sobrescrever.
-- Pasta proposta: `Documentos/YugiRE/decks` (visível para o jogador). O cache já usa `LocalApplicationData/YugiRE`.
+- **Pasta:** `user/decks`, na pasta do executável; se ela não aceitar gravação, `%appdata%/YugiRE` (mantenedor, 21/12/2026).
 
 Status: `Não iniciado`.
 
@@ -96,14 +101,13 @@ Tela nova, sem seguir a original: as opções dela pouco interessam aqui.
 
 Feito em 21/12/2026 (`OptionsScreen.cs`):
 - **Velocidade do duelo:** 0,5× (normal) e 1× (speedy). A de 1,5× espera a [E8](ENHANCEMENTS.md#e8).
-- **Joey:** completo, sem voz ou sem reações durante o duelo. Abertura e resultado continuam nos três casos.
+- **Joey:** completo, sem voz ou sem reações durante o duelo (confirmado pelo mantenedor; a dificuldade não entra aqui). Abertura e resultado continuam nos três casos.
 - **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor).
 - As escolhas ficam em `user/options.json`. A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
 
 Falta:
 - **Gráficos:** animações 3D ([E9](ENHANCEMENTS.md#e9), [E11](ENHANCEMENTS.md#e11)), shaders e partículas ([E10](ENHANCEMENTS.md#e10)), interpolação ([V61](VISUALS.md#v61)) e reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
 - Escolher o Enhanced pela tela: hoje só por `--enhanced`, porque os recursos são carregados na abertura.
-- Confirmar se o comportamento do Joey inclui a dificuldade da CPU.
 - Volume de música, efeitos e voz: não foi pedido; sugestão.
 - A pasta `user/` é relativa a onde o jogo é aberto. Definir a pasta do usuário junto com a [U4](#u4).
 
