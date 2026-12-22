@@ -9,9 +9,8 @@ public abstract class MonsterWipe(bool bothSides, Func<FieldMonster, bool> match
 
     public override bool CanActivate(EffectContext ctx) => Targets(ctx).Any();
 
-    // The CPU plays it when it destroys more of the opponent's monsters than of its own.
-    public override bool CpuWantsToActivate(EffectContext ctx) =>
-        Targets(ctx).Count(monster => monster.Side == ctx.Opponent) > Targets(ctx).Count(monster => monster.Side == ctx.Owner);
+    // 005B5B80 (the Type eliminations and Eternal Rest): none of its own monsters would go.
+    public override bool CpuWantsToActivate(EffectContext ctx) => Targets(ctx).All(monster => monster.Side == ctx.Opponent);
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx) => Targets(ctx).Select(ctx.Destroy).ToList();
 }

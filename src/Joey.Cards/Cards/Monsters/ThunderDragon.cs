@@ -14,11 +14,8 @@ public sealed class ThunderDragon : EffectMonster
 
     public override bool CanActivate(EffectContext ctx) => true;
 
-    // Choice, not native: the CPU discards it while fewer than 2 Thunder Dragons are visible outside its hand
-    // (its own Graveyard, banished cards and field), so copies may still be in its Deck.
-    public override bool CpuWantsToActivate(EffectContext ctx) =>
-        ctx.Board.GraveyardOf(ctx.Owner).Count(IsThunderDragon) + ctx.Board.BanishedOf(ctx.Owner).Count(IsThunderDragon) +
-        ctx.Board.MonstersOf(ctx.Owner).Count(monster => IsThunderDragon(monster.Card)) < 2;
+    // 005B6360: Joey discards it, before his Normal Summon, while his Deck holds another.
+    public override bool CpuWantsToActivate(EffectContext ctx) => ctx.Board.DeckHas(ctx.Owner, IsThunderDragon);
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

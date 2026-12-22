@@ -11,6 +11,9 @@ public sealed partial class CpuDuelController
         {
             // An optional choice is declined when no option is worth it (preference <= 0).
             var best = cardChoice.Options.MaxBy(cardChoice.CpuPreference)!;
+            // Cannon Soldier shoots the monster it costs nothing to lose first (005AE9C0).
+            if (cardChoice.Source.Id == 511 && new NativeCpuSummons(duel, Player).FreeTribute(null) is { Lent: false } free)
+                best = cardChoice.Options.FirstOrDefault(option => option.Target.Side == Player && option.Monster?.Slot == free.Slot) ?? best;
             CardTarget? pick = cardChoice.MayDecline && cardChoice.CpuPreference(best) <= 0 ? null : best.Target;
             return CpuDecision.Single(new(CpuAction.Selection, new CardChoiceIntent(cardChoice.Id, pick)));
         }

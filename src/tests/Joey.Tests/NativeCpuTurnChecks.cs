@@ -25,6 +25,17 @@ internal static class NativeCpuTurnChecks
             Lists(ChangeOfHeart.Id) == 1, "I03 the original's activation lists, and Graceful Dice only as an answer");
 
         var strong = Monster(3, "Strong", 1500);
+
+        // 005B48D0: the cards that heal wait for Fire Princess when he holds her.
+        Card heal = Spell(338, "Red Medicine"), princess = Monster(1434, "Fire Princess", 1300);
+        check(NativeCpuWishes.Wants(Table([heal]), 0, heal) == true && NativeCpuWishes.Wants(Table([heal, princess]), 0, heal) == false &&
+            NativeCpuWishes.Wants(Table([heal, princess], mine: [princess with { }, null, null, null, null]), 0, heal) == true, "I07 healing waits for Fire Princess");
+        // 005B4B30: Limiter Removal for two Machines. 005DD858: the monsters whose effect he uses.
+        Card limiter = Spell(1314, "Limiter Removal", quick: true), machine = new(7, 7, "Machine", "", 7u << 20 | 100u << 9);
+        check(NativeCpuWishes.Wants(Table([limiter], mine: [machine, machine with { }, null, null, null]), 0, limiter) == true &&
+            NativeCpuWishes.Wants(Table([limiter], mine: [machine, strong, null, null, null]), 0, limiter) == false, "I07 Limiter Removal needs two Machines");
+        check(NativeCpuActivations.MonsterEffects.Count == 15 && NativeCpuActivations.MonsterEffects.All(entry => entry.Card is not (88 or 1430 or 1513)),
+            "I07 Joey never uses the effect of Catapult Turtle, Lady Panther or Bazoo");
         var enemy = new Card?[] { Monster(141, "Weak", 1000), null, null, null, null };
         // Nothing in the hand needs a Tribute: Joey does not take the monster just to attack with it.
         check(NativeCpuWishes.Wants(Table([ChangeOfHeart, strong], theirs: enemy), 0, ChangeOfHeart) == false,

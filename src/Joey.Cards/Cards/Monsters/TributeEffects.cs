@@ -22,12 +22,10 @@ public abstract class TributeEffectMonster : EffectMonster
 }
 
 // "Offer 1 monster on your side of the field as a Tribute to inflict 500 points of Direct Damage to your opponent's
-// Life Points." The CPU uses it only to finish the duel.
+// Life Points."
 [CardId(511)]
 public sealed class CannonSoldier : TributeEffectMonster
 {
-    public override bool CpuWantsToActivate(EffectContext ctx) => ctx.Board.LifePoints[ctx.Opponent] <= 500;
-
     protected override IEnumerable<EffectStep> Effect(EffectContext ctx, FieldMonster offered)
     {
         yield return ctx.Damage(ctx.Opponent, 500);

@@ -15,11 +15,10 @@ public sealed class JowgenTheSpiritualist : EffectMonster
         ctx.Board.Monsters.Where(monster => monster.SpecialSummoned);
 
     public override bool CanActivate(EffectContext ctx) =>
-        ctx.SelfOnField is not null && ctx.Board.HandCounts[ctx.Owner] > 0 && !ctx.Board.GraveyardBanishes;
+        ctx.SelfOnField is not null && ctx.Board.HandCounts[ctx.Owner] > 0 && !ctx.Board.GraveyardBanishes && Targets(ctx).Any(); // 0059DD90
 
-    // The CPU pays the discard when it destroys more of the opponent's monsters than of its own.
-    public override bool CpuWantsToActivate(EffectContext ctx) =>
-        Targets(ctx).Count(monster => monster.Side == ctx.Opponent) > Targets(ctx).Count(monster => monster.Side == ctx.Owner);
+    // 005B5B80: Joey uses it when none of his own monsters would go.
+    public override bool CpuWantsToActivate(EffectContext ctx) => Targets(ctx).All(monster => monster.Side == ctx.Opponent);
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

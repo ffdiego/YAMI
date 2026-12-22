@@ -14,13 +14,13 @@ public sealed class BombardmentBeetle : FlipMonster
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Opponent && monster.FaceDown && monster.InDefensePosition,
-            monster => monster.Card.IsEffectMonster ? 1 : 0);
+            monster => monster.Card.HasMonsterEffect ? 1 : 0);
         yield return pick;
         if (pick.Chosen is not { } target) yield break;
         yield return ctx.RevealFaceUp(target);
         var revealed = target with { FaceDown = false };
         yield return ctx.ShowMonster(revealed);
-        yield return target.Card.IsEffectMonster ? ctx.Destroy(revealed) : ctx.TurnFaceDown(revealed);
+        yield return target.Card.HasMonsterEffect ? ctx.Destroy(revealed) : ctx.TurnFaceDown(revealed);
     }
 
     public override bool CpuWantsToFlip(EffectContext ctx) => FlipActivates(ctx);

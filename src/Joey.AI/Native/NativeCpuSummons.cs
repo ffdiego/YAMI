@@ -35,7 +35,7 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
 
     /// <summary>005AE9C0: a monster it costs nothing to lose. The one lent by Soul Exchange, one taken with Change of Heart, his
     /// Sangan or Witch of the Black Forest, or one held by a card such as Spellbinding Circle.</summary>
-    private NativeCpuTribute? FreeTribute(NativeCpuTribute? except)
+    internal NativeCpuTribute? FreeTribute(NativeCpuTribute? except)
     {
         ReadOnlySpan<ushort> chains = [0x60C, 0x2DF, 0x58B, 0x4DC, 0x15C];
         if (duel.LentTributeSlot(side) is int lent && except is not { Lent: true }) return new(lent, true);

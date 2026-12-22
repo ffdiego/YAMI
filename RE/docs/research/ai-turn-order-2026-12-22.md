@@ -62,8 +62,31 @@ As que só contam o que está na mesa (`NativeCpuBoardWishes`):
 | Karate Man | `005B5C60` | pode atacar, e há monstro com 1000 a 1999 no valor que conta |
 | Cyber-Stein | `005B5DA0` | há batalha, e o oponente está sem monstros ou ele está atrás |
 
-Card Destruction e Exchange (`005B58B0`, `005B5920`) olham a **mão do oponente** (`005B0420`) e não foram portadas. As que faltam
-usam a dica da própria carta (`CpuDuelController.WantsFixedSpell`).
+As restantes, lidas depois (a dica está em `NativeCpuBoardWishes` ou na classe da carta):
+
+| Carta | Função | Regra |
+| --- | --- | --- |
+| cartas que curam (338 a 341, 1006, 1315) | `005B48D0` → `005AEF10` | Fire Princess (1434) visível no campo dele, ou nenhuma na mão e no Cemitério: ele guarda a cura para ela |
+| De-Spell, Remove Trap, Bait Doll, os dois Noblemen, Tribute to The Doomed, Offerings to the Doomed, Mask of Dispel | `005B4860` | há alvo do lado do oponente |
+| Eliminações por Tipo, Eternal Rest, Jowgen | `005B5B80` | nenhum monstro **dele** seria atingido |
+| The Shallow Grave | `005B5490` | o monstro que ele traria tem ATK > 1700 e DEF que aguenta o que o oponente mostra e traria de volta, ou tem efeito |
+| Black Illusion Ritual | `00581EB0` | o oponente tem monstro visível |
+| Ring of Magnetism, Fairy Meteor Crush, Cyclon Laser | `005B5AB0` | sem outra cópia no campo dele, e a regra dos equipamentos |
+| Cannon Soldier | `005B5AF0` | LP do oponente ≤ 500 por monstro dele, ou há um que não custa perder (`005AE9C0`) |
+| Crimson Sentry, The Forgiving Maiden | `005B5BF0` | tem dois monstros, e o que voltaria tem efeito |
+| Valkyrion the Magna Warrior | `005B5D60` | ainda pode atacar, e o oponente está sem monstros |
+| Limiter Removal | `005B4B30` | duas Machines visíveis dele |
+| Last Will, Return of the Doomed | `005B4FE0`, `005B4FB0` | sempre que as regras deixam |
+
+**Efeitos dos próprios monstros** (`005B6690`, `005DD858`): só os desta lista, nesta ordem, e não os outros (Catapult Turtle, Bazoo):
+Relinquished, Thousand-Eyes Restrict, Barrel Dragon, Red-Eyes B. Dragon, Zoa e Goddess of Whim sempre; Cannon Soldier, Time Wizard,
+Jowgen, Amazon Archer, Crimson Sentry, The Forgiving Maiden, Karate Man, Valkyrion e Cyber-Stein pela função de cada um.
+
+**Limiter Removal** (`005B6660`) sai na hora de entrar na Battle Phase, com um ataque planejado. **Thunder Dragon** (`005B6360`) é
+descartado depois da primeira lista e antes da Invocação Normal, enquanto o Deck dele tiver outro; depois a lista recomeça.
+
+**Não portado:** Card Destruction e Exchange (`005B58B0`, `005B5920`) olham a **mão do oponente** (`005B0420`: cartas limitadas e 25 cartas
+fortes, de Change of Heart a Sangan). Copiar isso é fazer o Joey espiar a mão do jogador, então fica para o mantenedor decidir.
 
 **Ele não volta atrás.** A primeira lista vale só na etapa 1: Giant Trunade não sai mais depois da invocação. Depois de acertar as
 posições na etapa 6, só restam a última lista e os Sets. O controlador guarda as duas coisas.

@@ -39,6 +39,17 @@ public static class NativeCpuActivations
         new(1205), new(1539, true), new(1067), new(1046), new(1047), new(1419), new(1548),
     ];
 
+    /// <summary>The effects of his own face-up monsters, <c>005B6690</c> (<c>005DD858</c>), whatever the order of the zones: he never
+    /// uses the effect of a monster that is not here (Catapult Turtle, Bazoo).</summary>
+    public static IReadOnlyList<Entry> MonsterEffects { get; } =
+    [
+        new(730, true), new(1334, true), new(742, true), new(81, true), new(390, true), new(428, true), new(511), new(15), new(1510),
+        new(1432), new(1433), new(1444), new(1112), new(845), new(419),
+    ];
+
+    /// <summary>When he is about to enter the Battle Phase to attack, <c>005B6660</c> (<c>005DD850</c>): Limiter Removal.</summary>
+    public static IReadOnlyList<Entry> BeforeBattle { get; } = [new(1314)];
+
     /// <summary>Stage 7, <c>005B69D0</c>: after the Battle Phase, before the Sets (<c>005DD8D0</c>).</summary>
     public static IReadOnlyList<Entry> EndOfTurn { get; } =
     [

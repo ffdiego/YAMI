@@ -13,9 +13,6 @@ public sealed class SoulExchange : SpellCard
     public override bool CanActivate(EffectContext ctx) =>
         ctx.Board.IsMainPhase1 && ctx.Board.Monsters.Any(monster => Lendable(ctx, monster));
 
-    // The CPU's summon planner only tributes its own monsters: it never plays this card.
-    public override bool CpuWantsToActivate(EffectContext ctx) => false;
-
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
         var pick = (ctx.ChooseMonster(monster => Lendable(ctx, monster), monster => monster.Attack) with

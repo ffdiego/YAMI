@@ -35,6 +35,10 @@ public sealed partial class CpuDuelController
     private CpuChoice? DecideBeforeBattle(Duel duel, NativeCpuSummons summons)
     {
         if (openedTurn != duel.Turn && duel.NormalSummonAvailable(Player) && DecideActivation(duel, NativeCpuActivations.BeforeSummon) is { } opening) return opening;
+        // 005B6360, Thunder Dragon: then he starts over with the list.
+        for (int i = 0; openedTurn != duel.Turn && duel.NormalSummonAvailable(Player) && i < duel.Hand.Count; i++)
+            if (duel.Hand[i].IsMonster && duel.CanQueueHandMonsterEffect(i) && duel.CpuWantsHandMonsterEffect(i))
+                return new(CpuAction.Selection, new HandMonsterEffectIntent(i));
         // 005B62F0 looks for these once, before the Normal Summon: what its Tributes make possible waits for the next turn.
         if (openedTurn != duel.Turn && duel.NormalSummonAvailable(Player) && DecideSpecialSummon(duel) is { } special) return special;
         openedTurn = duel.Turn;
@@ -51,17 +55,17 @@ public sealed partial class CpuDuelController
         if (DecidePositionChange(duel, summons, battle) is { } position) return position;
         // Joey enters the Battle Phase only to attack: with no attack planned he ends the turn from Main Phase 1,
         // skipping the Battle Phase and Main Phase 2 (005B7A50; maintainer's observation of the original, 09/12/2026).
-        return duel.CanBeginBattle && PlannedAttacks(duel).Any() ? new(CpuAction.BeginBattle, new BattlePhaseIntent(true)) : null;
+        if (!duel.CanBeginBattle || !PlannedAttacks(duel).Any()) return null;
+        return DecideActivation(duel, NativeCpuActivations.BeforeBattle) ?? new(CpuAction.BeginBattle, new BattlePhaseIntent(true));
     }
 
     private static CpuChoice? DecideMonsterEffect(Duel duel, NativeCpuSummons summons)
     {
-        for (int i = 0; i < duel.Hand.Count; i++)
-            if (duel.Hand[i].IsMonster && duel.CanQueueHandMonsterEffect(i) && duel.CpuWantsHandMonsterEffect(i))
-                return new(CpuAction.Selection, new HandMonsterEffectIntent(i));
-        for (int slot = 0; slot < 5; slot++)
-            if (duel.CanQueueMonsterEffect(slot) && (NativeCpuWishes.Wants(duel, duel.ActivePlayer, duel.Monsters[duel.ActivePlayer, slot]!) ?? duel.CpuWantsMonsterEffect(slot)))
-                return new(CpuAction.Selection, new MonsterEffectIntent(slot));
+        foreach (var entry in NativeCpuActivations.MonsterEffects)
+            for (int slot = 0; slot < 5; slot++)
+                if (duel.Monsters[duel.ActivePlayer, slot] is { } monster && monster.Id == entry.Card && duel.CanQueueMonsterEffect(slot) &&
+                    (entry.Always || (NativeCpuWishes.Wants(duel, duel.ActivePlayer, monster) ?? duel.CpuWantsMonsterEffect(slot))))
+                    return new(CpuAction.Selection, new MonsterEffectIntent(slot));
         for (int slot = 0; slot < 5; slot++)
             if (duel.CanChangePosition(slot) && (summons.FlipsForEffect(slot) || summons.TurnsForEffect(slot)))
                 return new(CpuAction.Position, new ChangePositionIntent(slot), duel.Monsters[duel.ActivePlayer, slot], slot);
@@ -93,7 +97,7 @@ public sealed partial class CpuDuelController
         if (card.Id == FusionRules.FusionGate && zone == DuelZone.Hand)
             return duel.CanQueueFixedSpellActivation(zone, index)
                 ? new(CpuAction.Spell, new ActivationIntent(index, false), card, HandIndex: index, FieldOwner: Player) : null;
-        if (duel.CanQueueFixedSpellActivation(zone, index) && (always || wish == true || WantsFixedSpell(duel, zone, index, card)))
+        if (duel.CanQueueFixedSpellActivation(zone, index) && (always || wish == true || duel.CpuWantsToActivate(card, Player, zone, index)))
             return new(CpuAction.Spell, new ActivationIntent(index, zone == DuelZone.SpellTrap));
         if (duel.CanQueueDeckSearchSpell(zone, index))
             return new(CpuAction.Selection, new ZoneSpellIntent(ZoneSpellFamily.DeckSearch, zone, index));
@@ -120,18 +124,6 @@ public sealed partial class CpuDuelController
             return new(CpuAction.Set, new SpellTrapSetIntent(i), card, TargetZone: duel.FirstFreeSpellZone(), HandIndex: i);
         }
         return null;
-    }
-
-    // Stands in for the native functions not read yet: LP and draw Spells and the card's own rule.
-    private bool WantsFixedSpell(Duel duel, DuelZone zone, int index, Card card)
-    {
-        var lp = LifePointSpellRules.SupportsQueued(card) ? duel.ResolveQueuedLifePoints(card.Id, Player) : null;
-        return lp is { } change && (duel.Life[Player] > -change.CasterDelta || change.JointDamage && duel.Life[1 - Player] <= -change.OpponentDelta) ||
-            card.ClassCode == 22 && HandManipulationEffects.For(card.Id) is not null ||
-            duel.ShouldPlayAttackRestrictionSpell(Player, card) ||
-            duel.CpuWantsToActivate(card, Player, zone, index) ||
-            DrawSpellRules.QueuedEffect(card) is { } draw && duel.DeckCount(Player) > draw.Cards ||
-            DrawSpellRules.IsCardDestruction(card) && duel.DeckCount(1 - Player) < duel.HandFor(1 - Player).Count;
     }
 
     /// <summary>005B77F0. <paramref name="battleAhead"/>: only the monsters that attack in it, turned to Attack Position.</summary>

@@ -12,6 +12,9 @@ public sealed record CardInfo(ushort Id, string Name, bool IsMonster, int Attack
 {
     public bool IsEffectMonster => Kind == MonsterKind.Effect;
 
+    /// <summary>00567990: an Effect Monster, or a Fusion or Ritual Monster with an effect of its own.</summary>
+    public bool HasMonsterEffect => IsEffectMonster || Id is 730 or 812 or 1241 or 1334 or 1526;
+
     /// <summary>A Ritual Spell / Ritual Monster (engine catalog of the 16 Ritual bindings, EXE 0x005ED060).</summary>
     public bool IsRitualSpell { get; init; }
     public bool IsRitualMonster { get; init; }

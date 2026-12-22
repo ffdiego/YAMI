@@ -10,7 +10,7 @@ namespace Joey.AI;
 public static class NativeCpuWishes
 {
     private const ushort HarpiesFeatherDuster = 671, SoulRelease = 1024, ChangeOfHeart = 1027, HeavyStorm = 1061,
-        MysticalSpaceTyphoon = 1079, GiantTrunade = 1080, PrematureBurial = 1160, CallOfTheHaunted = 1095, TremendousFire = 346,
+        MysticalSpaceTyphoon = 1079, GiantTrunade = 1080, SoulExchange = 1220, PrematureBurial = 1160, CallOfTheHaunted = 1095, TremendousFire = 346,
         DarkHole = 335, Raigeki = 336, ColdWave = 1312, FusionGate = FusionRules.FusionGate, TimeWizard = 15, AmazonArcher = 1432;
 
     internal const ushort Graverobber = 1091;
@@ -26,7 +26,7 @@ public static class NativeCpuWishes
         return card.Id switch
         {
             // 005B5120: a monster to Tribute this turn, not one to attack with.
-            ChangeOfHeart => Enumerable.Range(0, 5).Any(z => duel.CanTributeForSummon(enemy, z)) && duel.NormalSummonAvailable(side) && duel.HandFor(side).Any(held => NeedsTribute(duel, side, held)),
+            ChangeOfHeart or SoulExchange => Enumerable.Range(0, 5).Any(z => duel.CanTributeForSummon(enemy, z)) && duel.NormalSummonAvailable(side) && duel.HandFor(side).Any(held => NeedsTribute(duel, side, held)),
             MysticalSpaceTyphoon => SpellTraps(duel, enemy, faceUpOnly: true) > 0, // 005B49A0
             HarpiesFeatherDuster => SpellTraps(duel, enemy) > 1, // 005B4970
             HeavyStorm => SpellTraps(duel, enemy) > SpellTraps(duel, side), // 005B4AE0
