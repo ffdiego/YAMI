@@ -121,13 +121,14 @@ public sealed partial class Duel
             Monster = Monster(command.Target.Side, targetIndex, monster),
             SpellTrap = new(owner, slot, CardEffects.Info(card), false),
         }, monster);
-        // The card's own steps after its target (7 Completed's ATK/DEF window), run once the link is made.
-        if (Overrides(card, nameof(Joey.Cards.CardBehavior.OnEquipActivated)) &&
-            TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var at))
+        // Link 1 of a chain (demo duel 1797925032 #152-167: Mystical Space Typhoon answers United We Stand). The bonus already counts
+        // while the chain is open, which the original leaves for its resolution; a card destroyed there takes it away again.
+        if (TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var at))
         {
+            // The card's own steps after its target (7 Completed's ATK/DEF window), run once the link is made.
             var view = Monster(command.Target.Side, targetIndex, monster);
-            followups.ScheduleContinuation(_ => RunSteps(card,
-                Joey.Cards.CardRegistry.For(card.Id).OnEquipActivated(ActivationContext(card, owner, at), view).GetEnumerator()));
+            followups.ScheduleContinuation(_ => BeginEquipChain(at, card, () => Overrides(card, nameof(Joey.Cards.CardBehavior.OnEquipActivated))
+                ? Joey.Cards.CardRegistry.For(card.Id).OnEquipActivated(ActivationContext(card, owner, at), view) : []));
         }
         return new(CommandOutcome.Applied);
     }

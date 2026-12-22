@@ -51,3 +51,9 @@ Validação:
 Correção no mesmo dia: a primeira versão zerava a reação de dano do Joey ainda à espera dos LP quando o jogador também tomava dano (o App antigo saía antes). Agora o dano que a persona ignora não apaga o pedido pendente.
 
 Limite: o App ainda usa uma persona Joey fixa para o lado da CPU; escolher persona por lado depende dos assets de Kaiba/Yugi e de O07.
+
+## I07
+
+<a id="i07"></a>
+
+**22/12/2026 — A demonstração do original como oráculo.** O probe 96 grava os duelos que o jogo joga sozinho e `demo_replays.py` os transforma em `.ydr`; `ydr-decisions --both` compara os dois lados. Primeira medida sem ajuste: 298 de 303. As diferenças eram quase todas regras do motor, corrigidas aqui: quando a janela de resposta abre, Magia Rápida do defensor, corrente em Cartas de Equipamento, FLIP sem alvo, Rocket Warrior, Blast Sphere, Backup Soldier e Dark-Eyes Illusionist. No App 3D, a Blast Sphere atacada vira na mesa, já que não há cena de batalha. Agora 1590 de 1618 em 21 duelos. Suíte com 51958 verificações, 60 de 60 duelos de fumaça (964 ataques), oito replays em `Match`. Falta: onze duelos ainda param antes do fim, dois deles num embaralhamento sem semente.

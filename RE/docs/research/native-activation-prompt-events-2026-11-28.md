@@ -132,7 +132,9 @@ Situação das hipóteses do C# após a observação do mantenedor:
 
 1. Armadilhas normais: no turno do oponente, a cada evento; no próprio turno,
    só ao declarar ataque (`OfferAttackerTrapsCommand`, antes da janela do
-   defensor ou do combate). **Ajustada** à observação.
+   defensor ou do combate). **Corrigida em 22/12/2026:** `005976F0` abre a
+   janela só na compra, no ataque e no fim do turno
+   ([duelos da demonstração](demo-duels-as-oracle-2026-12-22.md)).
 2. Ordem entre os lados: irrelevante para o humano (só ele é perguntado); a
    CPU decide pela própria política.
 3. A janela abre apenas quando há carta elegível: **confirmada** por observação.

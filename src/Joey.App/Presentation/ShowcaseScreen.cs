@@ -53,6 +53,14 @@ static partial class Game
         if (BattlesIn3D && MonsterSlot(command.Defender) is >= 0 and var slot) sceneHiddenTarget = CaptureHiddenAttackTarget(command.Side, slot);
     }
 
+    /// <summary>Its effect takes the place of the battle (Blast Sphere): no scene will reveal it, so it turns up on the table.</summary>
+    static void ShowDefenderInPlace(ShowCardEffectCommand command)
+    {
+        if (sceneHiddenTarget is not { } hidden || command.Source.Side != hidden.Player || MonsterSlot(command.Source) != hidden.Zone) return;
+        sceneHiddenTarget = null;
+        battleAim = null;
+    }
+
     static int MonsterSlot(CardTarget monster) => Enumerable.Range(0, 5).FirstOrDefault(slot =>
         duel.TryCaptureCardTarget(monster.Side, DuelZone.Monster, slot, out var at) && at == monster, -1);
 

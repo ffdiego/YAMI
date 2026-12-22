@@ -68,6 +68,9 @@ public sealed partial class Duel
     private IEnumerable<CardTarget> DefenderAttackOffers(int attacker, AttackView? attack = null)
     {
         int side = 1 - attacker;
+        // Set Quick-Play Spells, which a Trap ban does not hold back (demo duel 1797924499 #90: Graceful Dice for the attacked monster).
+        foreach (var offer in PlainTrapOffers(side))
+            if (TryResolveCardTarget(offer, out _, out var quick) && quick.IsQuickPlay) yield return offer;
         if (TrapsCannotBeActivated(side)) yield break;
         for (int slot = 0; slot < 5; slot++)
             if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&

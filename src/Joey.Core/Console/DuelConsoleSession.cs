@@ -484,6 +484,7 @@ public sealed partial class DuelConsoleSession
         string prompt = $"Chooser {request.Owner}: side {request.SourceSide} {request.Source} → {request.Destination} (source indices):";
         if (request.MinSelections == 0) prompt += " select-hand decline is available.";
         else if (request.MinSelections > 1) prompt += $" select-hand takes {request.MinSelections} distinct indices.";
+        else if (request.MaxSelections > 1) prompt += $" select-hand takes 1 to {request.MaxSelections} distinct indices.";
         return new(true, string.Join("\n", new[] { prompt }.Concat(lines)));
     }
 

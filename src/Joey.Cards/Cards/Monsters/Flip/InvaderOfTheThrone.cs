@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(640)]
 public sealed class InvaderOfTheThrone : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => !ctx.Board.IsBattlePhase && ctx.Board.MonstersOf(ctx.Opponent).Any();
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         if (ctx.Board.IsBattlePhase || ctx.SelfOnField is not { } self) yield break;

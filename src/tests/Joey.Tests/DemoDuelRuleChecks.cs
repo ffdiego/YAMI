@@ -1,0 +1,94 @@
+using Joey.Core;
+
+/// <summary>Rules found by replaying duels of the original's own demo (demo-duels-as-oracle-2026-12-22.md).</summary>
+internal static class DemoDuelRuleChecks
+{
+    private static Card Monster(ushort id, int attack, int defense = 0, uint level = 4) =>
+        new(id, id, $"M{id}", "", 1u << 20 | (uint)(attack / 10) << 9 | (uint)(defense / 10) | level << 25);
+    private static Card Spell(ushort id, uint subtype = 0) => new(id, id, $"S{id}", "", 22u << 20 | subtype << 17);
+    private static Card Trap(ushort id) => new(id, id, $"T{id}", "", 21u << 20);
+    private static Card?[] Row(params Card?[] cards) => [.. cards, .. new Card?[5 - cards.Length]];
+
+    private sealed class OpenGate : IPresentationGate
+    {
+        public bool CanAdvance => true;
+        public bool CanComplete(QueuedDuelCommand command, CommandResult result) => true;
+    }
+
+    private static Duel Table(int active, Card[] hand, Card?[] mine, Card?[] theirs, DuelPhase phase, Card?[]? mySets = null, Card?[]? theirSets = null)
+    {
+        Card[] deck = [Monster(20, 100), Monster(21, 100), Monster(22, 100)];
+        var duel = Duel.FromPartialObservation(active, hand, Row(mine), Row(theirs), 8000, equipmentContextResolved: true, side0Deck: deck, side1Deck: [.. deck],
+            checkpoint: new(active + 3, phase, DrawTaken: true, Side0SetSpells: Row(mySets ?? []), Side1SetSpells: Row(theirSets ?? [])));
+        duel.ConfigureActionQueue(new OpenGate());
+        return duel;
+    }
+
+    /// <summary>Runs the queue, saying yes to the questions of <paramref name="yes"/>; returns the cards offered.</summary>
+    private static List<ushort> Play(Duel duel, DuelIntent intent, params ushort[] yes)
+    {
+        var offered = new List<ushort>();
+        duel.Submit(intent, out _, ActionOrigin.Test);
+        for (int tick = 0; tick < 400 && (duel.Actions.IsBusy || duel.PendingCardChoice is not null); tick++)
+        {
+            if (duel.PendingCardChoice is { } choice)
+                duel.Submit(new CardChoiceIntent(choice.Id, choice.Options.First(option => option.Target.Side == duel.ActivePlayer).Target), out _, ActionOrigin.Test);
+            if (duel.Actions.PendingDecision is { } request)
+            {
+                var choices = (request.Choices ?? []).Select(at => (At: at, Id: duel.TryResolveCardTarget(at, out _, out var card) ? card.Id : (ushort)0)).ToArray();
+                offered.AddRange(choices.Select(choice => choice.Id));
+                var pick = choices.FirstOrDefault(choice => yes.Contains(choice.Id));
+                duel.Actions.SubmitDecision(request.Id, pick.Id != 0 ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline, pick.Id != 0 ? pick.At : null);
+            }
+            duel.Actions.Tick();
+        }
+        return offered;
+    }
+
+    public static void Run(Action<bool, string> check)
+    {
+        const ushort dice = 1203, rocket = 1231, ladybug = 1338, sword = 1449, typhoon = 1079;
+        // 1797924499 #90: the attacked player may use a Set Quick-Play Spell.
+        var defended = Table(1, [], Row(Monster(3, 1500)), Row(Monster(4, 1000)), DuelPhase.Battle, mySets: Row(Spell(dice, 5)));
+        check(Play(defended, new AttackIntent(0, 0)).Contains(dice), "Demo: the defender is asked about a Set Quick-Play Spell");
+
+        // 1797924616 #32, 1797924445 #107: Rocket Warrior is not hurt when it attacks, and its cut comes after the battle.
+        var losing = Table(0, [], Row(Monster(rocket, 1500)), Row(Monster(5, 1800)), DuelPhase.Battle);
+        Play(losing, new AttackIntent(0, 0));
+        check(losing.Monsters[0, 0]?.Id == rocket && losing.Life[0] == 8000 && losing.AttackValue(1, 0) == 1300, "Demo: Rocket Warrior survives its own attack on a stronger monster");
+        var winning = Table(0, [], Row(Monster(rocket, 1500)), Row(Monster(5, 1300)), DuelPhase.Battle);
+        Play(winning, new AttackIntent(0, 0));
+        check(winning.Monsters[1, 0] is null && winning.Life[1] == 7800, "Demo: Rocket Warrior's battle uses the ATK from before its cut");
+        var attacked = Table(1, [], Row(Monster(rocket, 1500)), Row(Monster(5, 1800)), DuelPhase.Battle);
+        Play(attacked, new AttackIntent(0, 0));
+        check(attacked.Monsters[0, 0] is null && attacked.Life[0] == 7700, "Demo: Rocket Warrior has no protection in the opponent's turn");
+
+        // 1797924400 #174: a FLIP effect with nothing to point at does not activate.
+        bool Flips(uint level)
+        {
+            var duel = Table(1, [], Row(Monster(ladybug, 800, 1200)), Row(Monster(6, 2400, 0, level)), DuelPhase.Battle);
+            duel.MonsterFaceDown[0, 0] = duel.DefensePosition[0, 0] = true;
+            Play(duel, new AttackIntent(0, 0));
+            return duel.Monsters[1, 0] is null;
+        }
+        check(Flips(4) && !Flips(7), "Demo: the Ladybug of Doom acts only on a Level 4 monster");
+
+        // 1797925032 #152: an Equip Spell is link 1 of a chain, and one destroyed there equips nothing.
+        var equipping = Table(0, [Spell(sword, 3)], Row(Monster(7, 1000) with { Properties = Monster(7, 1000).Properties | 1u << 29 }), [], DuelPhase.Main, theirSets: Row(Spell(typhoon, 5)));
+        equipping.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var source);
+        var fits = equipping.QueuedEquipmentCandidates(source);
+        if (fits.Count > 0)
+        {
+            var asked = Play(equipping, new EquipmentIntent(source, fits[0].Target), typhoon);
+            check(asked.Contains(typhoon) && equipping.Graveyard(0).Any(card => card.Id == sword) && equipping.AttackValue(0, 0) == 1000,
+                "Demo: the opponent may chain to an Equip Spell");
+        }
+        else check(false, "Demo: the Equip Spell fixture fits its monster");
+
+        // 005976F0: a Set Trap with no event of its own is not asked about at a summon, unless another card opens the window.
+        var quiet = Table(1, [Monster(8, 1000)], [], [], DuelPhase.Main, mySets: Row(Trap(1447)));
+        check(!Play(quiet, new NormalPlacementIntent(0, 0, false)).Any(), "Demo: a summon asks nothing about Jar of Greed");
+        var opened = Table(1, [Monster(8, 1000)], [], [], DuelPhase.Main, mySets: Row(Trap(1447), Trap(1425)));
+        check(Play(opened, new NormalPlacementIntent(0, 0, false)).Contains((ushort)1447), "Demo: Torrential Tribute opens the window for the others");
+    }
+}

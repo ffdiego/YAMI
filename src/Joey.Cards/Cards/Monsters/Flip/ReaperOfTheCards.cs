@@ -12,6 +12,8 @@ public abstract class SetCardBreakerFlip(bool trap) : FlipMonster
 
     private bool Eligible(FieldSpellTrap card) => card.FaceDown ? !card.IsFieldSpell : OfKind(card.Card);
 
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.SpellTraps.Any(Eligible);
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         var target = ctx.ChooseSpellTrap(Eligible, card => card.Side == ctx.Owner ? -1 : card.FaceDown ? 2 : 1);

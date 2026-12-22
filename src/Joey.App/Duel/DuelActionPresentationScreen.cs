@@ -59,6 +59,7 @@ static partial class Game
             if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
             if (command.Command is DamageCommand { Unlogged: true } unlogged) lifeDrainUnblocked[unlogged.Side] = true;
             if (command.Command is RevealBattleDefenderCommand attacked) KeepDefenderHidden(attacked);
+            if (command.Command is ShowCardEffectCommand shownEffect) ShowDefenderInPlace(shownEffect);
             if (command.Command is DeclareTargetedAttackCommand or DeclareDirectAttackCommand) AimBattle(command.Command);
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
             if (command.Command is RevealSetCardCommand setReveal) BeginSetCardReveal(setReveal);

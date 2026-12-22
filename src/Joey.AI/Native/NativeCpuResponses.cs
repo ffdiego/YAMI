@@ -67,7 +67,8 @@ internal sealed class NativeCpuResponses(Duel duel, PendingEffectDecision reques
         1150 => Ceasefire(), // 005B2160
         1005 => EnemyFaceUp.Any(z => duel.AttackValue(enemy, z) > Math.Max(field.StrongestOwnAttack, field.StrongestOwnDefense)), // 005B24C0, Two-Pronged Attack
         1532 => duel.Graveyard(side).Count(held => held.IsMonster) is > 0 and var monsters && EnemyFaceUp.Any(z => duel.Monsters[enemy, z]!.Level is > 0 and var level && level <= monsters), // 005B2580, Skull Lair
-        370 or 371 or 372 => true, // 005B1B70, Sanga, Kazejin, Suijin: it compares two fields that 005B3620 leaves at 0
+        // 005B1B70, Sanga, Kazejin, Suijin: the attack beats it, or it has the opponent's Life Points in ATK (event 0x0D).
+        370 or 371 or 372 => duel.AttackInWindow is { } attack && (attack.Attacker.Attack >= Opposing(attack) || Opposing(attack) >= duel.Life[enemy]),
         1527 => Enumerable.Range(0, 5).Any(z => duel.Spells[enemy, z] is { } shown && !duel.SpellFaceDown[enemy, z] && IsEquip(shown)), // 005B1BB0, Collected Power
         1533 => duel.Banished(enemy).Any(gone => gone.IsMonster), // 005B1EF0, Graverobber's Retribution
         1178 => SharesAName(), // 005B22A0, Aqua Chorus

@@ -144,6 +144,8 @@ public sealed class CeremonialBell : EffectMonster
 [CardId(1017)]
 public sealed class UltimateOffering : TrapCard
 {
+    public override bool OpensWindowAtBattleEnd => true;
+
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
         [new(FieldRule.ExtraNormalSummonForLifePoints, RuleScope.Controller)];
 }

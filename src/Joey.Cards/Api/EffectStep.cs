@@ -171,7 +171,11 @@ public sealed record ArrangeTopOfDeck(IReadOnlyList<ZoneCard> Order) : EffectSte
 public sealed record RedirectPreviousLink(FieldMonster NewTarget) : EffectStep;
 
 /// <summary>Move a card from a Deck or Graveyard to its owner's hand.</summary>
-public sealed record AddToHand(ZoneCard Card) : EffectStep;
+public sealed record AddToHand(ZoneCard Card) : EffectStep
+{
+    /// <summary>The hand is shuffled afterwards; false when more cards of the same effect follow (Backup Soldier: one <c>0xC6</c>).</summary>
+    public bool ShufflesHand { get; init; } = true;
+}
 
 /// <summary>Move the first matching card of a side's Deck to its hand, without a selection window (native
 /// 00576050). <see cref="Added"/> says whether one was there; <see cref="Remaining"/> counts the matching cards

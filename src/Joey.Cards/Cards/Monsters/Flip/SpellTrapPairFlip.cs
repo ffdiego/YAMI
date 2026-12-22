@@ -8,6 +8,8 @@ public abstract class SpellTrapPairFlip(bool faceDownOnly, string prompt) : Flip
 
     private bool Eligible(FieldSpellTrap card) => !faceDownOnly || card.FaceDown;
 
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.SpellTraps.Count(Eligible) >= 2; // 00583120
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         if (ctx.Board.SpellTraps.Count(Eligible) < 2) yield break;

@@ -180,7 +180,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public ChooseFromZone ChooseFromGraveyardOf(int side, Func<CardInfo, bool> filter, int min, int max,
         Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Graveyard, filter, min, max, cpuPrefers);
 
-    public EffectStep AddToHand(ZoneCard card) => new AddToHand(card);
+    public EffectStep AddToHand(ZoneCard card, bool shufflesHand = true) => new AddToHand(card) { ShufflesHand = shufflesHand };
     public EffectStep RedirectPreviousLink(FieldMonster newTarget) => new RedirectPreviousLink(newTarget);
     public AddFirstFromDeck AddFirstFromDeck(Func<CardInfo, bool> filter) => new(Owner, filter);
     public EffectStep BorrowSpell(ZoneCard card) => new BorrowSpell(card, Owner);

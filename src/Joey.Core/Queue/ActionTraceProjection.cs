@@ -61,11 +61,8 @@ public static class ActionTraceProjection
     {
         if(a is null || a.Target!=target || a.Role!=role || target.Zone!=DuelZone.Monster ||
             a.ResourceId==0 || a.Slot is <0 or >=5 || role is not (0 or 1)) return null;
-        // Only defender 7C has an observed ordinary variant in the fixture.
-        // Keep attacker routing visible but unmapped pending dynamic evidence.
-        // A battle recruiter's defender also gets the ordinary 3C then 7C (Mystic Tomato in the chainlink replay,
+        // The attacker's 7C is the same row (demo duels 1797924290 #169, 1797924445 #155). A battle recruiter's defender also gets the ordinary 3C then 7C (Mystic Tomato in the chainlink replay,
         // records 57-58, followed by its 72 effect).
-        if(finish && role!=1) return null;
         return [(ushort)((target.Side<<15)|(finish?0x7c:0x3c)),(ushort)a.Slot,
             (ushort)(finish?0:role),(ushort)(finish?1:0)];
     }

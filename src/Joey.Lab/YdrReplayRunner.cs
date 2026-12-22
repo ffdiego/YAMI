@@ -154,6 +154,9 @@ public static class YdrReplayRunner
             return null;
         };
         (int Card, int Index)? lastFlipSummon = null;
+        var usedTosses = new HashSet<int>();
+        scripted.CoinProvider = () => NextToss(0xE0) is { } toss && usedTosses.Add(toss.Index) ? toss.B : null;
+        scripted.DieProvider = () => NextToss(0xE2, 0xE3) is { } roll && usedTosses.Add(roll.Index) ? roll.A : null;
         bool randomArmed = false; // only an activation may script a random pick, and only once
         // A random pick from a hand: the original's pick is the next 8E key (not yet used) that sits in a hand of that size.
         scripted.Provider = max =>
@@ -181,6 +184,9 @@ public static class YdrReplayRunner
         var expectedFacts = new List<(YdrRecord Record, string Fact)>();
         var actualFacts = new List<string>();
         cursor = 4;
+
+        // The next coin (0E0) or die (0E2, 0E3) of the replay not used yet.
+        YdrRecord? NextToss(params int[] ops) => Lookahead().Where(x => ops.Contains(x.Op) && !usedTosses.Contains(x.Index)).Cast<YdrRecord?>().FirstOrDefault();
 
         // Drains the queue; returns false (with stop set) when it blocks on a question or faults.
         int? KeyedResource(ushort word)
@@ -243,6 +249,14 @@ public static class YdrReplayRunner
                         var payAnswer = session.Execute($"decision {d.Id} {(pays ? "accept" : "decline")}");
                         if (!payAnswer.Success) { stop = $"Payment answer rejected: {payAnswer.Message}"; return false; }
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   revival payment {d.LifePointCost} (LP {duel.Life[0]}/{duel.Life[1]}) -> {(pays ? "pay" : "decline")}");
+                        answeredDecisions++;
+                        inEffect = true;
+                        continue;
+                    }
+                    if (d.Kind == EffectDecisionKind.CoinCall && NextToss(0xE0) is { } called)
+                    {
+                        // 005835F0: 0E0 (call, result, zone).
+                        if (!session.Execute($"decision {d.Id} {(called.A == 0 ? "accept" : "decline")}").Success) { stop = "Coin call rejected."; return false; }
                         answeredDecisions++;
                         inEffect = true;
                         continue;
@@ -400,6 +414,21 @@ public static class YdrReplayRunner
                             continue;
                         }
                     }
+                    // Up to that many cards (Backup Soldier): one 0DF names each card taken.
+                    if (System.Text.RegularExpressions.Regex.Match(session.Execute("choices").Message, @"takes 1 to (\d+) distinct indices") is { Success: true } upTo)
+                    {
+                        var several = new List<int>();
+                        foreach (var x in Lookahead().Where(x => x.Op == 0xDF).Take(int.Parse(upTo.Groups[1].Value)))
+                            if (listing.Where(c => c.Id == x.A && !several.Contains(c.Index)).Select(c => (int?)c.Index).FirstOrDefault() is { } at) several.Add(at);
+                        if (several.Count > 1)
+                        {
+                            var taken = session.Execute("select-hand " + string.Join(' ', several));
+                            if (!taken.Success) { stop = $"Selection answer rejected: {taken.Message}"; return false; }
+                            answeredSelections++;
+                            inEffect = true;
+                            continue;
+                        }
+                    }
                     if (listing.Length == 0 || pick is null)
                     { stop = "Engine waits for a selection the replay does not answer: " + session.PendingChoicePrompt + " " + session.Execute("choices").Message.Replace("\n", " | "); return false; }
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   selection -> select-hand {pick.Value.Index} (resource {pick.Value.Id})");
@@ -430,16 +459,11 @@ public static class YdrReplayRunner
             traceCursor = trace.Count;
             foreach (var row in rows)
                 if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   engine: {row.Command} {row.Outcome} {row.Mapping} {(row.Args is { } a ? Fmt(a) : "-")} {row.Detail} {(row.BattleCalculation is { } bc ? bc.ToString() : "")}");
-            string? revealing = null;
+            string revealing = "";
             foreach (var row in rows)
             {
                 if (row.Outcome != "Applied") continue;
-                if (row.Command == "RevealBattleDefenderCommand") revealing = "";
-                else if (revealing == "" && row.BattleCalculation?.Defender is { } shown)
-                {
-                    revealing = shown.ResourceId.ToString();
-                    actualFacts.Add($"reveal {revealing}");
-                }
+                if (row.Command == "RevealBattleDefenderCommand") actualFacts.Add($"reveal {revealing = row.Detail["Revealed ".Length..].TrimEnd('.')}");
                 else if (row.Command == "RunBattleFlipCommand") actualFacts.Add($"flip {revealing}");
             }
             foreach (var row in rows)
@@ -818,7 +842,9 @@ internal sealed class ScriptedRandom(int seed) : Random(seed)
 {
     public Func<int, int?>? Provider { get; set; }
     public Func<int?>? SeedProvider { get; set; }
+    public Func<int?>? CoinProvider { get; set; }
+    public Func<int?>? DieProvider { get; set; }
     // Random.Shuffle swaps element 0 with Next(0, n) first, so scripting that call fixes the first pick.
-    public override int Next(int minValue, int maxValue) => minValue == 0 && maxValue > 1 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(minValue, maxValue);
-    public override int Next(int maxValue) => maxValue == 0x8000 && SeedProvider?.Invoke() is { } seed ? seed : maxValue > 0 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(maxValue);
+    public override int Next(int minValue, int maxValue) => (minValue, maxValue) == (1, 7) && DieProvider?.Invoke() is { } face ? face : minValue == 0 && maxValue > 1 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(minValue, maxValue);
+    public override int Next(int maxValue) => maxValue == 2 && CoinProvider?.Invoke() is { } coin ? coin : maxValue == 0x8000 && SeedProvider?.Invoke() is { } seed ? seed : maxValue > 0 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(maxValue);
 }

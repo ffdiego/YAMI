@@ -8,14 +8,16 @@ namespace Joey.Cards;
 [CardId(582)]
 public sealed class WeatherReport : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => Swords(ctx).Any();
+
     private const ushort SwordsOfRevealingLight = 347;
 
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
-        var swords = ctx.Board.SpellTrapsOf(ctx.Opponent)
-            .Where(card => !card.FaceDown && !card.IsFieldSpell && card.Card.Id == SwordsOfRevealingLight).ToList();
-        if (swords.Count == 0) yield break;
-        foreach (var card in swords) yield return ctx.Destroy(card);
+        foreach (var card in Swords(ctx).ToList()) yield return ctx.Destroy(card);
         yield return new GrantExtraBattlePhase(ctx.Owner);
     }
+
+    private static IEnumerable<FieldSpellTrap> Swords(EffectContext ctx) => ctx.Board.SpellTrapsOf(ctx.Opponent)
+        .Where(card => !card.FaceDown && !card.IsFieldSpell && card.Card.Id == SwordsOfRevealingLight);
 }

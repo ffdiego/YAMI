@@ -834,7 +834,7 @@ public sealed partial class Duel
                     {
                         // From a Deck the hand is shuffled right after that Deck's shuffle; otherwise at once.
                         if (move.Source.Zone == DuelZone.Deck) duel.handShuffleAfterDeckShuffle[move.Side] = true;
-                        else followups.Enqueue(new ShuffleHandCommand(move.Side));
+                        else if (move.ShufflesHand) followups.Enqueue(new ShuffleHandCommand(move.Side));
                     }
                     return moved;
                 }

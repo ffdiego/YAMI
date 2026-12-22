@@ -10,6 +10,8 @@ namespace Joey.Cards;
 [CardId(170)]
 public sealed class BigEye : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.DeckCount(ctx.Owner) > 0;
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         int count = Math.Min(5, ctx.Board.DeckCount(ctx.Owner));

@@ -562,9 +562,13 @@ internal static class CardActivationChecks
 
         var battle = Fixture(DuelPhase.Battle);
         check(battle.TryQueueBattlePhaseChange(false, out _, ActionOrigin.Test) &&
-              RunAnswering(battle, EffectDecisionAnswer.Decline) == 1 && battle.Phase != DuelPhase.Battle &&
-              battle.Spells[0, 0] is not null,
-            "A10 phase offer: asked before the opponent's Battle Phase ends; declining keeps the Trap Set");
+              RunAnswering(battle, EffectDecisionAnswer.Decline) == 0 && battle.Phase != DuelPhase.Battle,
+            "A10 phase offer: a plain Trap is not asked about when the opponent's Battle Phase ends (005976F0, event 0x16)");
+        var offering = Duel.FromPartialObservation(1, [], Slots(), Slots(Monster(40)), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(31)],
+            checkpoint: new DuelCheckpoint(2, DuelPhase.Battle, Side0SetSpells: Slots(Trap(1017), Trap(Draw))));
+        offering.TryQueueBattlePhaseChange(false, out _, ActionOrigin.Test);
+        check(RunAnswering(offering, EffectDecisionAnswer.Decline) == 1 && offering.Spells[0, 0] is not null,
+            "A10 phase offer: Ultimate Offering opens that window; declining keeps the Traps Set");
     }
 
     private static void CheckNormalTrapOnAttack(Action<bool, string> check)
@@ -586,9 +590,13 @@ internal static class CardActivationChecks
             side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(2, DuelPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
         int hand = opponentTurn.HandFor(0).Count;
         check(opponentTurn.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test) &&
-              RunAnswering(opponentTurn, EffectDecisionAnswer.Accept) == 1 &&
-              opponentTurn.HandFor(0).Count == hand + 1 && opponentTurn.Graveyard(0).Single().Id == Draw,
-            "A10 Normal Trap on event: offered in the opponent's turn and its activation steps run");
+              RunAnswering(opponentTurn, EffectDecisionAnswer.Accept) == 0 && opponentTurn.Spells[0, 0] is not null,
+            "A10 Normal Trap on event: a summon asks nothing about a Trap that does not answer it (005976F0)");
+        var drawing = Duel.FromPartialObservation(1, [], Slots(), Slots(), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(31)],
+            checkpoint: new DuelCheckpoint(2, DrawTaken: false, Side0SetSpells: Slots(Trap(Draw))));
+        check(drawing.Submit(new TurnDrawIntent(), out _, ActionOrigin.Test) && RunAnswering(drawing, EffectDecisionAnswer.Accept) == 1 &&
+              drawing.HandFor(0).Count == hand + 1 && drawing.Graveyard(0).Single().Id == Draw,
+            "A10 Normal Trap on event: offered at the opponent's Draw Phase draw, and its activation steps run");
 
         var ownTurn = Duel.FromPartialObservation(0, [Monster(42)], Slots(), Slots(), 8000,
             side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DuelPhase.Main, Side0SetSpells: Slots(Trap(Draw))));

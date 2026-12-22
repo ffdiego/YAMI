@@ -9,6 +9,8 @@ namespace Joey.Cards;
 [CardId(1337)]
 public sealed class BombardmentBeetle : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Opponent).Any(monster => monster.FaceDown && monster.InDefensePosition);
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Opponent && monster.FaceDown && monster.InDefensePosition,
@@ -21,6 +23,5 @@ public sealed class BombardmentBeetle : FlipMonster
         yield return target.Card.IsEffectMonster ? ctx.Destroy(revealed) : ctx.TurnFaceDown(revealed);
     }
 
-    public override bool CpuWantsToFlip(EffectContext ctx) =>
-        ctx.Board.MonstersOf(ctx.Opponent).Any(monster => monster.FaceDown && monster.InDefensePosition);
+    public override bool CpuWantsToFlip(EffectContext ctx) => FlipActivates(ctx);
 }

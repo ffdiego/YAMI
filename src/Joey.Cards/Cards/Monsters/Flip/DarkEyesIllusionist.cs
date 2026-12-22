@@ -4,10 +4,11 @@ namespace Joey.Cards;
 [CardId(729)]
 public sealed class DarkEyesIllusionist : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Opponent).Any();
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
-        var pick = ctx.ChooseMonster(monster => true,
-            monster => monster.Side == ctx.Opponent ? 1 + monster.Attack : -1);
+        var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Opponent, monster => 1 + monster.Attack); // 00579C40
         yield return pick;
         if (pick.Chosen is { } target) yield return ctx.PreventAttack(target);
     }

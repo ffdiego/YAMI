@@ -199,8 +199,8 @@ public sealed partial class Duel
         card.Zone == CardZone.Hand && CaptureZoneCard(card, out var target)
             ? [new DiscardCommand(card.Side, target)] : [];
 
-    private IReadOnlyList<DuelCommand> PlanZoneCardStep(ZoneCard card, bool banish) =>
+    private IReadOnlyList<DuelCommand> PlanZoneCardStep(ZoneCard card, bool banish, bool shufflesHand = true) =>
         CaptureZoneCard(card, out var target)
-            ? [banish ? new BanishCommand(card.Side, target) : new MoveToHandCommand(card.Side, target)]
+            ? [banish ? new BanishCommand(card.Side, target) : new MoveToHandCommand(card.Side, target) { ShufflesHand = shufflesHand }]
             : [];
 }

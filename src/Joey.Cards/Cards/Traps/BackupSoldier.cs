@@ -15,7 +15,7 @@ public sealed class BackupSoldier : TrapCard
     {
         var pick = ctx.ChooseFromGraveyard(Eligible, min: 1, max: 3, card => card.Attack);
         yield return pick;
-        foreach (var card in pick.Chosen) yield return ctx.AddToHand(card);
+        foreach (var card in pick.Chosen) yield return ctx.AddToHand(card, shufflesHand: ReferenceEquals(card, pick.Chosen[^1]));
     }
 
     private static bool Eligible(CardInfo card) => card.Kind == MonsterKind.Normal && card.Attack <= 1500;

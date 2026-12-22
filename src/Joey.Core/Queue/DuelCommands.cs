@@ -211,7 +211,10 @@ public sealed record BlockZonesCommand(int Side, CardTarget Source, (int Side, i
 /// <summary>The face-down monsters of one side swap zones at random (native 0xAE: first argument is the seed), so the
 /// opponent cannot follow which Set monster is which after a Special Summon in face-down Defense (Cyber Jar).</summary>
 public sealed record ShuffleFieldCommand(int Side) : DuelCommand(Side);
-public sealed record MoveToHandCommand(int Side, CardTarget Source) : DuelCommand(Side);
+public sealed record MoveToHandCommand(int Side, CardTarget Source) : DuelCommand(Side)
+{
+    public bool ShufflesHand { get; init; } = true;
+}
 /// <summary>A card of <paramref name="Side"/>'s Graveyard goes to <paramref name="Borrower"/>'s hand until the end of the turn (Graverobber).</summary>
 internal sealed record BorrowFromGraveyardCommand(int Side, CardTarget Source, int Borrower) : DuelCommand(Side);
 public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand

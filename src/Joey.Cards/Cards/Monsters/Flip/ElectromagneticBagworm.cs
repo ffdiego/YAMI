@@ -7,6 +7,8 @@ namespace Joey.Cards;
 [CardId(1255)]
 public sealed class ElectromagneticBagworm : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Opponent).Any(monster => !monster.FaceDown && monster.Card.MonsterType == Machine);
+
     private const int Machine = 7;
 
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
@@ -18,8 +20,7 @@ public sealed class ElectromagneticBagworm : FlipMonster
         if (pick.Chosen is { } target) yield return ctx.TakeControlUntilEndOfTurn(target);
     }
 
-    public override bool CpuWantsToFlip(EffectContext ctx) =>
-        ctx.Board.MonstersOf(ctx.Opponent).Any(monster => !monster.FaceDown && monster.Card.MonsterType == Machine);
+    public override bool CpuWantsToFlip(EffectContext ctx) => FlipActivates(ctx);
 
     public override (int Attack, int Defense) StatChangeForDestroyer => (-500, -500);
 }

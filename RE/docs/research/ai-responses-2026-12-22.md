@@ -64,7 +64,7 @@ Deal of Phantom conta o número de monstros no Cemitério, sem multiplicar por 1
 | Graverobber's Retribution | `005B1EF0` | o oponente tem monstro banido |
 | Aqua Chorus | `005B22A0` | um monstro dele tem o nome de outro visível, **de qualquer lado** |
 | Gust, Driving Snow | `005B4860` | o oponente tem Magia/Armadilha para destruir |
-| Sanga, Kazejin, Suijin | `005B1B70` | sempre: compara dois campos que `005B3620` deixa em zero |
+| Sanga, Kazejin, Suijin | `005B1B70` | o ataque a vence, ou o valor dela alcança os LP do oponente (`57E490` copia os dois números do evento `0x0D`) |
 
 As outras 22 entradas dizem sempre sim (`00581040`), como Appropriate, Forced Requisition e Solemn Wishes.
 

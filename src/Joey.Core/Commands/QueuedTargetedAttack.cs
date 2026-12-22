@@ -24,6 +24,8 @@ public sealed partial class Duel
     {
         public bool FlipCalculated { get; set; }
         public bool FlipOpened { get; set; }
+        /// <summary>The defender's effect takes the place of the battle (Kiseitai, Blast Sphere).</summary>
+        public IReadOnlyList<EffectStep>? Replacement { get; init; }
     }
     private BattleRevealReservation? queuedBattleReveal;
 
@@ -131,18 +133,14 @@ public sealed partial class Duel
     {
         if (MonsterFaceDown[b.Target.Side,b.Slot])
         {
-            // A face-down monster whose effect replaces the battle (Kiseitai, Blast Sphere): no reveal, no damage.
-            if (DefensePosition[b.Target.Side,b.Slot] && Overrides(b.Card, nameof(EffectMonster.OnAttackedFaceDown)) &&
-                CardRegistry.For(b.Card.Id) is EffectMonster attacked && attacked.OnAttackedFaceDown(FieldContext(b.Card, b.Target.Side, b.Slot) with
-                    { BattleAttacker = Monster(a.Target.Side, a.Slot, a.Card) }).ToList() is { Count: > 0 } replaced)
-            {
-                queue.Enqueue(new ShowCardEffectCommand(b.Target.Side, b.Target));
-                queue.ScheduleContinuation(_ => RunSteps(b.Card, replaced.GetEnumerator()));
-                return null;
-            }
+            // A face-down monster whose effect replaces the battle (Kiseitai, Blast Sphere) is turned up and shown like any other
+            // (0x80, 0x75, then 0x72: demo duels 1797923792 #149 and 1797924037 #157); there is no damage.
+            var replaced = DefensePosition[b.Target.Side,b.Slot] && Overrides(b.Card, nameof(EffectMonster.OnAttackedFaceDown)) &&
+                CardRegistry.For(b.Card.Id) is EffectMonster attacked ? attacked.OnAttackedFaceDown(FieldContext(b.Card, b.Target.Side, b.Slot) with
+                    { BattleAttacker = Monster(a.Target.Side, a.Slot, a.Card) }).ToList() : [];
             // Reveal is a separate operation after the declaration gate.
             // Never turn this into a Flip Summon or invoke its triggers.
-            queuedBattleReveal=new(a,b,Turn);
+            queuedBattleReveal=new(a,b,Turn) { Replacement = replaced.Count > 0 ? replaced : null };
             queue.Enqueue(new RevealBattleDefenderCommand(b.Target.Side,a.Target,b.Target));
             return null;
         }
@@ -174,7 +172,7 @@ public sealed partial class Duel
         MonsterFaceDown[command.Side,slot]=false;
         MonsterWasFlipped[command.Side,slot]=true;
         queue.Enqueue(new ResolveRevealedBattleCommand(command.Attacker.Side,command.Attacker,command.Defender));
-        return new(CommandOutcome.Applied);
+        return new(CommandOutcome.Applied, $"Revealed {reserved.Defender.Card.Id}.");
     }
 
     private CommandResult ResolveQueuedRevealedBattle(ResolveRevealedBattleCommand command,IActionCommandSink followups)
@@ -184,6 +182,13 @@ public sealed partial class Duel
             return new(CommandOutcome.Rejected,"No matching reserved revealed battle.");
         if (!ValidateBattleReveal(reserved,faceDown:false))
             throw new InvalidOperationException("Reserved revealed combatant changed.");
+        if (reserved.Replacement is { } instead)
+        {
+            queuedBattleReveal = null;
+            queue.Enqueue(new ShowCardEffectCommand(reserved.Defender.Target.Side, reserved.Defender.Target));
+            queue.ScheduleContinuation(_ => RunSteps(reserved.Defender.Card, instead.GetEnumerator()));
+            return new(CommandOutcome.Applied, "The defender's effect takes the place of the battle.");
+        }
         BattleCalculationObservation calculation;
         if (IsActivatingBattleFlip(reserved.Defender))
         {
@@ -280,10 +285,6 @@ public sealed partial class Duel
         var attacker = Monsters[attackerSide, source]!;
         var defender = Monsters[defenderSide, target]!;
         var defenderStats = EquipmentStats(defenderSide, target, BattleStatBonus(defender, attacker, attacking: false));
-        // Before the battle is calculated (previews, the CPU) the cut is counted here; once applied it is a modifier.
-        if (CardEffects.Behavior(attacker).AttackedMonsterAttackReduction is > 0 and int cut && !FlipEffectsNegated &&
-            Modifier<AttackCutModifier>(defender)?.Turn != Turn)
-            defenderStats = defenderStats with { Attack = Math.Max(0, defenderStats.Attack - cut) };
         var attackerStats = EquipmentStats(attackerSide, source, BattleStatBonus(attacker, defender, attacking: true));
         // An Equip Card rider adds part of the target's ATK while the equipped monster attacks (Metalmorph).
         foreach (var link in equipment)
@@ -309,14 +310,15 @@ public sealed partial class Duel
     {
         MarkBattlePhaseEndDestruction(a.Card, b.Card);
         MarkBattlePhaseEndDestruction(b.Card, a.Card);
-        // Rocket Warrior: the monster it attacks keeps the ATK cut until the end of the turn.
+        var (attacker, defender) = TargetedBattleStats(a.Target.Side, a.Slot, b.Slot, b.Target.Side);
+        // Rocket Warrior: the monster it attacks loses the ATK until the end of the turn, but this battle was already calculated
+        // (demo duel 1797924445 #107-115: 1500 against 1300 deals 200).
         if (CardEffects.Behavior(a.Card).AttackedMonsterAttackReduction is > 0 and int cut && !FlipEffectsNegated &&
             Modifier<AttackCutModifier>(b.Card)?.Turn != Turn)
         {
             AddStat(b.Card, -cut, 0, untilEndOfTurn: true);
             SetModifier(b.Card, new AttackCutModifier(Turn));
         }
-        var (attacker, defender) = TargetedBattleStats(a.Target.Side, a.Slot, b.Slot, b.Target.Side);
         int delta = attacker.Attack - (DefensePosition[b.Target.Side, b.Slot] ? defender.Defense : defender.Attack);
         return (new(CaptureBattleActor(a.Target, a.Slot, a.Card, attacker),
             CaptureBattleActor(b.Target, b.Slot, b.Card, defender), delta, null), delta);
@@ -338,13 +340,14 @@ public sealed partial class Duel
         _ => default
     };
 
+    private bool UnhurtWhileAttacking(Card card) => CardEffects.Behavior(card).TakesNoDamageWhileAttacking && !FlipEffectsNegated;
+
     private DuelCommand[] TargetedBattleDamage(BattleReservation attacker, BattleReservation defender, int difference)
     {
-        bool noAttackerDamage = CardEffects.Behavior(attacker.Card).TakesNoBattleDamage, noDefenderDamage = CardEffects.Behavior(defender.Card).TakesNoBattleDamage;
+        bool noAttackerDamage = UnhurtWhileAttacking(attacker.Card);
         var raw = RawTargetedBattleDamage(attacker, defender, difference);
-        var kept = noAttackerDamage || noDefenderDamage || BattleDamagePrevented(0) || BattleDamagePrevented(1)
-            ? [.. raw.Where(c => c is not DamageCommand d || !(d.Side == attacker.Target.Side && noAttackerDamage ||
-                d.Side == defender.Target.Side && noDefenderDamage || BattleDamagePrevented(d.Side)))]
+        var kept = noAttackerDamage || BattleDamagePrevented(0) || BattleDamagePrevented(1)
+            ? [.. raw.Where(c => c is not DamageCommand d || !(d.Side == attacker.Target.Side && noAttackerDamage || BattleDamagePrevented(d.Side)))]
             : raw;
         return MirroredBattleDamage(attacker, defender, difference, kept);
     }
@@ -418,7 +421,7 @@ public sealed partial class Duel
             queue.Enqueue(new ShowCardEffectCommand(p, a.Target));
         var (calculation, delta) = CalculateTargetedBattle(a, b);
         int atk = calculation.Attacker.Attack;
-        bool removeA=!b.Defense && (delta<0 || delta==0 && atk>0);
+        bool removeA=!b.Defense && !UnhurtWhileAttacking(a.Card) && (delta<0 || delta==0 && atk>0);
         bool removeB=delta>0 || !b.Defense && delta==0 && atk>0;
         var destroyedInstead = new List<DuelCommand>();
         if (removeA && AbsorbedCardDestroyedInstead(p, a.Card) is { } heldByA) { removeA = false; destroyedInstead.Add(heldByA); }

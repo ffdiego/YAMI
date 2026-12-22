@@ -5,10 +5,12 @@ namespace Joey.Cards;
 [CardId(1435)]
 public sealed class LadyAssailantOfFlames : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.DeckCount(ctx.Owner) >= 3;
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx) =>
         ctx.Board.DeckCount(ctx.Owner) >= 3 ? [ctx.BanishTopOfDeck(3), ctx.Damage(ctx.Opponent, 800)] : [];
 
-    public override bool CpuWantsToFlip(EffectContext ctx) => ctx.Board.DeckCount(ctx.Owner) >= 3;
+    public override bool CpuWantsToFlip(EffectContext ctx) => FlipActivates(ctx);
 }
 
 // "FLIP: Randomly select 2 cards from your hand and remove them from play to inflict 800
@@ -16,8 +18,10 @@ public sealed class LadyAssailantOfFlames : FlipMonster
 [CardId(1436)]
 public sealed class FireSorcerer : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.HandCount(ctx.Owner) >= 2;
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx) =>
         ctx.Board.HandCount(ctx.Owner) >= 2 ? [ctx.BanishRandomFromHand(2), ctx.Damage(ctx.Opponent, 800)] : [];
 
-    public override bool CpuWantsToFlip(EffectContext ctx) => ctx.Board.HandCount(ctx.Owner) >= 2;
+    public override bool CpuWantsToFlip(EffectContext ctx) => FlipActivates(ctx);
 }

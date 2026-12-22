@@ -16,19 +16,20 @@ public sealed record YdrDecisionPair(int Record, int Turn, string Joey, string O
 /// </summary>
 public static class YdrDecisionComparer
 {
-    /// <summary>The replays put Joey on the original's side 0.</summary>
+    /// <summary>A replay of a player's duel puts Joey on the original's side 0. In the attract demo he plays both.</summary>
     public const int JoeySide = 0;
 
-    public static (YdrReplayReport Replay, IReadOnlyList<YdrDecisionPair> Pairs) Run(YdrFile replay, IReadOnlyList<Card> catalog)
+    public static (YdrReplayReport Replay, IReadOnlyList<YdrDecisionPair> Pairs) Run(YdrFile replay, IReadOnlyList<Card> catalog, bool both = false)
     {
-        int joey = JoeySide ^ (int)replay.FirstSide;
-        var cpu = new CpuDuelController(joey);
+        CpuDuelController?[] cpus = [new(0), new(1)];
+        if (!both) cpus[1 - (JoeySide ^ (int)replay.FirstSide)] = null;
         var pairs = new List<YdrDecisionPair>();
         var report = YdrReplayRunner.Run(replay, catalog, host: new()
         {
             OnDecision = (duel, record, line) =>
             {
-                if (duel.ActivePlayer != joey || line.StartsWith("turn draw", StringComparison.Ordinal) || duel.Actions.IsBusy) return;
+                int joey = duel.ActivePlayer;
+                if (cpus[joey] is not { } cpu || line.StartsWith("turn draw", StringComparison.Ordinal) || duel.Actions.IsBusy) return;
                 string theirs = Recorded(duel, joey, line);
                 var decision = cpu.Decide(duel);
                 string ours = decision.Choices.Count == 0 ? "nothing (" + decision.IdleReason + ")" : Chosen(duel, joey, decision.Choices[0]);
@@ -38,7 +39,8 @@ public static class YdrDecisionComparer
             },
             OnResponse = (duel, request, activated, record) =>
             {
-                if (request.Owner != joey) return;
+                int joey = request.Owner;
+                if (cpus[joey] is null) return;
                 string offered = string.Join(", ", (request.Choices ?? []).Select(choice => NameAt(duel, choice)));
                 string theirs = activated is null ? "no answer" : "answer " + Name(activated);
                 var (answer, choice) = CpuDuelController.DecideActivation(duel, request);
@@ -55,17 +57,19 @@ public static class YdrDecisionComparer
         return (report, pairs);
     }
 
-    /// <summary><c>ydr-decisions --dat data.dat a.ydr b.ydr … [--all]</c>: the score by kind of decision, and what differs.</summary>
+    /// <summary><c>ydr-decisions --dat data.dat a.ydr b.ydr … [--all] [--both]</c>: the score by kind of decision, and what differs.
+    /// <c>--both</c> is for the original's demo (RE/scripts/demo_replays.py), where he plays the two sides.</summary>
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
         string? dat = null;
-        bool all = false;
+        bool all = false, both = false;
         var files = new List<string>();
         for (int i = 0; i < args.Length; i++)
             if (args[i] == "--dat" && i + 1 < args.Length) dat = args[++i];
             else if (args[i] == "--all") all = true;
+            else if (args[i] == "--both") both = true;
             else files.Add(args[i]);
-        if (dat is null || files.Count == 0) { error.WriteLine("Usage: ydr-decisions --dat data.dat replay.ydr… [--all]"); return 2; }
+        if (dat is null || files.Count == 0) { error.WriteLine("Usage: ydr-decisions --dat data.dat replay.ydr… [--all] [--both]"); return 2; }
         try
         {
             using var archive = new Archive(dat);
@@ -73,7 +77,7 @@ public static class YdrDecisionComparer
             var every = new List<YdrDecisionPair>();
             foreach (string file in files)
             {
-                var (replay, pairs) = Run(YdrFile.Read(file), catalog);
+                var (replay, pairs) = Run(YdrFile.Read(file), catalog, both);
                 output.WriteLine($"== {Path.GetFileNameWithoutExtension(file)}: {replay.Status}, {pairs.Count(p => p.Same)}/{pairs.Count} the same, {pairs.Count(p => p.Later)} only in another order");
                 foreach (var pair in pairs.Where(p => all || !p.Same))
                     output.WriteLine($"  #{pair.Record} T{pair.Turn} Joey: {pair.Joey} | ours: {pair.Ours}{(pair.Same ? " | same" : pair.Later ? " | later" : "")}\n      {pair.State}");
@@ -105,6 +109,7 @@ public static class YdrDecisionComparer
         {
             case "summon" or "summon-banish": return "summon " + Hand(1);
             case "set": return "set " + Hand(1);
+            case "activate" when words[1] == "monster": return "effect " + Name(duel.Monsters[side, At(2)]!);
             case "activate":
             {
                 var card = words[1] == "hand" ? duel.HandFor(side)[At(2)] : duel.Spells[side, At(2)]!;

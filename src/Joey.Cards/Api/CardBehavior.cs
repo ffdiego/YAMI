@@ -166,7 +166,7 @@ public class MonsterCard : CardBehavior
     public virtual int AttackedMonsterAttackReduction => 0;
 
     /// <summary>Its controller takes no battle damage from battles this card is in (Rocket Warrior).</summary>
-    public virtual bool TakesNoBattleDamage => false;
+    public virtual bool TakesNoDamageWhileAttacking => false;
 
     /// <summary>While it holds a monster taken with <see cref="EffectContext.AbsorbMonster"/>, battle damage its controller
     /// takes from its own battle is also inflicted on the opponent (Relinquished, native 00578540).</summary>
@@ -317,7 +317,8 @@ public abstract class FlipMonster : EffectMonster
     public abstract IEnumerable<EffectStep> OnFlip(EffectContext ctx);
 
     /// <summary>Whether the FLIP effect activates now (the native availability callback, e.g. <c>00582860</c>: false
-    /// means no activation at all, no <c>0xAD</c>/<c>0x72</c>, and an attacked monster battles like any other).</summary>
+    /// means no activation at all, no <c>0xAD</c>/<c>0x72</c>, and an attacked monster battles like any other). An effect with
+    /// nothing to point at does not activate either (<c>0059DD90</c>: the card's candidate callback).</summary>
     public virtual bool FlipActivates(EffectContext ctx) => true;
 
     /// <summary>CPU hint: is flipping this card worth it now? (ctx.Self is in hand or Set.)</summary>
@@ -334,6 +335,9 @@ public abstract class TrapCard : CardBehavior
 
     /// <summary>A Continuous Trap whose effect may be activated again while it stays face-up.</summary>
     public virtual bool ActivatesAgainWhileFaceUp => false;
+
+    /// <summary>The end of the opponent's Battle Phase asks its owner about it (005976F0, event 0x16).</summary>
+    public virtual bool OpensWindowAtBattleEnd => false;
 }
 
 /// <summary>

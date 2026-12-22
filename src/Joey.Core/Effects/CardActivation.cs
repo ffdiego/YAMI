@@ -393,6 +393,11 @@ public sealed partial class Duel
         new Chain(ChainableCards, (linked, at) => at.Zone == DuelZone.FieldSpell ? []
             : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null).Begin(this, field, card);
 
+    // An activated Equip Spell as link 1 of a chain, already on its monster.
+    internal ActionContinuationStep BeginEquipChain(CardTarget equip, Card card, Func<IEnumerable<EffectStep>> steps) =>
+        new Chain(ChainableCards, (linked, at) => at == equip ? steps() : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)),
+            null, null).Begin(this, equip, card);
+
     /// <summary>
     /// Run a card's steps as queued commands, one visible event per command. A
     /// choice pauses the effect (the enumerator keeps its place) until it is
@@ -1149,7 +1154,7 @@ public sealed partial class Duel
             case Joey.Cards.ShuffleDeck shuffle:
                 return [new ShuffleDeckCommand(shuffle.Side)];
             case AddToHand toHand:
-                return PlanZoneCardStep(toHand.Card, banish: false);
+                return PlanZoneCardStep(toHand.Card, banish: false, toHand.ShufflesHand);
             case AddFirstFromDeck first:
             {
                 var deck = decks[first.Side].ToArray();
@@ -1306,13 +1311,20 @@ public sealed partial class Duel
     {
         for (int side = 0; side < 2; side++)
         {
+            var made = new List<CardTarget>();
             for (int slot = 0; slot < 5; slot++)
                 if (Spells[side, slot] is { ClassCode: 21 } card && !TrapsCannotBeActivated(side) && !Prohibited(card, true) && SpellFaceDown[side, slot] &&
                     spellSetTurn[side, slot] < Turn && OffersOnEvent(card, side, e) &&
                     TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
-                    yield return target;
-            foreach (var spell in QuickSpellResponders(side, e))
-                yield return spell;
+                    made.Add(target);
+            made.AddRange(QuickSpellResponders(side, e));
+            // The gate 005976F0 opens the window for the cards made for the event, or for any Trap at the opponent's Draw Phase draw
+            // (the original also asks a human who has only a Quick-Play Spell there; the CPU never);
+            // once it is open, every card that can be activated may be picked.
+            bool draw = e is { Kind: DuelEventKind.CardsDrawn, DuringDrawPhase: true } && side != ActivePlayer;
+            var others = PlainTrapOffers(side).ToList();
+            if (made.Count == 0 && !(draw && others.Any(offer => TryResolveCardTarget(offer, out _, out var card) && card.ClassCode == 21))) continue;
+            foreach (var target in made.Concat(others).Distinct()) yield return target;
         }
     }
 
@@ -1335,18 +1347,10 @@ public sealed partial class Duel
     private bool RespondsAsQuickSpell(Card card, int side, DuelEventView e) =>
         CardRegistry.For(card.Id) is EventResponseSpell spell && spell.RespondsTo(ActivationContext(card, side), e);
 
-    // Event-response Traps answer their own events. A plain Normal Trap is offered
-    // at events in the opponent's turn; in its owner's turn only when they attack
-    // (OfferAttackerTraps). Maintainer observation of the original, 29/11/2026.
-    private bool OffersOnEvent(Card card, int side, DuelEventView e) => CardRegistry.For(card.Id) switch
-    {
-        EventResponseTrap trap => trap.RespondsTo(ActivationContext(card, side), e),
-        AttackResponseTrap => false,
-        // A draw outside the Draw Phase opens the window only for cards that answer it (Appropriate). The Draw Phase draw also lets
-        // the other player activate a plain Set Trap (perdi-por-cartas 164-166: Royal Decree after the opponent's draw).
-        TrapCard trap => (e.Kind != DuelEventKind.CardsDrawn || e.DuringDrawPhase) && side != ActivePlayer && trap.CanActivate(ActivationContext(card, side)),
-        _ => false,
-    };
+    // Event-response Traps answer their own events. A plain Trap has no event: it waits for the opponent's Draw Phase draw
+    // (perdi-por-cartas 164-166: Royal Decree), an attack or the end of the turn, or for a window that another card opens.
+    private bool OffersOnEvent(Card card, int side, DuelEventView e) =>
+        CardRegistry.For(card.Id) is EventResponseTrap trap && trap.RespondsTo(ActivationContext(card, side), e);
 
     // A player's Set Normal Traps (no response class) that can be activated now, and
     // their Quick-Play Spells with a card class: Set from an earlier turn, or from the
@@ -1384,7 +1388,10 @@ public sealed partial class Duel
 
     /// <summary>The phase change, preceded by the other player's Trap offers when they have any.</summary>
     private DuelCommand WithPhaseTrapOffers(DuelCommand change) =>
-        PlainTrapOffers(1 - ActivePlayer).Any() ? new OfferPhaseTrapsCommand(1 - ActivePlayer, change) : change;
+        // 005976F0: any card at the end of the turn (event 3); at the end of the Battle Phase (0x16) only one made for it.
+        PlainTrapOffers(1 - ActivePlayer).Any(offer => change is EndTurnCommand || TryResolveCardTarget(offer, out _, out var card) &&
+            CardRegistry.For(card.Id) is TrapCard { OpensWindowAtBattleEnd: true })
+            ? new OfferPhaseTrapsCommand(1 - ActivePlayer, change) : change;
 
     private CommandResult OfferPhaseTraps(OfferPhaseTrapsCommand command, IActionCommandSink followups)
     {

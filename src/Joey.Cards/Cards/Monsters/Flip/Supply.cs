@@ -7,6 +7,8 @@ namespace Joey.Cards;
 [CardId(1524)]
 public sealed class Supply : FlipMonster
 {
+    public override bool FlipActivates(EffectContext ctx) => ctx.Board.FusionMaterialsInGraveyard[ctx.Owner] >= 2;
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
         if (ctx.Board.FusionMaterialsInGraveyard[ctx.Owner] < 2) yield break;
@@ -18,5 +20,5 @@ public sealed class Supply : FlipMonster
         }
     }
 
-    public override bool CpuWantsToFlip(EffectContext ctx) => ctx.Board.FusionMaterialsInGraveyard[ctx.Owner] >= 2;
+    public override bool CpuWantsToFlip(EffectContext ctx) => FlipActivates(ctx);
 }

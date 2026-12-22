@@ -48,7 +48,7 @@ Poucas cartas concentram as ativações que o Joey não faz: Graceful Dice 44, C
 
 **Depois das respostas (22/12/2026): 957 de 958.** O comparador agora também mede o que o Joey responde no turno do oponente: antes, 81 de 314 iguais (26%), quase sempre porque a nossa CPU usava a armadilha na primeira chance; agora, 271 de 272 (o total caiu porque o motor deixou de oferecer Forced Requisition e Michizure fora de hora). [Listas e regras](../../RE/docs/research/ai-responses-2026-12-22.md). Só 18 dessas respostas são cartas usadas; nas outras ele deixa passar.
 
-**Isso não prova que a CPU é igual à do original.** Os oito replays foram os mesmos usados para achar as causas, e só cobrem as cartas que apareceram neles. Parte das funções "quer usar a carta" do turno dele ainda não foi lida (o App usa a dica da própria carta). O próximo passo de valor é gravar replays novos do original e medir sem ajustar.
+**Isso não prova que a CPU é igual à do original.** Os oito replays foram os mesmos usados para achar as causas, e só cobrem as cartas que apareceram neles. Parte das funções "quer usar a carta" do turno dele ainda não foi lida (o App usa a dica da própria carta). Por isso a medida que vale agora é a dos [duelos da demonstração](#i07).
 
 Limites: compara a carta, a ação, o alvo do ataque e a fase; a zona escolhida, os tributos e as respostas dentro de efeitos ficam de fora. Os oito replays servem para ajuste; ainda não há um conjunto separado de validação.
 
@@ -79,3 +79,12 @@ Status: `Concluído` (17/12/2026).
 
 Kaiba e Yugi: outra classe `IDuelPersona` e outro mapa de assets quando o .dat estiver disponível; nenhum valor foi inventado. Fica de fora: `NativeJoeyReaction.Damage` (só testes, forma diferente) continua em LookAndFeel. [Relato](history/AI.md#i06)
 
+<a id="i07"></a>
+## I07
+
+Medir a CPU e o motor nos duelos que o original joga sozinho na demonstração, com a IA dele dos dois lados. São decisões que
+ninguém usou para ajustar, e dá para gerar quantas quiser. [Como gerar e o que já mostrou](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md).
+
+Status: `Em andamento` (22/12/2026). Nos três primeiros duelos, sem ajuste nenhum: 298 de 303 decisões iguais. Depois das correções
+que eles pediram: 1590 de 1618 (98,3%) em 21 duelos. Dez duelos seguem o original até o fim, dois param num embaralhamento sem semente e nove param antes.
+Próximo: esses nove, e as diferenças da IA listadas no documento.
