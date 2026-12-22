@@ -44,6 +44,21 @@ internal static class NativeCpuTurnChecks
         bool FaceUp(params Card[] theirs) => new CpuDuelController(0).Decide(Table([fighter], theirs: [.. theirs, .. new Card?[5 - theirs.Length]])).Choices[0].Intent is NormalPlacementIntent { FaceDown: false };
         check(FaceUp(panther) && !FaceUp(panther, Monster(4, "Other", 1600)), "I07 a lone Panther Warrior does not keep his monster face-down");
 
+        // The same function stops Zombyra the Dark against an empty field; the monster summoned there goes face-up.
+        check(FaceUp(Monster(1523, "Zombyra the Dark", 2100) with { Name = "Zombyra the Dark" }) && !FaceUp(Monster(7, "Huge", 2500)), "I07 Zombyra the Dark is no threat to an empty field");
+        // 005B0330 counts 1000 for each empty zone of the opponent: with few Life Points he feels pressed and lets go of Copycat.
+        var copycat = Table([Monster(1246, "Copycat", 0)]);
+        bool kept = Decide(copycat) == CpuAction.EndTurn;
+        copycat.Life[0] = 1200;
+        check(kept && new CpuDuelController(0).Decide(copycat).Choices[0].Intent is NormalPlacementIntent, "I07 Copycat stays in the hand until he is pressed");
+        // A monster Set after the battle was ruled out does not bring the battle back (Panther Warrior's Tribute).
+        var late = Table([Monster(9, "Fodder", 100) with { Properties = 1u << 20 | 10u << 9 | 100u }], mine: [panther, null, null, null, null], theirs: enemy);
+        late.ConfigureActionQueue(new OpenGate());
+        var patient = new CpuDuelController(0);
+        for (int step = 0; step < 6 && late.ActivePlayer == 0 && patient.Step(late).Status == CpuStepStatus.Acted; step++)
+            for (int tick = 0; tick < 200 && late.Actions.IsBusy; tick++) late.Actions.Tick();
+        check(late.Monsters[0, 1] is not null && late.Monsters[1, 0] is not null, "I07 no battle after the monster of the end of the turn");
+
         // Demo duels: the first list belongs to the start of the turn, and the second one not to the duel's first turn.
         var trunade = Spell(1080, "Giant Trunade");
         var clear = Table([trunade], mine: [strong, null, null, null, null], theirSets: [Mirror, null, null, null, null]);

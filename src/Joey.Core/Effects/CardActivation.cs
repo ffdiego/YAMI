@@ -2162,6 +2162,7 @@ public sealed partial class Duel
         CommitEquipmentActivation(command.Side, command.Slot, null, card, command.Target.Side, zone, monster);
         if (command.Absorbed) equipment[^1] = equipment[^1] with { Absorbed = true };
         Spells[command.Side, command.Slot] = card;
+        spellArrivalTurn[command.Side, command.Slot] = Turn;
         SpellFaceDown[command.Side, command.Slot] = faceDown;
         spellSetTurn[command.Side, command.Slot] = 0;
         EquipmentActivated?.Invoke(new(card, command.Side, command.Slot, command.Target.Side, zone));

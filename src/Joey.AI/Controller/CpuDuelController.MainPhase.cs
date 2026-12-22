@@ -14,7 +14,8 @@ public sealed partial class CpuDuelController
         var summons = new NativeCpuSummons(duel, Player);
         if (closingTurn != duel.Turn)
         {
-            if (!duel.IsMainPhase2 && DecideBeforeBattle(duel, summons) is { } choice) return choice;
+            if (!duel.IsMainPhase2 && passedBattle != duel.Turn && DecideBeforeBattle(duel, summons) is { } choice) return choice;
+            passedBattle = duel.Turn;
             if ((DecideFieldSummon(duel, summons, attackOnly: false) ?? DecideMonsterEffect(duel, summons)) is { } late) return late;
         }
         closingTurn = duel.Turn;
@@ -23,6 +24,10 @@ public sealed partial class CpuDuelController
 
     /// <summary>The turn whose last positions (stage 6) he is already settling: he does not go back to summons or effects.</summary>
     private int closingTurn = -1;
+
+    /// <summary>The turn whose battle (stage 4) he has decided on: a monster placed in stage 5 does not make him attack after all
+    /// (demo duels 1797925300 #318, 1797930047 #320: Panther Warrior, once the monster just Set could be its Tribute).</summary>
+    private int passedBattle = -1;
 
     /// <summary>The turn whose stage 1 is over: he does not go back to its list (Giant Trunade) after summoning.</summary>
     private int openedTurn = -1;

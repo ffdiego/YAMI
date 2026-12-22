@@ -228,8 +228,11 @@ public sealed partial class Duel
             {
                 // The opponent got a monster in the response: a direct attack is off, and the attacker may declare again (demo duel
                 // 1797925227 #251-268, Call Of The Haunted).
-                if (duel.TryResolveCardTarget(command.Attacker, out int again, out _) && duel.attackDeclarations[command.Side, again] > 0)
+                if (duel.TryResolveCardTarget(command.Attacker, out int again, out var waiting) && duel.attackDeclarations[command.Side, again] > 0)
+                {
                     duel.attackDeclarations[command.Side, again]--;
+                    if (duel.TributesToAttack(waiting)) duel.SetModifier(waiting, new AttackTributePaidModifier(duel.Turn));
+                }
                 return new(CommandOutcome.Skipped, "The direct attack is no longer possible.");
             }
             var calculation = new BattleCalculationObservation(duel.CaptureBattleActor(command.Attacker, slot, source, stats),

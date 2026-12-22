@@ -115,7 +115,9 @@ public static class YdrReplayRunner
         { stop = "Replay does not open with 14, 10 and two 5-card draws."; return Finish(YdrReplayStatus.Inconclusive); }
         // The engine's side 0 is the player who takes turn 1, which is native side FirstSide: native = engine ^ first.
         int first = (int)replay.FirstSide;
-        var duel = Duel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
+        var duel = Duel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray(),
+            side0FusionDeck: FusionDeck(first), side1FusionDeck: FusionDeck(1 - first));
+        Card[] FusionDeck(int side) => [.. replay.Decks[side].Group1.Select(id => byId[id])];
         duel.UseCpuPlayer(first); // the original's player 0 is Joey
         if (replay.Demo) duel.UseCpuPlayer(1 - first);
         var session = host?.CreateSession?.Invoke(duel, catalog, 1 ^ first) ?? new DuelConsoleSession(duel, cards: catalog);
@@ -175,6 +177,15 @@ public static class YdrReplayRunner
                         handKeys[e].RemoveAt(at);
                         return at;
                     }
+            // The mirrored keys lost step with the hand (a search, a shuffle): the key still names the card.
+            foreach (var x in Lookahead().Where(x => x.Op == 0x8E && !usedRandomKeys.Contains(x.Index)))
+            {
+                var hand = duel.HandFor((x.A >> 8 & 1) ^ first);
+                if (hand.Count != max || Enumerable.Range(0, max).FirstOrDefault(i => hand[i].Id == KeyedResource(x.A), -1) is not (>= 0 and var named)) continue;
+                usedRandomKeys.Add(x.Index);
+                randomArmed = false;
+                return named;
+            }
             return null;
         };
         var expected = new List<(YdrRecord Record, ushort[] Words)>();
@@ -195,6 +206,17 @@ public static class YdrReplayRunner
             int key = word >> 8, owner = key & 1, ordinal = (key >> 1) - 1;
             var main = replay.Decks[owner].Main;
             return ordinal >= 0 && ordinal < main.Length ? main[ordinal] : null;
+        }
+
+        // The card of "SIDE SLOT" or "SIDE hand INDEX", as `decision` takes it.
+        Card? PickedCard(string pick) => pick.Trim().Split(' ') is [var owner, "hand", var held] ? duel.HandFor(int.Parse(owner))[int.Parse(held)]
+            : duel.Spells[int.Parse(pick.Trim().Split(' ')[0]), int.Parse(pick.Trim().Split(' ')[1])];
+        Card? ChoiceCard(CardTarget at)
+        {
+            for (int i = 0; i < (at.Zone == DuelZone.Hand ? duel.HandFor(at.Side).Count : at.Zone is DuelZone.Monster or DuelZone.SpellTrap ? 5 : 0); i++)
+                if (duel.TryCaptureCardTarget(at.Side, at.Zone, i, out var here) && here == at)
+                    return at.Zone == DuelZone.Hand ? duel.HandFor(at.Side)[i] : at.Zone == DuelZone.Monster ? duel.Monsters[at.Side, i] : duel.Spells[at.Side, i];
+            return null;
         }
 
         bool Redirected(int at) => at > 0 && r[at].Op == 0x33 && r[at - 1].Op == 0x83;
@@ -269,8 +291,19 @@ public static class YdrReplayRunner
                     // An answer to the turn's draw comes before the Standby Phase (0x51); a later 0x72 of that card is another activation.
                     bool drawn = d.Event is { Kind: Joey.Cards.DuelEventKind.CardsDrawn, DuringDrawPhase: true };
                     var activations = Lookahead().TakeWhile(x => !drawn || x.Op != 0x51).Where(x => x.Op == 0x72 && (x.Side ^ first) == d.Owner && !usedActivations.Contains(x.Index)).ToList();
+                    // A link joins its chain before the next card is played, and a chain of two or more always numbers its links (0A): a card
+                    // used later in the turn answers something else (1797929871 #21-33, 1797929310 #414-425).
+                    if (d.Prompt?.Event == ActivationPromptEvent.ChainLink)
+                    {
+                        var offeredIds = (d.Choices ?? []).Select(at => ChoiceCard(at)?.Id).ToHashSet();
+                        int nextPlay = Lookahead().Where(x => x.Op == 0xCF && !offeredIds.Contains(x.A)).Select(x => x.Index).DefaultIfEmpty(int.MaxValue).First();
+                        activations.RemoveAll(x => x.Index > nextPlay || !r.Skip(x.Index + 1).Take(12).Any(link => link.Op == 0x0A));
+                    }
                     var activatedIds = activations.Select(x => (int)x.A).ToHashSet();
                     bool yes = activatedIds.Contains(d.Source.Id);
+                    // Beast of Gilfer is shown (072) before it is asked: it became an Equip Card only when the link (0B2) follows. The only
+                    // one a CPU could use (1797924843 #405) was not, for a reason not found yet.
+                    if (yes && d.Source.Id == 1242 && !Lookahead(6).Any(x => x.Op == 0xB2)) yes = false;
                     // A same-name recruiter (Nimble Momonga) asks once per copy but the replay records one 072 and one 070 per copy.
                     if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && moreCopies.TryGetValue(d.Source.Id, out int copiesLeft) && copiesLeft > 0)
                     { yes = true; moreCopies[d.Source.Id] = copiesLeft - 1; }
@@ -283,13 +316,20 @@ public static class YdrReplayRunner
                     string pickArgs = "";
                     if (!yes && d.Kind == EffectDecisionKind.ActivateCard && d.Choices is { Count: > 1 })
                         for (int slot = 0; slot < 5; slot++)
-                            if (duel.Spells[d.Owner, slot] is { } candidate && duel.SpellFaceDown[d.Owner, slot] && activatedIds.Contains(candidate.Id))
+                            if (duel.Spells[d.Owner, slot] is { } candidate && duel.SpellFaceDown[d.Owner, slot] && activatedIds.Contains(candidate.Id) &&
+                                duel.TryCaptureCardTarget(d.Owner, DuelZone.SpellTrap, slot, out var set) && d.Choices.Contains(set))
                             { yes = true; pickArgs = $" {d.Owner} {slot}"; break; }
+                    // Or a Quick-Play Spell of the hand (1797929763 #78: Mystical Space Typhoon).
+                    if (!yes && d.Kind == EffectDecisionKind.ActivateCard)
+                        for (int held = 0; held < duel.HandFor(d.Owner).Count; held++)
+                            if (activatedIds.Contains(duel.HandFor(d.Owner)[held].Id) &&
+                                duel.TryCaptureCardTarget(d.Owner, DuelZone.Hand, held, out var inHand) && d.Choices?.Contains(inHand) == true)
+                            { yes = true; pickArgs = $" {d.Owner} hand {held}"; break; }
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   decision {d.Kind} {d.Source.Name}({d.Source.Id}) owner {d.Owner} choices {d.Choices?.Count ?? 0} sets [{string.Join(",", Enumerable.Range(0, 5).Select(sl => duel.Spells[d.Owner, sl] is { } sc ? sc.Id + (duel.SpellFaceDown[d.Owner, sl] ? "f" : "u") : "-"))}] activated-in-replay [{string.Join(",", activatedIds)}] -> {(yes ? "accept" : "decline")}");
                     if (yes)
                     {
                         // Each recorded activation answers one question only (two copies of a trap are two activations).
-                        int activatedId = pickArgs.Length > 0 ? duel.Spells[d.Owner, int.Parse(pickArgs.Split(' ')[2])]!.Id : d.Source.Id;
+                        int activatedId = pickArgs.Length > 0 ? PickedCard(pickArgs)!.Id : d.Source.Id;
                         if (activations.FirstOrDefault(x => x.A == activatedId) is { Raw: not 0 } used)
                         {
                             usedActivations.Add(used.Index);
@@ -298,7 +338,7 @@ public static class YdrReplayRunner
                         }
                     }
                     if (d.Kind == EffectDecisionKind.ActivateCard)
-                        host?.OnResponse?.Invoke(duel, d, !yes ? null : pickArgs.Length > 0 ? duel.Spells[d.Owner, int.Parse(pickArgs.Split(' ')[2])] : d.Source, r[Math.Min(cursor, r.Count - 1)].Index);
+                        host?.OnResponse?.Invoke(duel, d, !yes ? null : pickArgs.Length > 0 ? PickedCard(pickArgs) : d.Source, r[Math.Min(cursor, r.Count - 1)].Index);
                     if (yes) randomArmed = true; // a trap's own random pick (Lightforce Sword) reads the 8E that follows
                     var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}{(yes ? pickArgs : "")}");
                     if (!answer.Success) { stop = $"Decision answer rejected: {answer.Message}"; return false; }
@@ -356,6 +396,12 @@ public static class YdrReplayRunner
                             var match = removed.Where(o => options.Contains(o.Pick)).Take(1).ToArray(); // the first removal the replay names, not the first option
                             if (match.Length >= 1) { options = [match[0].Pick!]; usedPickRecords.Add(match[0].Index); }
                         }
+                        // Never recorded: both players are the CPU in a demo duel, so its preference stands in.
+                        if (options.Length > 1 && duel.PendingCardChoice is { } open && open.Options.Count == options.Length)
+                        {
+                            options = [options[Enumerable.Range(0, options.Length).MaxBy(i => open.CpuPreference(open.Options[i]))]];
+                            inferredDecisions++;
+                        }
                         if (options.Length != 1)
                         { stop = $"Engine offers {options.Length} field targets and the replay's target record is not decoded: " + string.Join(" | ", options); return false; }
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   field choice -> select-flip {options[0]} (only option)");
@@ -377,6 +423,8 @@ public static class YdrReplayRunner
                     var named = Lookahead().Where(x => x.Op != 0xDF || chooserSide is null || (x.Side ^ first) == chooserSide).SelectMany(x => x.Op is 0xE6 or 0xDF ? new[] { (int)x.A }
                         : x.Op == 0x8E && KeyedResource(x.A) is { } keyed ? new[] { keyed } : []).ToArray();
                     var pick = listing.Where(c => named.Contains(c.Id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
+                    // Taken from the other player's Graveyard (Monster Reborn).
+                    pick ??= Lookahead().Where(x => x.Op == 0xDF).SelectMany(x => listing.Where(c => c.Id == x.A)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
                     // Fallback: a card the replay shows (075) soon after names a search pick that no 0E6/0DF/08E does (Sangan, perdi-por-cartas 375-378).
                     if (pick is null)
                     {
@@ -423,8 +471,9 @@ public static class YdrReplayRunner
                     if (System.Text.RegularExpressions.Regex.Match(session.Execute("choices").Message, @"takes 1 to (\d+) distinct indices") is { Success: true } upTo)
                     {
                         var several = new List<int>();
-                        foreach (var x in Lookahead().Where(x => x.Op == 0xDF).Take(int.Parse(upTo.Groups[1].Value)))
-                            if (listing.Where(c => c.Id == x.A && !several.Contains(c.Index)).Select(c => (int?)c.Index).FirstOrDefault() is { } at) several.Add(at);
+                        foreach (var x in Lookahead(24).Where(x => x.Op == 0xDF)) // another effect's card is not in the list (Monster Reborn's target)
+                            if (several.Count < int.Parse(upTo.Groups[1].Value) &&
+                                listing.Where(c => c.Id == x.A && !several.Contains(c.Index)).Select(c => (int?)c.Index).FirstOrDefault() is { } at) several.Add(at);
                         if (several.Count > 1)
                         {
                             var taken = session.Execute("select-hand " + string.Join(' ', several));
@@ -501,6 +550,9 @@ public static class YdrReplayRunner
                 return false;
             }
             expectedFacts.Clear(); actualFacts.Clear();
+            // The original stops recording at the damage that ends the duel; the engine still removes the destroyed monster (0x7C).
+            while (duel.GameOver && boundary >= r.Count - 1 && actual.Count > expected.Count && (actual[^1][0] & 0xFFF) == 0x7C)
+                actual.RemoveAt(actual.Count - 1);
             int n = Math.Min(expected.Count, actual.Count);
             for (int i = 0; i < n; i++)
             {
@@ -542,6 +594,41 @@ public static class YdrReplayRunner
             return Drain();
         }
 
+        // A Fusion Summon: 0x59/0x5A for each material, taken by 0x8F (zone*2 + side) from the field or 0x8E (key in the high byte)
+        // from the hand, then 0xE9/0xE6 (Fusion Monster) and 0x70 with its position.
+        bool Fuse(YdrRecord rec, string begin, bool own)
+        {
+            int side = rec.Side ^ first;
+            var ahead = Lookahead(20).ToList();
+            int e6At = ahead.FindIndex(x => x.Op == 0xE6 && x.C == 4);
+            if (e6At < 0) { stop = $"Fusion Summon {rec} has no 0E6 record."; return false; }
+            var hand = duel.HandFor(side);
+            var taken = new HashSet<int>();
+            var materials = new List<string>();
+            foreach (var m in ahead.Take(e6At).Where(x => x.Op is 0x8E or 0x8F))
+            {
+                if (m.Op == 0x8F) { materials.Add($"field:{m.A >> 1}"); continue; }
+                int id = KeyedResource(m.A) ?? -1;
+                int at = handKeys[side].IndexOf(m.A >> 8);
+                if (at < 0 || at >= hand.Count || hand[at].Id != id || taken.Contains(at))
+                    at = Enumerable.Range(0, hand.Count).FirstOrDefault(i => !taken.Contains(i) && hand[i].Id == id, -1);
+                if (at < 0) { stop = $"Fusion Summon {rec}: material {m} is not in the hand."; return false; }
+                taken.Add(at);
+                materials.Add($"hand:{at}");
+            }
+            int result = Enumerable.Range(0, duel.FusionDeck(side).Count).FirstOrDefault(i => duel.FusionDeck(side)[i].Id == ahead[e6At].A, -1);
+            var position = ahead.Skip(e6At).Where(x => x.Op == 0x70).Cast<YdrRecord?>().FirstOrDefault();
+            if (position is { } used) usedPositions.Add(used.Index);
+            inEffect = true;
+            foreach (int at in taken.OrderByDescending(i => i)) if (at < handKeys[side].Count) handKeys[side].RemoveAt(at);
+            if (!Settle(rec.Index)) return false;
+            if (own) expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C]));
+            host?.OnDecision?.Invoke(duel, rec.Index, begin);
+            var begun = session.Execute(begin);
+            if (!begun.Success) { divergence = new(rec.Index, "decision-rejected", rec.ToString(), $"`{begin}`: {begun.Message}"); return false; }
+            return Issue(rec, $"fuse {result} {string.Join(' ', materials)}{(position is { } p && (p.C & 0x100) != 0 ? " defense" : "")}", settle: false);
+        }
+
         for (; cursor < r.Count && cursor < maxRecords; cursor++)
         {
             var rec = r[cursor];
@@ -557,6 +644,9 @@ public static class YdrReplayRunner
                     if ((rec.Side ^ first) != duel.ActivePlayer) { divergence = new(rec.Index, "turn-owner", $"side {rec.Side}", $"side {duel.ActivePlayer ^ first}"); goto done; }
                     if (!Issue(rec, "turn draw")) goto done;
                     continue;
+                case 0xCF when rec.C == 1 && Lookahead(3).Any(x => x.Op == 0x72 && x.A == rec.A && usedActivations.Contains(x.Index)):
+                    if ((rec.B & 0xFF) < handKeys[rec.Side ^ first].Count) handKeys[rec.Side ^ first].RemoveAt(rec.B & 0xFF);
+                    continue; // a Quick-Play Spell of the hand that already answered a question
                 case 0xCF when rec.C == 1 && rec.B >> 8 is >= 5 and <= 10:
                 {
                     // Face-up Spell/Trap from hand: an activation. The hand identity is verified like any placement.
@@ -607,7 +697,13 @@ public static class YdrReplayRunner
                         if (!mapped || materials.Count == 0) { stop = $"Ritual Summon {rec} is outside the mapped scope."; goto done; }
                         usedPositions.Add(p70!.Value.Index);
                         inEffect = true;
-                        if (!Issue(rec, $"ritual hand {spellAt} {monsterAt} {p70.Value.A >> 8} {(p70.Value.C == 0x100 ? "defense" : "attack")} {string.Join(' ', materials)}")) goto done;
+                        if (!Issue(rec, $"ritual hand {spellAt} {monsterAt} {p70.Value.A >> 8} {((p70.Value.C & 0x100) != 0 ? "defense" : "attack")} {string.Join(' ', materials)}")) goto done;
+                        continue;
+                    }
+                    if (byId.TryGetValue(rec.A, out var fusionSpell) && FusionRules.Supports(fusionSpell))
+                    {
+                        randomArmed = false;
+                        if (!Fuse(rec, $"fusion-begin hand {rec.B & 0xFF}", own: false)) goto done;
                         continue;
                     }
                     // Its face-up 0CF is an anchor when the engine maps it: an ordinary Spell & Trap Zone. A target (Spiritualism,
@@ -691,7 +787,14 @@ public static class YdrReplayRunner
                     { stop = $"Special Summon by banishing ({rec}) is outside the mapped scope (hand {handAt}, banished {banished.Count}, found {graveIdx.Count})."; goto done; }
                     usedPositions.Add(p70.Index);
                     inEffect = true;
-                    if (!Issue(rec, $"summon-banish {handAt} {p70.A >> 8} {(p70.C == 0x100 ? "defense" : "attack")} {string.Join(' ', graveIdx)}")) goto done;
+                    if (!Issue(rec, $"summon-banish {handAt} {p70.A >> 8} {((p70.C & 0x100) != 0 ? "defense" : "attack")} {string.Join(' ', graveIdx)}")) goto done;
+                    continue;
+                }
+                // A face-up Fusion Gate used (zone 10), by either player: the materials follow at once.
+                case 0x72 when rec.A == FusionRules.FusionGate && (rec.B & 0xFF) == 10 && Lookahead(2).Any(x => x.Op == 0x59 && x.Index == rec.Index + 1):
+                {
+                    int user = rec.Side ^ first;
+                    if (!Fuse(rec, $"fusion-begin field {(duel.FieldSpells[user]?.Id == FusionRules.FusionGate ? user : 1 - user)}", own: false)) goto done;
                     continue;
                 }
                 // 00D 19 + 072 of a face-up monster of the turn player in the Main Phase: its own ignition effect (Relinquished #1038-1044,
@@ -715,6 +818,11 @@ public static class YdrReplayRunner
                     int actSide = rec.Side ^ first;
                     int actSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Spells[actSide, z]?.Id == rec.A && duel.SpellFaceDown[actSide, z], -1);
                     if (actSide != duel.ActivePlayer || actSlot < 0) { if (inEffect) continue; stop = $"Activation {rec} of a Set card: no face-down {rec.A} on side {actSide}'s field."; goto done; }
+                    if (FusionRules.Supports(duel.Spells[actSide, actSlot]!))
+                    {
+                        if (!Fuse(rec, $"fusion-begin set {actSlot}", own: false)) goto done;
+                        continue;
+                    }
                     inEffect = true;
                     // A Set Equip Spell (Magical Labyrinth, perdi-por-cartas 559-561): 008 names the monster it goes on.
                     if (byId.TryGetValue(rec.A, out var setEquip) && setEquip.Description.Contains("equip", StringComparison.OrdinalIgnoreCase) &&
@@ -739,6 +847,8 @@ public static class YdrReplayRunner
                 case 0x79 when rec.A == 10 && rec.B == 1 && rec.C == 2: continue; // the Field Spell zone (10) replaced by a new Field Spell: the engine sends the old one itself
                 case 0x79 when cursor > 0 && r[cursor - 1].Op == 0x1F: continue; // a checked card of the hand destroyed (Crush Card): zone code 11
                 case 0x72 when (rec.B & 0xFF) == 0x1F && rec.C == 0: inEffect = true; continue; // a drawn card acts (Parasite Paracide: 072, 04D, 079); the engine ran it with the draw
+                case 0x72 when cursor > 0 && r[cursor - 1].Op == 0x92 && (rec.B & 0xFF) is < 5 or 14 && rec.C == 0 && duel.Phase == DuelPhase.Main:
+                    inEffect = true; continue; // a trigger of the summon that did nothing (Copycat; Beast of Gilfer as its Tribute, zone 14); the engine ran it with the summon
                 case 0x72 when rec.B < 100 && rec.C == 0: inEffect |= cursor > 0 && r[cursor - 1].Op == 0x51; continue; // in the Standby Phase it acts (Blast Sphere), else a continuous monster effect announced on arrival (Jinzo): not an activation
                 case 0x72 when cursor > 0 && r[cursor - 1].Op == 0x88: continue; // the automatic payout of a face-up card; the engine runs its own
                 case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used

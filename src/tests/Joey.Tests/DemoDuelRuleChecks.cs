@@ -15,10 +15,11 @@ internal static class DemoDuelRuleChecks
         public bool CanComplete(QueuedDuelCommand command, CommandResult result) => true;
     }
 
-    private static Duel Table(int active, Card[] hand, Card?[] mine, Card?[] theirs, DuelPhase phase, Card?[]? mySets = null, Card?[]? theirSets = null)
+    private static Duel Table(int active, Card[] hand, Card?[] mine, Card?[] theirs, DuelPhase phase, Card?[]? mySets = null, Card?[]? theirSets = null,
+        Card[]? myGrave = null, Card[]? theirGrave = null)
     {
         Card[] deck = [Monster(20, 100), Monster(21, 100), Monster(22, 100)];
-        var duel = Duel.FromPartialObservation(active, hand, Row(mine), Row(theirs), 8000, equipmentContextResolved: true, side0Deck: deck, side1Deck: [.. deck],
+        var duel = Duel.FromPartialObservation(active, hand, Row(mine), Row(theirs), 8000, equipmentContextResolved: true, side0Graveyard: myGrave, side1Graveyard: theirGrave, side0Deck: deck, side1Deck: [.. deck],
             checkpoint: new(active + 3, phase, DrawTaken: true, Side0SetSpells: Row(mySets ?? []), Side1SetSpells: Row(theirSets ?? [])));
         duel.ConfigureActionQueue(new OpenGate());
         return duel;
@@ -49,6 +50,13 @@ internal static class DemoDuelRuleChecks
             duel.Actions.Tick();
         }
         return offered;
+    }
+
+    /// <summary>The same, picking the first card of a Deck or Graveyard list when one opens.</summary>
+    private static void Search(Duel duel, DuelIntent intent, params ushort[] yes)
+    {
+        Play(duel, intent, yes);
+        while (duel.PendingCardSelection is { } list) Play(duel, new ZoneChoiceIntent([list.EligibleCards[0].SourceIndex]), yes);
     }
 
     public static void Run(Action<bool, string> check)
@@ -124,5 +132,40 @@ internal static class DemoDuelRuleChecks
         bool taken = borrowed.Monsters[0, 1]?.Id == 10 && borrowed.Monsters[1, 0] is null;
         Play(borrowed, new BattlePhaseIntent(false));
         check(taken && borrowed.Monsters[0, 1] is null && Enumerable.Range(0, 5).Any(z => borrowed.Monsters[1, z]?.Id == 10), "Demo: the monster taken by Magic-Arm Shield goes back after the Battle Phase");
+
+        // A pick holds what comes after it. 1797925572 #546-566: Sangan is tributed and the opponent answers the summon with Torrential
+        // Tribute, which destroys the field while Sangan's search is still to come.
+        const ushort sangan = 47, torrential = 1425, panther = 744, haunted = 1095;
+        var flooded = Table(0, [Monster(13, 2500, 1600, 5)], Row(Monster(sangan, 1000, 600, 3)), Row(Monster(14, 1900)), DuelPhase.Main, theirSets: Row(Trap(torrential)));
+        Search(flooded, new NormalPlacementIntent(0, 0, false, [0]), torrential);
+        check(flooded.Monsters[0, 0] is null && flooded.Monsters[1, 0] is null && flooded.HandFor(0).Count == 1 && flooded.Graveyard(1).Any(card => card.Id == torrential),
+            "Demo: Torrential Tribute resolves although the Tribute's search is pending");
+        // 1797930429 #96-108: the same for the monster given to Panther Warrior's attack.
+        var given = Table(0, [], Row(Monster(panther, 2000, 1600), Monster(sangan, 1000, 600, 3)), Row(Monster(14, 1900)), DuelPhase.Battle);
+        Search(given, new AttackIntent(0, 0));
+        check(given.HandFor(0).Count == 1 && given.Monsters[1, 0] is null && given.Life[1] == 7900, "Demo: the search of Panther Warrior's Tribute comes before the battle");
+
+        // 1797924445 #236-446: Call Of The Haunted stays when its monster is tributed, and goes when it is destroyed.
+        Duel Revived()
+        {
+            var duel = Table(0, [Monster(13, 2500, 1600, 5)], [], Row(Monster(14, 1900)), DuelPhase.Main, mySets: Row(Trap(haunted)), myGrave: [Monster(15, 1500)]);
+            Search(duel, new ActivationIntent(0, true));
+            return duel;
+        }
+        var kept = Revived();
+        bool back = kept.Monsters[0, 0]?.Id == 15;
+        Play(kept, new NormalPlacementIntent(0, 0, false, [0]));
+        var gone = Revived();
+        Play(gone, new BattlePhaseIntent(true));
+        Play(gone, new AttackIntent(0, 0));
+        check(back && kept.Monsters[0, 0]?.Id == 13 && kept.Spells[0, 0]?.Id == haunted && gone.Monsters[0, 0] is null && gone.Spells[0, 0] is null,
+            "Demo: Call Of The Haunted outlives a tributed monster only");
+
+        // 1797929090 #84: the Tribute of a direct attack that a revival called off is not asked again.
+        var twice = Table(0, [], Row(Monster(panther, 2000, 1600), Monster(16, 100)), [], DuelPhase.Battle, theirSets: Row(Trap(haunted)), theirGrave: [Monster(17, 1000)]);
+        Search(twice, new DirectAttackIntent(0), haunted);
+        bool interrupted = twice.Life[1] == 8000 && twice.Monsters[0, 1] is null && twice.Monsters[1, 0]?.Id == 17;
+        Play(twice, new AttackIntent(0, 0));
+        check(interrupted && twice.Monsters[1, 0] is null && twice.Life[1] == 7000, "Demo: a called-off attack's Tribute still counts that turn");
     }
 }

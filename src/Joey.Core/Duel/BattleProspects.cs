@@ -71,8 +71,14 @@ public sealed partial class Duel
         e.TargetPlayer == side && e.TargetZone == slot && e.Card.Id == id && (controller is null || e.Owner == controller) &&
         ReferenceEquals(e.TargetCard, Monsters[side, slot]) && ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone]);
 
-    /// <summary>The card came to this Spell &amp; Trap Zone in the current turn.</summary>
-    internal bool PlacedThisTurn(int side, int slot) => Spells[side, slot] is not null && spellSetTurn[side, slot] == Turn;
+    /// <summary>The monster the card in this Spell &amp; Trap Zone is linked to, or null.</summary>
+    internal Card? LinkedMonsterAt(int side, int slot) => equipment.FirstOrDefault(link => link.Owner == side && link.SourceZone == slot)?.TargetCard;
+
+    /// <summary>The card came to this Spell &amp; Trap Zone (0 to 4) or Field Zone (5) in the current turn, Set or face-up.</summary>
+    internal bool PlacedThisTurn(int side, int slot) => (slot == 5 ? FieldSpells[side] : Spells[side, slot]) is not null && spellArrivalTurn[side, slot] == Turn;
+
+    /// <summary>The monster already gave the Tribute its attack needs, for an attack that was called off this turn.</summary>
+    internal bool AttackTributePaid(int side, int slot) => Monsters[side, slot] is { } card && Modifier<AttackTributePaidModifier>(card)?.Turn == Turn;
 
     /// <summary>Face-up cards with this name in both Spell &amp; Trap Zones and Field Zones, or on one side (005699A0, 005699C0).</summary>
     internal int FaceUpSpellTraps(ushort id, int? controller = null) => Enumerable.Range(0, 2).Where(side => controller is null || side == controller)

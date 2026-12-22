@@ -626,7 +626,7 @@ public sealed partial class Duel
             return new(CommandOutcome.Skipped,"The battle loser already left the field.");
         }
         r.WasFlipped = MonsterWasFlipped[command.Side, slot];
-        ClearMonsterSlot(command.Side,slot,removeEquipment:false);
+        ClearMonsterSlot(command.Side,slot,removeEquipment:false,destroyed:true);
         r.Detached=true;
         // Existing visual event marks field disappearance, NOT GY arrival.
         MonsterDestroyed?.Invoke(new(command.Side,slot,card,false,r.Defense)

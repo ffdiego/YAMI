@@ -61,6 +61,7 @@ public interface IActionCommandSink
 internal interface IActionBatchSink : IActionCommandSink
 {
     int PendingCount { get; }
+    int ContinuationCount { get; }
     void EnqueueBatch(IEnumerable<DuelCommand> commands, ActionOrigin origin = ActionOrigin.Effect);
 }
 
@@ -153,7 +154,14 @@ public sealed class ActionQueue : IActionCommandSink
     public Exception? Fault { get; private set; }
     public int PendingCount => pending.Count;
     public bool IsBusy => Fault is not null || Active is not null || pending.Count != 0 ||
-        continuations.Count != 0 || PendingDecision is not null;
+        PendingDecision is not null || (continuations.Count != 0 || parked.Count != 0) && !ChoiceIsOpen;
+
+    /// <summary>The owner has a card pick open, which is answered by admitting a command: the queue looks idle to the player who
+    /// answers, but whatever was still to come (the next trigger, the attack, another link of the chain) waits for the pick.</summary>
+    internal Func<bool>? ChoiceOpen { get; init; }
+    private bool ChoiceIsOpen => ChoiceOpen?.Invoke() == true;
+    // What waited for the pick, in order; it goes on after the steps of the effect that asked.
+    private readonly LinkedList<ActionContinuation> parked = new();
     public IReadOnlyList<ActionTraceEntry> Trace => trace.AsReadOnly();
 
     public void Enqueue(DuelCommand command, ActionOrigin origin = ActionOrigin.Effect) =>
@@ -294,6 +302,22 @@ public sealed class ActionQueue : IActionCommandSink
                 return ActionTickResult.Continued;
             }
 
+            if (ChoiceIsOpen)
+            {
+                while (continuations.Last is { } waiting)
+                {
+                    continuations.RemoveLast();
+                    parked.AddFirst(waiting);
+                }
+                return ActionTickResult.Idle;
+            }
+            if (continuations.Count == 0)
+                while (parked.First is { } released)
+                {
+                    parked.RemoveFirst();
+                    continuations.AddLast(released);
+                }
+
             if (continuations.First is { } first)
             {
                 continuations.RemoveFirst();
@@ -325,6 +349,7 @@ public sealed class ActionQueue : IActionCommandSink
     private sealed class ExecutorSink(ActionQueue queue) : IActionBatchSink
     {
         public int PendingCount => queue.PendingCount;
+        public int ContinuationCount => queue.continuations.Count;
 
         public void Enqueue(DuelCommand command, ActionOrigin origin) => EnqueueBatch([command], origin);
 

@@ -23,9 +23,10 @@ public sealed class MaskOfDispel : SpellCard
         if (pick.Chosen is { } target) yield return ctx.LinkSelfToSpellTrap(target);
     }
 
+    // In the Standby Phase of the Mask's own controller (demo duel 1797929871, turns 14 to 22).
     public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
     {
-        if (ctx.LinkedSpellTrap is { } linked && linked.Side == ctx.Board.ActivePlayer)
+        if (ctx.LinkedSpellTrap is { } linked && ctx.Owner == ctx.Board.ActivePlayer)
             yield return ctx.Damage(linked.Side, 500);
     }
 

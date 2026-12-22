@@ -4,7 +4,7 @@ namespace Joey.Cards;
 // availability 005816E0 (a free zone, Special Summons allowed, a monster in the Graveyard: 00599E30);
 // the shared primary 0058A4A0 summons through 005ADA20 (fixed position), then links the card:
 // 005747E0 for Call of the Haunted, the equipment 00574990 for Premature Burial. The link destroys
-// the card when the monster leaves the field.
+// the card when the monster is destroyed; Premature Burial, an Equip Card, also when it leaves in any other way.
 internal static class LinkedRevival
 {
     public static bool CanActivate(EffectContext ctx) =>
@@ -60,6 +60,9 @@ public sealed class PrematureBurial : SpellCard
 [CardId(1095), Limited(1)]
 public sealed class CallOfTheHaunted : TrapCard
 {
+    // Its monster was Tributed and the card stayed (demo duel 1797924445 #236, still there at #445).
+    public override bool OutlivesUndestroyedMonster => true;
+
     public override bool CanActivate(EffectContext ctx) => LinkedRevival.CanActivate(ctx);
 
     public override bool CpuWantsToActivate(EffectContext ctx) => LinkedRevival.CpuWants(ctx);

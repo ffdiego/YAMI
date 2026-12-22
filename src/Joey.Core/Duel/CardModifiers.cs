@@ -77,6 +77,9 @@ public sealed record FaceUpSinceModifier(int Turn) : CardModifier;
 /// <summary>The monster started its own effect in <see cref="Turn"/> (for "once per turn").</summary>
 public sealed record MonsterEffectUsedModifier(int Turn) : CardModifier;
 
+/// <summary>The Tribute this monster needs to attack was already given on <see cref="Turn"/>, for an attack that was called off.</summary>
+public sealed record AttackTributePaidModifier(int Turn) : CardModifier;
+
 /// <summary>The monster was Special Summoned (native bit 3 of the zone word at A55E00, read by Jowgen 0057C2B0).</summary>
 public sealed record SpecialSummonedModifier : CardModifier;
 

@@ -145,6 +145,7 @@ public sealed partial class Duel
         if (handIndex is int index)
         {
             FieldSpells[side] = hands[side][index];
+            spellArrivalTurn[side, 5] = Turn;
             hands[side].RemoveAt(index);
         }
         FieldSpellFaceDown[side] = false;
@@ -155,6 +156,7 @@ public sealed partial class Duel
         if (handIndex is int index)
         {
             Spells[side, slot] = hands[side][index];
+            spellArrivalTurn[side, slot] = Turn;
             hands[side].RemoveAt(index);
         }
         SpellFaceDown[side, slot] = false;
@@ -166,13 +168,14 @@ public sealed partial class Duel
         if (destination == DuelZone.FieldSpell)
         {
             FieldSpells[side] = card;
+            spellArrivalTurn[side, 5] = Turn;
             FieldSpellFaceDown[side] = true;
         }
         else
         {
             Spells[side, slot] = card;
             SpellFaceDown[side, slot] = true;
-            spellSetTurn[side, slot] = Turn;
+            spellSetTurn[side, slot] = spellArrivalTurn[side, slot] = Turn;
         }
         hands[side].RemoveAt(handIndex);
     }

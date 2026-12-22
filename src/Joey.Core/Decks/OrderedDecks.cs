@@ -5,11 +5,14 @@ public sealed partial class Duel
     /// <summary>Opening from decks whose order is already decided (for example the order a native replay
     /// reconstructs from its seed). Nothing is shuffled: the first five cards of each list are the opening
     /// hand and the rest is the deck, top first. Turn 1, Main, nothing drawn or summoned yet.</summary>
-    public static Duel FromOrderedDecks(IReadOnlyList<Card> side0, IReadOnlyList<Card> side1, int effectSeed = 1979)
+    public static Duel FromOrderedDecks(IReadOnlyList<Card> side0, IReadOnlyList<Card> side1, int effectSeed = 1979,
+        IReadOnlyList<Card>? side0FusionDeck = null, IReadOnlyList<Card>? side1FusionDeck = null)
     {
         if (side0.Count < 5 || side1.Count < 5)
             throw new ArgumentException("Ordered decks need at least five cards for the opening hand.");
         var duel = new Duel { effectRandom = new Random(unchecked(effectSeed ^ 0x4D4A3220)) };
+        duel.LoadFusionDeck(0, side0FusionDeck);
+        duel.LoadFusionDeck(1, side1FusionDeck);
         for (int player = 0; player < 2; player++)
         {
             var order = player == 0 ? side0 : side1;

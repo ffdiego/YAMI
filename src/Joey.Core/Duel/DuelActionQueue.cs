@@ -46,7 +46,7 @@ public sealed partial class Duel
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
                 CanAdmitCardChoice()) &&
                 (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()))
-        { AdmissionPrelude = HandPlayCostPrelude };
+        { AdmissionPrelude = HandPlayCostPrelude, ChoiceOpen = () => EffectPaused };
 
     /// <summary>
     /// Opt-in legal hand activation for Raigeki only. No mutation at admission.
@@ -395,7 +395,8 @@ public sealed partial class Duel
             if (command is ContinueAttackCommand continueAttack)
                 return ContinueAttack(continueAttack, followups);
             if (command is ResumeAttackAfterCostCommand resumeAttack)
-                return duel.TryOpenAttackWindow(resumeAttack.Side, resumeAttack.Attacker, resumeAttack.Defender, followups)
+                return HoldAttackForTriggers(resumeAttack, followups) ? new(CommandOutcome.Applied)
+                    : duel.TryOpenAttackWindow(resumeAttack.Side, resumeAttack.Attacker, resumeAttack.Defender, followups)
                     ? new(CommandOutcome.Applied)
                     : ContinueAttack(new(resumeAttack.Side, resumeAttack.Attacker, resumeAttack.Defender), followups);
             if (command is ApplyStatChangeCommand cardStatChange)
@@ -1918,6 +1919,9 @@ public sealed partial class Duel
                 current.Targets.Contains(target);
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
+            if (!reserved && cause == RemovalCause.LinkedCleanup && CardRegistry.For(card.Id).OutlivesUndestroyedMonster &&
+                !duel.equipment.Any(link => ReferenceEquals(link.Card, card)))
+                return new(CommandOutcome.Skipped, "The card outlives a monster that was not destroyed.");
 
             // Outside a reserved wipe: a linked equipment or a card class's DestroySpellTrap step.
             // Limitation: no Destiny Board cascade for a standalone destruction.

@@ -115,6 +115,10 @@ public static class YdrDecisionComparer
                 var card = words[1] == "hand" ? duel.HandFor(side)[At(2)] : words[1] == "field" ? duel.FieldSpells[side]! : duel.Spells[side, At(2)]!;
                 return "activate " + Name(card);
             }
+            case "fusion-begin": return "activate " + (words[1] == "field" ? "Fusion Gate" : Name(words[1] == "hand" ? duel.HandFor(side)[At(2)] : duel.Spells[side, At(2)]!));
+            case "fuse":
+                return Fusion(duel, side, At(1), words.Skip(2).Where(word => word != "defense").Select(word => word.Split(':'))
+                    .Select(part => (part[0] == "field", int.Parse(part[1], CultureInfo.InvariantCulture))));
             case "equip": return "activate " + Name(words[1] == "hand" ? duel.HandFor(side)[At(2)] : duel.Spells[side, At(2)]!);
             case "attack": return $"attack {Name(duel.Monsters[side, At(1)]!)} -> " + (words[2] == "direct" ? "direct" : Name(duel.Monsters[1 - side, At(2)]!));
             case "position": return $"{words[2]} {Name(duel.Monsters[side, At(1)]!)}";
@@ -124,6 +128,10 @@ public static class YdrDecisionComparer
             default: return line;
         }
     }
+
+    private static string Fusion(Duel duel, int side, int deckIndex, IEnumerable<(bool Field, int Index)> materials) =>
+        $"fuse {Name(duel.FusionDeck(side)[deckIndex])} from " + string.Join(" + ", materials
+            .Select(part => part.Field ? Name(duel.Monsters[side, part.Index]!) + " on the field" : Name(duel.HandFor(side)[part.Index])).Order(StringComparer.Ordinal));
 
     private static string Chosen(Duel duel, int side, CpuChoice choice)
     {
@@ -143,6 +151,8 @@ public static class YdrDecisionComparer
             SpellTrapSetIntent i => "set " + Hand(i.HandIndex),
             ActivationIntent i => "activate " + At(i.FromSet ? DuelZone.SpellTrap : DuelZone.Hand, i.Index),
             ZoneSpellIntent i => "activate " + At(i.SourceZone, i.Index),
+            FusionGateIntent => "activate Fusion Gate",
+            FusionSummonIntent i => Fusion(duel, side, i.DeckIndex, i.Materials.Select(part => (part.Zone == FusionMaterialZone.Field, part.Index))),
             BeginFusionSelectionIntent i => "activate " + At(i.Zone, i.Index),
             TargetedMonsterSpellIntent i => "activate " + Of(i.Source),
             EquipmentIntent i => "activate " + Of(i.Source),

@@ -78,6 +78,8 @@ public sealed partial class Duel
     // Keep Graveyard choices behind a complete board wipe or Fusion transaction.
     private bool deferringFieldRemovalTriggers;
     private readonly int[,] spellSetTurn = new int[2, 5];
+    // The turn the card came to its Spell & Trap Zone (0 to 4) or Field Zone (5), Set or face-up.
+    private readonly int[,] spellArrivalTurn = new int[2, 6];
     // Negate Attack ends the current Battle Phase; Main after Battle is
     // allowed but a second Battle Phase in the same turn is not.
     private bool battlePhaseEndedThisTurn;
@@ -284,6 +286,7 @@ public sealed partial class Duel
             hands[owner].RemoveAt(index);
         }
         Spells[owner, slot] = chosen;
+        spellArrivalTurn[owner, slot] = Turn;
         SpellFaceDown[owner, slot] = false;
         DestinyBoardMessagePlaced?.Invoke(new(owner, slot, chosen, fromDeck));
         CheckDestinyBoard(owner);
@@ -1170,7 +1173,8 @@ public sealed partial class Duel
                 }, removed);
             RaiseCardSentEvent(owner, removed);
         }
-        ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
+        ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences,
+            destroyed: !isTribute && !isFusionMaterial && removalCause is null or RemovalCause.EffectDestruction or RemovalCause.BattleDestruction);
 
         // A separate sent-from-field-to-Graveyard effect. The legacy P065
         // description conditions this on the same card having been flipped.
@@ -1203,8 +1207,10 @@ public sealed partial class Duel
         }
     }
 
-    private void ClearMonsterSlot(int player, int zone, bool removeEquipment = true)
+    private void ClearMonsterSlot(int player, int zone, bool removeEquipment = true, bool destroyed = false)
     {
+        if (!destroyed)
+            equipment.RemoveAll(e => e.TargetPlayer == player && e.TargetZone == zone && CardRegistry.For(e.Card.Id).OutlivesUndestroyedMonster);
         if (Monsters[player, zone] is Card departing)
         {
             ClearModifiers(departing);

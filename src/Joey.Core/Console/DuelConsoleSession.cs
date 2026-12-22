@@ -258,15 +258,16 @@ public sealed partial class DuelConsoleSession
             : duel.PendingCardChoice is not null && operation is ("choices" or "select-flip");
     }
 
-    // fusion-begin hand|set INDEX opens the Fusion selection of a Polymerization-class card;
+    // fusion-begin hand|set INDEX opens the Fusion selection of a Polymerization-class card, field SIDE that of a face-up Fusion Gate;
     // fuse DECKINDEX hand:I|field:Z ... [defense] answers it through the same intent as the App.
     private DuelConsoleResult ExecuteFusion(string op, string[] words)
     {
         if (op == "fusion-begin")
         {
-            if (words.Length != 3 || words[1] is not ("hand" or "set") || !Index(words[2], out int index))
-                return new(false, "Expected fusion-begin hand|set INDEX.");
-            bool begun = duel.Submit(new BeginFusionSelectionIntent(words[1] == "hand" ? DuelZone.Hand : DuelZone.SpellTrap, index),
+            if (words.Length != 3 || words[1] is not ("hand" or "set" or "field") || !Index(words[2], out int index))
+                return new(false, "Expected fusion-begin hand|set INDEX, or fusion-begin field SIDE.");
+            bool begun = duel.Submit(words[1] == "field" ? new FusionGateIntent(index)
+                    : new BeginFusionSelectionIntent(words[1] == "hand" ? DuelZone.Hand : DuelZone.SpellTrap, index),
                 out string beginMessage, ActionOrigin.Console);
             return new(begun, begun && duel.PendingFusionSummon is { } pending
                 ? "Fusion options: " + string.Join("; ", pending.Options.Select(o => $"{o.DeckIndex}={o.Result.Id}")) : beginMessage);

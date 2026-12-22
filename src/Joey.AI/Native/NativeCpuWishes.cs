@@ -10,7 +10,7 @@ namespace Joey.AI;
 public static class NativeCpuWishes
 {
     private const ushort HarpiesFeatherDuster = 671, SoulRelease = 1024, ChangeOfHeart = 1027, HeavyStorm = 1061,
-        MysticalSpaceTyphoon = 1079, GiantTrunade = 1080, PrematureBurial = 1160, TremendousFire = 346,
+        MysticalSpaceTyphoon = 1079, GiantTrunade = 1080, PrematureBurial = 1160, CallOfTheHaunted = 1095, TremendousFire = 346,
         DarkHole = 335, Raigeki = 336, ColdWave = 1312, FusionGate = FusionRules.FusionGate, TimeWizard = 15, AmazonArcher = 1432;
 
     internal const ushort Graverobber = 1091;
@@ -31,8 +31,9 @@ public static class NativeCpuWishes
             HarpiesFeatherDuster => SpellTraps(duel, enemy) > 1, // 005B4970
             HeavyStorm => SpellTraps(duel, enemy) > SpellTraps(duel, side), // 005B4AE0
             // 005B49D0: to reuse Premature Burial, or to clear the way for a direct attack. Its third case, a Call Of The Haunted
-            // left without its monster, is not here.
-            GiantTrunade => Enumerable.Range(0, 5).Any(z => duel.Spells[side, z]?.Id == PrematureBurial) ||
+            // left without its monster (demo duel 1797929310 #503), or on one he may lose.
+            GiantTrunade => FaceUpAt(duel, side, PrematureBurial) >= 0 ||
+                FaceUpAt(duel, side, CallOfTheHaunted) is >= 0 and var called && duel.LinkedMonsterAt(side, called)?.Id is null or 0x2F or 0x23D ||
                 Monsters(duel, enemy) == 0 && Monsters(duel, side) > 0 && SpellTraps(duel, enemy) > 0,
             SoulRelease => duel.Graveyard(enemy).Count >= 5, // 005B4B50
             TremendousFire => duel.Life[enemy] < duel.Life[side] + 500, // 005B4910
@@ -70,6 +71,9 @@ public static class NativeCpuWishes
         card.IsMonster && MonsterSubtypeCatalog.Kind(card.Id) is not (MonsterKind.Fusion or MonsterKind.Ritual) &&
         GraveyardBanishSummonRules.QueuedRequiredCount(card) == 0 && duel.NamedTributeIds(card) is null &&
         (card.Level is 5 or 6 || card.Level >= 7 && Monsters(duel, side) > 0);
+
+    private static int FaceUpAt(Duel duel, int side, ushort id) =>
+        Enumerable.Range(0, 5).FirstOrDefault(z => duel.Spells[side, z]?.Id == id && !duel.SpellFaceDown[side, z], -1);
 
     private static int Monsters(Duel duel, int side) => Enumerable.Range(0, 5).Count(z => duel.Monsters[side, z] is not null);
 

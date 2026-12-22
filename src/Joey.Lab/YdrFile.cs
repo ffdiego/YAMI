@@ -13,7 +13,8 @@ public readonly record struct YdrRecord(int Index, ushort Raw, ushort A, ushort 
     public override string ToString() => $"#{Index} {Raw:X4}({A},{B},{C})";
 }
 
-/// <summary>Main deck plus the two side groups serialized for one player. Group meaning is unconfirmed.</summary>
+/// <summary>Main deck plus the two side groups serialized for one player. Group 1 is the Fusion Deck (Thousand Dragon and Alligator's
+/// Sword Dragon in the demo decks, both summoned from it); group 2 is unconfirmed.</summary>
 public sealed record YdrDeck(ushort[] Main, ushort[] Group1, ushort[] Group2);
 
 /// <summary>Native <c>.ydr</c> replay (signature YGR\0). Layout checked against the structural notes in

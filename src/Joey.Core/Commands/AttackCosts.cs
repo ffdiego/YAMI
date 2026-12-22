@@ -49,7 +49,19 @@ public sealed partial class Duel
         return cost;
     }
 
-    private static bool TributesToAttack(Card attacker) => CardRegistry.For(attacker.Id).TributesToAttack;
+    // The Tribute of an attack that a response called off still counts when the monster declares again that turn
+    // (demo duel 1797929090 #84: Panther Warrior, Call Of The Haunted).
+    private bool TributesToAttack(Card attacker) => CardRegistry.For(attacker.Id).TributesToAttack &&
+        Modifier<AttackTributePaidModifier>(attacker)?.Turn != Turn;
+
+    // The Tribute's own triggers finish before the attack goes on, a pick included (demo duel 1797930429 #96-108:
+    // Panther Warrior tributes Witch of the Black Forest, whose search comes before the battle).
+    private static bool HoldAttackForTriggers(ResumeAttackAfterCostCommand command, IActionCommandSink followups)
+    {
+        if (followups is not IActionBatchSink sink || sink is { ContinuationCount: 0, PendingCount: 0 }) return false;
+        followups.ScheduleContinuation(_ => new([command]));
+        return true;
+    }
 
     private bool HasAttackCost(int side, int slot, Card attacker) =>
         TributesToAttack(attacker) || Overrides(attacker, nameof(MonsterCard.OnDeclaringAttack)) || AttackLifeCost(side, slot, attacker) > 0 || AttackDeckCost(side, slot, attacker) > 0;

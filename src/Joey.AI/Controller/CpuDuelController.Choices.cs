@@ -17,8 +17,18 @@ public sealed partial class CpuDuelController
         if (duel.PendingFusionSummon is { } fusion)
         {
             var option = fusion.Options.MaxBy(option => option.Result.Attack)!;
+            // Of two copies, the one on the field goes first (demo duel 1797925949 #616).
+            var onField = option.Materials.Where(material => material.Zone == FusionMaterialZone.Field && !option.SuggestedMaterials.Contains(material)).ToList();
+            FusionMaterial Offered(FusionMaterial material)
+            {
+                int copy = material.Zone == FusionMaterialZone.Field ? -1 : onField.FindIndex(held => held.Card.Id == material.Card.Id);
+                if (copy < 0) return material;
+                var taken = onField[copy];
+                onField.RemoveAt(copy);
+                return taken;
+            }
             return CpuDecision.Single(new(CpuAction.Spell, new FusionSummonIntent(option.DeckIndex,
-                [.. option.SuggestedMaterials.Select(material => new FusionMaterialRef(material.Zone, material.Index))],
+                [.. option.SuggestedMaterials.Select(Offered).Select(material => new FusionMaterialRef(material.Zone, material.Index))],
                 PrefersDefense(duel, Player, option.Result))));
         }
         if (duel.PendingCardSelection is { } zoneSelection && duel.UsesZoneChoice(zoneSelection))

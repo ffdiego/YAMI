@@ -95,6 +95,7 @@ public sealed partial class Duel
         {
             hands[owner].RemoveAt(index);
             Spells[owner, slot] = card;
+            spellArrivalTurn[owner, slot] = Turn;
         }
         SpellFaceDown[owner, slot] = false;
         equipment.Add(new(card, owner, slot, targetSide, targetIndex, monster) { Turn = Turn });

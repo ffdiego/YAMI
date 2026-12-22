@@ -86,5 +86,5 @@ Medir a CPU e o motor nos duelos que o original joga sozinho na demonstração, 
 ninguém usou para ajustar, e dá para gerar quantas quiser. [Como gerar e o que já mostrou](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md).
 
 Status: `Em andamento` (22/12/2026). Em 27 duelos gravados depois das correções, sem ajuste: **2017 de 2037 decisões iguais (99,0%)**.
-Com o que eles mostraram, 5679 de 5710 (99,5%) em 72 duelos, 51 deles seguidos até o fim. Próximo: os 21 que param antes e as
-31 diferenças da IA, listados no documento.
+Com o que eles mostraram, 7816 de 7818 nos 80 duelos (72 da demonstração e os oito replays), todos seguidos até o fim. Próximo:
+medir de novo em duelos que nada ajustou.

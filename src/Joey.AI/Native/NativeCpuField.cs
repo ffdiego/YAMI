@@ -51,7 +51,9 @@ internal sealed class NativeCpuField
     {
         if (duel.Monsters[player, z] is not { } card) return null;
         var prospect = duel.BattleProspectOf(player, z);
-        return new(card, prospect.Stats, !duel.MonsterFaceDown[player, z], duel.DefensePosition[player, z], prospect.MayAttack,
+        // 0056B7D0: Zombyra the Dark is no attacker against an empty field, so it is no threat to one either.
+        bool stopped = prospect.NeverDirect && Enumerable.Range(0, 5).All(other => duel.Monsters[1 - player, other] is null);
+        return new(card, prospect.Stats, !duel.MonsterFaceDown[player, z], duel.DefensePosition[player, z], prospect.MayAttack && !stopped,
             duel.PositionMayChange(player, z), prospect.AttacksPast, prospect.NeverDirect);
     }
 
@@ -140,7 +142,7 @@ internal sealed class NativeCpuField
         int attack = attacker.Stats.Attack;
         switch (attacker.Card.Id)
         {
-            case InsectQueen or PantherWarrior when !own.Any(m => m is not null && m.Stats.Attack < attack):
+            case InsectQueen or PantherWarrior when !duel.AttackTributePaid(side, source) && !own.Any(m => m is not null && m.Stats.Attack < attack):
                 return false; // The Tribute it needs must be weaker.
             case JiraiGumo when (enemy.Any(m => m is not null) || attack < duel.Life[1 - side]) && duel.Life[side] > 4000:
                 return false;
@@ -166,7 +168,9 @@ internal sealed class NativeCpuField
         Enumerable.Range(0, 5).Where(z => z != except && enemy[z] is { MayAttack: true }).Select(z => enemy[z]!.SeenAttack).DefaultIfEmpty(-1).Max();
 
     public int OwnAttackSum => own.Sum(m => m?.Stats.Attack ?? 0);
-    public int EnemyAttackSum => enemy.Sum(m => m?.SeenAttack ?? 0);
+    /// <summary>005B0330 over 005ADDC0, which does not look whether there is a monster: an empty zone reads as a Set one of Level 4 or
+    /// less, 1000 (demo duels 1797925828 #410, 1797929483 #524).</summary>
+    public int EnemyAttackSum => enemy.Sum(m => m?.SeenAttack ?? 1000);
     public int StrongestOwnAttack => own.Select(m => m?.Stats.Attack ?? -1).Max();
     public int StrongestOwnDefense => own.Select(m => m?.Stats.Defense ?? -1).Max();
     public int OwnCount => own.Count(m => m is not null);
