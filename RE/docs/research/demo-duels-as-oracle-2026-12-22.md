@@ -35,16 +35,18 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | 27 gravados depois de tudo isso corrigido | 2017 de 2037 (99,0%) |
 | 45 gravados depois da rodada seguinte | 4124 de 4141 (99,6%), 39 deles até o fim |
 | 48 gravados depois de corrigir esses | 4401 de 4407 (99,86%), 41 deles até o fim; com as escolhas dentro dos efeitos, 4512 de 4559 (98,97%) |
-| 43 gravados depois disso, com escolhas, sim ou não e posições | **4166 de 4168 (99,95%)**, 42 deles até o fim |
+| 43 gravados depois disso, com escolhas, sim ou não e posições | 4166 de 4168 (99,95%), 42 deles até o fim |
+| 41 gravados em seguida, sem nenhum ajuste vindo dos 43 | 4080 de 4087 (99,83%), 40 deles até o fim |
 
-A última linha é a que vale como medida da CPU: duelos em que nada foi ajustado. Os 27 anteriores mostraram ainda o
+As duas últimas linhas, juntas, são a medida da CPU: **8246 de 8255 (99,89%)** em 84 duelos em que nada foi ajustado. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 
 Depois da rodada seguinte de correções, os 72 duelos vão até o fim com todas as decisões iguais: 4497 nos 45 primeiros e 2499 nos 27.
 Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo aconteceu depois com os 45 seguintes (4571 de 4571) e
 com os 48 seguintes (4653 de 4653). Nos 43 últimos não havia o que corrigir no Joey nem no motor: as duas diferenças eram do leitor de
-replays (1797957928, 74–87: a carta invocada age logo depois da resposta à invocação dela). Os 208 dão 21227 de 21227.
+replays (1797957928, 74–87: a carta invocada age logo depois da resposta à invocação dela). Os 41 seguintes mostraram duas regras: Card
+of Safe Return e The Last Warrior from Another Planet, abaixo. Com elas, os 249 duelos gravados vão até o fim, com 25371 de 25372.
 
 ## Regras do motor corrigidas
 
@@ -82,6 +84,7 @@ replays (1797957928, 74–87: a carta invocada age logo depois da resposta à in
 | Graverobber cobra os 2000 também de uma carta que fica em campo; não cobra se ela é negada e destruída | 1797952450, 216–227; 1797925694, 353–370 |
 | Mask of Dispel aceita qualquer carta visível que não seja Armadilha, até um monstro usado como equipamento | `0057C060`; 1797952121, 339 |
 | A Standby Phase percorre 27 funções numa ordem fixa, uma por carta (`005DD038`), e só depois cobra os custos de manutenção (`005A8040`) | `005A8090`; 1797952121, 361–369 |
+| Card of Safe Return responde a um monstro que volta do Cemitério de quem a controla, vá ele para onde for; um do Cemitério do oponente não conta | `005ABA3E`; 1797961569, 184–196 |
 | Jowgen só ativa com um monstro Invocado por Invocação-Especial em campo | `0059DD90` |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
@@ -91,6 +94,8 @@ O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é pergu
 
 ## Em aberto
 
+- 1797961618, 216: o Joey tributa Morphing Jar #2 para invocar Jinzo; o nosso invoca Dunames Dark Witch, que não custa nada, como
+  manda `005B72A0`. A Dunames está na mão pelo nosso embaralhar, e o replay nunca a mostra. Sem explicação ainda.
 - Beast of Gilfer mostra o efeito (`0x72`) e não equipa ninguém quando uma invocação ou um dano vem logo depois da chegada dela ao
   Cemitério: `005965E0` procura a chegada entre os últimos eventos (1797924843, 405; 1797948972, 607). O motor ainda equipa.
 - Com a corrente de um Equipamento aberta, o bônus já conta; no original ele só entra na resolução.

@@ -69,6 +69,11 @@ internal static class NativeCpuTurnChecks
         bool kept = Decide(copycat) == CpuAction.EndTurn;
         copycat.Life[0] = 1200;
         check(kept && new CpuDuelController(0).Decide(copycat).Choices[0].Intent is NormalPlacementIntent, "I07 Copycat stays in the hand until he is pressed");
+        // 1797961488 #93: with The Last Warrior from Another Planet in play he still chooses for the battle he cannot have, and Sets that monster.
+        Card Fighter(ushort id, int attack, int defense) => new(id, id, $"M{id}", "", 1u << 20 | 4u << 25 | (uint)(attack / 10) << 9 | (uint)(defense / 10));
+        var locked = Table([Fighter(1401, 500, 1200), Fighter(1113, 1800, 400)], theirs: [Fighter(1526, 2350, 2300), Fighter(1413, 2000, 800), null, null, null]);
+        locked.MonsterFaceDown[1, 1] = locked.DefensePosition[1, 1] = true;
+        check(new CpuDuelController(0).Decide(locked).Choices[0].Intent is NormalPlacementIntent { HandIndex: 1, FaceDown: true }, "I07 when nobody may summon, he Sets the monster he would attack with");
         // A monster Set after the battle was ruled out does not bring the battle back (Panther Warrior's Tribute).
         var late = Table([Monster(9, "Fodder", 100) with { Properties = 1u << 20 | 10u << 9 | 100u }], mine: [panther, null, null, null, null], theirs: enemy);
         late.ConfigureActionQueue(new OpenGate());

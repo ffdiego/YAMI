@@ -56,6 +56,8 @@ Limite: o App ainda usa uma persona Joey fixa para o lado da CPU; escolher perso
 
 <a id="i07"></a>
 
+**22/12/2026 — Mais 41 duelos: 4080 de 4087.** Medidos sem ajuste, 40 até o fim. Duas das sete diferenças eram do leitor de replays (um monstro que responde, como a Maryokutai, ao lado de uma carta baixada). Três eram do Joey: com The Last Warrior from Another Planet em campo ninguém pode Invocar, e ele escolhe o monstro para a batalha do mesmo jeito e o baixa. Uma era regra: Card of Safe Return só responde a um monstro do Cemitério de quem a controla. A última, 1797961618 #216, segue sem explicação. Somando com os 43 anteriores, 8246 de 8255 (99,89%).
+
 **22/12/2026 — 99,95% em mais 43 duelos.** Medidos antes de qualquer ajuste, com escolhas, respostas de sim ou não e posições: 4166 de 4168 decisões iguais e 42 de 43 duelos até o fim. O que parou não era do Joey nem do motor: depois de uma resposta à invocação (Chain Destruction), o leitor de replays não percebia que a carta invocada, a Time Wizard, usava o próprio efeito, e as duas diferenças vinham daí. Corrigido o leitor, os 208 duelos gravados vão até o fim, com 21227 de 21227 decisões iguais.
 
 **22/12/2026 — Sim ou não e posições.** O medidor agora conta também as perguntas de sim ou não e a posição de uma Invocação-Especial. Só quatro eram diferentes, todas da Spear Cretin: com a carta podendo ir virada para baixo, o Joey põe os FLIP virados. Portado: 95 de 95 e 78 de 78 nos duelos da demonstração, 7 de 7 e 11 de 11 nos oito replays. No total, 18178 de 18178 e 1123 de 1124.

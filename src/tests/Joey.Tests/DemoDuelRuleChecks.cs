@@ -221,6 +221,17 @@ internal static class DemoDuelRuleChecks
         check(Enumerable.Range(0, 5).Count(z => herd.Monsters[0, z] is not null) == 1 && Enumerable.Range(0, 5).Count(z => herd.Monsters[1, z] is not null) == 1 &&
             herd.DeckCount(0) == 3 && !herd.DeckSnapshot(0).Any(card => card.Id == sheep), "Demo: Morphing Jar #2 gives nothing for a token");
 
+        // 005ABA3E, 1797961569 #184: Card of Safe Return answers a monster of its controller's Graveyard, not one of the opponent's.
+        const ushort safeReturn = 1429, reborn = 1008;
+        foreach (bool mineToRevive in new[] { true, false })
+        {
+            Card[] grave = [Monster(16, 1500)];
+            var revival = Table(0, [Spell(reborn)], [], [], DuelPhase.Main, mySets: Row(Spell(safeReturn, 4)), myGrave: mineToRevive ? grave : null, theirGrave: mineToRevive ? null : grave);
+            revival.SpellFaceDown[0, 0] = false;
+            Search(revival, new ActivationIntent(0, false), safeReturn);
+            check(revival.Monsters[0, 0]?.Id == 16 && revival.HandFor(0).Count == (mineToRevive ? 1 : 0), $"Demo: Card of Safe Return and a monster of {(mineToRevive ? "its own" : "the opponent's")} Graveyard");
+        }
+
         // 005A8090: the Standby Phase goes card by card (1797952121 #361-369: Mask of Dispel, Blast Sphere, then the cost of Mask of Brutality).
         ushort[] standby = [1420, 735, 1417, 1441];
         check(standby.OrderBy(Joey.Cards.TurnPhaseEffects.StandbyPlace).SequenceEqual(new ushort[] { 1441, 1417, 735, 1420 }) &&

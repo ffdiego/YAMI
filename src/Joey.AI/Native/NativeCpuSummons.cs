@@ -104,7 +104,8 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
         for (int i = 0; i < Hand.Count; i++)
         {
             var card = Hand[i];
-            if (!MayPlace(i) || !duel.CanSummonFromHand(i) || Unwanted(card, 2) || StaysSet(card)) continue;
+            // With The Last Warrior from Another Planet in play he plans the same way and then sets the card (005B702C, 1797961488 #93).
+            if (!MayPlace(i) || Unwanted(card, 2) || StaysSet(card)) continue;
             bool costs = duel.SummonTributesFor(i) > 0;
             if (withTribute is bool only && only != costs || Tributes(i) is not { } tributes) continue;
             var field = new NativeCpuField(duel, side).Prepare();

@@ -99,6 +99,6 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public bool FromDeck { get; init; }
     /// <summary>With <see cref="Discarded"/>: the discard was the End Phase hand limit, not an effect or cost.</summary>
     public bool ByHandLimit { get; init; }
-    /// <summary>For <see cref="DuelEventKind.MonsterControlChanged"/>: the player who owns the card.</summary>
+    /// <summary>For <see cref="DuelEventKind.MonsterControlChanged"/> and the summons: the player who owns the card.</summary>
     public int? CardOwner { get; init; }
 }

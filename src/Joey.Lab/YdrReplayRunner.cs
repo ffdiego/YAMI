@@ -224,6 +224,7 @@ public static class YdrReplayRunner
 
         // The card of "SIDE SLOT" or "SIDE hand INDEX", as `decision` takes it.
         Card? PickedCard(string pick) => pick.Trim().Split(' ') is [var owner, "hand", var held] ? duel.HandFor(int.Parse(owner))[int.Parse(held)]
+            : pick.Trim().Split(' ') is [var side, "monster", var zone] ? duel.Monsters[int.Parse(side), int.Parse(zone)]
             : duel.Spells[int.Parse(pick.Trim().Split(' ')[0]), int.Parse(pick.Trim().Split(' ')[1])];
         Card? ChoiceCard(CardTarget at)
         {
@@ -370,6 +371,12 @@ public static class YdrReplayRunner
                             if (activatedIds.Contains(duel.HandFor(d.Owner)[held].Id) &&
                                 duel.TryCaptureCardTarget(d.Owner, DuelZone.Hand, held, out var inHand) && d.Choices?.Contains(inHand) == true)
                             { yes = true; pickArgs = $" {d.Owner} hand {held}"; break; }
+                    // Or a monster on the field that answers (1797960075 #98: Maryokutai, offered beside a Set Skull Dice).
+                    if (!yes && d.Kind == EffectDecisionKind.ActivateCard)
+                        for (int slot = 0; slot < 5; slot++)
+                            if (duel.Monsters[d.Owner, slot] is { } quick && activatedIds.Contains(quick.Id) &&
+                                duel.TryCaptureCardTarget(d.Owner, DuelZone.Monster, slot, out var onField) && d.Choices?.Contains(onField) == true)
+                            { yes = true; pickArgs = $" {d.Owner} monster {slot}"; break; }
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   decision {d.Kind} {d.Source.Name}({d.Source.Id}) owner {d.Owner} choices {d.Choices?.Count ?? 0} sets [{string.Join(",", Enumerable.Range(0, 5).Select(sl => duel.Spells[d.Owner, sl] is { } sc ? sc.Id + (duel.SpellFaceDown[d.Owner, sl] ? "f" : "u") : "-"))}] activated-in-replay [{string.Join(",", activatedIds)}] -> {(yes ? "accept" : "decline")}");
                     if (yes)
                     {

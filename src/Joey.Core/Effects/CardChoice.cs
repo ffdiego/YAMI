@@ -97,7 +97,7 @@ public sealed partial class Duel
         RaiseEvent(new(kind, side)
         {
             Card = view.Card, Monster = view, SpecialSummon = specialSummon, FlipSummon = flipSummon,
-            SummonedFrom = summonedFrom,
+            SummonedFrom = summonedFrom, CardOwner = OriginalOwner(monster) ?? side,
         }, monster);
     }
 
