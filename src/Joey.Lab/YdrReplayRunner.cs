@@ -63,6 +63,9 @@ public static class YdrReplayRunner
         public Action<Duel, int, string>? OnDecision { get; init; }
         /// <summary>Sees each question to a player about answering an event, with the card the record activates (null: none) and the record.</summary>
         public Action<Duel, PendingEffectDecision, Card?, int>? OnResponse { get; init; }
+        /// <summary>Sees each recorded pick inside an effect or of an End Phase discard before it is made: the duel, who picks, the intent and
+        /// the record. One the replay does not name is left out.</summary>
+        public Action<Duel, int, DuelIntent, int>? OnPick { get; init; }
         /// <summary>True while the presentation still plays (banners, flights) though the queue is idle: the next decision waits for it, as a player would.</summary>
         public Func<bool>? VisualsBusy { get; init; }
     }
@@ -166,6 +169,15 @@ public static class YdrReplayRunner
         {
             if (!randomArmed) return null;
             if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   random asked for {max}: lookahead 8E {string.Join(',', Lookahead().Where(x => x.Op == 0x8E).Select(x => x.A >> 8))} hands {duel.HandFor(0).Count}/{duel.HandFor(1).Count}");
+            // The pick is shown first (021), and the 008 after it (side, index * 256 + 11) says which card (1797951375 #320-322).
+            if (Lookahead().FirstOrDefault(x => x is { Op: 0x08, A: < 2 } && (x.B & 0xFF) == 0x0B && r[x.Index - 1].Op == 0x21 && !usedRandomKeys.Contains(x.Index)) is { Raw: not 0 } shownPick &&
+                duel.HandFor(shownPick.A ^ first).Count == max && shownPick.B >> 8 < max)
+            {
+                usedRandomKeys.Add(shownPick.Index);
+                if (r.Skip(shownPick.Index).FirstOrDefault(x => x.Op == 0x8E) is { Raw: not 0 } gone) usedRandomKeys.Add(gone.Index);
+                randomArmed = false;
+                return shownPick.B >> 8;
+            }
             foreach (var x in Lookahead().Where(x => x.Op == 0x8E && !usedRandomKeys.Contains(x.Index)))
                 for (int e = 0; e < 2; e++)
                     if (duel.HandFor(e).Count == max && handKeys[e].IndexOf(x.A >> 8) is >= 0 and var at && at < max &&
@@ -231,6 +243,11 @@ public static class YdrReplayRunner
                 if (o is 0x01 or 0xCE or 0x34 or 0x32 or 0x55 || o == 0x33 && !Redirected(i) || o == 0xCF && r[i].C == 0) yield break;
                 yield return r[i];
             }
+        }
+
+        void Picked(IReadOnlyList<int> indices)
+        {
+            if (duel.PendingCardSelection is { } list) host?.OnPick?.Invoke(duel, list.Owner, new ZoneChoiceIntent(indices), r[Math.Min(cursor, r.Count - 1)].Index);
         }
 
         bool Drain()
@@ -386,6 +403,7 @@ public static class YdrReplayRunner
                         usedRandomKeys.Add(x.Index);
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   end-phase discard -> hand index {at} (resource {wanted}, record #{x.Index})");
                         if (handKeys[discardSide].IndexOf(x.A >> 8) is >= 0 and var removeAt) handKeys[discardSide].RemoveAt(removeAt);
+                        host?.OnPick?.Invoke(duel, discardSide, new EndTurnDiscardIntent(at), x.Index);
                         var discarded = session.Execute($"discard-end {at}");
                         if (!discarded.Success) { stop = $"End Phase discard rejected: {discarded.Message}"; return false; }
                         goto discardDone;
@@ -419,7 +437,13 @@ public static class YdrReplayRunner
                                 _ => null
                             })).Where(o => o.Pick is not null).ToArray(); // in record order: the first the replay names, not the first option
                             var match = removed.Where(o => options.Contains(o.Pick)).Take(1).ToArray(); // the first removal the replay names, not the first option
-                            if (match.Length >= 1) { options = [match[0].Pick!]; usedPickRecords.Add(match[0].Index); }
+                            if (match.Length >= 1)
+                            {
+                                if (duel.PendingCardChoice is { } asked && asked.Options.Count == options.Length)
+                                    host?.OnPick?.Invoke(duel, asked.Owner, new CardChoiceIntent(asked.Id, asked.Options[Array.IndexOf(options, match[0].Pick!)].Target), match[0].Index);
+                                options = [match[0].Pick!];
+                                usedPickRecords.Add(match[0].Index);
+                            }
                         }
                         // Never recorded: both players are the CPU in a demo duel, so its preference stands in.
                         if (options.Length > 1 && duel.PendingCardChoice is { } open && open.Options.Count == options.Length)
@@ -485,6 +509,7 @@ public static class YdrReplayRunner
                         if (indices.Count == need)
                         {
                             if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   selection -> select-hand {string.Join(' ', indices)}");
+                            Picked(indices);
                             var many = session.Execute("select-hand " + string.Join(' ', indices));
                             if (!many.Success) { stop = $"Selection answer rejected: {many.Message}"; return false; }
                             foreach (int removeIndex in indices.OrderByDescending(i => i)) if (removeIndex < handKeys[multiSide].Count) handKeys[multiSide].RemoveAt(removeIndex);
@@ -502,6 +527,7 @@ public static class YdrReplayRunner
                                 listing.Where(c => c.Id == x.A && !several.Contains(c.Index)).Select(c => (int?)c.Index).FirstOrDefault() is { } at) several.Add(at);
                         if (several.Count > 1)
                         {
+                            Picked(several);
                             var taken = session.Execute("select-hand " + string.Join(' ', several));
                             if (!taken.Success) { stop = $"Selection answer rejected: {taken.Message}"; return false; }
                             answeredSelections++;
@@ -520,6 +546,7 @@ public static class YdrReplayRunner
                     var position = Lookahead().Where(x => x.Op == 0x70 && !usedPositions.Contains(x.Index) && (linkKey is null || x.B == linkKey))
                         .Cast<YdrRecord?>().FirstOrDefault();
                     if (position is { } pos) usedPositions.Add(pos.Index);
+                    Picked([pick.Value.Index]);
                     var chosen = session.Execute($"select-hand {pick.Value.Index}" + (position is { C: 0x100 } ? " set" : ""));
                     if (!chosen.Success && position is { C: 0x100 }) chosen = session.Execute($"select-hand {pick.Value.Index}");
                     if (!chosen.Success) { stop = $"Selection answer rejected: {chosen.Message}"; return false; }

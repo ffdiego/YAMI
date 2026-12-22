@@ -9,11 +9,9 @@ public sealed partial class CpuDuelController
     {
         if (duel.PendingCardChoice is { } cardChoice)
         {
+            if (new NativeCpuPicks(duel, Player).OnField(cardChoice) is { } wanted) return CpuDecision.Single(new(CpuAction.Selection, new CardChoiceIntent(cardChoice.Id, wanted)));
             // An optional choice is declined when no option is worth it (preference <= 0).
             var best = cardChoice.Options.MaxBy(cardChoice.CpuPreference)!;
-            // Cannon Soldier shoots the monster it costs nothing to lose first (005AE9C0).
-            if (cardChoice.Source.Id == 511 && new NativeCpuSummons(duel, Player).FreeTribute(null) is { Lent: false } free)
-                best = cardChoice.Options.FirstOrDefault(option => option.Target.Side == Player && option.Monster?.Slot == free.Slot) ?? best;
             CardTarget? pick = cardChoice.MayDecline && cardChoice.CpuPreference(best) <= 0 ? null : best.Target;
             return CpuDecision.Single(new(CpuAction.Selection, new CardChoiceIntent(cardChoice.Id, pick)));
         }
@@ -37,11 +35,11 @@ public sealed partial class CpuDuelController
         if (duel.PendingCardSelection is { } zoneSelection && duel.UsesZoneChoice(zoneSelection))
         {
             var robbed = zoneSelection.EffectResourceId == NativeCpuWishes.Graverobber ? NativeCpuWishes.GraverobberPick(duel, Player) : null;
-            var picks = zoneSelection.EligibleCards
-                .OrderByDescending(option => ReferenceEquals(option.Card, robbed)).ThenByDescending(option => zoneSelection.CpuPreference?.Invoke(option.Card) ?? 0)
-                .ThenBy(option => option.SourceIndex)
-                .Take(zoneSelection.CpuSelections ?? zoneSelection.MaxSelections).Select(option => option.SourceIndex).ToArray();
-            bool setDefense = zoneSelection.MaySelectFaceDownDefense && picks.Length == 1 &&
+            int count = zoneSelection.CpuSelections ?? zoneSelection.MaxSelections;
+            var picks = robbed is null && new NativeCpuPicks(duel, Player).FromList(zoneSelection, count) is { } native ? native
+                : [.. zoneSelection.EligibleCards.OrderByDescending(option => ReferenceEquals(option.Card, robbed)).ThenByDescending(option => zoneSelection.CpuPreference(option.Card))
+                    .ThenBy(option => option.SourceIndex).Take(count).Select(option => option.SourceIndex)];
+            bool setDefense = zoneSelection.MaySelectFaceDownDefense && picks.Count == 1 &&
                 zoneSelection.EligibleCards.First(option => option.SourceIndex == picks[0]).Card is { } pickCard &&
                 pickCard.Defense > pickCard.Attack;
             return CpuDecision.Single(new(CpuAction.Selection, new ZoneChoiceIntent(picks, setDefense)));
@@ -51,7 +49,7 @@ public sealed partial class CpuDuelController
 
     private CpuChoice DecideEndDiscard(Duel duel)
     {
-        int discard = Enumerable.Range(0, duel.Hand.Count).OrderBy(i => CardValue(duel.Hand[i])).ThenBy(i => i).First();
+        int discard = Math.Max(0, new NativeCpuPicks(duel, Player).EndDiscard()); // the original draws one when he would keep them all
         return new(CpuAction.Discard, new EndTurnDiscardIntent(discard));
     }
 }

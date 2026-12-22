@@ -176,7 +176,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **I04 — Validação IA vs IA ponta a ponta.** Status: `Pronto`. Duelos equivalentes, corpus separado de ajuste e validação. [Detalhes](docs/plans/AI.md#i04)
 - [x] **I05 — Battle Phase só para atacar.** Status: `Concluído`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1; confirmado no despachante nativo. [Detalhes](docs/plans/AI.md#i05)
 - [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Próximo: Kaiba/Yugi quando o .dat chegar; O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
-- [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 99,86% das decisões iguais em 48 duelos sem ajuste, 41 deles até o fim. Corrigidas as diferenças, os 165 gravados vão todos, com tudo igual. Próximo: outra gravação para medir de novo. [Detalhes](docs/plans/AI.md#i07)
+- [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 98,97% das decisões iguais em 48 duelos sem ajuste, contando agora as escolhas dentro dos efeitos. Corrigidas as diferenças, os 165 gravados vão todos, com tudo igual. Próximo: outra gravação para medir de novo. [Detalhes](docs/plans/AI.md#i07)
 
 ## Trilha ONLINE
 

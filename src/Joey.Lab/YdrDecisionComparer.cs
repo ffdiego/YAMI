@@ -12,7 +12,9 @@ public sealed record YdrDecisionPair(int Record, int Turn, string Joey, string O
 /// I03: the original's replays hold every decision Joey made. While <see cref="YdrReplayRunner"/> plays one, our CPU is
 /// asked at each of them what it would do, without acting, so both choose from the same state. The slot a card goes to is
 /// left out; the card, the action, the target and the changes of phase are compared. So are his answers to events (whether he
-/// activates a Set card, and which). Picks inside an effect are not decisions here.
+/// activates a Set card, and which) and what he picks inside an effect (a discard, a target, a card of a list) or discards at the end of
+/// the turn; a pick with one choice, among copies of one card, or that the original
+/// draws at random is not counted.
 /// </summary>
 public static class YdrDecisionComparer
 {
@@ -37,6 +39,25 @@ public static class YdrDecisionComparer
                 bool same = theirs == ours || theirs == "end turn" && ours == "leave battle";
                 pairs.Add(new(record, duel.Turn, theirs, ours, same, false, State(duel, joey)));
             },
+            OnPick = (duel, side, theirs, record) =>
+            {
+                if (cpus[side] is null) return;
+                var (names, source) = duel.PendingCardChoice is { } choice
+                    ? (choice.Options.Select(option => (option.Target.Side == side ? "his own " : "") + NameAt(duel, option.Target)).ToArray(), Name(choice.Source))
+                    : duel.PendingCardSelection is { } list ? (list.EligibleCards.Select(option => Name(option.Card)).ToArray(), Name(catalog.First(card => card.Id == list.EffectResourceId)))
+                    : (duel.Hand.Select(Name).ToArray(), "the end of the turn");
+                // A draw of the original's own generator says nothing about the choice.
+                if (names.Distinct().Count() < 2 || NativeCpuPicks.Drawn(duel)) return;
+                string Of(DuelIntent? intent) => intent switch
+                {
+                    CardChoiceIntent { Target: { } target } => names[duel.PendingCardChoice!.Options.ToList().FindIndex(option => option.Target == target)],
+                    ZoneChoiceIntent picks => string.Join(" + ", picks.SourceIndices.Select(index => Name(duel.PendingCardSelection!.EligibleCards.First(option => option.SourceIndex == index).Card)).Order(StringComparer.Ordinal)),
+                    EndTurnDiscardIntent discard => names[discard.HandIndex],
+                    _ => "nothing",
+                };
+                string joey = "pick " + Of(theirs), ours = "pick " + Of(new CpuDuelController(side).Decide(duel).Choices.FirstOrDefault()?.Intent);
+                pairs.Add(new(record, duel.Turn, joey, ours, joey == ours, false, $"for {source}, among {string.Join(", ", names)} | {State(duel, side)}"));
+            },
             OnResponse = (duel, request, activated, record) =>
             {
                 int joey = request.Owner;
@@ -52,7 +73,7 @@ public static class YdrDecisionComparer
         for (int i = 0; i < pairs.Count; i++)
         {
             var pair = pairs[i];
-            if (!pair.Same && !IsResponse(pair.Joey) && pairs.Skip(i + 1).TakeWhile(next => next.Turn == pair.Turn).Any(next => next.Joey == pair.Ours)) pairs[i] = pair with { Later = true };
+            if (!pair.Same && !IsResponse(pair.Joey) && Kind(pair.Joey) != "pick" && pairs.Skip(i + 1).TakeWhile(next => next.Turn == pair.Turn).Any(next => next.Joey == pair.Ours)) pairs[i] = pair with { Later = true };
         }
         return (report, pairs);
     }

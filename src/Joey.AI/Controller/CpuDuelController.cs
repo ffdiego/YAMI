@@ -8,7 +8,7 @@ namespace Joey.AI;
 /// <see cref="Duel.Submit"/>, the same API as a player, so one Step commits or admits one engine action.
 /// The host drives the attached queue. Responds to its own choices even during the opponent's turn.
 /// Create per duel/side. The partial files split it by subject: Responses (queue decisions), Choices (pending
-/// selections), MainPhase, Battle and Heuristics.
+/// selections), MainPhase and Battle.
 /// </summary>
 public sealed partial class CpuDuelController
 {

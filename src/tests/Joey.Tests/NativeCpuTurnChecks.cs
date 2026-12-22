@@ -50,6 +50,13 @@ internal static class NativeCpuTurnChecks
             Decide(Table([Mirror])) == CpuAction.Set, "I03 Traps are Set after the Battle Phase, or when there is none");
         check(Decide(Table([Dice])) == CpuAction.Set, "I03 a Quick-Play Spell is Set, not activated");
 
+        // 005AF370: the weakest Normal Monster goes, or the strong one when he can bring it back; never a card he keeps.
+        Card dragon = new(81, 81, "Red-Eyes B. Dragon", "", 1u << 20 | 7u << 25 | 240u << 9 | 200), elf = new(531, 531, "Gemini Elf", "", 1u << 20 | 4u << 25 | 190u << 9 | 90),
+            reborn = Spell(1008, "Monster Reborn");
+        int Discarded(params Card[] hand) => new NativeCpuPicks(Table(hand), 0).EndDiscard();
+        check(Discarded(Pot, dragon, elf) == 2 && Discarded(reborn, dragon, elf) == 1 && Discarded(Pot, ChangeOfHeart, Dice) == 2 && Discarded(Pot, ChangeOfHeart) == -1,
+            "I07 Joey's discard: the weakest Normal Monster, or his strongest with Monster Reborn at hand");
+
         // 0056B7D0: Panther Warrior attacks only by offering another monster, so alone it is no threat.
         Card panther = Monster(744, "Panther Warrior", 2000), fighter = Monster(3, "Strong", 1500);
         bool FaceUp(params Card[] theirs) => new CpuDuelController(0).Decide(Table([fighter], theirs: [.. theirs, .. new Card?[5 - theirs.Length]])).Choices[0].Intent is NormalPlacementIntent { FaceDown: false };

@@ -85,7 +85,8 @@ Kaiba e Yugi: outra classe `IDuelPersona` e outro mapa de assets quando o .dat e
 Medir a CPU e o motor nos duelos que o original joga sozinho na demonstração, com a IA dele dos dois lados. São decisões que
 ninguém usou para ajustar, e dá para gerar quantas quiser. [Como gerar e o que já mostrou](../../RE/docs/research/demo-duels-as-oracle-2026-12-22.md).
 
-Status: `Em andamento` (22/12/2026). Em 48 duelos gravados depois das correções, sem ajuste: **4401 de 4407 decisões iguais (99,86%)**,
-41 deles até o fim. Depois das correções, os 165 duelos gravados vão até o fim com tudo igual (16220 decisões); nos oito replays,
-1055 de 1056. Próximo: outra gravação para medir de novo; decidir se o Joey olha a mão do oponente, como o original (Card Destruction
+Status: `Em andamento` (22/12/2026). Em 48 duelos gravados depois das correções, sem ajuste: **4512 de 4559 decisões iguais (98,97%)**,
+41 deles até o fim: 4401 de 4407 nas jogadas e respostas, 111 de 152 nas [escolhas dentro de um efeito](../../RE/docs/research/ai-picks-2026-12-22.md),
+que só passaram a ser contadas depois. Depois das correções, os 165 duelos gravados vão até o fim com tudo igual, escolhas incluídas; nos oito
+replays, 1105 de 1106. Próximo: outra gravação para medir de novo; decidir se o Joey olha a mão do oponente, como o original (Card Destruction
 e Exchange).

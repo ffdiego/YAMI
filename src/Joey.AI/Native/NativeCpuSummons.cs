@@ -52,12 +52,18 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
 
     private bool Offerable(int z, NativeCpuTribute? except) => duel.CanTributeForSummon(side, z) && !(except is { Lent: false } taken && taken.Slot == z);
 
+    /// <summary>005AED60: among the zones offered, a monster it costs nothing to lose, else the least valuable; -1 when there is none.</summary>
+    public int LeastValuable(Func<int, bool> offered) => FreeTribute(null) is { Lent: false } free && offered(free.Slot) ? free.Slot
+        : Enumerable.Range(0, 5).Where(z => offered(z) && duel.Monsters[side, z] is not null).OrderBy(Worth).Append(-1).First();
+
+    private int Worth(int z) => duel.Monsters[side, z]!.Id is Relinquished or ThousandEyes ? int.MaxValue : now.OwnStats(z).Attack * 2 + now.OwnStats(z).Defense;
+
     /// <summary>005AECE0: the next Tribute for this card: a free one, else the least valuable if the card has more ATK than it.</summary>
     private NativeCpuTribute? Tribute(NativeCpuTribute? except, Card card)
     {
         if (FreeTribute(except) is { } free) return free;
         int weakest = Enumerable.Range(0, 5).Where(z => Offerable(z, except))
-            .OrderBy(z => duel.Monsters[side, z]!.Id is Relinquished or ThousandEyes ? int.MaxValue : now.OwnStats(z).Attack * 2 + now.OwnStats(z).Defense)
+            .OrderBy(Worth)
             .Append(-1).First();
         return weakest >= 0 && duel.AttackValue(side, weakest) < card.Attack ? new(weakest, false) : null;
     }
