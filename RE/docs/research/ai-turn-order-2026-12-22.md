@@ -23,7 +23,7 @@ Cada entrada tem o ID do recurso e a função que diz se ele **quer** usar a car
 primeiro a carta já na mesa, depois a da mão. Extração: `RE/scripts/extract_cpu_activation_lists.py`.
 
 **Carta fora das três listas do turno nunca é ativada por iniciativa dele.** Graceful Dice, Skull Lair e Forced Requisition só
-estão nas listas de resposta (`005B3B50`, `005B3B90`).
+estão nas [listas de resposta](ai-responses-2026-12-22.md) (`005B3B50`, `005B3B90`).
 
 ## Quando ele quer
 

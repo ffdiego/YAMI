@@ -57,6 +57,9 @@ public sealed partial class Duel
         e.TargetPlayer == side && e.TargetZone == slot && e.Card.Id == id && (controller is null || e.Owner == controller) &&
         ReferenceEquals(e.TargetCard, Monsters[side, slot]) && ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone]);
 
+    /// <summary>The card came to this Spell &amp; Trap Zone in the current turn.</summary>
+    internal bool PlacedThisTurn(int side, int slot) => Spells[side, slot] is not null && spellSetTurn[side, slot] == Turn;
+
     /// <summary>Face-up cards with this name in both Spell &amp; Trap Zones and Field Zones, or on one side (005699A0, 005699C0).</summary>
     internal int FaceUpSpellTraps(ushort id, int? controller = null) => Enumerable.Range(0, 2).Where(side => controller is null || side == controller)
         .Sum(side => Enumerable.Range(0, 5).Count(zone => Spells[side, zone]?.Id == id && !SpellFaceDown[side, zone]) +

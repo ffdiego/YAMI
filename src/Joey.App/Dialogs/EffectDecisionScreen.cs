@@ -99,6 +99,7 @@ static partial class Game
             ActivationPromptEvent.SentToGraveyard => "The card(s) has/have been sent to the Graveyard.",             // 0x10C
             ActivationPromptEvent.ReturnedToHand => "A monster on the Field has been returned to the hand.",         // 0xC7
             ActivationPromptEvent.DestroyedOnField => "The card(s) in the Field has/have been destroyed.",            // 0x10B
+            ActivationPromptEvent.Discarded => self ? "You have discarded." : "Your opponent has discarded.",               // 0xC9/0xCA
             ActivationPromptEvent.Equipped => "A monster has been equipped with an Equip Card.",                      // 0xC4
             ActivationPromptEvent.CardsDrawn => "A player drew a card.",                                             // 0xC5/0xC6
             ActivationPromptEvent.TurnEnding => "Your opponent is about to end his turn.",                          // 0xFB

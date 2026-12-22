@@ -29,6 +29,9 @@ public sealed partial class Duel
     // Set by a NegateAttack step while an attack's response window is open.
     private bool attackNegated;
 
+    /// <summary>The declared attack both players may answer now, or null.</summary>
+    internal AttackView? AttackInWindow { get; private set; }
+
     // Set by a RedirectAttack step: the monster the declared attack now aims at.
     private CardTarget? attackRedirect;
 
@@ -135,9 +138,11 @@ public sealed partial class Duel
         CardTarget? Defender() => attackRedirect ?? command.Defender;
         CardTarget Attacker() => attackReplacement ?? command.Attacker;
         // A negated attack, or one whose combatants are gone, closes the window.
-        IEnumerable<CardTarget> Offers() => attackNegated || DescribeQueuedAttack(Attacker(), Defender()) is null
-            ? [] : PlainTrapOffers(command.Side).Concat(DefenderAttackOffers(command.Side,
-                DescribeQueuedAttack(Attacker(), Defender()) is { } now ? DescribeAttack(now) : null));
+        IEnumerable<CardTarget> Offers()
+        {
+            AttackInWindow = !attackNegated && DescribeQueuedAttack(Attacker(), Defender()) is { } now ? DescribeAttack(now) : null;
+            return AttackInWindow is null ? [] : PlainTrapOffers(command.Side).Concat(DefenderAttackOffers(command.Side, AttackInWindow));
+        }
         // The attack as it stands when each card is activated, before it is paid:
         // a cost leaving the field must not change the values its effect reads.
         var atActivation = new Dictionary<Card, AttackView?>(ReferenceEqualityComparer.Instance);
@@ -152,6 +157,7 @@ public sealed partial class Duel
         }
         ActionContinuationStep Resolve()
         {
+            AttackInWindow = null;
             bool negated = attackNegated;
             attackNegated = false;
             var defender = Defender();

@@ -49,8 +49,13 @@ public sealed class MagicThorn : TrapCard
 // "Every time you discard from your hand, your opponent must also discard the same number of cards from
 // his/her hand." One card per discard, chosen by the opponent.
 [CardId(1142)]
-public sealed class ForcedRequisition : TrapCard
+public sealed class ForcedRequisition : EventResponseTrap
 {
+    // 005818C0: turned up only in answer to a discard of its owner (event 0x1E), which it already answers.
+    public override bool RespondsTo(EffectContext ctx, DuelEventView e) => e.Kind == DuelEventKind.CardSentToGraveyard && e.Discarded && e.Side == ctx.Owner;
+
+    public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e) => OnDuelEvent(ctx, e);
+
     public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
     {
         if (e.Kind != DuelEventKind.CardSentToGraveyard || !e.Discarded || e.Side != ctx.Owner ||

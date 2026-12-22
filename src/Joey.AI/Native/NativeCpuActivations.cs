@@ -47,7 +47,7 @@ public static class NativeCpuActivations
         new(1417), new(954), new(1078, true),
     ];
 
-    /// <summary>In answer to a card or an attack only, <c>005B3B50</c> and <c>005B3B90</c> (<c>005DD0A8</c>).</summary>
+    /// <summary>In answer to an event or an attack, <c>005B3B50</c> (<c>005DD0A8</c>). In a chain it comes after <see cref="ChainResponses"/>.</summary>
     public static IReadOnlyList<Entry> Responses { get; } =
     [
         new(685), new(990), new(1317), new(1529), new(1055), new(1056), new(1424), new(1099), new(960), new(1214),
@@ -59,6 +59,11 @@ public static class NativeCpuActivations
         new(1528, true), new(1305, true), new(1152, true), new(1306, true), new(660, true), new(1038, true),
         new(1302, true), new(964, true), new(1145, true), new(1447), new(1090), new(1418), new(1527), new(1097),
         new(1146), new(1536), new(1533), new(939), new(1032), new(1092), new(1150), new(1178), new(1005), new(1532),
+    ];
+
+    /// <summary>In answer to a card just activated, <c>005B3B90</c> (<c>005DD308</c>).</summary>
+    public static IReadOnlyList<Entry> ChainResponses { get; } =
+    [
         new(1019, true), new(1022, true), new(1021, true), new(1062, true), new(689, true), new(1079), new(1094),
         new(1091), new(1154), new(1033), new(1525), new(1321), new(1029), new(1033), new(1531), new(1015), new(1016),
         new(1075), new(1076), new(1082), new(1203), new(1204), new(1447), new(1090),

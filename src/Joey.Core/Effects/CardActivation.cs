@@ -1234,6 +1234,8 @@ public sealed partial class Duel
     // The chain open now (one at a time); card contexts read their previous link from it.
     private Chain? openChain;
 
+    internal bool HasLinkInChain(int side, ushort card) => openChain?.Has(side, card) == true;
+
     // Spell Speed (0057E0C0): a monster's quick effect is 2, other monster effects 1.
     private static int SpeedOf(Card card) =>
         card.IsMonster ? CardRegistry.For(card.Id) is EffectMonster { QuickEffect: true } ? 2 : 1 : card.ChainSpeed;
@@ -1426,7 +1428,7 @@ public sealed partial class Duel
         DuelEventKind.MonsterSet => ActivationPromptEvent.MonsterSet,
         DuelEventKind.CardsDrawn => ActivationPromptEvent.CardsDrawn,
         DuelEventKind.MonsterReturnedToHand => ActivationPromptEvent.ReturnedToHand,
-        DuelEventKind.CardSentToGraveyard => ActivationPromptEvent.DestroyedOnField,
+        DuelEventKind.CardSentToGraveyard => e.Discarded ? ActivationPromptEvent.Discarded : ActivationPromptEvent.DestroyedOnField,
         DuelEventKind.EquipmentAttached => ActivationPromptEvent.Equipped,
         _ => ActivationPromptEvent.PositionChanged,
     }, e.Side);
@@ -1573,6 +1575,8 @@ public sealed partial class Duel
         private ChainLinkView View(int index) => new(index + 1, links[index].Target.Side,
             CardEffects.Info(links[index].Card), links[index].Target.Zone == DuelZone.Monster,
             targets.GetValueOrDefault(index) ?? []) { TargetSpellTraps = spellTrapTargets.GetValueOrDefault(index) ?? [] };
+
+        public bool Has(int side, ushort card) => links.Any(link => link.Target.Side == side && link.Card.Id == card);
 
         /// <summary>The link a card answers: below its own link, or the last one before it joins.</summary>
         public ChainLinkView? PreviousLink(CardTarget? at)

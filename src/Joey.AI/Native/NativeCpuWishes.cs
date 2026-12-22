@@ -15,6 +15,10 @@ public static class NativeCpuWishes
 
     internal const ushort Graverobber = 1091;
 
+    /// <summary>00598C40, asked before anything else: a card that would do nothing is kept (Royal Decree, Imperial Order).</summary>
+    internal static bool WouldBeNegated(Duel duel, int side, Card card) =>
+        card.ClassCode == 21 && card.Id != 1033 && duel.TrapEffectsNegated(side) || card.ClassCode == 22 && duel.SpellEffectsNegated(side);
+
     /// <summary>Null: the original's function for this card has not been read.</summary>
     public static bool? Wants(Duel duel, int side, Card card)
     {

@@ -46,7 +46,9 @@ Poucas cartas concentram as ativações que o Joey não faz: Graceful Dice 44, C
 
 **Depois da batalha, das invocações, das posições e dos alvos de revival (22/12/2026): 686 de 686.** O Joey simula a batalha numa cópia do campo e decide quase tudo por ela; [leitura e regras](../../RE/docs/research/ai-battle-and-summon-2026-12-22.md). A comparação também achou três regras do jogo erradas no motor, já corrigidas: Spellbinding Circle, mudar de posição depois de atacar e reviver um monstro que nunca foi invocado do jeito dele.
 
-**Isso não prova que a CPU é igual à do original.** Os oito replays foram os mesmos usados para achar as causas, e só cobrem as cartas que apareceram neles. Das 85 funções "quer usar a carta", cerca de 45 ainda não foram lidas (o App usa a dica da própria carta), nem as listas de resposta. O próximo passo de valor é gravar replays novos do original e medir sem ajustar.
+**Depois das respostas (22/12/2026): 957 de 958.** O comparador agora também mede o que o Joey responde no turno do oponente: antes, 81 de 314 iguais (26%), quase sempre porque a nossa CPU usava a armadilha na primeira chance; agora, 271 de 272 (o total caiu porque o motor deixou de oferecer Forced Requisition e Michizure fora de hora). [Listas e regras](../../RE/docs/research/ai-responses-2026-12-22.md). Só 18 dessas respostas são cartas usadas; nas outras ele deixa passar.
+
+**Isso não prova que a CPU é igual à do original.** Os oito replays foram os mesmos usados para achar as causas, e só cobrem as cartas que apareceram neles. Parte das funções "quer usar a carta" do turno dele ainda não foi lida (o App usa a dica da própria carta). O próximo passo de valor é gravar replays novos do original e medir sem ajustar.
 
 Limites: compara a carta, a ação, o alvo do ataque e a fase; a zona escolhida, os tributos e as respostas dentro de efeitos ficam de fora. Os oito replays servem para ajuste; ainda não há um conjunto separado de validação.
 

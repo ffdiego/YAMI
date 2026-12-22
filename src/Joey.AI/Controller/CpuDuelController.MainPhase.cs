@@ -76,6 +76,7 @@ public sealed partial class CpuDuelController
     private CpuChoice? Activation(Duel duel, DuelZone zone, int index, bool always)
     {
         var card = zone == DuelZone.Hand ? duel.Hand[index] : duel.Spells[Player, index]!;
+        if (NativeCpuWishes.WouldBeNegated(duel, Player, card)) return null;
         var wish = NativeCpuWishes.Wants(duel, Player, card);
         if (wish == false) return null;
         if (card.Id == FusionRules.FusionGate && zone == DuelZone.Hand)

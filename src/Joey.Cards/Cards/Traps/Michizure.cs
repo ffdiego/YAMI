@@ -6,7 +6,8 @@ namespace Joey.Cards;
 public sealed class Michizure : EventResponseTrap
 {
     public override bool RespondsTo(EffectContext ctx, DuelEventView e) =>
-        e is { Kind: DuelEventKind.MonsterSentToGraveyard } && e.Side == ctx.Owner &&
+        // A Tribute does not open it (00582270; jam replay 1318: Joey keeps it when he Tributes for Insect Queen).
+        e is { Kind: DuelEventKind.MonsterSentToGraveyard } && (e.Destroyed || e.EffectOfSide is not null) && e.Side == ctx.Owner &&
         ctx.Board.Monsters.Count > 0;
 
     public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e)

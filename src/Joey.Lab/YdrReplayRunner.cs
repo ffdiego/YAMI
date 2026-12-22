@@ -61,6 +61,8 @@ public static class YdrReplayRunner
         public Action<long, ushort[]>? OnMappedRow { get; init; }
         /// <summary>Sees each recorded decision before it is made: the duel, the record's index and the console line.</summary>
         public Action<Duel, int, string>? OnDecision { get; init; }
+        /// <summary>Sees each question to a player about answering an event, with the card the record activates (null: none) and the record.</summary>
+        public Action<Duel, PendingEffectDecision, Card?, int>? OnResponse { get; init; }
         /// <summary>True while the presentation still plays (banners, flights) though the queue is idle: the next decision waits for it, as a player would.</summary>
         public Func<bool>? VisualsBusy { get; init; }
     }
@@ -276,6 +278,8 @@ public static class YdrReplayRunner
                                 moreCopies[d.Source.Id] = Math.Max(0, r.Count(x => x.Index > used.Index && x.Index <= used.Index + 10 && x.Op == 0x70) - 1);
                         }
                     }
+                    if (d.Kind == EffectDecisionKind.ActivateCard)
+                        host?.OnResponse?.Invoke(duel, d, !yes ? null : pickArgs.Length > 0 ? duel.Spells[d.Owner, int.Parse(pickArgs.Split(' ')[2])] : d.Source, r[Math.Min(cursor, r.Count - 1)].Index);
                     if (yes) randomArmed = true; // a trap's own random pick (Lightforce Sword) reads the 8E that follows
                     var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}{(yes ? pickArgs : "")}");
                     if (!answer.Success) { stop = $"Decision answer rejected: {answer.Message}"; return false; }

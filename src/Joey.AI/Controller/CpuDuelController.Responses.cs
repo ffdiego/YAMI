@@ -25,18 +25,15 @@ public sealed partial class CpuDuelController
 
     /// <summary>
     /// The CPU's answer with the card it picks: an activation offer is accepted only
-    /// for a card whose class wants to be activated now (first such choice).
+    /// for the first card of Joey's lists that he wants to use now (<see cref="NativeCpuResponses"/>).
     /// </summary>
     public static (EffectDecisionAnswer Answer, CardTarget? Choice) DecideActivation(Duel duel,
         PendingEffectDecision request)
     {
         var answer = DecideOptionalEffect(duel, request);
         if (answer != EffectDecisionAnswer.Accept || request.Kind != EffectDecisionKind.ActivateCard ||
-            request.Choices is not { Count: > 0 } choices)
+            request.Choices is not { Count: > 0 })
             return (answer, null);
-        foreach (var choice in choices)
-            if (duel.TryResolveCardTarget(choice, out _, out var card) && duel.CpuWantsToActivate(card, request.Owner, request.Event))
-                return (EffectDecisionAnswer.Accept, choice);
-        return (EffectDecisionAnswer.Decline, null);
+        return new NativeCpuResponses(duel, request).Decide() is { } choice ? (EffectDecisionAnswer.Accept, choice) : (EffectDecisionAnswer.Decline, null);
     }
 }

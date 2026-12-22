@@ -21,7 +21,7 @@ internal static class NativeCpuTurnChecks
         int Lists(ushort card) => new[] { NativeCpuActivations.BeforeSummon, NativeCpuActivations.AfterSummon, NativeCpuActivations.EndOfTurn }
             .Count(list => list.Any(entry => entry.Card == card));
         check(NativeCpuActivations.BeforeSummon.Count == 31 && NativeCpuActivations.AfterSummon.Count == 114 && NativeCpuActivations.EndOfTurn.Count == 22 &&
-            NativeCpuActivations.Responses.Count == 100 && Lists(Dice.Id) == 0 && NativeCpuActivations.Responses.Any(entry => entry.Card == Dice.Id) &&
+            NativeCpuActivations.Responses.Count == 76 && NativeCpuActivations.ChainResponses.Count == 24 && Lists(Dice.Id) == 0 && NativeCpuActivations.Responses.Any(entry => entry.Card == Dice.Id) &&
             Lists(ChangeOfHeart.Id) == 1, "I03 the original's activation lists, and Graceful Dice only as an answer");
 
         var strong = Monster(3, "Strong", 1500);
@@ -44,6 +44,7 @@ internal static class NativeCpuTurnChecks
         SpellbindingCircle(check);
         Revivals(check);
         BoardWishes(check);
+        Answers(check);
     }
 
     private sealed class OpenGate : IPresentationGate
@@ -161,5 +162,40 @@ internal static class NativeCpuTurnChecks
         ahead.Life[0] = 3000;
         check(Wish(ahead, megamorph) == true, "I03 Megamorph with lower Life Points and a monster of 1500 ATK");
         check(Wish(behind, block) == true && Wish(ahead, block) == false, "I03 Block Attack for an attacker he could only beat in Defense Position");
+    }
+
+    /// <summary>What Joey (side 0) says to the first question the opponent's play opens; null when nothing is asked.</summary>
+    private static bool? Answer(Card?[] sets, Card?[] mine, Card?[] theirs, Card[] hand, DuelPhase phase, DuelIntent play, Card? theirFaceUp = null)
+    {
+        Card[] deck = [Monster(20, "A", 100), Monster(21, "B", 100), Monster(22, "C", 100)];
+        Card?[] Row(Card?[] cards) => [.. cards, .. new Card?[5 - cards.Length]];
+        var duel = Duel.FromPartialObservation(1, hand, Row(mine), Row(theirs), 8000, side0Deck: deck, side1Deck: [.. deck],
+            checkpoint: new(4, phase, DrawTaken: true, Side0SetSpells: Row(sets), Side1SetSpells: Row([theirFaceUp])));
+        if (theirFaceUp is not null) duel.SpellFaceDown[1, 0] = false;
+        var queue = duel.ConfigureActionQueue(new OpenGate());
+        duel.Submit(play, out _, ActionOrigin.Test);
+        for (int tick = 0; tick < 300 && queue.IsBusy; tick++)
+        {
+            if (queue.PendingDecision is { } request)
+            {
+                if (request is { Kind: EffectDecisionKind.ActivateCard, Owner: 0 })
+                    return CpuDuelController.DecideActivation(duel, request).Answer == EffectDecisionAnswer.Accept;
+                queue.SubmitDecision(request.Id, EffectDecisionAnswer.Decline);
+            }
+            queue.Tick();
+        }
+        return null;
+    }
+
+    // ai-responses-2026-12-22.md: a Trap waits for the case it was made for.
+    private static void Answers(Action<bool, string> check)
+    {
+        Card torrential = new(1425, 1425, "Torrential Tribute", "", 21u << 20), decree = new(1033, 1033, "Royal Decree", "", 21u << 20 | 2u << 17);
+        Card weak = Monster(3, "Weak", 1000), strong = Monster(4, "Strong", 2000), middle = Monster(5, "Middle", 1500);
+        bool? Attacked(Card own, Card attacker, Card? faceUp = null) => Answer([Mirror], [own], [attacker], [], DuelPhase.Battle, new AttackIntent(0, 0), faceUp);
+        check(Attacked(middle, strong) == true && Attacked(strong, middle) == false, "I03 Mirror Force answers only an attack that beats his monster");
+        check(Attacked(middle, strong, decree) != true, "I03 no Trap is spent under Royal Decree");
+        bool? Summoned(Card[] mine, Card[] theirs) => Answer([torrential], mine, theirs, [weak], DuelPhase.Main, new NormalPlacementIntent(0, theirs.Length, false));
+        check(Summoned([], [strong]) == true && Summoned([strong, middle], []) == false, "I03 Torrential Tribute only when the opponent is ahead");
     }
 }

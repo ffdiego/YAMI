@@ -11,8 +11,8 @@ public sealed record YdrDecisionPair(int Record, int Turn, string Joey, string O
 /// <summary>
 /// I03: the original's replays hold every decision Joey made. While <see cref="YdrReplayRunner"/> plays one, our CPU is
 /// asked at each of them what it would do, without acting, so both choose from the same state. The slot a card goes to is
-/// left out; the card, the action, the target and the changes of phase are compared. Answers to prompts and picks inside an
-/// effect are not decisions here.
+/// left out; the card, the action, the target and the changes of phase are compared. So are his answers to events (whether he
+/// activates a Set card, and which). Picks inside an effect are not decisions here.
 /// </summary>
 public static class YdrDecisionComparer
 {
@@ -36,11 +36,21 @@ public static class YdrDecisionComparer
                 bool same = theirs == ours || theirs == "end turn" && ours == "leave battle";
                 pairs.Add(new(record, duel.Turn, theirs, ours, same, false, State(duel, joey)));
             },
+            OnResponse = (duel, request, activated, record) =>
+            {
+                if (request.Owner != joey) return;
+                string offered = string.Join(", ", (request.Choices ?? []).Select(choice => NameAt(duel, choice)));
+                string theirs = activated is null ? "no answer" : "answer " + Name(activated);
+                var (answer, choice) = CpuDuelController.DecideActivation(duel, request);
+                string ours = answer != EffectDecisionAnswer.Accept ? "no answer"
+                    : "answer " + (choice is { } at ? NameAt(duel, at) : Name(request.Source));
+                pairs.Add(new(record, duel.Turn, theirs, ours, theirs == ours, false, $"to {request.Prompt?.Event.ToString() ?? request.Event?.Kind.ToString() ?? "?"}, may use {offered} | {State(duel, joey)}"));
+            },
         });
         for (int i = 0; i < pairs.Count; i++)
         {
             var pair = pairs[i];
-            if (!pair.Same && pairs.Skip(i + 1).TakeWhile(next => next.Turn == pair.Turn).Any(next => next.Joey == pair.Ours)) pairs[i] = pair with { Later = true };
+            if (!pair.Same && !IsResponse(pair.Joey) && pairs.Skip(i + 1).TakeWhile(next => next.Turn == pair.Turn).Any(next => next.Joey == pair.Ours)) pairs[i] = pair with { Later = true };
         }
         return (report, pairs);
     }
@@ -80,7 +90,9 @@ public static class YdrDecisionComparer
         { error.WriteLine("Invalid replay or catalogue: " + ex.Message); return 2; }
     }
 
-    private static string Kind(string decision) => decision.Split(' ')[0] is var first && first is "end" or "enter" or "leave" ? decision
+    private static bool IsResponse(string decision) => decision == "no answer" || decision.StartsWith("answer ", StringComparison.Ordinal);
+
+    private static string Kind(string decision) => IsResponse(decision) ? decision == "no answer" ? decision : "answer" : decision.Split(' ')[0] is var first && first is "end" or "enter" or "leave" ? decision
         : decision.Contains("->", StringComparison.Ordinal) ? "attack" : first is "attack" or "defense" ? "position" : first;
 
     /// <summary>The console line a record became, by card instead of by index.</summary>
@@ -139,6 +151,18 @@ public static class YdrDecisionComparer
             EndTurnIntent => "end turn",
             var other => other.GetType().Name,
         };
+    }
+
+    private static string NameAt(Duel duel, CardTarget target)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            if (target.Zone == DuelZone.SpellTrap && duel.TryCaptureCardTarget(target.Side, target.Zone, i, out var set) && set == target) return Name(duel.Spells[target.Side, i]!);
+            if (target.Zone == DuelZone.Monster && duel.TryCaptureCardTarget(target.Side, target.Zone, i, out var monster) && monster == target) return Name(duel.Monsters[target.Side, i]!);
+        }
+        for (int i = 0; target.Zone == DuelZone.Hand && i < duel.HandFor(target.Side).Count; i++)
+            if (duel.TryCaptureCardTarget(target.Side, target.Zone, i, out var held) && held == target) return Name(duel.HandFor(target.Side)[i]);
+        return "?";
     }
 
     private static string Name(Card card) => card.Name.Length > 0 ? card.Name : $"#{card.Id}";
