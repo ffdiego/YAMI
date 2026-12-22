@@ -5,10 +5,10 @@ namespace Joey.Core;
 /// <list type="bullet">
 /// <item><b>CPU</b>: one of Joey's own CPU decks, read from <c>data.dat</c> (<c>j\file\cpu_*.ydc</c> and
 /// <c>j\file\ful_*.ydc</c>, the files listed by <see cref="CpuDeckSelection"/>, selector VA 0044BBE0).
-/// The sandbox has no campaign progression yet, so the pick is uniform over every deck the native table
-/// can return, instead of the native level/pool row.</item>
-/// <item><b>Player</b>: a random <c>.ydc</c> from the user's deck folder (<c>user/decks/</c>). When that folder
-/// has no usable deck, the player falls back to a random CPU deck too.</item>
+/// The player's stars choose the row (<see cref="JoeyDecks.At"/>).</item>
+/// <item><b>Player</b>: a random deck (<c>.txt</c> by card name, or the original's <c>.ydc</c>) from the user's deck
+/// folder (<c>user/decks/</c>); when it has none, one of the preset decks in <c>user/decks/Preset/</c>, which are
+/// Joey's decks written there the first time.</item>
 /// <item><b>Overrides</b>: <c>--player-deck=</c> and <c>--cpu-deck=</c> force a deck. The value is either a
 /// path to a <c>.ydc</c> file or the name of a CPU deck, such as <c>cpu_013</c> or <c>ful_3exo</c>.</item>
 /// </list>
@@ -55,29 +55,55 @@ public sealed class DuelDeckChooser
         return new(archive, catalog, userDirectory, Value(PlayerDeckOption), Value(CpuDeckOption));
     }
 
-    public Choice ChooseCpu(Random random) =>
-        forcedCpu is not null ? Forced(forcedCpu) : PickCpu(random) ?? throw new InvalidDataException("No usable CPU deck in data.dat.");
+    /// <summary>Joey's deck was chosen on the command line: the duel does not count for the stars.</summary>
+    public bool CpuDeckForced => forcedCpu is not null;
+
+    public Choice ChooseCpu(Random random, int stars) =>
+        forcedCpu is not null ? Forced(forcedCpu)
+            : PickCpu(random, JoeyDecks.At(stars)) ?? throw new InvalidDataException("No usable CPU deck in data.dat.");
 
     public Choice ChoosePlayer(Random random)
     {
         if (forcedPlayer is not null) return Forced(forcedPlayer);
-        string[] files;
-        try { files = Directory.GetFiles(userDeckDirectory, "*.ydc"); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { files = []; }
-        foreach (string file in files.OrderBy(_ => random.Next()))
+        foreach (string folder in new[] { userDeckDirectory, PresetDirectory })
+        foreach (string file in DeckFiles(folder).OrderBy(_ => random.Next()))
         {
-            try { return Resolve(file, DeckFile.Load(file)); }
+            try { return Resolve(file, Load(file)); }
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
             { Console.Error.WriteLine($"[deck] skipping {file}: {ex.Message}"); }
         }
-        return PickCpu(random) ?? throw new InvalidDataException("No usable deck in user/decks or data.dat.");
+        return PickCpu(random, cpuDecks.Keys) ?? throw new InvalidDataException("No usable deck in user/decks or data.dat.");
     }
 
-    private Choice? PickCpu(Random random)
+    public string PresetDirectory => Path.Combine(userDeckDirectory, "Preset");
+
+    /// <summary>Writes Joey's decks to the preset folder the first time; a folder the player emptied stays empty.</summary>
+    public void WritePresets(Archive archive)
     {
-        foreach (var (name, bytes) in cpuDecks.OrderBy(_ => random.Next()))
+        if (Directory.Exists(PresetDirectory)) return;
+        try { JoeyDecks.Export(archive, catalog, PresetDirectory); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        { Console.Error.WriteLine($"[deck] cannot write the preset decks to {PresetDirectory}: {ex.Message}"); }
+    }
+
+    private static string[] DeckFiles(string folder)
+    {
+        try
         {
-            try { return Resolve(name, DeckFile.Read(bytes)); }
+            return Directory.Exists(folder)
+                ? [.. Directory.GetFiles(folder).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".txt" or ".ydc").Order()] : [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    private DeckFile Load(string file) => Path.GetExtension(file).Equals(".txt", StringComparison.OrdinalIgnoreCase)
+        ? DeckSpec.ReadDeck(File.ReadAllText(file), catalog) : DeckFile.Load(file);
+
+    private Choice? PickCpu(Random random, IEnumerable<string> among)
+    {
+        foreach (string name in among.OrderBy(_ => random.Next()))
+        {
+            try { return Resolve(name, DeckFile.Read(cpuDecks[name])); }
             catch (InvalidDataException ex) { Console.Error.WriteLine($"[deck] skipping {name}: {ex.Message}"); }
         }
         return null;
@@ -87,7 +113,7 @@ public sealed class DuelDeckChooser
     {
         string name = Path.GetFileNameWithoutExtension(value);
         if (!File.Exists(value) && cpuDecks.TryGetValue(name, out var bytes)) return Resolve(name, DeckFile.Read(bytes));
-        return Resolve(value, DeckFile.Load(value));
+        return Resolve(value, Load(value));
     }
 
     private Choice Resolve(string source, DeckFile file)

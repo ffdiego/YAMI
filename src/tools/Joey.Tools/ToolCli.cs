@@ -16,6 +16,7 @@ public static class ToolCli
                      [--pad "Card Name"] [--force]
                      [--limits joey-banlist.json] [--strict]
           deck find <data.dat> <text>
+          deck export-joey <data.dat> <directory>   (Joey's 58 decks as text files)
         {HdArtCli.Usage}
         {CardTemplateCli.Usage}
 

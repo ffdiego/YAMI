@@ -211,9 +211,9 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 > Menus, telas fora do duelo e opções. Criada em 21/12/2026. [Detalhes](docs/plans/UI.md)
 
 - [ ] **U1 — Remover a UI provisória da raylib.** Status: `Parcial`. Menu principal limpo; console só na tecla; duelos locais por argumento. Falta a tela de deck (U4) e as sobras do duelo (V48). [Detalhes](docs/plans/UI.md#u1)
-- [ ] **U2 — Submenu Duel Mode completo.** Status: `Não iniciado`. Match Duel (melhor de 3) e Replay Mode; Single e 2-Player já abrem. [Detalhes](docs/plans/UI.md#u2)
+- [ ] **U2 — Submenu Duel Mode completo.** Status: `Parcial`. Placa Duelist Lv. com as estrelas contra o Joey, que escolhem os decks dele. Faltam Match Duel (melhor de 3) e Replay Mode. [Detalhes](docs/plans/UI.md#u2)
 - [ ] **U3 — Layout widescreen.** Status: `Não iniciado`. Área lógica larga para U4 e U5; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
-- [ ] **U4 — Deck Construction.** Status: `Não iniciado`. Interface próxima da original, busca por nome e decks em texto na pasta do usuário. [Detalhes](docs/plans/UI.md#u4)
+- [ ] **U4 — Deck Construction.** Status: `Parcial`. Formato de deck em texto e os 58 decks do Joey como decks prontos; falta a tela. [Detalhes](docs/plans/UI.md#u4)
 - [ ] **U5 — Card List.** Status: `Parcial`. Busca por nome, total de cartas na placa, transparências e carregamento HD em segundo plano. Falta o layout largo (U3). [Detalhes](docs/plans/UI.md#u5)
 - [ ] **U6 — Options.** Status: `Parcial`. Velocidade (0,5×, 1×, 1,5×), Joey, movimento suave e tela cheia (F11), salvos na pasta do usuário. Faltam 3D e shaders (E9–E11). [Detalhes](docs/plans/UI.md#u6)
 - [ ] **U7 — Componentes comuns.** Status: `Parcial`. Campo de texto e carregamento de cartas com indicador prontos; botão direito volta nos menus. Falta nas cenas de abertura e no 2-Player. [Detalhes](docs/plans/UI.md#u7)

@@ -3,11 +3,12 @@ using System.Text.RegularExpressions;
 namespace Joey.Core;
 
 /// <summary>
-/// Text description of a deck, turned into a .ydc by name. Format:
+/// A deck as text, by card name: the player's deck files, and the source of a .ydc. Format:
 /// <code>
 /// # comment
 /// [main]            ([fusion] and [side] are the other lists)
 /// 3 Blue-Eyes White Dragon     ("3 Name", "3x Name" or "Name x3"; no count = 1)
+/// Kuriboh 2                    (the second card of that name: the same card with another artwork)
 /// #812                         (resource ID, as stored in the .ydc)
 /// </code>
 /// Order inside [main] is preserved; the demo duel can draw it in that order.
@@ -35,6 +36,8 @@ public static class DeckSpec
                 continue;
             }
             int count = 1; string name = line;
+            // A whole line that is a name wins over a count: "7 Colored Fish".
+            if (Named(line, catalog) is { } whole) { lists[current].Add(whole.Id); continue; }
             var lead = Regex.Match(name, @"^(\d+)\s*x?\s+(.+)$", RegexOptions.IgnoreCase);
             var trail = Regex.Match(name, @"^(.+?)\s+x\s*(\d+)$", RegexOptions.IgnoreCase);
             if (lead.Success) { count = int.Parse(lead.Groups[1].Value); name = lead.Groups[2].Value.Trim(); }
@@ -44,13 +47,52 @@ public static class DeckSpec
         return (lists[0].ToArray(), lists[1].ToArray(), lists[2].ToArray());
     }
 
+    /// <summary>The card of that exact name; a number after the name picks among the cards that share it.</summary>
+    private static Card? Named(string name, IReadOnlyList<Card> catalog)
+    {
+        if (catalog.Where(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).MinBy(c => c.Index) is { } first) return first;
+        var numbered = Regex.Match(name, @"^(.+) (\d)$");
+        if (!numbered.Success) return null;
+        var same = catalog.Where(c => c.Name.Equals(numbered.Groups[1].Value, StringComparison.OrdinalIgnoreCase)).OrderBy(c => c.Index).ToArray();
+        int variant = int.Parse(numbered.Groups[2].Value);
+        return variant >= 2 && variant <= same.Length ? same[variant - 1] : null;
+    }
+
+    /// <summary>The card's name, numbered when it is not the first one with that name.</summary>
+    public static string NameOf(Card card, IReadOnlyList<Card> catalog)
+    {
+        int variant = 1 + catalog.Count(c => c.Index < card.Index && c.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase));
+        return variant == 1 ? card.Name : $"{card.Name} {variant}";
+    }
+
+    /// <summary>Writes a deck that <see cref="Parse"/> reads back; copies are counted where the card first appears.</summary>
+    public static string Write(DeckFile deck, IReadOnlyList<Card> catalog, string? comment = null)
+    {
+        var text = new System.Text.StringBuilder();
+        if (comment is not null) text.Append("# ").Append(comment.ReplaceLineEndings(" ")).Append("\n\n");
+        for (int list = 0; list < Sections.Length; list++)
+        {
+            if (list > 0 && deck.Groups[list].Count == 0) continue;
+            text.Append('[').Append(Sections[list]).Append("]\n");
+            foreach (var copies in deck.Resolve(list, catalog).GroupBy(c => c.Id))
+                text.Append(copies.Count()).Append(' ').Append(NameOf(copies.First(), catalog)).Append('\n');
+            text.Append('\n');
+        }
+        return text.ToString().TrimEnd() + "\n";
+    }
+
+    public static DeckFile ReadDeck(string text, IReadOnlyList<Card> catalog)
+    {
+        var (main, fusion, side) = Parse(text, catalog);
+        return DeckFile.Create(DeckFile.DefaultHeaderHex, main, fusion, side);
+    }
+
     public static Card Find(string name, IReadOnlyList<Card> catalog, int lineNo = 0)
     {
         string where = lineNo > 0 ? $"Line {lineNo}: " : "";
         if (name.StartsWith('#') && ushort.TryParse(name[1..], out ushort id))
             return catalog.FirstOrDefault(c => c.Id == id) ?? throw new InvalidDataException($"{where}no card with resource ID {id}");
-        var exact = catalog.Where(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).ToArray();
-        if (exact.Length > 0) return exact.MinBy(c => c.Index)!;
+        if (Named(name, catalog) is { } exact) return exact;
         var partial = catalog.Where(c => c.Name.Contains(name, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (partial.Length == 1) return partial[0];
         throw new InvalidDataException(partial.Length == 0

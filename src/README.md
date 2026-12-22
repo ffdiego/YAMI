@@ -147,16 +147,13 @@ Nenhum áudio é exportado do DAT.
 
 `Joey.Core/Decks/DuelDeckChooser.cs` escolhe os decks de `--duel` / duelo da CPU:
 
-- **CPU**: um dos 58 decks da própria CPU do Joey no `data.dat`
-  (`j\file\cpu_*.ydc` e `j\file\ful_*.ydc`, tabela de `CpuDeckSelection`, VA 0044BBE0).
-  Sem progressão de campanha no sandbox, o sorteio é uniforme entre todos.
-- **Jogador**: um `.ydc` aleatório de `user/decks/` (pasta criada automaticamente,
-  ao lado do executável, ou em `%appdata%/YugiRE` sem permissão de escrita; `--user-dir=` muda a pasta `user/`). Sem deck válido lá,
-  usa um deck da CPU.
-- **Forçar**: `--player-deck=` e `--cpu-deck=` aceitam caminho de `.ydc` ou nome de deck
-  da CPU (ex.: `--cpu-deck=ful_3exo`).
-
-Decks da CPU contêm cartas ainda não implementadas (ver manifesto); elas entram sem efeito.
+- **CPU**: um dos 58 decks do Joey no `data.dat` (`CpuDeckSelection`, VA 0044BBE0), sorteado entre os do número de
+  estrelas do jogador (`JoeyDecks.At`): vitória dá uma, derrota tira uma, de 1 a 9 (`progress.json`).
+- **Jogador**: um deck aleatório de `user/decks/`, em texto por nome de carta (`.txt`, ver `DeckSpec`) ou `.ydc`. Sem
+  deck lá, um dos decks prontos de `user/decks/Preset/`, que são os do Joey exportados na primeira abertura. A pasta
+  `user/` fica ao lado do executável, ou em `%appdata%/YugiRE` sem permissão de escrita; `--user-dir=` a muda.
+- **Forçar**: `--player-deck=` e `--cpu-deck=` aceitam o caminho de um deck ou o nome do arquivo da CPU
+  (ex.: `--cpu-deck=ful_3exo`). Com `--cpu-deck=`, o duelo não conta para as estrelas.
 
 ## Importar e comparar um deck original
 

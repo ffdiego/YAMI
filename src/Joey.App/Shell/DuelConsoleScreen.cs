@@ -99,6 +99,7 @@ static partial class Game
             Console.Error.WriteLine("Presentation CLI profile regression.");
             return 1;
         }
+        if (!CheckJoeyStars()) { Console.Error.WriteLine("Stars against Joey regression failed."); return 1; }
         StartConsoleLab(null);
         var session = labSession!;
         string before = session.Execute("state").Message;

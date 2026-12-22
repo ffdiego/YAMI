@@ -51,8 +51,9 @@ static partial class Game
             // DuelDeckChooser: the CPU plays one of Joey's CPU decks; the player a deck from user/decks (or a CPU deck).
             var chooser = duelDeckChooser ?? throw new InvalidDataException("Deck chooser unavailable.");
             var player = chooser.ChoosePlayer(Random.Shared);
-            var cpu = chooser.ChooseCpu(Random.Shared);
-            Console.WriteLine($"[deck] player: {player.Source} | CPU: {cpu.Source}");
+            var cpu = chooser.ChooseCpu(Random.Shared, joeyProgress.Stars);
+            Console.WriteLine($"[deck] player: {player.Source} | CPU: {cpu.Source}, {joeyProgress.Stars} star(s)");
+            joeyDuelCounts = !chooser.CpuDeckForced;
             duel = Duel.FromDecks(player.Deck, cpu.Deck, Random.Shared.Next(), player.FusionDeck, cpu.FusionDeck);
         }
         catch (InvalidDataException ex)

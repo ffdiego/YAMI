@@ -26,3 +26,12 @@
 - **Medido:** 50 miniaturas lidas do DAT em 1 ms e 50 imagens grandes em 5 ms; 50 JPEGs HD em 409 ms numa thread e 132 ms em três. Por isso o indicador só aparece no Enhanced.
 - **Conferido** sob Xvfb com teclas e cliques simulados: busca, filtro do Joey, cursor no meio do texto, volta, tela no Enhanced com indicadores. A placa bate com a captura do mantenedor (350/350). Suíte com 51778 verificações.
 - **Não conferido:** colar da área de transferência, repetição de tecla e a fluidez com uma GPU real (o Xvfb desenha por software).
+
+<a id="u2"></a>
+
+### 21/12/2026 — Estrelas contra o Joey e decks prontos (U2, U4)
+
+- Placa "Duelist Lv." com as estrelas; placar salvo; os decks do Joey seguem as estrelas. Depois do resultado, o jogo volta ao submenu Duel Mode, onde a mudança aparece.
+- 58 decks exportados em texto com nomes temáticos; `DeckSpec` lê nomes que começam com número, distingue artes ("Kuriboh 2") e grava.
+- **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
+- **Não conferido:** uma partida inteira jogada à mão até o resultado.

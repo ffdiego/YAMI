@@ -177,6 +177,11 @@ static partial class Game
             duelUserDir = Option(args, "--user-dir=") ?? UserDirectory.Default();
             LoadPlayerOptions(args);
             duelDeckChooser = DuelDeckChooser.FromArgs(archive, cards, duelUserDir, args);
+            if (!IgnoresPlayerOptions(args))
+            {
+                duelDeckChooser.WritePresets(archive);
+                LoadJoeyProgress();
+            }
             dataArchivePath = path;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)

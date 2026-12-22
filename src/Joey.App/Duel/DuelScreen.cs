@@ -830,6 +830,7 @@ static partial class Game
     static void DrawDuel()
     {
         TimeSpan frameElapsed = AdvanceDuelSteps(out int hoverUpdates);
+        RecordJoeyDuel();
         var pendingOwner = CpuDuelController.PendingOwner(duel);
         var fusion = duel.PendingFusionSummon;
         bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null || fusion is not null;

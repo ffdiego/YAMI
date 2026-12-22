@@ -13,7 +13,8 @@ using Raylib_cs;
 static partial class Game
 {
     const string DuelMenuNormal = @"j\title\menu_e_d_ani0.bmp", DuelMenuHighlight = @"j\title\menu_e_d_ani6.bmp";
-    // SINGLE DUEL and 2-PLAYER DUEL; MATCH DUEL, DUELIST Lv. and REPLAY MODE do not exist in the App yet.
+    // SINGLE DUEL and 2-PLAYER DUEL; MATCH DUEL and REPLAY MODE do not exist in the App yet. DUELIST Lv. is the plaque
+    // of the stars, not a button.
     static readonly bool[] DuelMenuEnabled = [true, false, false, false, true];
     const string DefaultOnlineServer = "ws://127.0.0.1:5180/ws";
     const int TwoPlayerFallbackUpdatesPerSecond = 30;
@@ -76,8 +77,9 @@ static partial class Game
             bool enabled = DuelMenuEnabled[row];
             var texture = graphics.Texture(enabled && hover == row ? DuelMenuHighlight : DuelMenuNormal);
             Raylib.DrawTextureRec(texture, new Rectangle(0, row * 50, 400, 50),
-                new System.Numerics.Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), enabled ? Color.White : new Color(150, 150, 150, 255));
+                new System.Numerics.Vector2(menu.Buttons.X, menu.Buttons.Y + row * 50), enabled || row == DuelistLevelRow ? Color.White : new Color(150, 150, 150, 255));
         }
+        DrawDuelistLevel();
         if (duelStartError.Length > 0) Wrap(duelStartError, 535, 475, 240, 13);
         if (Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsMouseButtonPressed(MouseButton.Right))
         {

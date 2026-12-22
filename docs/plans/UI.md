@@ -31,11 +31,13 @@ A aparência fica como está ([V53](VISUALS.md#v53)). As opções passam a ser q
 - **Match Duel:** melhor de 3. Falta a partida em si: placar, quem começa cada duelo e troca com o Side Deck entre duelos (o `DeckFile` já lê a lista 2 como Side). Conferir as regras do original antes de implementar.
 - **Replay Mode:** o App já toca `.ydr` do original no harness (`--replay-timing`). Falta a tela de escolha, os controles e gravar as partidas do próprio jogo.
 - **2-Player Duel:** é o modo online; já abre a tela.
-- **Duelist Lv.:** fica na tela, cinza, sem função por enquanto (mantenedor, 21/12/2026).
-  - Os decks do Joey por dificuldade já estão mapeados: 58 decks do DAT em níveis de 1 a 9 (`CpuDeckSelection`, [pesquisa](../../RE/docs/research/cpu-deck-selection.md)). A subida e a descida de nível por vitórias e derrotas também está portada e testada (`CpuDifficultyProgression`).
-  - Falta ligar: o duelo sorteia entre os 58 decks sem olhar o nível (`DuelDeckChooser`), e não há perfil salvo com nível e sequência.
+- **Duelist Lv.: feito** (21/12/2026). É a placa das estrelas, não um botão, como no original (`00489490`, `title.txt`).
+  - Regra do mantenedor: vitória contra o Joey dá uma estrela, derrota tira uma, de 1 a 9; empate não muda. As estrelas escolhem os decks dele (`JoeyDecks.At`), das duas tabelas do jogo.
+  - Sprites do jogo: `d_lv0`, a estrela ganha ou perdida piscando e "LEVEL UP!!"/"LEVEL DOWN...". A duração do piscar (4 s) é nossa.
+  - O placar fica em `progress.json`, na pasta do usuário. Não contam: duelo em que o console foi aberto, `--cpu-deck=`, online e duelo abandonado no meio.
+  - A progressão original, por sequência de resultados, continua em `CpuDifficultyProgression`, sem uso.
 
-Status: `Não iniciado`.
+Status: `Parcial`. [Relato](history/UI.md#u2)
 
 ## U3 — Layout widescreen
 
@@ -58,18 +60,24 @@ Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para
 - **Imagens** com indicador de carregamento ([U7](#u7)).
 - **Formato de deck:** arquivo de texto com os nomes das cartas. O nome do deck é o nome do arquivo, e os arquivos ficam na pasta do usuário.
 
-Formato (nomes e variação aprovados em 21/12/2026):
+**Já pronto (21/12/2026):**
+- Leitura e gravação do formato (`DeckSpec`), usadas pelo duelo e pelo `Joey.Tools`.
+- **Decks prontos:** os 58 decks do Joey saem do `data.dat` como texto em `user/decks/Preset/`, na primeira vez que o jogo abre, cada um com um nome temático nosso (`JoeyDecks`). Conferidos carta por carta com os originais. Editar ou apagar é livre: a pasta só é criada se não existir. `Joey.Tools deck export-joey` gera em outro lugar. No futuro podem ir para dentro do jogo.
+- Sem deck próprio em `user/decks`, o jogador usa um dos prontos, sorteado. A escolha do deck vem com esta tela.
+
+Formato:
 
 ```
-# Main
+# comentário
+[main]
 3 Baby Dragon
 1 Time Wizard
 2 Kuriboh 2
 
-# Fusion
+[fusion]
 1 Thousand Dragon
 
-# Side
+[side]
 ```
 
 - **Variação:** nome repetido no catálogo ganha 2, 3… no fim; a primeira fica sem número. Entre as 771 cartas jogáveis só há três casos, a mesma carta com outra arte: Blue-Eyes White Dragon (0 e 2000), Dark Magician (34 e 2034) e Kuriboh (57 e 1901). O segundo registro de Polymerization (1034) não é jogável. A ordem segue o ID do recurso.
@@ -81,7 +89,7 @@ Formato (nomes e variação aprovados em 21/12/2026):
 - Nome do deck vira nome de arquivo: tratar caracteres proibidos e confirmar antes de sobrescrever.
 - **Pasta:** `user/decks`, na pasta do executável; se ela não aceitar gravação, `%appdata%/YugiRE` (mantenedor, 21/12/2026).
 
-Status: `Não iniciado`.
+Status: `Parcial`. [Relato](history/UI.md#u2)
 
 ## U5 — Card List
 

@@ -89,6 +89,7 @@ LookAndFeelChecks.Run(Check);
 SmoothMotionChecks.Run(Check);
 UserDirectoryChecks.Run(Check);
 UiControlChecks.Run(Check);
+JoeyDeckChecks.Run(Check);
 NativeYesNoDialogChecks.Run(Check);
 NativeCoinCallDialogChecks.Run(Check);
 NativeDiscardCountDialogChecks.Run(Check);
@@ -169,6 +170,7 @@ if (args.Length > 0)
     Check(Convert.ToHexString(SHA256.HashData(archive.Read(@"bin#\card_nameeng.bin"))).Equals("74848D0B2CD7D5FAC7A767075BD5B01E0366183CE934AFA6070CE24394A24032"), "Original names resource hash");
     var cards = Catalog.Load(archive);
     CpuDeckSelectionTests.RunWithArchive(archive, cards, Check);
+    JoeyDeckChecks.RunWithArchive(archive, cards, Check);
     DifferentialNormalSummonTests.RunWithCatalog(cards, Check,
         Environment.GetEnvironmentVariable("YUGIRE_DIFFERENTIAL_FIXTURES"));
     if (historicalCards) NormalMonsterPlayabilityChecks.RunWithCatalog(cards, Check);

@@ -6,13 +6,14 @@ internal static class DeckCli
 {
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
-        if (args.Length < 2) throw new ArgumentException("Expected: deck show|build|find ...");
+        if (args.Length < 2) throw new ArgumentException("Expected: deck show|build|find|export-joey ...");
         switch (args[0])
         {
             case "show":
             {
-                var deck = DeckFile.Load(args[1]);
                 var cards = Catalog(args.ElementAtOrDefault(2));
+                var deck = args[1].EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
+                    ? DeckSpec.ReadDeck(File.ReadAllText(args[1]), cards) : DeckFile.Load(args[1]);
                 output.WriteLine($"header {deck.HeaderHex}; main {deck.Groups[0].Count} (duel size: {deck.HasDuelSize}), fusion {deck.Groups[1].Count}, side {deck.Groups[2].Count}");
                 for (int g = 0; g < 3; g++)
                 {
@@ -20,6 +21,14 @@ internal static class DeckCli
                     foreach (var grp in deck.Groups[g].GroupBy(id => id))
                         output.WriteLine($"{grp.Count()} {cards.FirstOrDefault(c => c.Id == grp.Key)?.Name ?? "#" + grp.Key}");
                 }
+                return 0;
+            }
+            case "export-joey":
+            {
+                if (args.Length != 3) throw new ArgumentException("Expected: deck export-joey data.dat DIRECTORY");
+                using var archive = new Archive(args[1]);
+                int written = JoeyDecks.Export(archive, CardArtwork.WithoutPlaceholders(archive, Joey.Core.Catalog.Load(archive)), args[2]);
+                output.WriteLine($"Wrote {written} of {JoeyDecks.All.Count} decks to {args[2]}.");
                 return 0;
             }
             case "find":

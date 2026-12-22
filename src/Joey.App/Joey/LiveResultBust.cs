@@ -76,7 +76,7 @@ static partial class Game
     static void EndLiveResultBust()
     {
         ResetLiveResultBust();
-        screen = "menu";
+        screen = "duel-menu"; // where the stars are
     }
 
     static void DrawLiveResultBust()
