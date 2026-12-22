@@ -47,5 +47,4 @@ Isso acontece **depois** da batalha.
 
 ## Não verificado
 
-- A escolha do atacante e do alvo, a postura (`005AE270`) e as posições (`005B77F0`).
-- `005AFE90`, usado por Cold Wave, Dark Hole e Raigeki.
+- Batalha, invocação e posições estão em [ai-battle-and-summon-2026-12-22.md](ai-battle-and-summon-2026-12-22.md).

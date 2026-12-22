@@ -106,6 +106,7 @@ public sealed partial class Duel
         for (int side = 0; side < 2; side++)
         for (int slot = 0; slot < 5; slot++)
             if (ReferenceEquals(Monsters[side, slot], card)) return !MonsterFaceDown[side, slot];
+            else if (ReferenceEquals(Spells[side, slot], card)) return !SpellFaceDown[side, slot];
         return false;
     }
 
@@ -188,7 +189,7 @@ public sealed partial class Duel
 
     private CommandResult ApplyCannotAttack(ApplyCannotAttackCommand command)
     {
-        if (!TryResolveCardTarget(command.Source, out int slot, out var source) || MonsterFaceDown[command.Side, slot] ||
+        if (!TryResolveCardTarget(command.Source, out _, out var source) || !IsFaceUpOnField(source) ||
             !TryResolveCardTarget(command.Target, out _, out var target))
             return new(CommandOutcome.Skipped, "The modifier source or target is no longer eligible.");
         var modifier = new CannotAttackModifier(source, command.Lifetime);

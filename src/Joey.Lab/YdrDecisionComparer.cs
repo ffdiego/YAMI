@@ -91,7 +91,7 @@ public static class YdrDecisionComparer
         string Hand(int word) => Name(duel.HandFor(side)[At(word)]);
         switch (words[0])
         {
-            case "summon": return "summon " + Hand(1);
+            case "summon" or "summon-banish": return "summon " + Hand(1);
             case "set": return "set " + Hand(1);
             case "activate":
             {

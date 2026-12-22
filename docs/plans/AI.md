@@ -44,7 +44,9 @@ Poucas cartas concentram as ativações que o Joey não faz: Graceful Dice 44, C
 
 **Depois da ordem do original (22/12/2026): 435 de 686 (63%)**, mais 54 (8%) só em outra ordem. As [etapas do turno, as listas de cartas e a regra dos Sets](../../RE/docs/research/ai-turn-order-2026-12-22.md) foram lidas no executável (`NativeCpuActivations`, `NativeCpuWishes`); nada foi ajustado por tentativa. Encerrar o turno: 115/152; invocar: 54/80; baixar: 58/86.
 
-O que mais falta, em ordem: escolher atacante e alvo (50 divergências), postura e mudança de posição (cerca de 45), invocar ou baixar (cerca de 30).
+**Depois da batalha, das invocações e das posições (22/12/2026): 683 de 686 (99,6%)**, todos os 121 ataques entre elas. O Joey simula a batalha numa cópia do campo e decide quase tudo por ela; [leitura e regras](../../RE/docs/research/ai-battle-and-summon-2026-12-22.md). A comparação também achou duas regras do jogo erradas no motor (Spellbinding Circle e mudar de posição depois de atacar), já corrigidas.
+
+As três que restam: quando invocar Soul of Purity and Light, Premature Burial antes de Monster Reborn, e Graverobber.
 
 Limites: compara a carta, a ação, o alvo do ataque e a fase; a zona escolhida, os tributos e as respostas dentro de efeitos ficam de fora. Os oito replays servem para ajuste; ainda não há um conjunto separado de validação.
 
@@ -58,8 +60,10 @@ Executar IA vs IA headless com decks/ordem/RNG controlados e comparar decisões 
 
 Joey só entra na Battle Phase para atacar (observação do mantenedor no original, 09/12/2026): sem ataque
 planejado, encerra o turno da Main Phase 1, sem Battle Phase nem Main Phase 2. `CpuDuelController` usa a
-mesma escolha de ataque (`PlannedAttacks`) na previsão da Main Phase 1 e na Battle Phase. Smoke
-`RE/scripts/duel_smoke.sh`: 60/60 duelos, 957 ataques. Falta confirmar no despachante nativo da CPU.
+mesma escolha de ataque (`PlannedAttacks`) na previsão da Main Phase 1 e na Battle Phase.
+
+Status: `Concluído` (22/12/2026). Confirmado no despachante nativo (`005B7A50` só entra se `005B0B90` achar um ataque) e nos
+oito replays: 85 de 85 saídas e 84 de 85 entradas na batalha iguais.
 
 ## I06
 

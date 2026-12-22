@@ -1,0 +1,68 @@
+namespace Joey.Core;
+
+/// <summary>What a monster would do in this turn's Battle Phase if it were face-up in Attack Position.</summary>
+/// <param name="Stats">Its calculated attributes once revealed.</param>
+/// <param name="MayAttack">No card, cost or earlier attack stops it.</param>
+/// <param name="AttacksPast">It may attack directly while the opponent has monsters.</param>
+/// <param name="NeverDirect">It may not attack directly at all.</param>
+internal readonly record struct BattleProspect(NativeAiStats Stats, bool MayAttack, bool AttacksPast, bool NeverDirect);
+
+// The CPU weighs the battle before it exists (native 005B08E0..005B0950: change the field, read it, restore it).
+public sealed partial class Duel
+{
+    /// <summary>The prospect of the monster in the zone, or of <paramref name="summoned"/> placed there from the hand over
+    /// the Tributes. The field is as it was when this returns; no event is raised.</summary>
+    internal BattleProspect BattleProspectOf(int side, int slot, Card? summoned = null, IReadOnlyList<int>? tributes = null)
+    {
+        var monsters = (Card?[,])Monsters.Clone();
+        bool faceDown = MonsterFaceDown[side, slot], defense = DefensePosition[side, slot];
+        int summonTurn = MonsterSummonTurn[side, slot];
+        byte declarations = attackDeclarations[side, slot];
+        try
+        {
+            if (summoned is not null)
+            {
+                foreach (int tribute in tributes ?? []) Monsters[side, tribute] = null;
+                Monsters[side, slot] = summoned;
+                MonsterSummonTurn[side, slot] = Turn;
+                attackDeclarations[side, slot] = 0;
+            }
+            MonsterFaceDown[side, slot] = DefensePosition[side, slot] = false;
+            var card = Monsters[side, slot]!;
+            bool mayAttack = side == ActivePlayer ? MayAttackInBattle(slot)
+                : !AttackRestrictedByContinuousSpells(side, card) && !CannotAttack(card) && !Prohibited(card, onField: true);
+            return new(EquipmentStats(side, slot), mayAttack, CountOccupiedMonsters(1 - side) > 0 && DirectAttackAllowed(side, card),
+                CardEffects.Behavior(card).CannotAttackDirectly);
+        }
+        finally
+        {
+            for (int zone = 0; zone < 5; zone++) Monsters[side, zone] = monsters[side, zone];
+            MonsterFaceDown[side, slot] = faceDown;
+            DefensePosition[side, slot] = defense;
+            MonsterSummonTurn[side, slot] = summonTurn;
+            attackDeclarations[side, slot] = declarations;
+        }
+    }
+
+    /// <summary>The position of the monster may be changed by hand this turn, whatever the phase (0056B5A0).</summary>
+    internal bool PositionMayChange(int side, int slot) => Monsters[side, slot] is { } card &&
+        !IsManualPositionLocked(side, slot, card) && !Prohibited(card, onField: true) &&
+        !(MonsterFaceDown[side, slot] && SummonsLocked(side));
+
+    /// <summary>No rule of a card stops this attacker from choosing the opponent's monster in the zone (0056BD80).</summary>
+    internal bool AttackerMayChoose(int side, int slot, Card attacker, int target) => MayAttackTarget(side, slot, attacker, 1 - side, target);
+
+    /// <summary>Face-up Equip Cards with this name on the monster, of one controller or of either.</summary>
+    internal int EquippedWith(int side, int slot, ushort id, int? controller = null) => equipment.Count(e =>
+        e.TargetPlayer == side && e.TargetZone == slot && e.Card.Id == id && (controller is null || e.Owner == controller) &&
+        ReferenceEquals(e.TargetCard, Monsters[side, slot]) && ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone]);
+
+    /// <summary>Face-up cards with this name in both Spell &amp; Trap Zones and Field Zones, or on one side (005699A0, 005699C0).</summary>
+    internal int FaceUpSpellTraps(ushort id, int? controller = null) => Enumerable.Range(0, 2).Where(side => controller is null || side == controller)
+        .Sum(side => Enumerable.Range(0, 5).Count(zone => Spells[side, zone]?.Id == id && !SpellFaceDown[side, zone]) +
+            (FieldSpells[side]?.Id == id && !FieldSpellFaceDown[side] ? 1 : 0));
+
+    /// <summary>The side could still have a Battle Phase this turn, as far as the turn and its cards go (005A0DD0).</summary>
+    internal bool MayPlanBattle(int side) => side == ActivePlayer && Turn > 1 && Phase == DuelPhase.Main &&
+        (!battlePhaseEndedThisTurn || ExtraBattlePhaseAvailable);
+}

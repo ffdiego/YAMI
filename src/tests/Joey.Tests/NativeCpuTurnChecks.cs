@@ -38,5 +38,74 @@ internal static class NativeCpuTurnChecks
         check(Decide(Table([Mirror], mine: [strong, null, null, null, null])) is CpuAction.BeginBattle &&
             Decide(Table([Mirror])) == CpuAction.Set, "I03 Traps are Set after the Battle Phase, or when there is none");
         check(Decide(Table([Dice])) == CpuAction.Set, "I03 a Quick-Play Spell is Set, not activated");
+
+        Battles(check);
+        Summons(check);
+        SpellbindingCircle(check);
+    }
+
+    private sealed class OpenGate : IPresentationGate
+    {
+        public bool CanAdvance => true;
+        public bool CanComplete(QueuedDuelCommand command, CommandResult result) => true;
+    }
+
+    private static Duel InBattle(Card?[] mine, Card?[] theirs)
+    {
+        var duel = Table([], mine, theirs);
+        duel.ConfigureActionQueue(new OpenGate());
+        duel.Submit(new BattlePhaseIntent(true), out _, ActionOrigin.Test);
+        for (int tick = 0; tick < 100 && duel.Actions.IsBusy; tick++) duel.Actions.Tick();
+        return duel;
+    }
+
+    private static void Battles(Action<bool, string> check)
+    {
+        // 005B0B90: the weakest attacker goes first. 005B0D90: it takes the target with the best score.
+        var duel = InBattle([Monster(3, "Strong", 1900), Monster(4, "Middle", 1500), null, null, null],
+            [Monster(5, "Frail", 1000), Monster(6, "Tough", 1400), null, null, null]);
+        check(duel.Phase == DuelPhase.Battle && new CpuDuelController(0).Decide(duel).Choices[0].Intent is AttackIntent { AttackerSlot: 1, DefenderSlot: 0 },
+            "I05 the weakest attacker goes first, at the target that costs the opponent most");
+        // 005B05A0: a monster that could turn to Defense does not attack beside one with 1000 ATK more.
+        var exposed = Table([], [Monster(4, "Middle", 1500), null, null, null, null], [Monster(5, "Frail", 1000), Monster(7, "Huge", 2500), null, null, null]);
+        check(Decide(exposed) != CpuAction.BeginBattle, "I05 no attack that would leave the monster exposed to 1000 ATK more");
+    }
+
+    private static void Summons(Action<bool, string> check)
+    {
+        // 005B1360 prefers the summon that wins the battle; 005AE270 decides the position of the others.
+        var winning = Table([Monster(8, "Wall", 800) with { Properties = 1u << 20 | 80u << 9 | 200u }, Monster(3, "Strong", 1900)], theirs: [Monster(6, "Tough", 1400), null, null, null, null]);
+        check(new CpuDuelController(0).Decide(winning).Choices[0].Intent is NormalPlacementIntent { HandIndex: 1, FaceDown: false }, "I05 the summon that raises the expected damage");
+        var walled = Table([Monster(8, "Wall", 800) with { Properties = 1u << 20 | 80u << 9 | 200u }], theirs: [Monster(7, "Huge", 2500), null, null, null, null]);
+        check(new CpuDuelController(0).Decide(walled).Choices[0].Intent is NormalPlacementIntent { FaceDown: true }, "I05 a wall goes face-down before a stronger monster");
+        check(Decide(Table([new Card(16, 16, "Right Leg of the Forbidden One", "", 1u << 20 | 1u << 25)])) == CpuAction.EndTurn, "I05 the pieces of Exodia stay in the hand");
+    }
+
+    // Found by comparing with the replays: the Trap held the position, but the monster could still attack.
+    private static void SpellbindingCircle(Action<bool, string> check)
+    {
+        var circle = new Card(348, 348, "Spellbinding Circle", "", 21u << 20 | 4u << 17);
+        Card[] deck = [Monster(20, "A", 100), Monster(21, "B", 100), Monster(22, "C", 100)];
+        var duel = Duel.FromPartialObservation(0, [], [Monster(3, "Strong", 1900), null, null, null, null], new Card?[5], 8000,
+            side0Deck: deck, side1Deck: [.. deck], checkpoint: new(3, DrawTaken: true, Side1SetSpells: [circle, null, null, null, null]));
+        var queue = duel.ConfigureActionQueue(new OpenGate());
+        bool Play(DuelIntent intent)
+        {
+            bool admitted = duel.Submit(intent, out _, ActionOrigin.Test);
+            for (int tick = 0; tick < 300 && (queue.IsBusy || duel.PendingCardChoice is not null); tick++)
+            {
+                if (duel.PendingCardChoice is { } choice) duel.Submit(new CardChoiceIntent(choice.Id, choice.Options[0].Target), out _, ActionOrigin.Test);
+                else if (queue.PendingDecision is { } request) queue.SubmitDecision(request.Id, EffectDecisionAnswer.Accept, request.Choices is { Count: > 0 } offered ? offered[0] : null);
+                queue.Tick();
+            }
+            return admitted && !queue.IsBusy;
+        }
+        check(Play(new BattlePhaseIntent(true)) && Play(new AttackIntent(0, -1)) && !duel.SpellFaceDown[1, 0] && duel.Life[1] == 8000, "Spellbinding Circle stops the attack");
+        bool later = Play(new BattlePhaseIntent(false)) && Play(new EndTurnIntent());
+        if (duel.CanDraw) later &= Play(new TurnDrawIntent());
+        later &= Play(new EndTurnIntent());
+        if (duel.CanDraw) later &= Play(new TurnDrawIntent());
+        check(later && duel.ActivePlayer == 0 && !duel.CouldAttackInBattle(0) && !duel.CanChangePosition(0),
+            "Spellbinding Circle holds the monster on later turns: no attack, no change of position");
     }
 }

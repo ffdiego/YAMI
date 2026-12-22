@@ -313,8 +313,10 @@ internal static class CpuDuelChecks
             check(controller.Step(d).Action == CpuAction.Draw,
                 "C12 CPU position: turn draw");
             DrainPosition();
-            check(controller.Step(d) is
-                { Status: CpuStepStatus.Acted, Action: CpuAction.Position, SourceZone: 0 } &&
+            // 005B6690: Joey leaves Skelengel Set until it is attacked; the queue is checked with the same change of position.
+            check((optional
+                    ? controller.Decide(d).Choices[0].Action != CpuAction.Position && d.Submit(new ChangePositionIntent(0), out _, ActionOrigin.Cpu)
+                    : controller.Step(d) is { Status: CpuStepStatus.Acted, Action: CpuAction.Position, SourceZone: 0 }) &&
                 d.MonsterFaceDown[side,0] && queue.IsBusy,
                 "C12 CPU position: admits without revealing");
             var entry = queue.Trace.Last(x => x.Stage == ActionTraceStage.Admitted).Entry;

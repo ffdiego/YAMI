@@ -5,15 +5,8 @@ namespace Joey.AI;
 // Answers to the queue's yes/no questions and summon positions: static, they need no per-side state.
 public sealed partial class CpuDuelController
 {
-    /// <summary>
-    /// Position of a summon that asks it (window 0xF7). Approximates native 005AE270/005AE0A0, which
-    /// compare the monster's ATK with the opponent's strongest (not ported): Defense for a monster
-    /// that is weaker than a visible enemy attacker and defends better than it attacks.
-    /// </summary>
-    public static bool PrefersDefense(Duel duel, int side, Card card) =>
-        card.Attack < Enumerable.Range(0, 5).Where(z => duel.Monsters[1 - side, z] is not null)
-            .Select(z => duel.MonsterFaceDown[1 - side, z] ? 1200 : duel.AttackValue(1 - side, z)).DefaultIfEmpty(0).Max() &&
-        card.Defense > card.Attack;
+    /// <summary>Position of a face-up summon that asks it (window 0xF7): 005AE0A0 on the printed attributes.</summary>
+    public static bool PrefersDefense(Duel duel, int side, Card card) => new NativeCpuSummons(duel, side).PrefersDefense(card);
 
     // A CPU-owned queue decision must not wait for a human preference or click.
     // A coin call is Heads (native CPU calls at random: 005835F0 state 0x80).

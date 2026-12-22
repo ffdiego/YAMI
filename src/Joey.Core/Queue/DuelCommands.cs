@@ -681,7 +681,7 @@ internal static class DuelCommandValidation
                 Target(halvedAttack.Target, halvedAttack.Target.Side, DuelZone.Monster);
                 break;
             case ApplyCannotAttackCommand cannotAttack:
-                Target(cannotAttack.Source, cannotAttack.Side, DuelZone.Monster);
+                Target(cannotAttack.Source, cannotAttack.Side, DuelZone.SpellTrap, DuelZone.Monster);
                 Target(cannotAttack.Target, cannotAttack.Target.Side, DuelZone.Monster);
                 break;
             case ScheduleStandbyRevivalCommand standbyRevival:

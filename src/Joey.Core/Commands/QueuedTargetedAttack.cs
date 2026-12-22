@@ -43,6 +43,8 @@ public sealed partial class Duel
     private void RecordBattleAttack(int side, int slot, Card attacker)
     {
         attackDeclarations[side, slot]++;
+        // 0056C180 marks the attack and the change of position together: a monster that attacked keeps its position this turn.
+        changedPosition[side, slot] = true;
         firstBattleAttacker ??= attacker;
     }
 

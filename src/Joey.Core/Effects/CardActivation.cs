@@ -782,7 +782,7 @@ public sealed partial class Duel
                     continue;
                 case PreventAttack prevent:
                     if (TryCaptureCardTarget(prevent.Target.Side, DuelZone.Monster, prevent.Target.Slot, out var restricted) &&
-                        FindOnField(source) is { Zone: DuelZone.Monster } sourceTarget)
+                        FindOnField(source) is { Zone: DuelZone.Monster or DuelZone.SpellTrap } sourceTarget)
                         commands.Add(new ApplyCannotAttackCommand(sourceTarget.Side, sourceTarget, restricted,
                             prevent.WhileSourceFaceUp ? ModifierLifetime.WhileSourceFaceUp : ModifierLifetime.WhileSourceOnField));
                     break;
