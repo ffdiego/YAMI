@@ -109,7 +109,7 @@ static partial class Game
             pick => options = options with { SmoothMotion = pick == 1 });
         OptionRow(508, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
-        OptionText("Right click: back", 110, 550, new Color(170, 176, 186, 255));
+        UiText("Right click: back", 110, 550, new Color(170, 176, 186, 255));
 
         if (options != playerOptions)
         {
@@ -122,23 +122,18 @@ static partial class Game
 
     static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick)
     {
-        OptionText(label, 110, y + 4, Color.White);
+        UiText(label, 110, y + 4, Color.White);
         int x = 300;
         for (int i = 0; i < choices.Length; i++)
         {
-            int width = (int)OptionTextSize(choices[i]).X + 20;
+            int width = (int)UiTextWidth(choices[i]) + 20;
             var box = new Rectangle(x, y, width, 28);
             bool hover = Raylib.CheckCollisionPointRec(mouse, box);
             if (i == current) Raylib.DrawRectangleRec(box, Gold);
             else if (hover) Raylib.DrawRectangleRec(box, new Color(80, 92, 110, 255));
-            OptionText(choices[i], x + 10, y + 4, i == current ? new Color(24, 20, 10, 255) : Color.White);
+            UiText(choices[i], x + 10, y + 4, i == current ? new Color(24, 20, 10, 255) : Color.White);
             if (hover && i != current && PointerPressed(MouseButton.Left)) pick(i);
             x += width + 8;
         }
     }
-
-    static Font OptionFont => duelTheme.DialogTextFont() ?? Raylib.GetFontDefault();
-    static Vector2 OptionTextSize(string text) => Raylib.MeasureTextEx(OptionFont, text, NativeDialogText.FontSize, 0);
-    static void OptionText(string text, int x, int y, Color color) =>
-        Raylib.DrawTextEx(OptionFont, text, new(x, y), NativeDialogText.FontSize, 0, color);
 }

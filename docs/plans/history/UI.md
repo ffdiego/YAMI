@@ -17,3 +17,12 @@
 - `EnhancedLookAndFeel` ganhou `SpeedOverride` (padrão 2, como antes), para a velocidade valer também com `--enhanced`.
 - **Conferido** sob Xvfb com cliques e teclas simulados: cada escolha, arquivo salvo, releitura ao reabrir, volta pelo botão direito; tela cheia ligada na abertura e alternada por F11 num monitor de 1600×900; arquivo inválido ou corrompido cai no padrão com aviso. `chainlink-replay` com `user/options.json` em 0,5× e sem reações: tempos idênticos aos de antes.
 - **Não conferido:** um duelo inteiro com cada escolha; o som e a voz; gerenciadores de janela reais (o Xvfb não tem um) e Windows.
+
+<a id="u5"></a>
+
+### 21/12/2026 — U5 Card List e U7 campo de texto e carregamento
+
+- Busca, placa com o total, transparências, texto com as fontes do duelo e roda do mouse. O mantenedor apontou as transparências erradas e o conteúdo da placa, com uma captura do original.
+- **Medido:** 50 miniaturas lidas do DAT em 1 ms e 50 imagens grandes em 5 ms; 50 JPEGs HD em 409 ms numa thread e 132 ms em três. Por isso o indicador só aparece no Enhanced.
+- **Conferido** sob Xvfb com teclas e cliques simulados: busca, filtro do Joey, cursor no meio do texto, volta, tela no Enhanced com indicadores. A placa bate com a captura do mantenedor (350/350). Suíte com 51778 verificações.
+- **Não conferido:** colar da área de transferência, repetição de tecla e a fluidez com uma GPU real (o Xvfb desenha por software).

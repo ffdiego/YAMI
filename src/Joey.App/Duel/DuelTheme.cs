@@ -88,6 +88,7 @@ sealed class DuelTheme : IDisposable
             "/usr/share/fonts/truetype/liberation2",
             "/usr/share/fonts/truetype/liberation",
             "/usr/share/fonts/liberation-mono",
+            "/usr/share/fonts/liberation-mono-fonts",
             "/usr/share/fonts/liberation-sans-fonts",
             "/usr/share/fonts/liberation-sans",
             "/usr/share/fonts/truetype/dejavu",

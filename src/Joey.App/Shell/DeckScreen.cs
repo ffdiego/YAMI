@@ -119,8 +119,8 @@ static partial class Game
         var current = deckGroups[deckGroup];
         var layout = graphics.CardList;
         int last = CardGrid.LastPage(current.Count);
-        int direction = SpriteButton(CardListResources.Left, layout.Previous, deckPage > 0) ? -1 : 0;
-        if (SpriteButton(CardListResources.Right, layout.Next, deckPage < last)) direction = 1;
+        int direction = PageArrow(CardListResources.Left, layout.Previous, deckPage > 0) ? -1 : 0;
+        if (PageArrow(CardListResources.Right, layout.Next, deckPage < last)) direction = 1;
         if (direction != 0) { deckPage = Math.Clamp(deckPage + direction, 0, last); deckSelected = deckPage * CardGrid.PageSize; }
         int hover = layout.Grid.Hit(mouse.X, mouse.Y);
         if (hover >= 0 && deckPage * CardGrid.PageSize + hover < current.Count) deckSelected = deckPage * CardGrid.PageSize + hover;
@@ -133,7 +133,6 @@ static partial class Game
         }
         SpriteNumber(current.Count == 0 ? 0 : deckPage + 1, layout.CurrentPage);
         SpriteNumber(current.Count == 0 ? 0 : last + 1, layout.TotalPages);
-        Label("/", 499, layout.CurrentPage.Y - 10, 20, Gold);
         if (current.Count > 0)
         {
             var card = current[Math.Clamp(deckSelected, 0, current.Count - 1)];

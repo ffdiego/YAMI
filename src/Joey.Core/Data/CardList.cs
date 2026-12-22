@@ -26,11 +26,16 @@ public sealed record CardListResources(CardGrid Grid, SceneSprite Previous, Scen
     SceneSprite CurrentPage, SceneSprite TotalPages)
 {
     public const string Frame = @"j\list\card_waku_s.bmp", Left = @"j\list\pe_yaji_l.bmp",
-        Right = @"j\list\pe_yaji_r.bmp", Digits = @"j\list\page_font.bmp";
+        Right = @"j\list\pe_yaji_r.bmp", Digits = @"j\list\page_font.bmp",
+        CountDigits = @"j\list\get_font.bmp", CountSymbols = @"j\list\get_symbol.bmp";
+    /// <summary>get_symbol.bmp holds "/", "." and "%", 13, 9 and 16 pixels wide (list_scene.txt).</summary>
+    public const int SlashWidth = 13;
     public const string All = @"j\list\e_allcards1.bmp", AllSelected = @"j\list\e_allcards2.bmp",
         Joey = @"j\list\joey_only1.bmp", JoeySelected = @"j\list\joey_only2.bmp";
     public SceneSprite AllPosition { get; init; }
     public SceneSprite JoeyPosition { get; init; }
+    /// <summary>Top right corner of the card count on the plaque ("collection rate" in the original).</summary>
+    public SceneSprite CountPosition { get; init; }
     public static CardListResources Load(Archive archive)
     {
         byte[] scene = archive.Read(@"j\list\list_scene.txt");
@@ -40,7 +45,8 @@ public sealed record CardListResources(CardGrid Grid, SceneSprite Previous, Scen
             SceneSprite.Find(scene, "page_font.bmp", 1))
         {
             AllPosition = SceneSprite.Find(scene, "?_allcards1.bmp"),
-            JoeyPosition = SceneSprite.Find(scene, "joey_only1.bmp")
+            JoeyPosition = SceneSprite.Find(scene, "joey_only1.bmp"),
+            CountPosition = SceneSprite.Find(scene, "get_font.bmp")
         };
     }
     public static List<Card> Sort(IEnumerable<Card> cards, byte[] ranks)

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Numerics;
 using Joey.Cards;
@@ -16,6 +17,8 @@ namespace Joey.LookAndFeel.Enhanced.CardFaces;
 /// <see cref="TryDraw"/> only draws ready faces and queues the others, and the App calls
 /// <see cref="ComposePending"/> before it begins the frame. A card without HD artwork returns
 /// false, and the App keeps drawing the original DAT image. Every drawing step is virtual.
+/// The JPEG of a queued face (about 8 ms each) is decoded on background
+/// threads, <see cref="DecodeAhead"/> at a time; only the upload and the composition run on the drawing thread.
 /// </summary>
 public class CardFaceRenderer : IDisposable
 {
@@ -30,6 +33,13 @@ public class CardFaceRenderer : IDisposable
     readonly Dictionary<ushort, Entry> faces = [];
     readonly Queue<Card> pending = new();
     readonly HashSet<ushort> queued = [], missing = [];
+    readonly Dictionary<ushort, long> requested = [];
+    readonly ConcurrentQueue<(Card Card, Image Artwork)> decoded = new();
+    readonly HashSet<ushort> decoding = [];
+    bool disposed;
+
+    /// <summary>Artwork being decoded, or decoded and waiting to be composed.</summary>
+    public const int DecodeAhead = 3;
     long frame;
     CardFaceFonts? fonts;
 
@@ -67,7 +77,10 @@ public class CardFaceRenderer : IDisposable
 
     /// <summary>Most composed faces kept on the GPU (about 1.7 MB each with mipmaps).</summary>
     public int Capacity { get; init; } = 160;
-    public int Pending => pending.Count;
+    /// <summary>Faces queued, being decoded or waiting to be composed.</summary>
+    public int Pending => queued.Count;
+    /// <summary>The face will come: the App may show that it is loading.</summary>
+    public bool IsLoading(Card card) => queued.Contains(card.Id);
     public int Composed => faces.Count;
     protected CardFaceFonts Fonts => fonts ??= CardFaceFonts.Load();
 
@@ -84,35 +97,72 @@ public class CardFaceRenderer : IDisposable
                 destination, origin, rotation, tint);
             return true;
         }
-        if (!missing.Contains(card.Id) && queued.Add(card.Id)) pending.Enqueue(card);
+        Request(card);
         return false;
+    }
+
+    /// <summary>Queues a face without drawing it (the next page of a list).</summary>
+    public void Request(Card card)
+    {
+        if (faces.ContainsKey(card.Id) || missing.Contains(card.Id)) return;
+        requested[card.Id] = frame;
+        if (queued.Add(card.Id)) pending.Enqueue(card);
     }
 
     /// <summary>Composes queued faces; call outside any BeginTextureMode/BeginDrawing pair.</summary>
     public void ComposePending(TimeSpan budget)
     {
-        frame++;
         var clock = Stopwatch.StartNew();
+        StartDecoding();
         int composed = 0;
-        while (pending.Count > 0 && (composed == 0 || clock.Elapsed < budget))
+        while ((composed == 0 || clock.Elapsed < budget) && decoded.TryDequeue(out var ready))
         {
-            var card = pending.Dequeue();
+            var (card, artwork) = ready;
+            decoding.Remove(card.Id);
             queued.Remove(card.Id);
-            if (faces.ContainsKey(card.Id)) continue;
-            if (store.ArtworkPath(card) is not string path || Compose(card, path) is not RenderTexture2D target)
-            {
-                missing.Add(card.Id);
-                continue;
-            }
-            faces[card.Id] = new Entry(target) { LastUsed = frame };
+            requested.Remove(card.Id);
+            var target = artwork.Width > 0 && !faces.ContainsKey(card.Id) ? Compose(card, artwork) : null;
+            if (artwork.Width > 0) Raylib.UnloadImage(artwork);
+            if (target is RenderTexture2D face) faces[card.Id] = new Entry(face) { LastUsed = frame };
+            else if (!faces.ContainsKey(card.Id)) missing.Add(card.Id);
             composed++;
+            StartDecoding();
         }
+        frame++;
         Evict();
     }
 
-    RenderTexture2D? Compose(Card card, string artworkPath)
+    /// <summary>Keeps the decoders busy with the cards on screen first; what an earlier page asked for waits.</summary>
+    void StartDecoding()
     {
-        var art = Raylib.LoadTexture(artworkPath);
+        while (decoding.Count < DecodeAhead && pending.Count > 0)
+        {
+            Card? next = null;
+            foreach (var card in pending)
+                if (next is null || requested.GetValueOrDefault(card.Id) > requested.GetValueOrDefault(next.Id)) next = card;
+            var keep = pending.Where(card => card.Id != next!.Id).ToArray();
+            pending.Clear();
+            foreach (var card in keep) pending.Enqueue(card);
+            decoding.Add(next!.Id);
+            var chosen = next;
+            string? path = store.ArtworkPath(chosen);
+            if (path is null) { decoded.Enqueue((chosen, default)); continue; }
+            Task.Run(() =>
+            {
+                Image image = default;
+                try { image = Raylib.LoadImage(path); }
+                finally
+                {
+                    if (Volatile.Read(ref disposed)) { if (image.Width > 0) Raylib.UnloadImage(image); }
+                    else decoded.Enqueue((chosen, image));
+                }
+            });
+        }
+    }
+
+    RenderTexture2D? Compose(Card card, Image artwork)
+    {
+        var art = Raylib.LoadTextureFromImage(artwork);
         if (!Raylib.IsTextureValid(art)) return null;
         Raylib.GenTextureMipmaps(ref art);
         Raylib.SetTextureFilter(art, TextureFilter.Trilinear);
@@ -149,6 +199,8 @@ public class CardFaceRenderer : IDisposable
 
     public void Dispose()
     {
+        Volatile.Write(ref disposed, true);
+        while (decoded.TryDequeue(out var ready)) if (ready.Artwork.Width > 0) Raylib.UnloadImage(ready.Artwork);
         foreach (var entry in faces.Values) Raylib.UnloadRenderTexture(entry.Target);
         faces.Clear();
         fonts?.Dispose();

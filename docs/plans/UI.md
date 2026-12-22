@@ -87,11 +87,17 @@ Status: `Não iniciado`.
 
 <a id="u5"></a>
 
-Mesmo tratamento da U4: layout largo, campo de busca e indicador de carregamento.
-- Já existe: a tela usa os recursos originais (`j/list`), filtra por nome enquanto se digita e alterna entre todas e as do Joey.
-- Falta: trocar a caixa "Search:" provisória pelo campo da [U7](#u7) e compartilhar grade, busca e carregamento com a U4.
+Feito em 21/12/2026 (`CardListScreen.cs`), sobre os recursos originais (`j/list`):
+- **Busca por nome** num campo de verdade ([U7](#u7)). Ignora maiúsculas, hífens e apóstrofos, e aceita as palavras em qualquer ordem (`CardSearch`).
+- **Placa do canto:** o original mostra as cartas desbloqueadas; aqui nada é bloqueado, então aparece sempre o total (771/771, ou 350/350 no filtro do Joey). Com uma busca, encontradas/total.
+- **Transparência corrigida:** cada fonte tem a sua cor de fundo (vermelha em `page_font`, azul-clara em `get_font`), tirada do canto do sprite. As setas e a barra já estão em `list_bg.bmp`; o sprite amarelo só aparece sob o cursor.
+- **Texto da carta** com as fontes e cores do painel do duelo, com barra de rolagem.
+- A roda do mouse troca de página sobre a grade e rola o texto sobre o painel. O botão direito volta.
+- **Carregamento:** ver a U7.
 
-Status: `Não iniciado`.
+Falta: layout largo ([U3](#u3)).
+
+Status: `Parcial`. [Relato](history/UI.md#u5)
 
 ## U6 — Options
 
@@ -118,7 +124,9 @@ Status: `Parcial`. [Relato](history/UI.md#u6)
 <a id="u7"></a>
 
 - **Botão direito volta** ao menu anterior em todas as telas, como no original. Feito no Duel Mode, na Card List e no deck; faltam o 2-Player Duel e as cenas de abertura. Dentro do duelo, o botão direito já cancela escolhas e recusa ativações: sair do duelo não pode depender dele.
-- **Campo de texto:** foco, cursor, apagar, colar, repetição de tecla. Usado por U4 e U5.
-- **Carregamento de imagens:** as cartas são lidas fora do desenho e aparecem quando prontas, com um pequeno indicador girando no lugar. O `DatResourceManager` já distribui cargas entre quadros; falta usá-lo nessas telas e decodificar em outra thread (o envio à placa de vídeo continua na principal). Prioridade para a página visível.
+- **Campo de texto** (`TextFieldModel`, `TextField`): cursor, clique, setas, Home/End, apagar letra ou palavra (Ctrl), colar e repetição de tecla. Usado pela U5; servirá à U4.
+- **Carregamento de cartas:** as imagens originais não precisam de espera, porque uma página de 50 sai em cerca de 1 ms. O peso está nas faces HD do Enhanced, cerca de 8 ms por JPEG. Eles agora são decodificados em segundo plano, com prioridade para o que está na tela, e a página seguinte é adiantada. Enquanto isso, a carta original aparece com um pequeno indicador girando.
 
-Status: `Parcial`.
+Falta: botão direito no 2-Player Duel e nas cenas de abertura.
+
+Status: `Parcial`. [Relato](history/UI.md#u5)

@@ -33,7 +33,11 @@ static partial class Game
         }
         foreach (var card in selection)
             cardFaces.TryDraw(card, default, default, 0, Color.White);
-        while (cardFaces.Pending > 0) cardFaces.ComposePending(TimeSpan.FromSeconds(1));
+        while (cardFaces.Pending > 0)
+        {
+            cardFaces.ComposePending(TimeSpan.FromSeconds(1));
+            Thread.Sleep(1); // the artwork is decoded on other threads
+        }
 
         const float scale = 0.6f;
         const int columns = 6, gap = 12;

@@ -18,7 +18,7 @@ static partial class Game
     // Hand cards picked as named Tributes (Valkyrion the Magna Warrior), by hand index.
     static readonly List<int> handTributes = [];
     static int PickedTributes => tributeZones.Count + handTributes.Count + (lentTribute is null ? 0 : 1);
-    static string screen = "menu", search = "", error = "", message = "Select a hand card, then a monster zone.";
+    static string screen = "menu", error = "", message = "Select a hand card, then a monster zone.";
     static int page, selected, hand = -1, attacker = -1;
     static Duel duel = null!;
     static DatGraphics graphics = null!;
@@ -750,74 +750,24 @@ static partial class Game
         PlayDuelSound(DuelSoundCue.Return);
         screen = "menu";
     }
-    static void DrawCards()
-    {
-        Raylib.DrawTexture(graphics.Texture(@"j\list\list_bg.bmp"), 0, 0, Color.White);
-        Raylib.DrawTexture(graphics.Texture(@"j\list\e_cardlistmoji2.bmp"), 205, 0, Color.White);
-        bool back = Raylib.CheckCollisionPointRec(mouse, new Rectangle(692, 0, 108, 93));
-        Raylib.DrawTexture(graphics.Texture(back ? @"j\list\e_back2.bmp" : @"j\list\e_back1.bmp"), 692, 0, Color.White);
-        if (back && Raylib.IsMouseButtonPressed(MouseButton.Left) || Raylib.IsMouseButtonPressed(MouseButton.Right)) ReturnToMenu();
-        int ch; while ((ch = Raylib.GetCharPressed()) > 0) if (ch >= 32 && ch < 127 && search.Length < 50) { search += (char)ch; page = selected = detailScroll = 0; }
-        if (Raylib.IsKeyPressed(KeyboardKey.Backspace) && search.Length > 0) { search = search[..^1]; page = selected = detailScroll = 0; }
-        Raylib.DrawRectangle(225, 85, 455, 23, Panel);
-        string shown = search;
-        while (shown.Length > 0 && Raylib.MeasureText("Search: " + shown + "_", 16) > 440) shown = shown[1..];
-        Label("Search: " + shown + "_", 230, 88, 16);
-        var resources = graphics.CardList;
-        if (SpriteButton(joeyOnly ? CardListResources.All : CardListResources.AllSelected, resources.AllPosition, joeyOnly, false))
-        { joeyOnly = false; page = selected = detailScroll = 0; }
-        if (SpriteButton(joeyOnly ? CardListResources.JoeySelected : CardListResources.Joey, resources.JoeyPosition, !joeyOnly, false))
-        { joeyOnly = true; page = selected = detailScroll = 0; }
-        var filtered = (joeyOnly ? joeyCards : orderedCards).Where(c => c.Name.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
-        int lastPage = CardGrid.LastPage(filtered.Count);
-        page = Math.Clamp(page, 0, lastPage);
-        int direction = SpriteButton(CardListResources.Left, resources.Previous, page > 0) ? -1 : 0;
-        if (SpriteButton(CardListResources.Right, resources.Next, page < lastPage)) direction = 1;
-        if (Raylib.IsKeyPressed(KeyboardKey.PageUp) && page > 0) direction = -1;
-        if (Raylib.IsKeyPressed(KeyboardKey.PageDown) && page < lastPage) direction = 1;
-        if (direction != 0) { page = Math.Clamp(page + direction, 0, lastPage); selected = page * CardGrid.PageSize; detailScroll = 0; }
-        int hover = resources.Grid.Hit(mouse.X, mouse.Y);
-        if (hover >= 0 && page * CardGrid.PageSize + hover < filtered.Count)
-        {
-            int index = page * CardGrid.PageSize + hover;
-            if (selected != index) { selected = index; detailScroll = 0; }
-        }
-        for (int slot = 0; slot < CardGrid.PageSize && page * CardGrid.PageSize + slot < filtered.Count; slot++)
-        {
-            int index = page * CardGrid.PageSize + slot;
-            var cell = resources.Grid.Cell(slot);
-            DrawArtwork(filtered[index], cell.X, cell.Y, CardGrid.CardWidth, CardGrid.CardHeight);
-            if (index == selected) Raylib.DrawTexture(graphics.Texture(CardListResources.Frame), cell.X - 4, cell.Y - 4, Color.White);
-        }
-        SpriteNumber(filtered.Count == 0 ? 0 : page + 1, resources.CurrentPage);
-        SpriteNumber(filtered.Count == 0 ? 0 : lastPage + 1, resources.TotalPages);
-        Label("/", 499, resources.CurrentPage.Y - 10, 20, Gold);
-        Label($"{filtered.Count} {(includeUnused && !joeyOnly ? "records" : "cards")} / { (joeyOnly ? "Joey" : "All games")}", 340, 540, 12, Color.Black);
-        if (filtered.Count == 0) { Label("No matches", 230, 120, 18); return; }
-        selected = Math.Clamp(selected, 0, filtered.Count - 1); var card = filtered[selected];
-        DrawArtwork(card, 6, 87, 200, 290);
-        // Limit the description to its panel; scrolling/wrapping is local demonstration behavior.
-        string detail = $"{card.Name}\nID {card.Id} / index {card.Index}\n" +
-            (card.IsMonster ? $"ATK {card.Attack} DEF {card.Defense} LV {card.Level}\n" : "") + card.Description;
-        var lines = TextLines(detail, 170, 14);
-        int wheel = (int)Raylib.GetMouseWheelMove();
-        if (mouse.X < 210) detailScroll -= wheel * 3;
-        detailScroll = Math.Clamp(detailScroll, 0, Math.Max(0, lines.Count - 10));
-        for (int i = 0; i < 10 && detailScroll + i < lines.Count; i++)
-            Label(lines[detailScroll + i], 16, 397 + i * 18, 14, Color.Black);
-        if (lines.Count > 10) Label("Scroll here for text", 16, 580, 12, Color.Black);
-    }
-    static bool SpriteButton(string name, SceneSprite sprite, bool enabled, bool dimDisabled = true)
+    /// <summary>A button whose sprite carries its own piece of the background, so it is never tinted.</summary>
+    static bool SpriteButton(string name, SceneSprite sprite, bool enabled)
     {
         var texture = graphics.Texture(name);
-        bool hover = Raylib.CheckCollisionPointRec(mouse, new Rectangle(sprite.X, sprite.Y, texture.Width, texture.Height));
-        Raylib.DrawTexture(texture, sprite.X, sprite.Y, !enabled && dimDisabled ? new Color(110, 110, 110, 255) :
-            hover ? new Color(255, 255, 200, 255) : Color.White);
-        return enabled && hover && PointerPressed(MouseButton.Left);
+        Raylib.DrawTexture(texture, sprite.X, sprite.Y, Color.White);
+        return enabled && Hit(new Rectangle(sprite.X, sprite.Y, texture.Width, texture.Height)) && PointerPressed(MouseButton.Left);
+    }
+    /// <summary>A page arrow of list_bg.bmp: the background has both in green, and the sprite is the lit one.</summary>
+    static bool PageArrow(string name, SceneSprite sprite, bool enabled)
+    {
+        var texture = graphics.Texture(name);
+        if (!enabled || !Hit(new Rectangle(sprite.X, sprite.Y, texture.Width, texture.Height))) return false;
+        Raylib.DrawTexture(texture, sprite.X, sprite.Y, Color.White);
+        return PointerPressed(MouseButton.Left);
     }
     static void SpriteNumber(int value, SceneSprite sprite)
     {
-        var texture = graphics.Texture(CardListResources.Digits);
+        var texture = graphics.CornerKeyedBitmapTexture(CardListResources.Digits); // its key is red
         int width = texture.Width / 10;
         string digits = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
         // Native 0x00480690 centers the number on its scene position.

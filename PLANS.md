@@ -214,9 +214,9 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **U2 — Submenu Duel Mode completo.** Status: `Não iniciado`. Match Duel (melhor de 3) e Replay Mode; Single e 2-Player já abrem. [Detalhes](docs/plans/UI.md#u2)
 - [ ] **U3 — Layout widescreen.** Status: `Não iniciado`. Área lógica larga para U4 e U5; as outras telas seguem em 4:3. [Detalhes](docs/plans/UI.md#u3)
 - [ ] **U4 — Deck Construction.** Status: `Não iniciado`. Interface próxima da original, busca por nome e decks em texto na pasta do usuário. [Detalhes](docs/plans/UI.md#u4)
-- [ ] **U5 — Card List.** Status: `Não iniciado`. A busca já funciona em caixa provisória; falta o campo próprio, o layout largo e o carregamento. [Detalhes](docs/plans/UI.md#u5)
+- [ ] **U5 — Card List.** Status: `Parcial`. Busca por nome, total de cartas na placa, transparências e carregamento HD em segundo plano. Falta o layout largo (U3). [Detalhes](docs/plans/UI.md#u5)
 - [ ] **U6 — Options.** Status: `Parcial`. Velocidade (0,5×, 1×, 1,5×), Joey, movimento suave e tela cheia (F11), salvos na pasta do usuário. Faltam 3D e shaders (E9–E11). [Detalhes](docs/plans/UI.md#u6)
-- [ ] **U7 — Componentes comuns.** Status: `Parcial`. Botão direito volta, campo de texto e carregamento de cartas com indicador. [Detalhes](docs/plans/UI.md#u7)
+- [ ] **U7 — Componentes comuns.** Status: `Parcial`. Campo de texto e carregamento de cartas com indicador prontos; botão direito volta nos menus. Falta nas cenas de abertura e no 2-Player. [Detalhes](docs/plans/UI.md#u7)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 

@@ -538,7 +538,7 @@ sealed class DatGraphics : IDisposable
             return image;
         }
         if (NativeCardSelectionFrame.IsFrame(name) ||
-            name is CardListResources.Frame or CardListResources.Left or CardListResources.Right or CardListResources.Digits ||
+            name is CardListResources.Frame ||
             name.Equals(AttackSword, StringComparison.OrdinalIgnoreCase) ||
             name.Equals(AttackSwordPartial, StringComparison.OrdinalIgnoreCase) ||
             NativeExclusionResources.IsParticleBitmap(name) || // diagnostic keying
