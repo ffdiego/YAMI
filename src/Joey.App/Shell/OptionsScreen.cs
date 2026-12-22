@@ -20,6 +20,8 @@ sealed record PlayerOptions
     public bool? Turns3D { get; init; }
     /// <summary>E10: light and specks around the cards. Unset: only with --enhanced.</summary>
     public bool? Lights { get; init; }
+    /// <summary>E11: the activated card and the battling monsters shown large. Unset: only with --enhanced.</summary>
+    public bool? ExtraAnimations { get; init; }
     public JoeyBehavior Joey { get; init; } = JoeyBehavior.Full;
     /// <summary>The deck of the duels (<see cref="SavedDeck.Id"/>), the last one opened or saved in Deck Construction.</summary>
     public string? Deck { get; init; }
@@ -109,17 +111,19 @@ static partial class Game
         var options = playerOptions;
         OptionRow(370, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
-        OptionRow(403, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
+        OptionRow(400, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
             pick => options = options with { Joey = (JoeyBehavior)pick });
-        OptionRow(436, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
+        OptionRow(430, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
             pick => options = options with { SmoothMotion = pick == 1 });
-        OptionRow(469, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
+        OptionRow(460, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
             pick => options = options with { Turns3D = pick == 1 });
-        OptionRow(502, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
+        OptionRow(490, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
             pick => options = options with { Lights = pick == 1 });
-        OptionRow(535, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
+        OptionRow(520, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
+            pick => options = options with { ExtraAnimations = pick == 1 });
+        OptionRow(550, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
-        UiText("Right click: back", 540, 568, new Color(170, 176, 186, 255));
+        UiText("Right click: back", 540, 556, new Color(170, 176, 186, 255));
 
         if (options != playerOptions)
         {

@@ -115,6 +115,7 @@ static partial class Game
         ResetSetCardReveal();
         ResetZoneCollapse();
         ResetLights();
+        battlePair = null;
         duel.MonsterPositionChanged += BeginFieldPoseTransition;
         lastSignatureCandidate = null;
         lastDestinyBoardCandidate = null;
@@ -150,6 +151,7 @@ static partial class Game
         duel.MonsterDestroyed += monster =>
         {
             if (!presentation.Style.PlayAnimations) return;
+            QueueBattleScene(monster);
             if (TryCreateLiveBreak(monster) is { } effect)
                 QueueCardEffect(effect,NativeLiveBreak.BlockingUpdates);
             else
@@ -330,6 +332,7 @@ static partial class Game
                 HandTransfer=>DuelSoundCue.CardMove,
                 GraveyardTravel or ControlTravel=>DuelSoundCue.CardMove,
                 SpecialSummonPlacement=>DuelSoundCue.SpecialSummon,
+                BattleScene=>DuelSoundCue.CardMove,
                 DuelOpening=>DuelSoundCue.Start,
                 GraveyardPick=>DuelSoundCue.CardMove,
                 _=>null
@@ -379,6 +382,8 @@ static partial class Game
                 breakTails.Add(broken);
             }
         }
+        if (current.Kind is BattleScene && cardEffects.ElapsedUpdates < BattleShowcase.Break && cardEffects.ElapsedUpdates + consumed >= BattleShowcase.Break)
+            PlayDuelSound(DuelSoundCue.Break);
         cardEffects.Advance(consumed);
         // Pay tribute(s) visually before revealing the new summon flight.
         // The flight has already been committed logically by Joey.Core.
@@ -576,6 +581,11 @@ static partial class Game
                 break;
             case BreakDestruction broken:
                 DrawLiveBreak(broken);
+                break;
+            case BattleScene scene:
+                foreach (var step in cardEffects.Pending)
+                    if (step.Kind is Destruction { Monster: var waiting }) DrawDestructionCard(waiting);
+                DrawBattleScene(scene, cardEffects.ElapsedUpdates + (float)UpdateFraction(CardEffectTravelClock));
                 break;
             case Destruction { Monster: var monster }:
                 DrawDestruction(monster, cardEffects.ElapsedUpdates);

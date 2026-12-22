@@ -212,11 +212,14 @@ Status: `Parcial`. [Relato](history/UI.md#e10)
 
 <a id="e11"></a>
 
-**Animações extras de ativação e batalha** (ideia do mantenedor, 21/12/2026).
-- **Ativação de Magia:** a carta sobe do campo virando para a câmera e depois volta.
-- **Batalha:** as duas cartas aparecem grandes na tela, e a de menor ataque se despedaça. A regra é mostrar quem o Core destruiu, não comparar ATK: empate, defesa e efeitos mudam o resultado.
-- O estilhaçamento original (`NativeBreakTimeline`, `DuelBreakPresentation`) pode servir de base para a carta grande.
-- Estas animações ocupam tempo: a fila espera por elas, como já espera pelas reações. Por isso só no Enhanced, desligáveis e fora da régua de tempo da A11.
-- Depende da E9 (carta em 3D) e ganha com a V61 e a E10.
+**Animações extras de ativação e batalha: feito** (22/12/2026; `Showcase.cs`, `ShowcaseScreen.cs`).
+- **Ativação de Magia ou Armadilha:** a carta sobe da zona até o meio da tela, grande, e volta; a do oponente gira no caminho e fica de frente para o jogador. 44 updates (0,7 s a 1×).
+- **Batalha:** quando ela destrói um monstro, as duas cartas entram grandes, a atacante bate e a destruída se despedaça. 78 updates (1,3 s a 1×). A carta que quebra é a que o Core destruiu, não a de menor ATK; se forem as duas, quebram as duas.
+- Sem destruição não há cena de batalha.
+- A fila espera por elas, como espera pelas reações do Joey. Por isso nunca entram no harness de tempo (A11).
+- Ligadas no Enhanced; nas Options ("Extra scenes") podem ser ligadas também no Classic. F4 desliga.
 
-Status: `Não iniciado`.
+Ideias, se fizerem falta: carta em defesa mostrada deitada, ATK/DEF na cena e uma cena para efeitos de monstro.
+
+Status: `Concluído`. [Relato](history/UI.md#e11)
+

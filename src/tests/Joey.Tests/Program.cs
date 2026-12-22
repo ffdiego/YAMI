@@ -89,6 +89,7 @@ LookAndFeelChecks.Run(Check);
 SmoothMotionChecks.Run(Check);
 TurningCardChecks.Run(Check);
 SparkFieldChecks.Run(Check);
+ShowcaseChecks.Run(Check);
 UserDirectoryChecks.Run(Check);
 UiControlChecks.Run(Check);
 JoeyDeckChecks.Run(Check);

@@ -172,6 +172,7 @@ static partial class Game
         {
             case ActionPresentationKind.DirectAttack:
             case ActionPresentationKind.TargetedAttack:
+                RememberBattle(side, a.SourceIndex, slot);
                 // Player input follows the existing click-based aiming rule.
                 BeginAttackCue(side, a.SourceIndex, slot,
                     alreadyAimed: preview.CommandOrigin == ActionOrigin.Player ? null : false);

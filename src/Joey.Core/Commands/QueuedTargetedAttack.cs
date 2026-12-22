@@ -224,6 +224,9 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
+    /// <summary>The battle in progress destroys this monster, which is still on the field.</summary>
+    public bool MarkedByBattle(Card card) => queuedBattleRemoved.Any(marked => marked is { } actor && ReferenceEquals(actor.Card, card));
+
     private bool IsQueuedBattleMarked(int side,int slot) =>
         queuedBattleReveal is { FlipCalculated:true } reserved &&
         queuedBattleRemoved[1] is { } marked && marked.Target==reserved.Defender.Target &&

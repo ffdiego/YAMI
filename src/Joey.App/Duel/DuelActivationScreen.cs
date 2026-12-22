@@ -6,7 +6,7 @@ using System.Numerics;
 
 static partial class Game
 {
-    enum ActivationStage { Travel, Reveal, Glow }
+    enum ActivationStage { Travel, Reveal, Showcase, Glow }
 
     static readonly PresentationSequence<ActivationStage> activation = new();
     static readonly PresentationTickClock activationClock = new();
@@ -53,6 +53,7 @@ static partial class Game
         }
         else if (revealFromField && card is not null)
             activation.Enqueue(ActivationStage.Reveal, NativePlacementTravel.DescriptorCommitUpdates);
+        if (card is { IsMonster: false } && ExtraAnimations) activation.Enqueue(ActivationStage.Showcase, ActivationShowcase.Updates);
         activation.Enqueue(ActivationStage.Glow, NativeActivationTimeline.QueueUpdates);
     }
 
@@ -85,8 +86,11 @@ static partial class Game
             {
                 ActivationStage.Travel => DuelSoundCue.CardMove,
                 ActivationStage.Reveal => DuelSoundCue.CardOpen,
+                ActivationStage.Showcase => DuelSoundCue.CardMove,
                 _ => DuelSoundCue.Activation
             });
+        if (step.Kind == ActivationStage.Showcase && activation.ElapsedUpdates == ActivationShowcase.Rise)
+            AddLight(LightBurst.Summon, new(showcaseCenter.X - LargeCardWidth / 2, showcaseCenter.Y - LargeCardHeight / 2, LargeCardWidth, LargeCardHeight));
         activation.Advance(1);
         if (!ActivationBusy) activationCard = null;
     }
@@ -119,6 +123,7 @@ static partial class Game
                     NativePlacementTravel.SampleFieldReveal(portrait,activationNearSide,update,effectCosine));
                 DrawPlacementTravelCard(card,pose);
             }
+            else if (step.Kind == ActivationStage.Showcase) DrawActivationShowcase(card, portrait, activationNearSide);
             else DrawDuelCard(card, DuelCardLayout.InTransit(portrait, activationNearSide, false, false));
         }
         if (step.Kind != ActivationStage.Glow || activationReactionPending ||

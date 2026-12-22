@@ -36,6 +36,13 @@
 - **Conferido:** ida e volta dos 58 decks idêntica aos arquivos do DAT; toda carta com nome é reencontrada pelo nome escrito; `--check-console-startup` cobre vitória, derrota, contagem única e duelo com console. Placa vista sob Xvfb com 6 estrelas, subindo e descendo (a mudança foi forçada numa compilação temporária). Suíte com 51792 verificações.
 - **Não conferido:** uma partida inteira jogada à mão até o resultado.
 
+<a id="e11"></a>
+
+### 22/12/2026 — E11 cenas de ativação e batalha
+
+- **Conferido:** replay `esgota-cartas` no App com as cenas ligadas: magias dos dois lados e quatro batalhas, quadro a quadro. Tempos do harness iguais aos de antes (`esgota-cartas-2`). `ShowcaseChecks`; suíte com 51846 verificações.
+- **Não conferido:** batalha em que os dois monstros são destruídos, armadilha na corrente e duelo inteiro jogado à mão com as cenas ligadas.
+
 <a id="e10"></a>
 
 ### 22/12/2026 — E10 luz e partículas

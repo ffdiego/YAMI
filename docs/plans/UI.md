@@ -138,11 +138,12 @@ Feito em 21/12/2026 (`OptionsScreen.cs`):
 - **Joey:** completo, sem voz ou sem reações durante o duelo (confirmado pelo mantenedor; a dificuldade não entra aqui). Abertura e resultado continuam nos três casos.
 - **Virada das cartas:** original ou 3D ([E9](ENHANCEMENTS.md#e9)).
 - **Efeitos de luz:** desligados ou ligados ([E10](ENHANCEMENTS.md#e10)).
+- **Cenas extras:** desligadas ou ligadas ([E11](ENHANCEMENTS.md#e11)).
 - **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor).
 - As escolhas ficam em `options.json`, na pasta do usuário: `user/` ao lado do executável ou, se ela não aceitar gravação, `%appdata%/YugiRE` (`UserDirectory`; `--user-dir=` muda). A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
 
 Falta:
-- **Gráficos:** animações extras ([E11](ENHANCEMENTS.md#e11)) e reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
+- **Gráficos:** reações dinâmicas ([E7](ENHANCEMENTS.md#e7)), quando existirem.
 - Escolher o Enhanced pela tela: hoje só por `--enhanced`, porque os recursos são carregados na abertura.
 - Volume de música, efeitos e voz: não foi pedido; sugestão.
 
