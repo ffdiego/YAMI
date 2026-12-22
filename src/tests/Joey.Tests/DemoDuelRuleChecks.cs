@@ -167,5 +167,30 @@ internal static class DemoDuelRuleChecks
         bool interrupted = twice.Life[1] == 8000 && twice.Monsters[0, 1] is null && twice.Monsters[1, 0]?.Id == 17;
         Play(twice, new AttackIntent(0, 0));
         check(interrupted && twice.Monsters[1, 0] is null && twice.Life[1] == 7000, "Demo: a called-off attack's Tribute still counts that turn");
+
+        // 1797947798 #146-160: destroyed on the chain, Call Of The Haunted brings no monster.
+        var answered = Table(0, [], [], [], DuelPhase.Main, mySets: Row(Trap(haunted) with { Properties = 21u << 20 | 4u << 17 }), theirSets: Row(Spell(typhoon, 5)), myGrave: [Monster(15, 1500)]);
+        Search(answered, new ActivationIntent(0, true), typhoon);
+        check(answered.Monsters[0, 0] is null && answered.Spells[0, 0] is null && answered.Graveyard(0).Count == 2 && answered.Graveyard(1).Count == 1,
+            "Demo: Call Of The Haunted destroyed on the chain brings no monster");
+
+        // 1797947033 #603: Lightforce Sword needs only a card in the opponent's hand, not their draw.
+        const ushort lightforce = 964, nuvia = 1413;
+        var ending = Table(1, [Monster(18, 100)], [], [], DuelPhase.Main, mySets: Row(Trap(lightforce)));
+        Play(ending, new EndTurnIntent(), lightforce);
+        check(ending.HandFor(1).Count == 0 && ending.Spells[0, 0] is null, "Demo: Lightforce Sword may be used at the end of a turn");
+
+        // 1797947882 #185: Nuvia the Wicked is weaker once the monster the CPU plans would be there; the field itself stays as it was.
+        var wicked = Table(0, [], Row(Monster(3, 1000)), Row(Monster(nuvia, 2000, 800)), DuelPhase.Main);
+        int now = wicked.BattleProspectOf(1, 0).Stats.Attack;
+        check(wicked.BattleProspectBeside(1, 0, 0, 1, Monster(4, 1200), [])?.Stats.Attack == now - 200 &&
+            wicked.BattleProspectBeside(1, 0, 0, 1, Monster(4, 1200), [0])?.Stats.Attack == now &&
+            wicked.BattleProspectOf(1, 0).Stats.Attack == now && wicked.Monsters[0, 1] is null && wicked.Monsters[0, 0] is not null,
+            "Demo: a planned summon changes the ATK the CPU expects from the others");
+
+        // 0056B730, 1797947292 #435: a monster in Defense Position or face-down has no attack ahead.
+        var ahead = Table(0, [], Row(Monster(3, 1000), Monster(4, 1200), Monster(5, 900)), [], DuelPhase.Battle);
+        ahead.DefensePosition[0, 1] = ahead.DefensePosition[0, 2] = ahead.MonsterFaceDown[0, 2] = true;
+        check(Enumerable.Range(0, 5).Where(zone => ahead.AttackStillAhead(0, zone)).SequenceEqual([0]), "Demo: only a monster in Attack Position has its attack ahead");
     }
 }

@@ -125,7 +125,8 @@ internal sealed class NativeCpuResponses(Duel duel, PendingEffectDecision reques
     private bool TurnsBattle(ushort id, AttackView attack)
     {
         if (attack.Target is not { } target)
-            return Enumerable.Range(0, 5).Count(z => duel.Monsters[attack.Attacker.Side, z] is not null && duel.BattleProspectOf(attack.Attacker.Side, z).MayAttack) > 1 &&
+            // Two more attackers still to come after this one (demo duel 1797947292 #435).
+            return Enumerable.Range(0, 5).Count(z => duel.AttackStillAhead(attack.Attacker.Side, z)) > 1 &&
                 (id == 1203 && attack.Attacker.Side == side || id == 1204 && attack.Attacker.Side == enemy);
         if (target.Side != side || attack.Attacker.Side == side) return false;
         var (attackChange, defenseChange) = id switch

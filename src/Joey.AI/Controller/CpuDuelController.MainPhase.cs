@@ -44,8 +44,6 @@ public sealed partial class CpuDuelController
         if (battle.Score == 0)
         {
             if (DecideMonsterEffect(duel, summons) is { } effect) return effect;
-            int gate = Enumerable.Range(0, 2).FirstOrDefault(duel.CanUseFusionGate, -1);
-            if (gate >= 0) return new(CpuAction.Selection, new FusionGateIntent(gate));
             if (DecideActivation(duel, NativeCpuActivations.AfterSummon) is { } spell) return spell;
             if (DecideFieldSummon(duel, summons, attackOnly: true) is { } strongest) return strongest;
         }
@@ -75,6 +73,9 @@ public sealed partial class CpuDuelController
     {
         foreach (var entry in list)
         {
+            // Fusion Gate has its place in the list, after Polymerization (demo duel 1797947583 #220); face-up, it is used again.
+            if (entry.Card == FusionRules.FusionGate && Enumerable.Range(0, 2).FirstOrDefault(duel.CanUseFusionGate, -1) is >= 0 and var gate)
+                return new(CpuAction.Selection, new FusionGateIntent(gate));
             for (int i = 0; i < 5; i++)
                 if (duel.Spells[Player, i]?.Id == entry.Card && Activation(duel, DuelZone.SpellTrap, i, entry.Always) is { } set) return set;
             for (int i = 0; i < duel.Hand.Count; i++)

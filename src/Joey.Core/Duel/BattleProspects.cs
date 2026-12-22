@@ -44,18 +44,25 @@ public sealed partial class Duel
         }
     }
 
-    /// <summary>The same for another monster of the side, once <paramref name="summoned"/> is in its zone: Panther Warrior attacks only
-    /// with a monster to offer.</summary>
-    internal bool MayAttackBeside(int side, int slot, int summonZone, Card summoned, IReadOnlyList<int> tributes)
+    /// <summary>The same for another monster of either side, once <paramref name="summoned"/> is in its zone and its Tributes are gone:
+    /// Panther Warrior attacks only with a monster to offer, Nuvia the Wicked loses ATK for each monster against it.</summary>
+    internal BattleProspect? BattleProspectBeside(int side, int slot, int summonSide, int summonZone, Card summoned, IReadOnlyList<int> tributes)
     {
         var monsters = (Card?[,])Monsters.Clone();
+        bool faceDown = MonsterFaceDown[summonSide, summonZone], defense = DefensePosition[summonSide, summonZone];
         try
         {
-            foreach (int tribute in tributes) Monsters[side, tribute] = null;
-            Monsters[side, summonZone] = summoned;
-            return Monsters[side, slot] is not null && BattleProspectOf(side, slot).MayAttack;
+            foreach (int tribute in tributes) Monsters[summonSide, tribute] = null;
+            Monsters[summonSide, summonZone] = summoned;
+            MonsterFaceDown[summonSide, summonZone] = DefensePosition[summonSide, summonZone] = false;
+            return Monsters[side, slot] is null ? null : BattleProspectOf(side, slot);
         }
-        finally { for (int zone = 0; zone < 5; zone++) Monsters[side, zone] = monsters[side, zone]; }
+        finally
+        {
+            for (int zone = 0; zone < 5; zone++) Monsters[summonSide, zone] = monsters[summonSide, zone];
+            MonsterFaceDown[summonSide, summonZone] = faceDown;
+            DefensePosition[summonSide, summonZone] = defense;
+        }
     }
 
     /// <summary>The position of the monster may be changed by hand this turn, whatever the phase (0056B5A0).</summary>
@@ -76,6 +83,10 @@ public sealed partial class Duel
 
     /// <summary>The card came to this Spell &amp; Trap Zone (0 to 4) or Field Zone (5) in the current turn, Set or face-up.</summary>
     internal bool PlacedThisTurn(int side, int slot) => (slot == 5 ? FieldSpells[side] : Spells[side, slot]) is not null && spellArrivalTurn[side, slot] == Turn;
+
+    /// <summary>0056B730: face-up in Attack Position (Total Defense Shogun in either), it has not attacked this turn and may.</summary>
+    internal bool AttackStillAhead(int side, int slot) => Monsters[side, slot] is { } card && !MonsterFaceDown[side, slot] &&
+        (!DefensePosition[side, slot] || !BlockedByDefense(side, slot, card)) && !HasDeclaredAttack(side, slot) && BattleProspectOf(side, slot).MayAttack;
 
     /// <summary>The monster already gave the Tribute its attack needs, for an attack that was called off this turn.</summary>
     internal bool AttackTributePaid(int side, int slot) => Monsters[side, slot] is { } card && Modifier<AttackTributePaidModifier>(card)?.Turn == Turn;

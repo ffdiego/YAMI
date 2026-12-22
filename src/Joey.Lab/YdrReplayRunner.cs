@@ -299,6 +299,17 @@ public static class YdrReplayRunner
                         int nextPlay = Lookahead().Where(x => x.Op == 0xCF && !offeredIds.Contains(x.A)).Select(x => x.Index).DefaultIfEmpty(int.MaxValue).First();
                         activations.RemoveAll(x => x.Index > nextPlay || !r.Skip(x.Index + 1).Take(12).Any(link => link.Op == 0x0A));
                     }
+                    else if (d.Kind == EffectDecisionKind.ActivateCard)
+                    {
+                        // A card that joined a Spell or Trap Card as link 2 or later did not open this window (1797948947 #51: Mystical Space
+                        // Typhoon onto the Mask of Restrict that answered the draw). Onto a monster's own trigger, it did.
+                        activations.RemoveAll(x =>
+                        {
+                            var own = r.Skip(x.Index + 1).Take(12).TakeWhile(link => link.Op != 0x0B)
+                                .FirstOrDefault(link => link.Op == 0x0A && link.Side == x.Side && link.A == (x.B & 0xFF) && link.B >= 2);
+                            return own.Raw != 0 && r.Take(own.Index).LastOrDefault(link => link.Op == 0x0A && link.B == 1) is { A: >= 5 and < 14 };
+                        });
+                    }
                     // An attack asks twice: before its 035, and in the battle step after it.
                     if (d.Prompt?.Event is ActivationPromptEvent.BattleDeclared or ActivationPromptEvent.BattleStep)
                     {
@@ -307,9 +318,6 @@ public static class YdrReplayRunner
                     }
                     var activatedIds = activations.Select(x => (int)x.A).ToHashSet();
                     bool yes = activatedIds.Contains(d.Source.Id);
-                    // Beast of Gilfer is shown (072) before it is asked: it became an Equip Card only when the link (0B2) follows. The only
-                    // one a CPU could use (1797924843 #405) was not, for a reason not found yet.
-                    if (yes && d.Source.Id == 1242 && !Lookahead(6).Any(x => x.Op == 0xB2)) yes = false;
                     // A same-name recruiter (Nimble Momonga) asks once per copy but the replay records one 072 and one 070 per copy.
                     if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && moreCopies.TryGetValue(d.Source.Id, out int copiesLeft) && copiesLeft > 0)
                     { yes = true; moreCopies[d.Source.Id] = copiesLeft - 1; }
@@ -318,6 +326,11 @@ public static class YdrReplayRunner
                     if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && lastPickSourceId == d.Source.Id &&
                         Lookahead().Any(x => !usedPickRecords.Contains(x.Index) && x.Op is 0x79 or 0x08))
                         yes = true;
+                    // Beast of Gilfer is shown (072) before it is asked: it became an Equip Card only when the link (0B2) follows.
+                    // The original looks for
+                    // its arrival among the latest events (005965E0), so a summon or damage right after it stops the effect: 1797924843 #405
+                    // (Tribute Summon), 1797948972 #607 (Blast Sphere).
+                    if (yes && d.Source.Id == 1242 && !r.Skip(activations.Where(x => x.A == 1242).Select(x => x.Index + 1).DefaultIfEmpty(r.Count).First()).Take(5).Any(x => x.Op == 0xB2)) yes = false;
                     // The window offers several Set cards (Source is only the first): accept the one the replay activates.
                     string pickArgs = "";
                     if (!yes && d.Kind == EffectDecisionKind.ActivateCard && d.Choices is { Count: > 1 })
@@ -428,7 +441,8 @@ public static class YdrReplayRunner
                     int? chooserSide = System.Text.RegularExpressions.Regex.Match(session.Execute("choices").Message, @"Chooser \d+: side (\d)") is { Success: true } sideMatch ? int.Parse(sideMatch.Groups[1].Value) : null;
                     var named = Lookahead().Where(x => x.Op != 0xDF || chooserSide is null || (x.Side ^ first) == chooserSide).SelectMany(x => x.Op is 0xE6 or 0xDF ? new[] { (int)x.A }
                         : x.Op == 0x8E && KeyedResource(x.A) is { } keyed ? new[] { keyed } : []).ToArray();
-                    var pick = listing.Where(c => named.Contains(c.Id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
+                    // In the order of the records: a discard (08E) comes before the card summoned next (0E6), 1797948460 #309-317.
+                    var pick = named.SelectMany(id => listing.Where(c => c.Id == id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
                     // Taken from the other player's Graveyard (Monster Reborn).
                     pick ??= Lookahead().Where(x => x.Op == 0xDF).SelectMany(x => listing.Where(c => c.Id == x.A)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
                     // Fallback: a card the replay shows (075) soon after names a search pick that no 0E6/0DF/08E does (Sangan, perdi-por-cartas 375-378).

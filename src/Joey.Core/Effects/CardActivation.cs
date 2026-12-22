@@ -1748,16 +1748,17 @@ public sealed partial class Duel
                 return new([new ReleaseChainLinkCommand(link.Side, link, index + 1)], freed => Resolve(duel, index));
             }
             // A negated link does nothing; its card was destroyed when negated.
-            // An Equip Spell destroyed while it waits on the chain has nothing to equip: its effect does not happen
-            // (relinquished 603-615: Mystical Space Typhoon answers Snatch Steal and no control changes).
-            bool equipGone = card.ClassCode == 22 && card.SpellSubtype == 3 && link.Zone != DuelZone.Hand &&
+            // An Equip, Field or Continuous card destroyed while it waits on the chain does nothing: its effect lasts only while it is
+            // on the field (relinquished 603-615: Mystical Space Typhoon answers Snatch Steal and no control changes; demo duel
+            // 1797947798 #146-160: it answers Call Of The Haunted and no monster comes).
+            bool lastingGone = linkSteps[index] is null && card.ClassCode is 21 or 22 && (card.IsContinuous || card.SpellSubtype is 2 or 3) && link.Zone is DuelZone.SpellTrap or DuelZone.FieldSpell &&
                 !duel.reactivatedLinks.Contains(link) && !duel.TryResolveCardTarget(link, out _, out _);
             // A Trap resolving while Trap effects are negated for its controller does nothing (Royal Decree, 00598C40
             // marks it negated once face-up; perdi-por-cartas 1026: Mirror Force destroys nothing). The negating card is
             // not negated by itself.
             bool trapNegated = card.ClassCode == 21 && duel.TrapEffectsNegated(link.Side) &&
                 !NegatesTraps(CardRegistry.For(card.Id));
-            var effect = negated.Contains(index) || equipGone || trapNegated || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ||
+            var effect = negated.Contains(index) || lastingGone || trapNegated || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ||
                 // A Field or Continuous card negated for the turn (P171) does nothing; an Equip Spell still equips, without its bonus.
                 link.Zone != DuelZone.Monster && card.SpellSubtype != 3 && duel.NegatedThisTurn(card) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();

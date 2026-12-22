@@ -16,7 +16,8 @@ public sealed class Supply : FlipMonster
         {
             var choose = ctx.ChooseFromGraveyard(_ => true, min: 1, max: 1, card => card.Attack) with { OnlySentAsFusionMaterial = true };
             yield return choose;
-            foreach (var card in choose.Chosen) yield return ctx.AddToHand(card);
+            // The hand is shuffled once, after the second card (demo duel 1797947563 #568-572).
+            foreach (var card in choose.Chosen) yield return ctx.AddToHand(card, shufflesHand: pick == 1);
         }
     }
 

@@ -33,14 +33,15 @@ Sempre em duelos que não tinham influenciado nada até ali:
 | os 26 primeiros, já com parte das correções abaixo | 1590 de 1618 (98,3%) |
 | os 19 seguintes | 856 de 876 (97,7%) |
 | 27 gravados depois de tudo isso corrigido | 2017 de 2037 (99,0%) |
-| 45 gravados depois da rodada seguinte | **4124 de 4141 (99,6%)**, 40 deles até o fim |
+| 45 gravados depois da rodada seguinte | **4124 de 4141 (99,6%)**, 39 deles até o fim |
 
 A última linha é a que vale como medida da CPU: duelos em que nada foi ajustado. Os 27 anteriores mostraram ainda o
 custo de ataque da Panther Warrior; com ele, dão 2024 de 2037, e os 45 primeiros, 3655 de 3673 (34 até o fim). Os oito replays antigos
 ficam em 1035 de 1036.
 
 Depois da rodada seguinte de correções, os 72 duelos vão até o fim com todas as decisões iguais: 4497 nos 45 primeiros e 2499 nos 27.
-Não vale como medida, porque foram eles que mostraram o que corrigir.
+Não vale como medida, porque foram eles que mostraram o que corrigir. O mesmo aconteceu depois com os 45 últimos: todos até o fim,
+4571 de 4571.
 
 ## Regras do motor corrigidas
 
@@ -69,6 +70,9 @@ Não vale como medida, porque foram eles que mostraram o que corrigir.
 | Call Of The Haunted só vai embora quando o monstro é **destruído**; se ele é tributado, ela fica | 1797924445, 236–446 |
 | Cada ataque pergunta duas vezes: na declaração (evento `0x12`, antes do `0x35`) e no passo de batalha (evento `0x13`, depois de revelar o monstro virado). A segunda só abre para as cartas da lista de `005683F0`: Kunai with Chain, Metalmorph, Reverse Trap, Reinforcements, Castle Walls, Rush Recklessly, The Reliable Guardian, Snake Fang, Aqua Chorus, os dois Dice, Shadow Spell, Limiter Removal, Mask of Weakness e Deal of Phantom | 1797930428, 195–205; `005976F0`, `00597B50` |
 | Mask of Dispel tira 500 na Standby Phase de quem a controla | 1797929871, turnos 14 a 22 |
+| Carta Contínua, de Campo ou de Equipamento destruída enquanto espera na corrente não faz nada | 1797947798, 146–160 |
+| Lightforce Sword pode ser usada sempre que o oponente tem carta na mão, não só depois da compra dele | `00581000`; 1797947033, 603–613 |
+| Supply embaralha a mão uma vez, depois da segunda carta | 1797947563, 568–572 |
 
 A observação de 29/11 dizia que o prompt aparece "em vários eventos" no turno do oponente. É compatível: a compra, o ataque e o
 fim do turno abrem para qualquer Armadilha.
@@ -77,6 +81,6 @@ O motor recebe quem é CPU por `Duel.UseCpuPlayer`; só muda quando ela é pergu
 
 ## Em aberto
 
-- Beast of Gilfer tributada mostra o efeito (`0x72`) e não equipa ninguém, embora houvesse dois monstros do oponente
-  (1797924843, 405). `005965E0` não explica por quê.
+- Beast of Gilfer mostra o efeito (`0x72`) e não equipa ninguém quando uma invocação ou um dano vem logo depois da chegada dela ao
+  Cemitério: `005965E0` procura a chegada entre os últimos eventos (1797924843, 405; 1797948972, 607). O motor ainda equipa.
 - Com a corrente de um Equipamento aberta, o bônus já conta; no original ele só entra na resolução.

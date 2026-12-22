@@ -64,7 +64,13 @@ internal sealed class NativeCpuField
         foreach (int tribute in tributes) own[tribute] = null;
         if (lent is int taken) enemy[taken] = null;
         for (int z = 0; z < 5; z++)
-            if (z != slot && own[z] is { } beside) own[z] = beside with { MayAttack = duel.MayAttackBeside(side, z, slot, card, tributes) };
+        {
+            if (z != slot && own[z] is { } beside && duel.BattleProspectBeside(side, z, side, slot, card, tributes) is { } mine)
+                own[z] = beside with { MayAttack = mine.MayAttack, Stats = mine.Stats };
+            // Demo duel 1797947882 #185: Nuvia the Wicked has 1800, not 2000, once Goblin Attack Force would be there.
+            if (enemy[z] is { } facing && duel.BattleProspectBeside(1 - side, z, side, slot, card, tributes) is { } theirs)
+                enemy[z] = facing with { MayAttack = theirs.MayAttack, Stats = theirs.Stats };
+        }
         // The planned zone has no marks yet, so the monster counts as free to change position, as in the original.
         own[slot] = new(card, prospect.Stats, true, false, prospect.MayAttack, true, prospect.AttacksPast, prospect.NeverDirect);
         return prospect.Stats.Attack;
