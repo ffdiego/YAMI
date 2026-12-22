@@ -18,6 +18,8 @@ public abstract class AttackerEquipMonster : EffectMonster
 [CardId(1170)]
 public sealed class Kiseitai : AttackerEquipMonster
 {
+    public override EquipmentEffect? Equipment { get; } = new();
+
     public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
     {
         if (ctx.Board.ActivePlayer != ctx.Opponent || ctx.SelfSpellTrap is null || ctx.LinkedMonster is not { } equipped)
@@ -32,6 +34,8 @@ public sealed class Kiseitai : AttackerEquipMonster
 [CardId(735)]
 public sealed class BlastSphere : AttackerEquipMonster
 {
+    public override EquipmentEffect? Equipment { get; } = new();
+
     public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
     {
         if (ctx.Board.ActivePlayer != ctx.Opponent || ctx.SelfSpellTrap is not { } self ||

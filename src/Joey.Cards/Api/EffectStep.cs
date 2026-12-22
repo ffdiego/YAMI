@@ -362,7 +362,7 @@ public sealed record PreventBattleDamageThisTurn(int Side) : EffectStep;
 /// own field instead (Spirit Elimination; native record 0x60F read by 005709D0).</summary>
 public sealed record BanishFieldInsteadOfGraveyardThisTurn(int Side) : EffectStep;
 /// <summary>One more Standby Phase has passed for the monster this Equip Card is linked to; the card's
-/// <c>AttackPerStandby</c> (EquipmentEffects) applies once more. The count lives on the link, so it ends with it.</summary>
+/// its change per Standby Phase applies once more. The count lives on the link, so it ends with it.</summary>
 public sealed record AdvanceEquipStandby(FieldSpellTrap Equip) : EffectStep;
 
 /// <summary>
@@ -452,7 +452,7 @@ public sealed record ChooseOption(int Chooser, string Text, int Count) : EffectS
     /// <summary>The option the window's cancel (right button) gives; null: no cancel (native default answer -1).</summary>
     public int? CancelOption { get; init; }
 
-    /// <summary>Keep the choice on the source card while it stays on the field (<see cref="EquipmentEffect.AttackOrDefense"/>).</summary>
+    /// <summary>Keep the choice on the source card while it stays on the field (<see cref="EquippedView.Option"/>).</summary>
     public bool Remember { get; init; }
     public int Chosen { get; internal set; }
 }

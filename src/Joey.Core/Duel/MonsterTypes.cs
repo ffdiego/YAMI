@@ -10,13 +10,13 @@ public sealed partial class Duel
     public void UseTypeChooser(Func<int, int?>? chooser) => typeChooser = chooser;
 
     /// <summary>The Type a face-up monster is treated as: its own, unless a face-up card says otherwise.</summary>
-    internal int EffectiveMonsterType(int side, Card monster)
+    internal int EffectiveMonsterType(int side, Card monster, Card? except = null)
     {
         int type = monster.ClassCode;
         foreach (var source in FieldRuleSources().Where(SourceInEffect))
             foreach (var effect in source.Behavior.FieldRules)
             {
-                if (effect.Rule != FieldRule.TreatMonstersAsType) continue;
+                if (effect.Rule != FieldRule.TreatMonstersAsType || ReferenceEquals(source.Card, except)) continue;
                 if (effect.Affects == RuleScope.EquippedMonster
                         ? !equipment.Any(link => ReferenceEquals(link.Card, source.Card) && ReferenceEquals(link.TargetCard, monster)) ||
                           CardEffectsNegated(source.Card, source.Owner)

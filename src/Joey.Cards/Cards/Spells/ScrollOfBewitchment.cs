@@ -8,6 +8,8 @@ namespace Joey.Cards;
 [CardId(1448)]
 public sealed class ScrollOfBewitchment : SpellCard
 {
+    public override EquipmentEffect? Equipment { get; } = new();
+
     public override IEnumerable<EffectStep> OnEquipActivated(EffectContext ctx, FieldMonster target)
     {
         yield return new ChooseAttributes(ctx.Owner, 1, ChooseAttributes.All & ~ChooseAttributes.Bit(target.Card.Attribute)) { Remember = true };

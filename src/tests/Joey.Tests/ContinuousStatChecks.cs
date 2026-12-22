@@ -25,6 +25,13 @@ internal static class ContinuousStatChecks
         public bool CanComplete(QueuedDuelCommand command, CommandResult result) => true;
     }
 
+    private static void Equip(Duel duel, int side)
+    {
+        duel.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var source);
+        duel.Submit(new EquipmentIntent(source, duel.QueuedEquipmentCandidates(source).First(at => at.Target.Side == side).Target), out _, ActionOrigin.Test);
+        for (int i = 0; i < 200 && duel.Actions.IsBusy; i++) duel.Actions.Tick();
+    }
+
     public static void Run(Action<bool, string> check)
     {
         // Counts on the field, in the hands and in the Graveyards.
@@ -38,10 +45,35 @@ internal static class ContinuousStatChecks
         // Dragonic Attack makes the opposing Warrior a Dragon: 00569BF0 counts the Type it is treated as.
         var blade = Table([Spell(1550, 3)], [Monster(808, 2600, Warrior)], [Monster(14, 1000, Warrior)], theirGrave: [Monster(32, 100, Dragon)]);
         check(blade.AttackValue(0, 0) == 3100, "Stats: Buster Blader counts the Dragon in the Graveyard");
-        blade.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var source);
-        blade.Submit(new EquipmentIntent(source, blade.QueuedEquipmentCandidates(source)[^1].Target), out _, ActionOrigin.Test);
-        for (int i = 0; i < 200 && blade.Actions.IsBusy; i++) blade.Actions.Tick();
+        Equip(blade, 1);
         check(blade.AttackValue(1, 0) == 1500 && blade.AttackValue(0, 0) == 3600, "Stats: Buster Blader counts a monster treated as a Dragon");
+
+        // 0056FD40 checks the Type each time: Legendary Sword gives nothing to the Warrior now treated as a Dragon; Dragonic Attack
+        // leaves its own change out and goes on giving 500.
+        var swords = Table([Spell(300, 3), Spell(1550, 3)], [Monster(14, 1000, Warrior)], [Monster(30, 1000)]);
+        Equip(swords, 0);
+        check(swords.AttackValue(0, 0) == 1300, "Stats: Legendary Sword on a Warrior");
+        Equip(swords, 0);
+        check(swords.AttackValue(0, 0) == 1500 && swords.DefenseValue(0, 0) == 1500, "Stats: treated as a Dragon it loses Legendary Sword's bonus");
+
+        // Megamorph by Life Points, United We Stand by face-up monsters, Mage Power by Spell and Trap Cards.
+        var grown = Table([Spell(656, 3), Spell(1449, 3), Spell(1450, 3)], [Monster(14, 1000, Warrior), Monster(15, 100)], []);
+        grown.Life[0] = 1000;
+        Equip(grown, 0);
+        check(grown.AttackValue(0, 0) == 2000, "Stats: Megamorph doubles the ATK of who is behind");
+        grown.Life[1] = 500;
+        check(grown.AttackValue(0, 0) == 500, "Stats: Megamorph halves the ATK of who is ahead");
+        Equip(grown, 0);
+        check(grown.AttackValue(0, 0) == 2100 && grown.DefenseValue(0, 0) == 2600, "Stats: United We Stand counts two monsters");
+        Equip(grown, 0);
+        check(grown.AttackValue(0, 0) == 3600, "Stats: Mage Power counts the three Equip Cards");
+
+        // Lightning Blade: 800 for its Warrior, -500 for every WATER monster, not for one Spell Cards do not affect.
+        var storm = Table([Spell(1422, 3)], [Monster(14, 1000, Warrior), Monster(1326, 1800, Warrior, 3)], [Monster(33, 900, 14, 3)]);
+        Equip(storm, 0);
+        check(storm.AttackValue(0, 0) == 1800 && storm.AttackValue(0, 1) == 1300 && storm.AttackValue(1, 0) == 400, "Stats: Lightning Blade");
+        storm.FieldSpells[0] = Spell(333, 2);
+        check(storm.AttackValue(0, 1) == 1800, "Stats: under Umi Lightning Blade does not reach The Legendary Fisherman");
 
         // Battle Phase effects of the elemental monsters.
         var spirits = Table([], [Monster(1516, 1000), Monster(1518, 1000)], [Monster(1515, 1000)], phase: DuelPhase.Battle);

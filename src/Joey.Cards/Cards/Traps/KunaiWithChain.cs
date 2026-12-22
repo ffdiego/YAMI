@@ -10,11 +10,13 @@ namespace Joey.Cards;
 // - case 1 stores option + 1: 1 = Defense only (no equip pick), 2 = Equip only, 3 = both; cases 2/3: dlg 0x79 (OK) and the
 //   own monster is clicked.
 // - resolution 0058CCA0: state 0x80 shifts the attacker (still the opponent's, in Attack Position) to Defense unless the
-//   option is 2; state 0x7F equips (+500, EquipmentEffects) unless the option is 1. A Defense-only Kunai equips nothing and
+//   option is 2; state 0x7F equips (+500) unless the option is 1. A Defense-only Kunai equips nothing and
 //   goes to the Graveyard like any Normal Trap; an equipped one stays face-up as its Equip Trap.
 [CardId(650)]
 public sealed class KunaiWithChain : TrapCard, IAttackResponse
 {
+    public override EquipmentEffect? Equipment { get; } = new(500, OwnMonsterOnly: true);
+
     public override bool OpensBattleStep => true;
 
     private const string WhichEffect = "Activate which effect?\n\n  Effect: Place monster in Defense Position\n" +

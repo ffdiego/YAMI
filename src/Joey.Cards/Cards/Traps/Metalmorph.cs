@@ -11,6 +11,8 @@ namespace Joey.Cards;
 [CardId(657)]
 public sealed class Metalmorph : TrapCard
 {
+    public override EquipmentEffect? Equipment { get; } = new(300, 300);
+
     public override bool OpensBattleStep => true;
 
     private const ushort Zoa = 390, Metalzoa = 391, RedEyesBDragon = 81, RedEyesBlackMetalDragon = 741;

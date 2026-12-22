@@ -936,8 +936,14 @@ Com MST, De-Spell, Remove Trap e Spiritualism como classes, o caminho legado est
 - **Ganchos:** `StatBonus` recebe um `StatBoard` (campo, mãos, Cemitérios, fase). `MonsterCard` ganhou `BattleBonus`, `Pierces`, `AttacksPerTurn` e `DestroyedByNormalSummon`.
 - **Corrigido pela leitura de `0056DD30` e `005B7DA2`:** as contagens e os bônus de batalha usam o Tipo e o Atributo com que o monstro é **tratado** (DNA Surgery, Dragonic Attack, Scroll of Bewitchment); um nome proibido pela Prohibition não dá bônus; um monstro que a batalha já vai destruir não dá aura aos outros; com Umi em campo, a Legendary Fisherman e a Deepsea Warrior ficam fora das auras e da Lightning Blade.
 - **Apagado:** `CountedMonsterAttributes`, `ElementalBattleAttributeRules`, `MonsterAuraRules`, `ElementalPositionRules`, `GraveyardArrivalRules`, `TimedEquipmentRules` e a parte morta de `DeckFlowRules`.
-- **O que ainda vai por ID** (dentro das 771): 41 Magias (Equipamentos simples, Rituais, Polymerization, Spirit Messages) e 17 monstros (Exodia, substitutos de Fusão, os quatro com efeito no dano de batalha, Goblin Attack Force, Dark Zebra…).
 - **Validação:** 52003 checks, 8 replays em `Match`, 208 duelos da demonstração com as mesmas 21227 decisões, 60 de 60 duelos de fumaça.
+
+### A10.25 — Equipamentos por classe (22/12/2026)
+
+- **As tabelas viraram classes:** cada Equipamento declara `CardBehavior.Equipment` (em quem cabe, o bônus fixo, se perfura) e, quando o valor muda, `StatsForEquipped` (Megamorph, United We Stand, Mage Power, 7 Completed, Germ Infection, Stim-Pack, Cocoon of Evolution). As 21 Magias simples ficam em `EquipSpells.cs`. Saíram `DynamicEquipmentRules` e as tabelas de `EquipmentRules`, que só confere o alvo.
+- **Corrigido pela leitura de `0056FD40` e `0056DD30`:** o Tipo ou Atributo exigido é conferido sempre que o ATK é lido, então um Guerreiro tratado como Dragão perde o bônus da Legendary Sword mas fica com a carta; com Umi em campo, a Legendary Fisherman e a Deepsea Warrior não ganham nada de um Equipamento que não seja Armadilha.
+- **The Emperor's Holiday** (a CPU) passa a contar qualquer Equipamento do oponente, não só os da tabela antiga.
+- **Validação:** 52011 checks, 8 replays em `Match`, 208 duelos da demonstração com as mesmas 21227 decisões, 60 de 60 duelos de fumaça.
 
 ## A11 — Replays `.ydr` do original como gabarito
 

@@ -25,7 +25,7 @@ internal static class QueuedBattleFlipChecks
 
     private static void CheckEquippedAttacker(Action<bool, string> check)
     {
-        var magePower = new Card(DynamicEquipmentRules.MagePower, DynamicEquipmentRules.MagePower,
+        var magePower = new Card(1450, 1450,
             "Mage Power", "", 22u << 20);
         foreach (int attackerSide in new[] { 0, 1 })
         foreach (ushort id in new[] { 539, 500,

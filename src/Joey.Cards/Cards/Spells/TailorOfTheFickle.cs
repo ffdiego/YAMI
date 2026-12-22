@@ -16,7 +16,7 @@ public sealed class TailorOfTheFickle : SpellCard
             { Prompt = "Designate the Equip Card that you wish to switch over." }).OnActivation();
         yield return equip;
         if (equip.Chosen is not { } chosen) yield break;
-        bool helps = EquipmentEffects.Helps(chosen.Card.Id);
+        bool helps = EquipmentEffect.Helps(chosen.Card.Id);
         var monster = (ctx.ChooseMonster(target => ctx.Board.EquipFits(chosen, target),
                 target => ((target.Side == ctx.Owner) == helps ? 10000 : 0) + target.Attack) with
             { Prompt = $"Designate the monster that you wish to switch over @2{chosen.Card.Name}@0." }).OnActivation();
@@ -30,7 +30,7 @@ public sealed class TailorOfTheFickle : SpellCard
     private static bool Worth(EffectContext ctx, FieldSpellTrap equip)
     {
         if (equip.EquippedTo is not { } on) return false;
-        bool helps = EquipmentEffects.Helps(equip.Card.Id);
+        bool helps = EquipmentEffect.Helps(equip.Card.Id);
         int wanted = helps ? ctx.Owner : ctx.Opponent;
         return on.Side != wanted && ctx.Board.MonstersOf(wanted).Any(monster => ctx.Board.EquipFits(equip, monster));
     }

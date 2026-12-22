@@ -66,7 +66,7 @@ public sealed partial class Duel
     }
 
     private bool IsTrackedBattleEquipment(Equipment link) =>
-        (link.LinkOnly || link.Absorbed || link.Card.IsMonster || link.Card.ClassCode == 22 && EquipmentRules.SupportsQueued(link.Card.Id)) &&
+        (link.LinkOnly || link.Absorbed || link.Card.IsMonster || link.Card.ClassCode == 22 && EquipmentRules.Supports(link.Card.Id)) &&
         ReferenceEquals(Spells[link.Owner, link.SourceZone], link.Card) &&
         (link.Absorbed || !SpellFaceDown[link.Owner, link.SourceZone]) &&
         TryCaptureCardTarget(link.Owner, DuelZone.SpellTrap, link.SourceZone, out _) &&

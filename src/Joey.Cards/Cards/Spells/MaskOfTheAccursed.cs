@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(1419)]
 public sealed class MaskOfTheAccursed : CardBehavior
 {
+    public override EquipmentEffect? Equipment { get; } = new(Curse: true);
+
     public override bool PreventsAttack(EffectContext ctx, FieldMonster attacker) =>
         ctx.LinkedMonster is { } equipped && equipped.Side == attacker.Side && equipped.Slot == attacker.Slot;
 

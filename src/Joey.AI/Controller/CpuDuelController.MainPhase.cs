@@ -202,11 +202,9 @@ public sealed partial class CpuDuelController
     /// monster (Ring of Magnetism) on the weakest one, a bonus on the strongest one.</summary>
     private CpuChoice? Equipment(Duel duel, DuelZone zone, int index, Card card)
     {
-        if (card is not { ClassCode: 22 } || !EquipmentRules.SupportsQueued(card.Id) ||
+        if (card is not { ClassCode: 22 } || !EquipmentRules.Supports(card.Id) ||
             !duel.TryCaptureCardTarget(Player, zone, index, out var source)) return null;
-        var definition = EquipmentEffects.For(card.Id);
-        // Partial riders are not used by the CPU until implemented.
-        if (definition is { HasPendingRider: true }) return null;
+        var definition = EquipmentEffect.For(card.Id);
         int side = definition is { Hinders: true } ? 1 - Player : Player;
         int sign = definition is { Attack: < 0, Hinders: false } ? -1 : 1;
         // 005B0150: his own must be able to attack, and Gearfried would only destroy the card.

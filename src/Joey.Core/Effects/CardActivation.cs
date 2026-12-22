@@ -1917,7 +1917,7 @@ public sealed partial class Duel
     }
 
     private bool CountsAsEquipOf(Equipment e, Card monster) => ReferenceEquals(e.TargetCard, monster) &&
-        (!e.LinkOnly || Joey.Cards.EquipmentEffects.For(e.Card.Id) is not null) &&
+        (!e.LinkOnly || Joey.Cards.EquipmentEffect.For(e.Card.Id) is not null) &&
         ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone];
 
     // One card at a time; a card that left the field or turned face-down meanwhile is skipped.
@@ -2138,12 +2138,12 @@ public sealed partial class Duel
             Monsters[side, zone] is null || MonsterFaceDown[side, zone]) return false;
         var link = equipment[index];
         if (link.TargetPlayer == side && link.TargetZone == zone) return false;
-        if (Joey.Cards.EquipmentEffects.For(link.Card.Id) is { OwnMonsterOnly: true } && side != owner) return false;
-        if (!EquipmentRules.SupportsQueued(link.Card.Id)) return false;
+        if (Joey.Cards.EquipmentEffect.For(link.Card.Id) is { OwnMonsterOnly: true } && side != owner) return false;
+        if (!EquipmentRules.Supports(link.Card.Id)) return false;
         // Equip Spells only: Equip Traps and Premature Burial are card-class links, and a monster treated as an Equip
         // Card (Kiseitai) is not offered.
         if (link.Card.IsMonster || link.Card.ClassCode != 22) return false;
-        return EquipmentRules.QueuedEligibility(link.Card.Id, DuelEquipmentTarget(side, zone)) is { IsSupported: true, Value: true };
+        return EquipmentRules.Eligibility(link.Card.Id, DuelEquipmentTarget(side, zone)) is { IsSupported: true, Value: true };
     }
 
     internal CommandResult MoveEquipment(MoveEquipmentCommand command)

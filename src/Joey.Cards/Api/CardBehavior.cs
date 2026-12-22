@@ -114,6 +114,13 @@ public abstract class CardBehavior
     /// </summary>
     public virtual (int Attack, int Defense) StatBonus(int owner, StatBoard board, StatTarget monster, StatTarget? self) => default;
 
+    /// <summary>What this card does as an Equip Card; null for every other card.</summary>
+    public virtual EquipmentEffect? Equipment => null;
+
+    /// <summary>ATK/DEF it gives the monster it is linked to now, while its effects are not negated.</summary>
+    public virtual EquippedStats StatsForEquipped(EquippedView at) =>
+        Equipment is { } equip && equip.Fits(at.Monster.Id, at.Monster.MonsterType, at.Monster.Attribute) ? new(equip.Attack, equip.Defense) : default;
+
     /// <summary>An Equip Card's battle rider: ATK the equipped monster gains while it attacks a monster whose
     /// current ATK is <paramref name="targetAttack"/>, during that damage calculation (Metalmorph).</summary>
     public virtual int EquippedAttackerBonus(int targetAttack) => 0;

@@ -1,7 +1,7 @@
 namespace Joey.Cards;
 
-// Equip Spells with an effect when they are sent from the field to the Graveyard. The bonus itself is the
-// EquipmentEffects entry; these classes add the rider. OnLeftField runs for any way out of the field, so each
+// Equip Spells with an effect when they are sent from the field to the Graveyard. The bonus is
+// CardBehavior.Equipment; these classes add the rider. OnLeftField runs for any way out of the field, so each
 // rider first checks that the card did reach its Graveyard.
 public abstract class EquipGraveyardRider : CardBehavior
 {
@@ -16,6 +16,8 @@ public abstract class EquipGraveyardRider : CardBehavior
 [CardId(310)]
 public sealed class BlackPendant : EquipGraveyardRider
 {
+    public override EquipmentEffect? Equipment { get; } = new(500);
+
     protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
     {
         yield return ctx.Damage(ctx.Opponent, 500);
@@ -26,6 +28,8 @@ public sealed class BlackPendant : EquipGraveyardRider
 [CardId(313)]
 public sealed class HornOfTheUnicorn : EquipGraveyardRider
 {
+    public override EquipmentEffect? Equipment { get; } = new(700, 700);
+
     protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
     {
         yield return ctx.PutInDeck(self, onTop: true);
@@ -37,6 +41,8 @@ public sealed class HornOfTheUnicorn : EquipGraveyardRider
 [CardId(1042)]
 public sealed class SwordOfDeepSeated : EquipGraveyardRider
 {
+    public override EquipmentEffect? Equipment { get; } = new(500, 500);
+
     protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
     {
         yield return ctx.PutInDeck(self, onTop: true);
@@ -58,8 +64,17 @@ public abstract class PaidReturnToDeck : EquipGraveyardRider
     }
 }
 
-[CardId(312)] public sealed class HornOfLight : PaidReturnToDeck;
-[CardId(320)] public sealed class MalevolentNuzzler : PaidReturnToDeck;
+[CardId(312)]
+public sealed class HornOfLight : PaidReturnToDeck
+{
+    public override EquipmentEffect? Equipment { get; } = new(0, 800);
+}
+
+[CardId(320)]
+public sealed class MalevolentNuzzler : PaidReturnToDeck
+{
+    public override EquipmentEffect? Equipment { get; } = new(700);
+}
 
 // "A monster equipped with this card increases its ATK by 1000 points. When this card is sent from the field to
 // the Graveyard, you can offer 1 monster from the field as a Tribute to place it on top of your Deck."
@@ -67,6 +82,8 @@ public abstract class PaidReturnToDeck : EquipGraveyardRider
 [CardId(303)]
 public sealed class AxeOfDespair : EquipGraveyardRider
 {
+    public override EquipmentEffect? Equipment { get; } = new(1000);
+
     protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
     {
         if (!ctx.Board.MonstersOf(ctx.Owner).Any()) yield break;
@@ -88,22 +105,25 @@ public sealed class AxeOfDespair : EquipGraveyardRider
 
 // "This card can only be equipped to a monster on your side of the field. The monster equipped with this card
 // decreases its ATK and DEF by 500 points. In addition, all the monsters on your opponent's side of the field must
-// attack the monster equipped with this card if they choose to attack." The -500 and the own-side rule are the
-// EquipmentEffects entry.
+// attack the monster equipped with this card if they choose to attack."
 [CardId(1058)]
 public sealed class RingOfMagnetism : CardBehavior
 {
+    public override EquipmentEffect? Equipment { get; } = new(-500, -500, OwnMonsterOnly: true);
+
     public override FieldMonster? ForcedAttackTarget(EffectContext ctx, FieldMonster attacker) =>
         attacker.Side == ctx.Opponent && ctx.LinkedMonster is { } equipped && equipped.Side == ctx.Owner
             ? equipped : null;
 }
 
 // "This card can only be used to equip Warrior-Type monsters. The equipped monster is treated as Dragon-Type and
-// increases the ATK and DEF of the equipped monster by 500 points." The Warrior check and +500/+500 are the
-// EquipmentEffects entry; the Type is read again only by later checks (the link stays once it is attached).
+// increases the ATK and DEF of the equipped monster by 500 points." The Warrior
+// check leaves this card's own change of Type out (0056F00D, 0056F6F0).
 [CardId(1550)]
 public sealed class DragonicAttack : CardBehavior
 {
+    public override EquipmentEffect? Equipment { get; } = new(500, 500, RequiredType: 15);
+
     private const int Dragon = 1;
 
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
@@ -115,14 +135,20 @@ public sealed class DragonicAttack : CardBehavior
 [CardId(1047)]
 public sealed class ParalyzingPotion : CardBehavior
 {
+    public override EquipmentEffect? Equipment { get; } = new(ExcludedType: 7, Hinders: true);
+
     public override bool PreventsAttack(EffectContext ctx, FieldMonster attacker) =>
         ctx.LinkedMonster is { } equipped && equipped.Side == attacker.Side && equipped.Slot == attacker.Slot;
 }
 
 // "... decreased by N points at each of its Standby Phases": the equipped monster's controller's Standby Phases.
-// The amount is the EquipmentEffects AttackPerStandby; the count is kept on the link and ends with it.
-public abstract class StandbyDecayEquip : CardBehavior
+// The count is kept on the link and ends with it.
+public abstract class StandbyDecayEquip(int attackPerStandby) : CardBehavior
 {
+    public override EquippedStats StatsForEquipped(EquippedView at) =>
+        base.StatsForEquipped(at) is var bonus && Equipment!.Fits(at.Monster.Id, at.Monster.MonsterType, at.Monster.Attribute)
+            ? bonus with { Attack = bonus.Attack + attackPerStandby * at.StandbyPhases } : bonus;
+
     public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
     {
         if (ctx.SelfSpellTrap is { } self && ctx.LinkedMonster is { FaceDown: false } monster &&
@@ -132,9 +158,17 @@ public abstract class StandbyDecayEquip : CardBehavior
 }
 
 // "The ATK of a non Machine-Type monster equipped with this card is decreased by 300 points at each of its
-// Standby Phases." Machines are excluded by the EquipmentEffects entry (ExcludedType 7).
-[CardId(1046)] public sealed class GermInfection : StandbyDecayEquip;
+// Standby Phases."
+[CardId(1046)]
+public sealed class GermInfection() : StandbyDecayEquip(-300)
+{
+    public override EquipmentEffect? Equipment { get; } = new(ExcludedType: 7, Hinders: true);
+}
 
 // "A monster equipped with this card increases its ATK by 700 points. Its ATK is then decreased by 200 points
 // at each of its Standby Phases."
-[CardId(1060)] public sealed class StimPack : StandbyDecayEquip;
+[CardId(1060)]
+public sealed class StimPack() : StandbyDecayEquip(-200)
+{
+    public override EquipmentEffect? Equipment { get; } = new(700);
+}

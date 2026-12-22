@@ -428,7 +428,7 @@ public sealed partial class Duel
             monsters.Remove(flip);
             monsters.Insert(0, flip);
         }
-        var spells = all.Where(c => EquipmentRules.Supports(c.Id) ||
+        var spells = all.Where(c => CardRegistry.For(c.Id) is TypeEquip or AttributeEquip or Salamandra ||
             FieldSpellRules.Supports(c.Id) ||
             c.ClassCode == 22 && SandboxHandSpells.Contains(c.Id))
             .OrderBy(c => c.Id == 300 ? 1 : 0).ToList();
@@ -911,7 +911,7 @@ public sealed partial class Duel
         {
             // A sandbox identity check, not a reconstruction of the native selection key.
             if (!ReferenceEquals(e.TargetCard, monster) || !ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) ||
-                SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly && Joey.Cards.EquipmentEffects.For(e.Card.Id) is null ||
+                SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly && Joey.Cards.EquipmentEffect.For(e.Card.Id) is null ||
                 CardEffectsNegated(e.Card, e.Owner)) continue;
             // 0056DD30 case 5: the absorbed card's printed ATK/DEF become the base (a face-down one was skipped above: 0).
             if (e.Absorbed)
@@ -919,46 +919,11 @@ public sealed partial class Duel
                 stats = stats with { Attack = e.Card.Attack, Defense = e.Card.Defense };
                 continue;
             }
-            if (DynamicEquipmentRules.Supports(e.Card.Id))
-            {
-                int faceUpMonsters = Enumerable.Range(0, 5).Count(slot =>
-                    Monsters[e.Owner, slot] is not null && !MonsterFaceDown[e.Owner, slot]);
-                int spellTraps = Enumerable.Range(0, 5).Count(slot => Spells[e.Owner, slot] is not null)
-                    + (FieldSpells[e.Owner] is null ? 0 : 1);
-                var contribution = DynamicEquipmentRules.Evaluate(e.Card.Id, monster.Attack,
-                    Life[e.Owner], Life[1 - e.Owner], faceUpMonsters, spellTraps);
-                if (contribution.BaseAttack is int replacement) stats = stats with { Attack = replacement };
-                sum = new(unchecked(sum.Attack + contribution.Delta.Attack),
-                    unchecked(sum.Defense + contribution.Delta.Defense));
-                continue;
-            }
-            if (Joey.Cards.EquipmentEffects.For(e.Card.Id) is { } definition)
-            {
-                if (definition.SetsOwnStats) stats = stats with { Attack = e.Card.Attack, Defense = e.Card.Defense };
-                bool defenseChosen = definition.AttackOrDefense && Modifier<ChosenOptionModifier>(e.Card)?.Option == 1;
-                int attackBonus = definition.AttackOrDefense && defenseChosen ? 0 : definition.Attack;
-                int defenseBonus = definition.AttackOrDefense && !defenseChosen ? 0 : definition.Defense;
-                sum = new(sum.Attack + attackBonus + definition.AttackPerStandby * e.StandbyPhases, sum.Defense + defenseBonus);
-                continue;
-            }
-            if (e.Card.Id == EquipmentRules.FairyMeteorCrush) continue;
-            // A monster treated as an Equip Card changes no stat by itself (Sword Hunter's victims: the bonus is the
-            // Sword Hunter's own, Cards/Monsters/SwordHunter.cs).
-            if (e.Card.IsMonster) continue;
-            var delta = NativeAiAttributes.EquipmentDelta(e.Card.Id, stats, monster.Id);
-            if (!delta.IsSupported) throw new InvalidOperationException("Unsupported equipment in demo link list");
-            sum = new(unchecked(sum.Attack + delta.Value.Attack), unchecked(sum.Defense + delta.Value.Defense));
-        }
-        // Global effects are derived from live links, never from a detached
-        // card or a cached modifier. This includes the equipped WATER monster, not one Spell Cards do not affect (0056E48A).
-        foreach (var e in UnaffectedBySpells(p, z) ? [] : equipment)
-        {
-            if (!ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) ||
-                SpellFaceDown[e.Owner, e.SourceZone] ||
-                !ReferenceEquals(Monsters[e.TargetPlayer, e.TargetZone], e.TargetCard) ||
-                MonsterFaceDown[e.TargetPlayer, e.TargetZone]) continue;
-            sum = new(sum.Attack + Joey.Cards.EquipmentEffects.GlobalAttackDelta(
-                e.Card.Id, stats.AttributeCode), sum.Defense);
+            // 0056ED04: a monster Spell Cards do not affect takes nothing from an Equip Card that is not a Trap.
+            if (e.Card.ClassCode != 21 && UnaffectedBySpells(p, z)) continue;
+            var given = CardRegistry.For(e.Card.Id).StatsForEquipped(Equipped(p, monster, e));
+            stats = stats with { Attack = given.BaseAttack ?? stats.Attack, Defense = given.BaseDefense ?? stats.Defense };
+            sum = new(sum.Attack + given.Attack, sum.Defense + given.Defense);
         }
         // Field Spells and face-up monsters add theirs through the continuous stat bonuses of their classes.
         var continuous = ContinuousStatBonus(p, z);
@@ -971,6 +936,17 @@ public sealed partial class Duel
         // Accumulate all contributions and clamp once. Other native stages are absent.
         return NativeAiAttributes.ApplyResolvedTail(stats, sum, 0, AttackHalvings(monster));
     }
+    // The link as the Equip Card's class sees it; the Type leaves out what this card itself changes (0056F6F0, Dragonic Attack).
+    private EquippedView Equipped(int side, Card monster, Equipment link) =>
+        new(CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster, except: link.Card), Attribute = EffectiveAttribute(side, monster) })
+        {
+            OwnLifePoints = Life[link.Owner], OpponentLifePoints = Life[1 - link.Owner],
+            FaceUpMonsters = Enumerable.Range(0, 5).Count(slot => Monsters[link.Owner, slot] is not null && !MonsterFaceDown[link.Owner, slot]),
+            SpellTraps = Enumerable.Range(0, 5).Count(slot => Spells[link.Owner, slot] is not null) + (FieldSpells[link.Owner] is null ? 0 : 1),
+            StandbyPhases = link.StandbyPhases,
+            Option = Modifier<ChosenOptionModifier>(link.Card)?.Option,
+        };
+
     private EquipmentTargetContext DuelEquipmentTarget(int player, int zone)
     {
         if (player is < 0 or > 1 || zone is < 0 or >= 5)
@@ -981,14 +957,6 @@ public sealed partial class Duel
             equipmentContextResolved ? (byte)(card is null ? 0 : MonsterFaceDown[player, zone] ? card.ClassCode : EffectiveMonsterType(player, card)) : null,
             equipmentContextResolved ? (byte)((card?.Properties ?? 0) >> 29) : null,
             equipmentContextResolved ? !TargetShielded(player, zone) : null);
-    }
-    public NativeAiResult<bool> EquipmentEligibility(int index, int targetPlayer, int targetZone)
-    {
-        if (ActionsBlocked || Phase != DuelPhase.Main || index < 0 || index >= Hand.Count ||
-            targetPlayer is < 0 or > 1 || targetZone is < 0 or >= 5 || HandSpellZone() < 0 ||
-            Hand[index].ClassCode != 22 || Monsters[targetPlayer,targetZone] is not { IsMonster: true })
-            return NativeAiResult<bool>.Supported(false);
-        return EquipmentRules.Eligibility(Hand[index].Id, DuelEquipmentTarget(targetPlayer, targetZone));
     }
     /// <summary>Explicit sandbox removal, not an activation, native movement rule or trigger.</summary>
     internal bool RemoveEquipment(int owner, int sourceZone) =>

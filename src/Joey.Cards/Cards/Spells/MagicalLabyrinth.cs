@@ -9,6 +9,8 @@ namespace Joey.Cards;
 [CardId(651)]
 public sealed class MagicalLabyrinth : SpellCard
 {
+    public override EquipmentEffect? Equipment { get; } = new(RequiredCard: 365);
+
     private const ushort WallShadow = 368;
 
     public override bool ActivatesAgainWhileFaceUp => true;

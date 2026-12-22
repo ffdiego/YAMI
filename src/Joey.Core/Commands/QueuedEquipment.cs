@@ -12,8 +12,8 @@ public sealed partial class Duel
 
     /// <summary>An Equip Spell the queue can activate, or a Monster Card activated from the hand as one
     /// (Cocoon of Evolution).</summary>
-    public static bool IsQueuedEquipCard(Card card) => EquipmentRules.SupportsQueued(card.Id) &&
-        (card.ClassCode == 22 || card.IsMonster && Joey.Cards.EquipmentEffects.For(card.Id) is { MonsterAsEquip: true });
+    public static bool IsQueuedEquipCard(Card card) => EquipmentRules.Supports(card.Id) &&
+        (card.ClassCode == 22 || card.IsMonster && Joey.Cards.EquipmentEffect.For(card.Id) is { MonsterAsEquip: true });
     // A read-only projection for A06/UI/CPU. Hold the occurrence token,
     // not a slot or a catalogue ID, from selection through admission.
     public IReadOnlyList<QueuedEquipmentCandidate> QueuedEquipmentCandidates(CardTarget source)
@@ -78,8 +78,8 @@ public sealed partial class Duel
             !TryResolveCardTarget(source, out sourceIndex, out card) ||
             !TryResolveCardTarget(target, out targetIndex, out monster) ||
             !IsQueuedEquipCard(card) || !monster.IsMonster ||
-            Joey.Cards.EquipmentEffects.For(card.Id) is { OwnMonsterOnly: true } && target.Side != source.Side ||
-            EquipmentRules.QueuedEligibility(card.Id, DuelEquipmentTarget(target.Side, targetIndex))
+            Joey.Cards.EquipmentEffect.For(card.Id) is { OwnMonsterOnly: true } && target.Side != source.Side ||
+            EquipmentRules.Eligibility(card.Id, DuelEquipmentTarget(target.Side, targetIndex))
                 is not { IsSupported: true, Value: true }) return false;
 
         // No duplicate source link, no overwriting unrelated cards.

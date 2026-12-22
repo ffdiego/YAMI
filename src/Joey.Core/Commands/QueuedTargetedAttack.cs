@@ -405,7 +405,7 @@ public sealed partial class Duel
         foreach (var equip in equipment)
         {
             if (!ReferenceEquals(equip.TargetCard, attacker.Card) || equip.TargetPlayer != side ||
-                equip.TargetZone != attacker.Slot || !EquipmentRules.GrantsPiercing(equip.Card.Id) ||
+                equip.TargetZone != attacker.Slot || Joey.Cards.EquipmentEffect.For(equip.Card.Id) is not { Pierces: true } ||
                 !IsTrackedBattleEquipment(equip)) continue;
             if (equip.Owner == side) damageDefender = true;
             else damageAttacker = true;

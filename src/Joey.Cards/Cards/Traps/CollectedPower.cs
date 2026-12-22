@@ -36,7 +36,7 @@ public sealed class CollectedPower : TrapCard
         foreach (var equip in ctx.Board.SpellTraps.Where(IsEquipSpell))
         {
             if (equip.EquippedTo is not { } on || on == (target.Side, target.Slot)) continue;
-            bool helps = EquipmentEffects.Helps(equip.Card.Id), ownSide = on.Side == ctx.Owner;
+            bool helps = EquipmentEffect.Helps(equip.Card.Id), ownSide = on.Side == ctx.Owner;
             score += ctx.Board.EquipFits(equip, target)
                 ? helps ? (ownSide ? 0 : 1) : -1
                 : helps == ownSide ? -1 : 1;

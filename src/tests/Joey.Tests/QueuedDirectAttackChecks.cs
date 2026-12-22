@@ -162,7 +162,7 @@ internal static class QueuedDirectAttackChecks
 
     private static void CheckEquippedDirectAttack(Action<bool, string> check)
     {
-        var magePower = new Card(DynamicEquipmentRules.MagePower, DynamicEquipmentRules.MagePower,
+        var magePower = new Card(1450, 1450,
             "Mage Power", "", 22u << 20);
         const ushort MagicCylinder = 1214, MirrorForce = 1056;
         foreach (int side in new[] { 0, 1 })

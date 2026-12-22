@@ -122,7 +122,7 @@ internal static class QueuedTargetedAttackChecks
 
     private static void CheckBattleEquipmentCleanup(Action<bool, string> check)
     {
-        var magePower = new Card(DynamicEquipmentRules.MagePower, DynamicEquipmentRules.MagePower,
+        var magePower = new Card(1450, 1450,
             "Mage Power", "", 22u << 20);
         foreach (int side in new[] { 0, 1 })
         foreach (bool lethal in new[] { false, true })

@@ -1539,7 +1539,7 @@
         1450
       ],
       "evidence": [
-        "src/Joey.Core/Rules/DynamicEquipmentRules.cs",
+        "src/Joey.Cards/Cards/Spells/EquipSpells.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/tests/Joey.Tests/QueuedEquipmentChecks.cs",
         "docs/cards/c04-queued-dynamic-equipment.md",
@@ -2621,7 +2621,7 @@
         303
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -2645,7 +2645,7 @@
         310
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -2668,7 +2668,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/SevenCompleted.cs",
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "RE/docs/evidence/c-7completed.txt"
       ],
@@ -2690,7 +2690,7 @@
         312
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -2714,7 +2714,7 @@
         313
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -2738,7 +2738,7 @@
         320
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -2762,7 +2762,7 @@
         1042
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -2786,7 +2786,7 @@
         1058
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs",
         "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs"
@@ -2809,7 +2809,7 @@
         1182
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -2834,7 +2834,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/EkibyoDrakmord.cs",
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
@@ -2875,7 +2875,7 @@
         1550
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs",
         "src/Joey.Core/Duel/MonsterTypes.cs"
       ],
@@ -2997,7 +2997,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/MagicalLabyrinth.cs",
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
@@ -3037,7 +3037,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Traps/Metalmorph.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
-        "src/Joey.Cards/Data/EquipmentEffects.cs"
+        "src/Joey.Cards/Api/EquipmentEffect.cs"
       ],
       "limitations": [
         "Native activation 00584500, availability 0057A470, metal summon 0057F360, CPU target 005B0150. The half-ATK bonus is always applied (the text says \"you can\"; there is no reason to decline). Console-validated in the Lab on 2026-12-04 (Zoa 2900 attacking a 2400 monster deals 1700)."
@@ -3074,7 +3074,7 @@
         71
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.App/Duel/DuelScreen.cs"
       ],
@@ -3811,7 +3811,7 @@
         1419
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Cards/Cards/Spells/MaskOfTheAccursed.cs",
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
@@ -3833,7 +3833,7 @@
         1420
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs",
@@ -3877,7 +3877,7 @@
         1422
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Duel/Duel.cs"
@@ -5662,7 +5662,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs",
-        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Api/EquipmentEffect.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs"
       ],
       "limitations": [
@@ -5811,7 +5811,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs",
-        "src/Joey.Cards/Data/EquipmentEffects.cs"
+        "src/Joey.Cards/Api/EquipmentEffect.cs"
       ],
       "limitations": [
         "The count advances only while the monster is face-up. Console-validated in the Lab on 2026-12-04; no native differential validation."

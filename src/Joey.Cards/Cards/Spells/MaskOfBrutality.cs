@@ -7,6 +7,8 @@ namespace Joey.Cards;
 [CardId(1420)]
 public sealed class MaskOfBrutality : CardBehavior
 {
+    public override EquipmentEffect? Equipment { get; } = new(1000, -1000);
+
     public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
     {
         if (ctx.Board.ActivePlayer != ctx.Owner || ctx.SelfSpellTrap is not { } self) yield break;

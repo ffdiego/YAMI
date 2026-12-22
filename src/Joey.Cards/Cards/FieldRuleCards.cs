@@ -76,8 +76,8 @@ public sealed class TheEmperorsHoliday : TrapCard
 
     // The CPU plays it when the opponent has an Equip Card face-up and it has none.
     public override bool CpuWantsToActivate(EffectContext ctx) =>
-        ctx.Board.SpellTrapsOf(ctx.Opponent).Any(card => !card.FaceDown && EquipmentEffects.For(card.Card.Id) is not null) &&
-        !ctx.Board.SpellTrapsOf(ctx.Owner).Any(card => !card.FaceDown && EquipmentEffects.For(card.Card.Id) is not null);
+        ctx.Board.SpellTrapsOf(ctx.Opponent).Any(card => !card.FaceDown && EquipmentEffect.For(card.Card.Id) is not null) &&
+        !ctx.Board.SpellTrapsOf(ctx.Owner).Any(card => !card.FaceDown && EquipmentEffect.For(card.Card.Id) is not null);
 }
 
 // "As long as this card remains face-up on the field, both players must first Set Spell Cards when they use them and

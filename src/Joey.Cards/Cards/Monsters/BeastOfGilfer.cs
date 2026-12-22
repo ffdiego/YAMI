@@ -9,6 +9,8 @@ namespace Joey.Cards;
 [CardId(1242)]
 public sealed class BeastOfGilfer : EffectMonster
 {
+    public override EquipmentEffect? Equipment { get; } = new(-500);
+
     private static bool Candidate(FieldMonster monster) => !monster.FaceDown && !monster.Shielded;
 
     public override IEnumerable<EffectStep> OnArrivedInGraveyard(EffectContext ctx)
