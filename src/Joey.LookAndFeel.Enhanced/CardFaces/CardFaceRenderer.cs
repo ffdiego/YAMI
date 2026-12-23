@@ -70,14 +70,14 @@ public class CardFaceRenderer : IDisposable
         {
             templateAssets.Dispose();
             templateAssets = null;
-            Console.Error.WriteLine($"[enhanced] no complete card template in {template.Directory} " +
+            Console.Error.WriteLine("[enhanced] no complete card template in the packs " +
                 "(Joey.Tools card-template fetch); keeping the procedural card frame.");
         }
         return true;
     }
 
     /// <summary>The card's face can be composed: there is artwork for it.</summary>
-    public bool HasArtwork(Card card) => !missing.Contains(card.Id) && store.ArtworkPath(card) is not null;
+    public bool HasArtwork(Card card) => !missing.Contains(card.Id) && store.Artwork(card) is not null;
 
     /// <summary>Face pixels per template pixel (the template frames are 1394×2031).</summary>
     protected const float T = Width / (float)CardTemplate.FrameWidth;
@@ -164,12 +164,13 @@ public class CardFaceRenderer : IDisposable
             foreach (var card in keep) pending.Enqueue(card);
             decoding.Add(next!.Id);
             var chosen = next;
-            string? path = store.ArtworkPath(chosen);
-            if (path is null) { decoded.Enqueue((chosen, default)); continue; }
+            var file = store.Artwork(chosen);
+            if (file is null) { decoded.Enqueue((chosen, default)); continue; }
             Task.Run(() =>
             {
                 Image image = default;
-                try { image = Raylib.LoadImage(path); }
+                try { image = Raylib.LoadImageFromMemory(file.Extension, file.Read()); }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or ObjectDisposedException) { Console.Error.WriteLine("[enhanced] " + ex.Message); }
                 finally
                 {
                     if (Volatile.Read(ref disposed)) { if (image.Width > 0) Raylib.UnloadImage(image); }

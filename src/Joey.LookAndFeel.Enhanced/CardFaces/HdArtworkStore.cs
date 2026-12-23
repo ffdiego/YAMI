@@ -7,30 +7,26 @@ namespace Joey.LookAndFeel.Enhanced.CardFaces;
 
 /// <summary>
 /// Locates the high-definition square artwork of a card: the versioned DAT resource ID →
-/// passcode map (docs/cards/hd-art-passcodes.json) and a local, never versioned cache of
-/// <c>&lt;passcode&gt;.jpg</c> files filled by <c>Joey.Tools hd-art fetch</c>.
+/// passcode map (docs/cards/hd-art-passcodes.json) and the <c>cards/art/&lt;passcode&gt;.jpg</c> (or <c>.png</c>) of the
+/// packs, which <c>Joey.Tools hd-art fetch</c> downloads.
 /// </summary>
-public class HdArtworkStore
+public class HdArtworkStore(ResourcePacks packs)
 {
-    /// <summary>Same default as Joey.Tools HdArtCli.DefaultCache.</summary>
+    /// <summary>Where the artwork is before it is packed. Same default as Joey.Tools HdArtCli.DefaultCache.</summary>
     public static string DefaultDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YugiRE", "hd-art");
 
     static readonly FrozenDictionary<ushort, int> passcodes = LoadPasscodes();
 
-    public string Directory { get; }
-
-    public HdArtworkStore(string directory) => Directory = directory;
-
     public static int? Passcode(ushort resourceId) =>
         passcodes.TryGetValue(resourceId, out int passcode) ? passcode : null;
 
-    /// <summary>The cached artwork file of the card, or null when unmapped or not downloaded.</summary>
-    public virtual string? ArtworkPath(Card card)
+    /// <summary>The artwork of the card, or null when unmapped or in no pack.</summary>
+    public virtual PackFile? Artwork(Card card)
     {
         if (Passcode(card.Id) is not int passcode) return null;
-        string path = Path.Combine(Directory, passcode.ToString(CultureInfo.InvariantCulture) + ".jpg");
-        return File.Exists(path) ? path : null;
+        string path = ResourcePack.CardArt + passcode.ToString(CultureInfo.InvariantCulture);
+        return packs.Find(path + ".jpg") ?? packs.Find(path + ".png");
     }
 
     static FrozenDictionary<ushort, int> LoadPasscodes()

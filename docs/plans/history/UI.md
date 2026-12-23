@@ -1,5 +1,13 @@
 # Histórico — trilha UI
 
+<a id="e21"></a>
+
+### 23/12/2026 — E21 pacotes de melhorias
+
+- Três caminhos soltos (arte, template e sprites) viraram um só: `ResourcePacks` responde de qual pacote vem cada arquivo. `HdArtworkStore`, `CardTemplate` e `ResourceOverlay` perguntam a ele, em vez de abrir pastas.
+- **Conferido** sob Xvfb: folha de revisão das faces lida só do `highrescards.zip`, idêntica pixel a pixel à anterior; lista com cinco pacotes, um deles quebrado: ligar, desligar, mudar a ordem e o que fica salvo; duelo com o pacote ligado e desligado. Suíte: nomes em qualquer caixa, pasta compactada inteira, zip inválido, leitura por várias threads.
+- **Não conferido:** Windows, o botão que abre a pasta e um pacote real de sprites.
+
 <a id="e20"></a>
 
 ### 23/12/2026 — E20 tudo carregado antes do duelo

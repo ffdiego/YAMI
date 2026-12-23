@@ -45,7 +45,8 @@ run again; from then on every run verifies it.
 
 ## In the game
 
-With `--enhanced`, a PNG at a BMP sprite's path in `data/` (or `--data-overlay=DIR`) replaces it:
+With `--enhanced`, a PNG at a BMP sprite's path in `data/` (or `--data-overlay=DIR`), or in the `sprites/` folder of an installed
+pack (`Joey.Tools pack create FILE.zip --name NAME --sprites data`), replaces it:
 
 - **Size**: the PNG must be a uniform whole multiple (2x or more, ±1 px) of the original; otherwise the original
   is used and a warning is printed.

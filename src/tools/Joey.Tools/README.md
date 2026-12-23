@@ -109,4 +109,30 @@ dotnet run --project src/tools/Joey.Tools -- card-template fetch
 dotnet run --project src/Joey.App -- ../passion/data.dat --enhanced
 ```
 
-Sem o template (ou com `--card-template=DIR` vazio), as faces usam o frame desenhado em código.
+Sem o template, as faces usam o frame desenhado em código.
+
+### Pacotes
+
+O que foi baixado vira um pacote, que o jogo lê sem descompactar:
+
+```sh
+dotnet run --project src/tools/Joey.Tools -- pack cards          # highrescards.zip na pasta comum de pacotes
+dotnet run --project src/tools/Joey.Tools -- pack show ~/.local/share/YugiRE/packs/highrescards.zip
+```
+
+Depois de instalar o pacote, as pastas dos downloads (`hd-art/` e `card-template/`) não são mais lidas e podem ser apagadas.
+
+Um pacote é um `.zip` com um `pack.json` opcional (`name`, `version`, `description`) e estas pastas:
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `cards/art/` | ilustração quadrada de cada carta, `<passcode>.jpg` ou `.png` |
+| `cards/template/` | molduras, ícones e fontes, com os nomes do `card-template fetch` |
+| `sprites/` | os mesmos caminhos do data.dat: um `.bmp`/`.yga` substitui a entrada; um `.png` no lugar de um `.bmp` é a versão ampliada (2× ou mais) |
+
+```sh
+# Um pacote com os sprites ampliados por tools/upscale:
+dotnet run --project src/tools/Joey.Tools -- pack create highresjoeyui.zip --name "High resolution UI" --version 1.0 --sprites data
+```
+
+Durante a criação, a pasta `data/` (ou `--data-overlay=DIR`) vale sobre todos os pacotes. `--hd-art=DIR` e `--card-template=DIR` fazem o mesmo com a arte e o template.

@@ -36,7 +36,7 @@ public sealed class Archive : IDisposable
     }
     public byte[] Read(string name) => Read(name, ResourceByteLimit);
 
-    /// <summary>Optional loose files that replace entries of the same path (presentation profiles only).</summary>
+    /// <summary>Optional files of the packs that replace entries of the same path (presentation profiles only).</summary>
     public ResourceOverlay? Overlay { get; set; }
 
     /// <summary>Allows an explicit size limit for entries stored without compression.
@@ -45,11 +45,11 @@ public sealed class Archive : IDisposable
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maxUncompressedBytes);
         var e = entries[name];
-        if (Overlay?.PathFor(name) is string loose)
+        if (Overlay?.Find(name) is { } loose)
         {
-            if (new FileInfo(loose).Length > Math.Min(maxUncompressedBytes, ResourceByteLimit))
-                throw new InvalidDataException("Overlay resource exceeds application limit: " + loose);
-            return File.ReadAllBytes(loose);
+            if (loose.Length > Math.Min(maxUncompressedBytes, ResourceByteLimit))
+                throw new InvalidDataException("Overlay resource exceeds application limit: " + loose.Name);
+            return loose.Read();
         }
         int limit = e.Size == e.Stored ? maxUncompressedBytes : Math.Min(maxUncompressedBytes, ResourceByteLimit);
         if (e.Size > limit || e.Stored > limit) throw new InvalidDataException("Resource exceeds application limit");

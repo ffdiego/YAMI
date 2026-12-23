@@ -25,28 +25,15 @@ public class EnhancedLookAndFeel : DuelLookAndFeel
     /// <summary>Largest supersampling factor of the logical 800×600 canvas (1 keeps the native canvas).</summary>
     public virtual float MaxCanvasScale => 4f;
 
-    /// <summary>Directory with the cropped artwork downloaded by <c>Joey.Tools hd-art fetch</c>.</summary>
-    public virtual string ArtworkDirectory { get; init; } = HdArtworkStore.DefaultDirectory;
-
-    /// <summary>
-    /// Loose sprites that take precedence over data.dat entries of the same path (default <c>data/</c> in the
-    /// working directory, App flag <c>--data-overlay=DIR</c>). Files are the decoded entries, as
-    /// <c>Joey.Tools dat extract</c> writes them; see <see cref="OverridesResource"/>.
-    /// </summary>
-    public virtual string SpriteOverlayDirectory { get; init; } = "data";
+    /// <summary>E21: where every improved image and font comes from. The first pack that has a file gives it.</summary>
+    public ResourcePacks Packs { get; init; } = new([]);
 
     /// <summary>Which DAT entries the overlay may replace: sprites (BMP and YGA).</summary>
     public virtual bool OverridesResource(string name) =>
         name.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase) ||
         name.EndsWith(".yga", StringComparison.OrdinalIgnoreCase);
 
-    public virtual ResourceOverlay CreateResourceOverlay() => new(SpriteOverlayDirectory, OverridesResource);
-
-    /// <summary>
-    /// Printed-card frames, icons and fonts downloaded by <c>Joey.Tools card-template fetch</c> (App flag
-    /// <c>--card-template=DIR</c>). Without a complete template the faces keep their procedural frame.
-    /// </summary>
-    public virtual string CardTemplateDirectory { get; init; } = CardTemplate.DefaultDirectory;
+    public virtual ResourceOverlay CreateResourceOverlay() => new(Packs, OverridesResource);
 
     /// <summary>E13: the high-definition cards can be read, so there are layouts that show them large.</summary>
     public override IReadOnlyList<DuelLayout> Layouts { get; } =
@@ -54,9 +41,9 @@ public class EnhancedLookAndFeel : DuelLookAndFeel
 
     /// <summary>The same faces at twice the size, for the one card shown as tall as the screen.</summary>
     public virtual CardFaceRenderer CreateLargeCardFaces() =>
-        new(new HdArtworkStore(ArtworkDirectory), new CardTemplate(CardTemplateDirectory)) { Scale = 2, Capacity = 12 };
+        new(new HdArtworkStore(Packs), new CardTemplate(Packs)) { Scale = 2, Capacity = 12 };
 
     /// <summary>The card face renderer; the App owns and disposes the returned instance.</summary>
     public virtual CardFaceRenderer CreateCardFaces() =>
-        new(new HdArtworkStore(ArtworkDirectory), new CardTemplate(CardTemplateDirectory));
+        new(new HdArtworkStore(Packs), new CardTemplate(Packs));
 }

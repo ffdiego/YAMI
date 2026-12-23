@@ -239,7 +239,7 @@ sealed class DatGraphics : IDisposable
     bool Rounds(string name) => RoundCards && (name.StartsWith(@"card\", StringComparison.OrdinalIgnoreCase) || name.StartsWith(@"mini\", StringComparison.OrdinalIgnoreCase));
 
     NarrowLettering? lettering;
-    bool FineDigits(string name) => RoundCards && DigitArt.Has(name) && archive?.Overlay?.HighResolutionPathFor(name) is null && (lettering ??= new()).Available;
+    bool FineDigits(string name) => RoundCards && DigitArt.Has(name) && archive?.Overlay?.FindHighResolution(name) is null && (lettering ??= new()).Available;
 
     /// <summary>A strip of digits drawn from shapes. It reports the native size, as <see cref="UploadHighResolution"/> does.</summary>
     unsafe Texture2D? UploadDigits(string name, int fieldIntensity)
@@ -410,7 +410,7 @@ sealed class DatGraphics : IDisposable
             var image = ReadImage(name, fieldIntensity, cornerKey);
             try
             {
-                if (archive!.Overlay?.HighResolutionPathFor(name) is string hd &&
+                if (archive!.Overlay?.FindHighResolution(name) is { } hd &&
                     UploadHighResolution(name, image, hd, fieldIntensity) is Texture2D upscaled)
                 {
                     cache.Add(cacheKey, upscaled);
@@ -441,9 +441,9 @@ sealed class DatGraphics : IDisposable
     /// then reports the native dimensions, so every draw keeps its native rectangles: raylib normalizes the
     /// source rectangle by Texture2D.Width/Height, and the GPU samples the denser image.
     /// </summary>
-    unsafe Texture2D? UploadHighResolution(string name, Image native, string path, int fieldIntensity)
+    unsafe Texture2D? UploadHighResolution(string name, Image native, PackFile file, int fieldIntensity)
     {
-        var hd = Raylib.LoadImage(path);
+        var hd = Raylib.LoadImageFromMemory(file.Extension, file.Read());
         try
         {
             int? factor = Raylib.IsImageValid(hd)
@@ -451,7 +451,7 @@ sealed class DatGraphics : IDisposable
             if (factor is not int k)
             {
                 if (rejectedHighResolution.Add(name))
-                    Console.Error.WriteLine($"[enhanced] {path}: {hd.Width}x{hd.Height} is not a uniform 2x+ " +
+                    Console.Error.WriteLine($"[enhanced] {file.Name}: {hd.Width}x{hd.Height} is not a uniform 2x+ " +
                         $"multiple of {native.Width}x{native.Height}; using the original.");
                 return null;
             }

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Numerics;
+using Joey.Core;
 using Joey.LookAndFeel.Enhanced.Text;
 using Raylib_cs;
 
@@ -33,20 +34,20 @@ public readonly record struct TemplateFont(Font Font, float Ascent, float Descen
 }
 
 /// <summary>
-/// The images of a <see cref="CardTemplate"/>, read once for every renderer that uses the same directory: the frames alone are
+/// The images of a <see cref="CardTemplate"/>, read once for every renderer that uses the same packs: the frames alone are
 /// some 15 MB each on the graphics card.
 /// </summary>
 sealed class TemplateImages
 {
-    static readonly Dictionary<string, TemplateImages> shared = [];
-    readonly string directory;
+    static readonly Dictionary<ResourcePacks, TemplateImages> shared = [];
+    readonly ResourcePacks packs;
     readonly Dictionary<string, Texture2D> textures = [];
     readonly Task<Queue<(string Name, Image Image)>?> reading;
     int users;
 
     TemplateImages(CardTemplate template)
     {
-        directory = template.Directory;
+        packs = template.Packs;
         reading = Task.Run(() =>
         {
             if (!template.IsComplete) return null;
@@ -55,7 +56,7 @@ sealed class TemplateImages
             {
                 string name = CardTemplate.Images[i];
                 // The one drawing among the photographs is rasterized for each size, with the fonts.
-                images[i] = (name, name.EndsWith(".svg", StringComparison.Ordinal) ? default : Raylib.LoadImage(template.ImagePath(name)));
+                images[i] = (name, name.EndsWith(".svg", StringComparison.Ordinal) ? default : Raylib.LoadImageFromMemory(Path.GetExtension(name), template.Image(name)!.Read()));
             });
             return new Queue<(string, Image)>(images);
         });
@@ -63,7 +64,7 @@ sealed class TemplateImages
 
     public static TemplateImages Share(CardTemplate template)
     {
-        if (!shared.TryGetValue(template.Directory, out var images)) shared[template.Directory] = images = new(template);
+        if (!shared.TryGetValue(template.Packs, out var images)) shared[template.Packs] = images = new(template);
         images.users++;
         return images;
     }
@@ -98,7 +99,7 @@ sealed class TemplateImages
     public void Release()
     {
         if (--users > 0) return;
-        shared.Remove(directory);
+        shared.Remove(packs);
         reading.ContinueWith(static _ => { }).Wait();
         if (reading.IsCompletedSuccessfully && reading.Result is { } left)
             foreach (var (_, image) in left) if (image.Width > 0) Raylib.UnloadImage(image);
@@ -138,13 +139,13 @@ public sealed class TemplateAssets : IDisposable
             var read = new List<(RasterFont, float, float)>();
             foreach (var (name, drawn) in faces)
             {
-                byte[] file = File.ReadAllBytes(template.FontPath(name)!);
+                byte[] file = template.Font(name)!.Read();
                 var (ascent, descent) = TemplateFont.Metrics(file);
                 int size = Math.Clamp((int)MathF.Ceiling(drawn * (ascent - descent) * scale * 2.2f), 32, 192);
                 read.Add((RasterFont.Read(file, size, SystemFonts.Latin) ?? throw new InvalidDataException("Cannot read font " + name), ascent, descent));
             }
             string drawing = CardTemplate.Images.First(name => name.EndsWith(".svg", StringComparison.Ordinal));
-            return (read, SvgPathRaster.LoadImage(template.ImagePath(drawing), scale * 2, Color.Black));
+            return (read, SvgPathRaster.LoadImage(System.Text.Encoding.UTF8.GetString(template.Image(drawing)!.Read()), scale * 2, Color.Black));
         });
     }
 

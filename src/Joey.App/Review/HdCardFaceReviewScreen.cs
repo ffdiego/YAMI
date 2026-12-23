@@ -19,9 +19,9 @@ static partial class Game
             Console.Error.WriteLine("[hd-card-review] requires --enhanced.");
             return 1;
         }
-        var store = new HdArtworkStore(enhanced!.ArtworkDirectory);
+        var store = new HdArtworkStore(enhanced!.Packs);
         List<Card> selection = ids is null
-            ? [.. playableCards.Where(card => store.ArtworkPath(card) is not null)
+            ? [.. playableCards.Where(card => store.Artwork(card) is not null)
                 .GroupBy(card => (CardFaceModel.From(card).Frame, card.SpellSubtype))
                 .OrderBy(group => group.Key).Select(group => group.First())]
             : [.. ids.Split(',').Select(id => ushort.Parse(id, CultureInfo.InvariantCulture))

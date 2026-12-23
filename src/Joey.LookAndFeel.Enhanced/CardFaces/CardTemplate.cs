@@ -1,17 +1,18 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Joey.Core;
 using Raylib_cs;
 
 namespace Joey.LookAndFeel.Enhanced.CardFaces;
 
 /// <summary>
 /// The printed-card template of a ygoprodeck-style card maker (frames, Attribute badges, level star,
-/// Spell/Trap icons, ATK/DEF rule and fonts of kooriookami/yugioh-card), from a local cache filled by
-/// <c>Joey.Tools card-template fetch</c> and never versioned. Coordinates are those of the 1394×2031 frames.
+/// Spell/Trap icons, ATK/DEF rule and fonts of kooriookami/yugioh-card), from the packs' <c>cards/template/</c>. The files are
+/// downloaded by <c>Joey.Tools card-template fetch</c> and never versioned. Coordinates are those of the 1394×2031 frames.
 /// </summary>
-public class CardTemplate
+public class CardTemplate(ResourcePacks packs)
 {
-    /// <summary>Same default as Joey.Tools CardTemplateCli.DefaultCache.</summary>
+    /// <summary>Where the template is before it is packed. Same default as Joey.Tools CardTemplateCli.DefaultCache.</summary>
     public static string DefaultDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YugiRE", "card-template");
 
@@ -31,17 +32,14 @@ public class CardTemplate
     /// <summary>Same list as CardTemplateCli.Fonts (stored as .otf or .ttf).</summary>
     public static readonly string[] Fonts = ["ygo-en-name", "ygo-en", "ygo-en-italic", "ygo-en-race", "ygo-atk-def"];
 
-    public string Directory { get; }
+    /// <summary>Where the files come from: two templates of the same packs are the same.</summary>
+    public ResourcePacks Packs { get; } = packs;
 
-    public CardTemplate(string directory) => Directory = directory;
-
-    public string ImagePath(string name) => Path.Combine(Directory, name);
-
-    public string? FontPath(string name) =>
-        new[] { ".otf", ".ttf" }.Select(extension => Path.Combine(Directory, name + extension)).FirstOrDefault(File.Exists);
+    public PackFile? Image(string name) => Packs.Find(ResourcePack.CardTemplate + name);
+    public PackFile? Font(string name) => Image(name + ".otf") ?? Image(name + ".ttf");
 
     /// <summary>Every image and font is present; otherwise the faces keep their procedural frame.</summary>
-    public bool IsComplete => Images.All(name => File.Exists(ImagePath(name))) && Fonts.All(name => FontPath(name) is not null);
+    public bool IsComplete => Images.All(name => Image(name) is not null) && Fonts.All(name => Font(name) is not null);
 
     /// <summary>1 Counter, 2 Field, 3 Equip, 4 Continuous, 5 Quick-Play, 6 Ritual (00402700).</summary>
     public static string? SubtypeIcon(int subtype) => subtype switch
@@ -148,10 +146,9 @@ public static class SvgPathRaster
         return [.. coverage.Select(c => (byte)(c * 255 / (Samples * Samples)))];
     }
 
-    /// <summary>An RGBA image of the SVG file's paths in <paramref name="color"/>, scaled by <paramref name="scale"/>.</summary>
-    public static unsafe Image LoadImage(string svgPath, float scale, Color color)
+    /// <summary>An RGBA image of the SVG document's paths in <paramref name="color"/>, scaled by <paramref name="scale"/>.</summary>
+    public static unsafe Image LoadImage(string svg, float scale, Color color)
     {
-        string svg = File.ReadAllText(svgPath);
         float Dimension(string name) => float.Parse(
             Regex.Match(svg, name + @"=""([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture);
         int width = (int)MathF.Ceiling(Dimension("width") * scale), height = (int)MathF.Ceiling(Dimension("height") * scale);

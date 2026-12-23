@@ -53,6 +53,7 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | `--classic`, `--instant` | Metade da velocidade ou sem animação; o padrão é Fast (igual ao original em `-speedy`). |
 | `--speed=0.5\|1\|1.5`, `--user-dir=DIR` | Velocidade do duelo só nesta execução; pasta das opções e dos decks (padrão: `user/` ao lado do executável). |
 | `--duel-layout=ID` | Disposição da tela do duelo nesta execução: `classic`, `large-text` e, com `--enhanced`, `tall-card`, `full-card` e `floating-card`. F2 troca durante o duelo e salva a escolha. |
+| `--packs=DIR` | Pasta dos pacotes `.zip` do Enhanced nesta execução. Sem ela valem `packs/` na pasta do usuário e a pasta comum `<LocalApplicationData>/YugiRE/packs`; a lista fica em Options → Packs. |
 | `--hotseat`, `--test-fixture` | Desenvolvimento: duelo local com os dois lados na mão (aceita `--deck=`, `--deck-1=`), ou o mesmo com mãos cheias de cartas de teste. |
 | `--mute-joey` | Joey sem bustos e sem voz. |
 | `--disable-ai-reactions` | Sem as reações da persona (Joey) durante o duelo: sem busto, fala nem pausa. Mantém o perfil de velocidade e os bustos de abertura e de resultado. |
@@ -98,6 +99,7 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 `dotnet run --project src/tools/Joey.Tools -- <comando>`
 
 - `dat list <archive.dat> [--name] [--folder] [--ext] [--match]` e `dat extract <archive.dat> (--all | filtros) [--output DIR]`.
+- `pack cards`, `pack create <arquivo.zip> --name NOME …` e `pack show <arquivo.zip>`: pacotes de imagens do Enhanced.
 - `deck show <deck.ydc> <data.dat>` e `deck find <data.dat> <texto>`.
 - `deck build <spec.txt> <data.dat> --output <out.ydc> [--header-from] [--pad "Carta"] [--limits banlist.json] [--strict] [--force]`.
 

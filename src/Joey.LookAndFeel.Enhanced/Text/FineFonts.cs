@@ -54,29 +54,32 @@ public sealed unsafe class FineFonts(CardTemplate template) : IDisposable
 
     public void Dispose() => Clear();
 
-    private (byte[] File, float LineEms)? File(string? path)
+    /// <summary>A font file, read once, with its height in ems.</summary>
+    private (byte[] File, float LineEms)? File(string? name, Func<string, byte[]?> read)
     {
-        if (path is null) return null;
-        if (files.TryGetValue(path, out var known)) return known;
+        if (name is null) return null;
+        if (files.TryGetValue(name, out var known)) return known;
         try
         {
-            byte[] bytes = System.IO.File.ReadAllBytes(path);
+            if (read(name) is not { } bytes) return files[name] = null;
             var (ascent, descent) = TemplateFont.Metrics(bytes);
-            return files[path] = (bytes, ascent - descent);
+            return files[name] = (bytes, ascent - descent);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentOutOfRangeException) { return files[path] = null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentOutOfRangeException) { return files[name] = null; }
     }
+
+    private (byte[] File, float LineEms)? CardFont(string? name) => File(name, font => template.Font(font)?.Read());
 
     private Font? Load(TextFace face, float line)
     {
         // How large the letters are for a line this high. The original's Arial has 0.9 em in it.
         var (name, em) = face switch { TextFace.Description => ("ygo-en", 1.04f), TextFace.Title => ("ygo-en-race", 0.88f), _ => (null, 0.9f) };
-        if (File(name is null ? null : template.FontPath(name)) is { } card)
+        if (CardFont(name) is { } card)
             // The description's own figures are old-style, with a 1 like an I; those of the card names line up and weigh the same.
-            return Build(card, face == TextFace.Description ? File(template.FontPath("ygo-en-name")) : null, line, em);
+            return Build(card, face == TextFace.Description ? CardFont("ygo-en-name") : null, line, em);
         string[] system = face == TextFace.Description ? ["LiberationSans-Regular.ttf", "arial.ttf", "Arial.ttf", "DejaVuSans.ttf"]
             : ["LiberationSans-Bold.ttf", "arialbd.ttf", "Arial Bold.ttf", "DejaVuSans-Bold.ttf"];
-        return File(SystemFonts.Find(system)) is { } plain ? Build(plain, null, line, 0.9f) : null;
+        return File(SystemFonts.Find(system), System.IO.File.ReadAllBytes) is { } plain ? Build(plain, null, line, 0.9f) : null;
     }
 
     private static Font? Build((byte[] File, float LineEms) face, (byte[] File, float LineEms)? figures, float line, float ems)

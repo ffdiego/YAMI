@@ -11,7 +11,7 @@ static partial class Game
     static void LoadFineFonts()
     {
         if (enhanced is null) return;
-        fineFonts = new(new CardTemplate(enhanced.CardTemplateDirectory));
+        fineFonts = new(new CardTemplate(enhanced.Packs));
         duelTheme.Fine = (face, size) => enhancedView ? fineFonts?.Get(face, size, canvasZoom) : null;
     }
 

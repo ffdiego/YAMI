@@ -14,8 +14,7 @@ static class HdCardFaceChecks
             "hd-art map normalizes punctuation, spacing and case of card names");
         check(HdArtworkStore.Passcode(255) == 37043180 && HdArtworkStore.Passcode(1903) is null,
             "Embedded HD artwork map pairs Dimensional Warrior with D.D. Warrior's passcode; unmatched stays unmapped");
-        check(new HdArtworkStore(Path.Combine(Path.GetTempPath(), "joey-no-hd-art-" + Guid.NewGuid().ToString("N")))
-                .ArtworkPath(new Card(0, 255, "Dimensional Warrior", "", 0)) is null,
+        check(new HdArtworkStore(new([])).Artwork(new Card(0, 255, "Dimensional Warrior", "", 0)) is null,
             "A card without a cached HD image falls back to the DAT artwork");
 
         string root = Path.Combine(Path.GetTempPath(), "joey-overlay-" + Guid.NewGuid().ToString("N"));
@@ -30,17 +29,17 @@ static class HdCardFaceChecks
             File.WriteAllBytes(Path.Combine(root, "data", "J", "duel", "BOARD.bmp"), [9, 9]);
             File.WriteAllBytes(Path.Combine(root, "data", "J", "duel", "board.txt"), [8]);
             File.WriteAllBytes(Path.Combine(root, "data", "J", "duel", "extra.bmp"), [7]);
-            var overlay = new Joey.LookAndFeel.Enhanced.EnhancedLookAndFeel
-                { SpriteOverlayDirectory = Path.Combine(root, "data") }.CreateResourceOverlay();
+            ResourceOverlay Overlay(string directory) => new Joey.LookAndFeel.Enhanced.EnhancedLookAndFeel
+                { Packs = new([ResourcePack.OpenFolder(directory, ResourcePack.Sprites)]) }.CreateResourceOverlay();
+            var overlay = Overlay(Path.Combine(root, "data"));
             using var archive = new Archive(dat) { Overlay = overlay };
             File.WriteAllBytes(Path.Combine(root, "data", "J", "duel", "board.png"), [6]);
-            check(overlay.HighResolutionPathFor(@"j\duel\board.bmp") is null,
+            check(overlay.FindHighResolution(@"j\duel\board.bmp") is null,
                 "The overlay indexes its directory once, at creation");
-            overlay = new Joey.LookAndFeel.Enhanced.EnhancedLookAndFeel
-                { SpriteOverlayDirectory = Path.Combine(root, "data") }.CreateResourceOverlay();
+            overlay = Overlay(Path.Combine(root, "data"));
             archive.Overlay = overlay;
-            check(overlay.HighResolutionPathFor(@"j\duel\board.bmp")?.EndsWith("board.png") == true &&
-                  overlay.HighResolutionPathFor(@"j\duel\board.txt") is null,
+            check(overlay.FindHighResolution(@"j\duel\board.bmp")?.Name.EndsWith("board.png") == true &&
+                  overlay.FindHighResolution(@"j\duel\board.txt") is null,
                 "An upscaled PNG at a BMP sprite's path is found, never for other resources");
             check(archive.Read(@"j\duel\board.bmp").SequenceEqual(new byte[] { 9, 9 }) &&
                   archive.Read(@"j\duel\board.txt").SequenceEqual(new byte[] { 4 }) &&
@@ -91,7 +90,7 @@ static class HdCardFaceChecks
               CardTemplate.AttributeImage(CardFaceModel.From(new Card(0, 1, "Equip", "", 22u << 20 | 3u << 17))) == "attribute-spell-en.png" &&
               CardTemplate.SubtypeIcon(5) == "icon-quick-play.png" && CardTemplate.SubtypeIcon(0) is null,
             "Template frame, Attribute and Spell/Trap icon follow the DAT-decoded face");
-        check(!new CardTemplate(Path.Combine(Path.GetTempPath(), "joey-no-template-" + Guid.NewGuid().ToString("N"))).IsComplete,
+        check(!new CardTemplate(new([])).IsComplete,
             "Without a fetched template the faces keep the procedural frame");
 
         // sfnt with one 'head' table (zlib-compressed in the WOFF) and one stored 'hhea' table.
@@ -136,9 +135,9 @@ static class HdCardFaceChecks
         try
         {
             File.WriteAllBytes(Path.Combine(root, "j", "a.png"), [1]);
-            var overlay = new Joey.LookAndFeel.Enhanced.EnhancedLookAndFeel { SpriteOverlayDirectory = root }.CreateResourceOverlay();
+            var overlay = new Joey.LookAndFeel.Enhanced.EnhancedLookAndFeel { Packs = new([ResourcePack.OpenFolder(root, ResourcePack.Sprites)]) }.CreateResourceOverlay();
             overlay.Paused = true;
-            check(overlay.Replaces(@"j\a.bmp") && !overlay.Replaces(@"j\b.bmp") && overlay.HighResolutionPathFor(@"j\a.bmp") is null,
+            check(overlay.Replaces(@"j\a.bmp") && !overlay.Replaces(@"j\b.bmp") && overlay.FindHighResolution(@"j\a.bmp") is null,
                 "F4 classic view: a paused overlay still reports which entries it replaces, but serves none");
         }
         finally { Directory.Delete(root, true); }
