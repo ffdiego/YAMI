@@ -29,18 +29,12 @@ public sealed class FlameBreath(int seed) : BattleStrike(seed)
                 float size = 26 + 78 * MathF.Min(1, part * 1.5f);
                 if (smoke)
                 {
-                    if (part > 0.45f) yield return new Glow(at + new Vector2(0, -14 * part), size * 1.15f, new(26, 20, 18), 0.22f * MathF.Sin((part - 0.45f) / 0.55f * MathF.PI)) { Dark = true };
+                    if (part > 0.45f) yield return new Glow(at + new Vector2(0, -14 * part), size * 1.15f, new(26, 20, 18), 0.22f * MathF.Sin((part - 0.45f) / 0.55f * MathF.PI)) { Covers = true };
                     continue;
                 }
                 var tint = part < 0.25f ? Mix(new(255, 244, 190), new(255, 190, 70), part / 0.25f)
                     : part < 0.6f ? Mix(new(255, 190, 70), new(255, 92, 22), (part - 0.25f) / 0.35f) : Mix(new(255, 92, 22), new(150, 22, 8), (part - 0.6f) / 0.4f);
                 yield return new Glow(at, size, tint, 0.5f * (1 - part * part));
             }
-    }
-
-    private static StrikeTint Mix(StrikeTint from, StrikeTint to, float part)
-    {
-        byte One(byte a, byte b) => (byte)(a + (b - a) * part);
-        return new(One(from.Red, to.Red), One(from.Green, to.Green), One(from.Blue, to.Blue));
     }
 }

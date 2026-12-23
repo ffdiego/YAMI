@@ -3,7 +3,7 @@ using Joey.LookAndFeel.Enhanced.Motion;
 using Joey.LookAndFeel.Enhanced.Motion.Strikes;
 using Raylib_cs;
 
-// E15: draws what a BattleStrike says is seen: bands and soft spots, light or dark. All the strikes share it.
+// E15: draws what a BattleStrike says is seen: bands, soft spots and solid shapes. All the strikes share it.
 static partial class Game
 {
     static void DrawStrike(BattleStrike strike, float update, StrikeField field)
@@ -18,20 +18,39 @@ static partial class Game
         foreach (var mark in strike.At(time, field))
         {
             if (mark.Opacity <= 0) continue;
-            if (light == mark.Dark)
+            if (light == mark.Covers)
             {
-                if (mark.Dark) Raylib.EndBlendMode(); else Raylib.BeginBlendMode(BlendMode.Additive);
-                light = !mark.Dark;
+                if (mark.Covers) Raylib.EndBlendMode(); else Raylib.BeginBlendMode(BlendMode.Additive);
+                light = !mark.Covers;
             }
             var tint = new Color(mark.Tint.Red, mark.Tint.Green, mark.Tint.Blue, (byte)(255 * Math.Clamp(mark.Opacity, 0, 1)));
             if (mark is Glow glow)
                 Raylib.DrawTexturePro(spot, new Rectangle(0, 0, spot.Width, spot.Height), new Rectangle(glow.At.X, glow.At.Y, glow.Size, glow.Size),
                     new Vector2(glow.Size / 2, glow.Size / 2), 0, tint);
             else if (mark is Ribbon ribbon) DrawRibbon(band, ribbon.Points, tint);
+            else if (mark is Facet facet) DrawFacet(facet.Corners, tint);
         }
         if (light) Raylib.EndBlendMode();
         Rlgl.DrawRenderBatchActive();
         Rlgl.EnableBackfaceCulling();
+    }
+
+    static void DrawFacet(Vector2[] corners, Color tint)
+    {
+        Rlgl.CheckRenderBatchLimit(4 * corners.Length);
+        Rlgl.SetTexture(Rlgl.GetTextureIdDefault());
+        Rlgl.Begin(DrawMode.Quads);
+        Rlgl.Color4ub(tint.R, tint.G, tint.B, tint.A);
+        void Vertex(Vector2 at) { Rlgl.TexCoord2f(0.5f, 0.5f); Rlgl.Vertex2f(at.X, at.Y); }
+        for (int i = 1; i + 1 < corners.Length; i++)
+        {
+            Vertex(corners[0]);
+            Vertex(corners[i]);
+            Vertex(corners[i + 1]);
+            Vertex(corners[i + 1]);
+        }
+        Rlgl.End();
+        Rlgl.SetTexture(0);
     }
 
     static void DrawRibbon(Texture2D band, (Vector2 At, float Width)[] points, Color tint)

@@ -4,10 +4,10 @@ namespace Joey.LookAndFeel.Enhanced.Motion.Strikes;
 
 public readonly record struct StrikeTint(byte Red, byte Green, byte Blue);
 
-/// <summary>Something a strike leaves on the screen. Light is added to what is under it; a dark mark covers it.</summary>
+/// <summary>Something a strike leaves on the screen: light, added to what is under it, unless it covers it.</summary>
 public abstract record StrikeMark(StrikeTint Tint, float Opacity)
 {
-    public bool Dark { get; init; }
+    public bool Covers { get; init; }
 }
 
 /// <summary>A band through these points, soft at the sides, as wide at each point as it says.</summary>
@@ -15,6 +15,13 @@ public sealed record Ribbon((Vector2 At, float Width)[] Points, StrikeTint Tint,
 
 /// <summary>A round soft spot.</summary>
 public sealed record Glow(Vector2 At, float Size, StrikeTint Tint, float Opacity) : StrikeMark(Tint, Opacity);
+
+/// <summary>A solid shape with straight sides, in order around it and without hollows: stone, thorn, fang. It covers.</summary>
+public sealed record Facet : StrikeMark
+{
+    public Vector2[] Corners { get; }
+    public Facet(Vector2[] corners, StrikeTint tint, float opacity) : base(tint, opacity) => (Corners, Covers) = (corners, true);
+}
 
 /// <summary>Where the blow goes: from the front of the attacker's card to the middle of the other one.</summary>
 /// <param name="Card">Size of a card in the scene.</param>
@@ -52,6 +59,23 @@ public abstract class BattleStrike(int seed)
     }
 
     protected float Between(int index, float from, float to) => from + (to - from) * Chance(index);
+
+    protected static Vector2 Around(float turn) => new(MathF.Cos(turn), MathF.Sin(turn));
+
+    /// <summary>A closed band around a middle. <paramref name="corners"/>: 40 for a circle, 3 for a triangle.</summary>
+    protected static Ribbon Ring(Vector2 middle, float radius, float width, StrikeTint tint, float opacity, float turn = 0, int corners = 40)
+    {
+        // One point more than a round trip, so that the ends meet at the same angle.
+        var points = new (Vector2, float)[corners + 2];
+        for (int i = 0; i < points.Length; i++) points[i] = (middle + Around(turn + i * MathF.Tau / corners) * radius, width);
+        return new(points, tint, opacity);
+    }
+
+    protected static StrikeTint Mix(StrikeTint from, StrikeTint to, float part)
+    {
+        byte One(byte a, byte b) => (byte)(a + (b - a) * Math.Clamp(part, 0, 1));
+        return new(One(from.Red, to.Red), One(from.Green, to.Green), One(from.Blue, to.Blue));
+    }
 
     protected static float Part(float value, float from, float to) => Math.Clamp((value - from) / (to - from), 0, 1);
 

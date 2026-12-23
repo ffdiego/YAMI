@@ -21,7 +21,7 @@ public sealed class BladeSlash(int seed) : BattleStrike(seed)
         var from = field.Target - reach;
         var to = field.Target + reach;
         var bend = field.Target + new Vector2(field.Card.X * 0.16f * field.Forward, -field.Card.Y * 0.2f * edge);
-        yield return new Ribbon(Cut(from, bend, to, 20, drawn), new(10, 14, 26), 0.75f * fade) { Dark = true };
+        yield return new Ribbon(Cut(from, bend, to, 20, drawn), new(10, 14, 26), 0.75f * fade) { Covers = true };
         yield return new Ribbon(Cut(from, bend, to, 46 * (0.4f + 0.6f * fade), drawn), steel, 0.8f * fade);
         yield return new Ribbon(Cut(from, bend, to, 13, drawn), White, fade);
         // Sparks thrown off along the cut.

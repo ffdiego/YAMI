@@ -34,7 +34,7 @@ public sealed class CannonVolley(int seed) : BattleStrike(seed)
             }
             float since = age - Flight, fade = 1 - Part(since, 10, 24);
             if (fade <= 0) continue;
-            yield return new Glow(hole, 24, new(12, 10, 10), 0.95f * fade) { Dark = true };
+            yield return new Glow(hole, 24, new(12, 10, 10), 0.95f * fade) { Covers = true };
             yield return new Glow(hole, 34 * (1 - Part(since, 0, 14)), new(255, 120, 40), fade * 0.8f);
             if (since > 7) continue;
             float burst = since / 7;

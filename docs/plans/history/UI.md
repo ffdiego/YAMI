@@ -72,6 +72,8 @@
 
 <a id="e15"></a>
 
+**22/12/2026 — E15, os outros doze tipos.** O mantenedor gostou dos cinco primeiros e pediu o resto: mais dez golpes. Pedras, presas, espinhos e insetos pediram um traço novo na base, `Facet`, uma forma cheia com lados retos. A água e o fogo do Fiend foram refeitos depois das primeiras filmagens: pareciam fios de luz e manchas. Nenhum tipo usa mais o estouro comum. Suíte com 52056 verificações.
+
 **22/12/2026 — E15, golpe por tipo de monstro.** O mantenedor escolheu variar o ataque pelo tipo. Cinco golpes próprios e um comum, cada um uma classe que só descreve o que se vê; o App desenha todos do mesmo jeito. Na primeira versão a carta quebrava 4 updates depois do golpe e o número do dano o cobria; agora são 8 updates até o dano e 12 até a quebra. `BattleStrikeChecks`: nada fora do tempo, mesmo desenho para o mesmo instante, e todo golpe alcança a carta dos dois lados antes da quebra. Suíte com 52056 verificações.
 
 <a id="e14"></a>

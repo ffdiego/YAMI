@@ -13,6 +13,7 @@ static class BattleStrikeChecks
         {
             Glow glow => [glow.At],
             Ribbon ribbon => ribbon.Points.Select(point => point.At),
+            Facet facet => facet.Corners,
             _ => [],
         };
         bool sound = true, ends = true, same = true, lands = true;
@@ -38,6 +39,7 @@ static class BattleStrikeChecks
         check(same, "E15 a strike looks the same however often a moment is drawn");
         check(lands, "E15 every strike reaches the other card, from either side, before it breaks");
         check(BattleStrikes.For(1, 1) is FlameBreath && BattleStrikes.For(15, 1) is BladeSlash && BattleStrikes.For(11, 1) is ClawRake && BattleStrikes.For(7, 1) is CannonVolley &&
-            BattleStrikes.For(19, 1) is LightningBolt && BattleStrikes.For(13, 1) is PlainBlow, "E15 each type strikes in its own manner, the others with a plain blow");
+            BattleStrikes.For(19, 1) is LightningBolt && BattleStrikes.For(0, 1) is PlainBlow && Enumerable.Range(1, 20).All(type => BattleStrikes.For(type, 1) is not PlainBlow),
+            "E15 each of the twenty types strikes in its own manner");
     }
 }

@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Joey.LookAndFeel.Enhanced.Motion.Strikes;
 
-/// <summary>The manner of the types without one of their own: a burst where the cards meet.</summary>
+/// <summary>The manner of anything without a type of its own: a burst where the cards meet.</summary>
 public sealed class PlainBlow(int seed) : BattleStrike(seed)
 {
     private const int Rays = 14;

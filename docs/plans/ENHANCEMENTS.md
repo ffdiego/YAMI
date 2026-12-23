@@ -287,7 +287,7 @@ Status: `Concluído`. [Relato](history/UI.md#e14)
 
 <a id="e15"></a>
 
-**Golpe por tipo de monstro: primeira parte feita** (22/12/2026; pedido do mantenedor; `Motion/Strikes/`, `StrikeScreen.cs`). Na cena de batalha (E12), o tipo impresso do atacante decide o golpe.
+**Golpe por tipo de monstro: feito** (22/12/2026; pedido do mantenedor; `Motion/Strikes/`, `StrikeScreen.cs`). Na cena de batalha (E12), o tipo impresso do atacante decide o golpe.
 
 | Golpe | Classe | Tipos |
 | --- | --- | --- |
@@ -296,15 +296,25 @@ Status: `Concluído`. [Relato](history/UI.md#e14)
 | Garras | `ClawRake` | Beast, Dinosaur |
 | Rajada de tiros | `CannonVolley` | Machine |
 | Raios | `LightningBolt` | Thunder |
-| Estouro comum | `PlainBlow` | os outros doze |
+| Círculo mágico e orbe | `ArcaneOrb` | Spellcaster |
+| Fogo negro, com olhos | `DarkFire` | Fiend |
+| Névoa e mãos do túmulo | `GraveMist` | Zombie |
+| Coluna de luz e auréola | `HolyBeam` | Fairy |
+| Lâminas de vento | `WindBlades` | Winged Beast |
+| Pedras que caem | `RockFall` | Rock |
+| Jorro de água | `WaterSurge` | Aqua, Fish; Sea Serpent em espiral |
+| Enxame | `InsectSwarm` | Insect |
+| Cipós com espinhos | `ThornVines` | Plant |
+| Mordida e veneno | `VenomFangs` | Reptile |
+| Estouro comum | `PlainBlow` | nenhum; reserva para uma carta sem tipo |
 
-- **Para criar um golpe:** uma classe que deriva de `BattleStrike` e diz, para cada instante, que faixas e pontos de luz aparecem; depois, uma linha em `BattleStrikes` liga o tipo a ela. O desenho (`DrawStrike`) é um só para todos.
+- **Para criar um golpe:** uma classe que deriva de `BattleStrike` e diz, para cada instante, que faixas, manchas e formas cheias aparecem; depois, uma linha em `BattleStrikes` liga o tipo a ela. O desenho (`DrawStrike`) é um só para todos.
 - Quem corta ou arranha avança sobre a carta; quem sopra, atira ou chama raios fica no lugar (`Lunge`).
 - A cena ganhou 8 updates (0,13 s a 1×): o golpe aparece sozinho antes do dano e da quebra.
 - Mesma opção do E11 e do E12 ("Extra scenes"). O golpe não muda o resultado nem a ordem de nada.
 
-Conferido sob Xvfb: os seis golpes, contra ataque e defesa, em ataque direto e a partir do lado do oponente.
+Conferido sob Xvfb: os quinze golpes contra um monstro em ataque; contra defesa, em ataque direto e a partir do lado do oponente, uma parte deles.
 
-Próximo: golpes próprios para Zombie, Fiend, Sea Serpent, Rock, Fish, Insect, Plant, Aqua, Winged Beast, Fairy, Spellcaster e Reptile. Ideias: a cor pelo atributo e o tamanho pelo ATK.
+Ideias, se fizerem falta: a cor pelo atributo, o tamanho pelo ATK e um som para cada golpe (hoje todos usam o do original).
 
-Status: `Parcial`. [Relato](history/UI.md#e15)
+Status: `Concluído`. [Relato](history/UI.md#e15)

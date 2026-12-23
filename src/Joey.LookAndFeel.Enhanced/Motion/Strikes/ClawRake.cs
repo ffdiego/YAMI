@@ -19,7 +19,7 @@ public sealed class ClawRake(int seed) : BattleStrike(seed)
             var from = field.Target + new Vector2(across - slant, -length + Between(claw, -8, 8));
             var to = field.Target + new Vector2(across + slant, length + Between(claw + 10, -8, 8));
             var bend = field.Target + new Vector2(across + slant * 0.7f, -length * 0.1f);
-            yield return new Ribbon(Cut(from, bend, to, 24, drawn), new(24, 6, 4), 0.9f * fade) { Dark = true };
+            yield return new Ribbon(Cut(from, bend, to, 24, drawn), new(24, 6, 4), 0.9f * fade) { Covers = true };
             yield return new Ribbon(Cut(from, bend, to, 34, drawn), new(255, 84, 40), 0.75f * fade);
             yield return new Ribbon(Cut(from, bend, to, 7, drawn), new(255, 236, 214), (1 - Part(since, 4, 12)) * fade);
         }
