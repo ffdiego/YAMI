@@ -2,6 +2,7 @@ using System.Numerics;
 using Joey.Core;
 using Joey.LookAndFeel;
 using Joey.LookAndFeel.Enhanced.Motion;
+using Joey.LookAndFeel.Enhanced.Motion.Strikes;
 using Raylib_cs;
 
 // E11 and E12: scenes the original does not have. They hold the queue as a reaction of Joey does, so they are never on in a
@@ -18,7 +19,7 @@ static partial class Game
 
     sealed record BattleSceneCard(Card Card, int Side, bool Defense, int Power, bool Lost, CardShards Shards);
 
-    sealed record BattleScene(BattleSceneCard Attacker, BattleSceneCard? Defender, bool Reveals, IReadOnlyList<DamageCommand> Damage) : CardEffect
+    sealed record BattleScene(BattleSceneCard Attacker, BattleSceneCard? Defender, bool Reveals, IReadOnlyList<DamageCommand> Damage, BattleStrike Strike) : CardEffect
     {
         public int Length => BattleShowcase.Length(Reveals);
     }
@@ -113,7 +114,8 @@ static partial class Game
             ? new(card, actor.Target.Side, actor.Defense, actor.Defense ? actor.DefenseValue : actor.Attack, lost, new(Random.Shared, new(away, 0))) : null;
         var defender = battle.Defender is { } attacked ? Fighter(attacked, battle is { DefenderRemoved: true, FlipFollows: false }, right) : null;
         if (Fighter(battle.Attacker, battle.AttackerRemoved, -right) is not { } attacker || battle.Defender is not null && defender is null) { sceneHiddenTarget = null; return; }
-        var scene = new BattleScene(attacker, defender, sceneHiddenTarget is not null, [.. battle.PlannedDamage.Concat(battle.DamageBeforeFlip).Where(damage => damage.Amount > 0)]);
+        var scene = new BattleScene(attacker, defender, sceneHiddenTarget is not null, [.. battle.PlannedDamage.Concat(battle.DamageBeforeFlip).Where(damage => damage.Amount > 0)],
+            BattleStrikes.For(attacker.Card.ClassCode, Random.Shared.Next()));
         QueueCardEffect(scene, scene.Length);
     }
 
@@ -122,7 +124,7 @@ static partial class Game
         bool Reached(int moment) => updates > 0 && BattleShowcase.Clock(from, scene.Reveals) < moment && BattleShowcase.Clock(from + updates, scene.Reveals) >= moment;
         if (scene.Reveals && from < BattleShowcase.Enter + BattleShowcase.TurnEnd && from + updates >= BattleShowcase.Enter + BattleShowcase.TurnEnd) sceneHiddenTarget = null;
         if (Reached(BattleShowcase.Strike - 6)) PlayDuelSound(DuelSoundCue.Attack);
-        if (Reached(BattleShowcase.Strike))
+        if (Reached(BattleShowcase.Hurt))
             foreach (var damage in scene.Damage)
             {
                 damageShownInScene[damage.Side] = true;
@@ -186,7 +188,10 @@ static partial class Game
         // The attacker is over the other card when it strikes; without one it strikes at the opponent himself.
         var target = Place(-attackerSide, 0);
         if (scene.Defender is { } defender) Draw(defender, target);
-        Draw(scene.Attacker, Place(attackerSide, BattleShowcase.Lunge(update) * (scene.Defender is null ? 2.4f : 1)));
+        var striking = Place(attackerSide, BattleShowcase.Lunge(update) * scene.Strike.Lunge * (scene.Defender is null ? 2.4f : 1));
+        Draw(scene.Attacker, striking);
+        var card = new Vector2(LargeCardWidth, LargeCardHeight) * scale;
+        DrawStrike(scene.Strike, update, new(striking - new Vector2(attackerSide * card.X * 0.42f, 0), target, card));
         if (BattleShowcase.Flash(update) is > 0 and var flash)
             CoverCanvas(new Color(255, 250, 235, (int)(85 * flash)));
         foreach (var damage in scene.Damage)
@@ -225,10 +230,10 @@ static partial class Game
     /// <summary>The Life Points lost, over the card of the player who loses them.</summary>
     static void DrawSceneDamage(int amount, Vector2 at, float update)
     {
-        if (update < BattleShowcase.Strike || graphics.LifeFloatingGlyphColumns[0] is not int columns) return;
+        if (update < BattleShowcase.Hurt || graphics.LifeFloatingGlyphColumns[0] is not int columns) return;
         var font = graphics.Texture(DatGraphics.LifeFloatingFonts[0]);
         int width = NativeLifeHud.GlyphWidth(font.Width, columns);
-        float time = update - BattleShowcase.Strike, size = 2.6f + 1.6f * MathF.Max(0, 1 - time / 7);
+        float time = update - BattleShowcase.Hurt, size = 2.6f + 1.6f * MathF.Max(0, 1 - time / 7);
         float opacity = 1 - ActivationShowcase.Ease((update - BattleShowcase.Leave) / (BattleShowcase.Updates - BattleShowcase.Leave));
         var glyphs = NativeFloatingLifeDigits.Sample(-amount, NativeFloatingLifeDigits.StaticFromCounter, width, font.Height, columns, effectCosine);
         float right = MathF.Min(794, at.X + glyphs.Count * width * size / 2), top = at.Y - font.Height * size / 2 - 14 * ActivationShowcase.Ease(time / 40);

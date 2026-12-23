@@ -209,6 +209,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E12 — Batalha inteira em 3D.** Status: `Concluído`. Sem o voo da espada: cena com ATK/DEF, virada do monstro oculto e LP perdidos. [Detalhes](docs/plans/ENHANCEMENTS.md#e12)
 - [x] **E13 — Layouts do duelo.** Status: `Concluído`. Classic, Full card, Floating card e Large text; F2 ou Options. [Detalhes](docs/plans/ENHANCEMENTS.md#e13)
 - [x] **E14 — Tremor da Invocação-Tributo.** Status: `Concluído` (22/12/2026). As cartas da mesa saltam quando o monstro pousa, as próximas muito e as distantes pouco; com dois tributos, mais forte e mais longe. [Detalhes](docs/plans/ENHANCEMENTS.md#e14)
+- [ ] **E15 — Golpe por tipo de monstro.** Status: `Parcial` (22/12/2026). Fogo, corte, garras, tiros e raios na cena de batalha, uma classe para cada; os outros doze tipos usam o estouro comum. Próximo: golpes para eles. [Detalhes](docs/plans/ENHANCEMENTS.md#e15)
 
 ## Trilha UI
 

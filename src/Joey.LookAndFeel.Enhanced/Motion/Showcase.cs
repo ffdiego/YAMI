@@ -27,7 +27,8 @@ public static class ActivationShowcase
 /// </summary>
 public static class BattleShowcase
 {
-    public const int Enter = 14, Strike = 26, Break = 30, Leave = 66, Updates = 78;
+    public const int Enter = 14, Strike = 26, Hurt = 34, Break = 38, Leave = 74, Updates = 86;
+    // E15: from Strike to Hurt the blow is seen alone; then the Life Points lost, and what breaks.
     /// <summary>What a Set defender adds: it is seen lying face-down, turns over, and is seen face-up.</summary>
     public const int Reveal = 34, TurnStart = 6, TurnEnd = 26;
 

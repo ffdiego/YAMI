@@ -70,6 +70,10 @@
 - **Conferido:** replay `esgota-cartas` no App com as cenas ligadas: magias dos dois lados e quatro batalhas, quadro a quadro. Tempos do harness iguais aos de antes (`esgota-cartas-2`). `ShowcaseChecks`; suíte com 51846 verificações.
 - **Não conferido:** batalha em que os dois monstros são destruídos, armadilha na corrente e duelo inteiro jogado à mão com as cenas ligadas.
 
+<a id="e15"></a>
+
+**22/12/2026 — E15, golpe por tipo de monstro.** O mantenedor escolheu variar o ataque pelo tipo. Cinco golpes próprios e um comum, cada um uma classe que só descreve o que se vê; o App desenha todos do mesmo jeito. Na primeira versão a carta quebrava 4 updates depois do golpe e o número do dano o cobria; agora são 8 updates até o dano e 12 até a quebra. `BattleStrikeChecks`: nada fora do tempo, mesmo desenho para o mesmo instante, e todo golpe alcança a carta dos dois lados antes da quebra. Suíte com 52056 verificações.
+
 <a id="e14"></a>
 
 **22/12/2026 — E14, tremor da Invocação-Tributo, e o custo do E10.** O mantenedor pediu uma shockwave que sacudisse as cartas conforme a distância, mais forte com dois tributos. A primeira versão também ondulava a mesa; ele preferiu só as cartas. `DuelNormalSummon.Tributes` leva ao App quantos tributos foram pagos. O `--measure-effects` do App solta o limite de quadros e mede a mesa com e sem os efeitos; rodou na GPU integrada desta máquina, numa sessão gráfica à parte. `ShockwaveChecks`: toda carta volta ao lugar, sem salto no fim. Suíte com 52051 verificações.

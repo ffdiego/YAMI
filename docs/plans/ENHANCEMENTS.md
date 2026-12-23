@@ -282,3 +282,29 @@ Status: `Concluído`. [Relato](history/UI.md#e13)
 Conferido sob Xvfb com um e dois tributos: o lado do oponente antes e depois do tremor é idêntico pixel a pixel. Não vale ainda para invocações especiais que pagam tributo (Toons) nem para rituais.
 
 Status: `Concluído`. [Relato](history/UI.md#e14)
+
+## E15
+
+<a id="e15"></a>
+
+**Golpe por tipo de monstro: primeira parte feita** (22/12/2026; pedido do mantenedor; `Motion/Strikes/`, `StrikeScreen.cs`). Na cena de batalha (E12), o tipo impresso do atacante decide o golpe.
+
+| Golpe | Classe | Tipos |
+| --- | --- | --- |
+| Sopro de fogo | `FlameBreath` | Dragon, Pyro |
+| Dois cortes cruzados | `BladeSlash` | Warrior, Beast-Warrior |
+| Garras | `ClawRake` | Beast, Dinosaur |
+| Rajada de tiros | `CannonVolley` | Machine |
+| Raios | `LightningBolt` | Thunder |
+| Estouro comum | `PlainBlow` | os outros doze |
+
+- **Para criar um golpe:** uma classe que deriva de `BattleStrike` e diz, para cada instante, que faixas e pontos de luz aparecem; depois, uma linha em `BattleStrikes` liga o tipo a ela. O desenho (`DrawStrike`) é um só para todos.
+- Quem corta ou arranha avança sobre a carta; quem sopra, atira ou chama raios fica no lugar (`Lunge`).
+- A cena ganhou 8 updates (0,13 s a 1×): o golpe aparece sozinho antes do dano e da quebra.
+- Mesma opção do E11 e do E12 ("Extra scenes"). O golpe não muda o resultado nem a ordem de nada.
+
+Conferido sob Xvfb: os seis golpes, contra ataque e defesa, em ataque direto e a partir do lado do oponente.
+
+Próximo: golpes próprios para Zombie, Fiend, Sea Serpent, Rock, Fish, Insect, Plant, Aqua, Winged Beast, Fairy, Spellcaster e Reptile. Ideias: a cor pelo atributo e o tamanho pelo ATK.
+
+Status: `Parcial`. [Relato](history/UI.md#e15)
