@@ -333,7 +333,7 @@ static partial class Game
             // How many are in the Deck, over the foot of the picture.
             string copies = $"{allowed - left}/{allowed}";
             Raylib.DrawRectangle(x + 10, y + 34, 34, 14, new Color(16, 20, 40, 220));
-            Raylib.DrawTextEx(SmallFont, copies, new(x + 27 - MathF.Round(Raylib.MeasureTextEx(SmallFont, copies, SmallTextSize, 0).X / 2), y + 35), SmallTextSize, 0, Color.White);
+            DrawTextAt(SmallFont, copies, new(x + 27 - MathF.Round(TextWidth(SmallFont, copies, SmallTextSize, 0) / 2), y + 35), SmallTextSize, 0, Color.White);
         }
         if (!TrunkShown)
         {
@@ -342,7 +342,7 @@ static partial class Game
             DrawTrunkNumber(card.Defense, 4, x + 72, y + 24);
             return;
         }
-        Raylib.DrawTextEx(SmallFont, FitSmallText(card.Name, width - 54), new(x + 50, y + 5), SmallTextSize, 0, new Color(255, 224, 64, 255));
+        DrawTextAt(SmallFont, FitSmallText(card.Name, width - 54), new(x + 50, y + 5), SmallTextSize, 0, new Color(255, 224, 64, 255));
         int attribute = NativeDetailPanel.AttributeCode(card.ClassCode, card.Properties);
         if (!card.IsMonster)
         {
@@ -367,8 +367,8 @@ static partial class Game
 
     static string FitSmallText(string text, float width)
     {
-        if (Raylib.MeasureTextEx(SmallFont, text, SmallTextSize, 0).X <= width) return text;
-        while (text.Length > 1 && Raylib.MeasureTextEx(SmallFont, text + "...", SmallTextSize, 0).X > width) text = text[..^1];
+        if (TextWidth(SmallFont, text, SmallTextSize, 0) <= width) return text;
+        while (text.Length > 1 && TextWidth(SmallFont, text + "...", SmallTextSize, 0) > width) text = text[..^1];
         return text.TrimEnd() + "...";
     }
 
@@ -490,8 +490,8 @@ static partial class Game
         // The deck's name, over the rim of the board.
         string name = deckEditor.Name.Length > 0 ? deckEditor.Name : "New deck";
         if (deckEditor.Changed) name += " *";
-        Raylib.DrawRectangle(DeckLeft - 5, 6, (int)Raylib.MeasureTextEx(SmallFont, name, SmallTextSize, 0).X + 10, 16, new Color(16, 28, 48, 230));
-        Raylib.DrawTextEx(SmallFont, name, new(DeckLeft, 7), SmallTextSize, 0, Color.White);
+        Raylib.DrawRectangle(DeckLeft - 5, 6, (int)TextWidth(SmallFont, name, SmallTextSize, 0) + 10, 16, new Color(16, 28, 48, 230));
+        DrawTextAt(SmallFont, name, new(DeckLeft, 7), SmallTextSize, 0, Color.White);
         if (Raylib.GetTime() > deckNoticeUntil) return;
         UiMessage(deckNotice, 414, 276);
     }

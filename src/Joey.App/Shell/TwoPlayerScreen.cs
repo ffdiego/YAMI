@@ -312,7 +312,7 @@ static partial class Game
                     Raylib.BeginScissorMode(x, y, width, height);
                     var font = duelTheme.DetailTextFont(bold: false);
                     if (font is Font nameFont)
-                        Raylib.DrawTextEx(nameFont, draw.Text, new(draw.X, draw.Y), NativeTwoPlayerScene.NameFontSize, 0, textColor);
+                        DrawTextAt(nameFont, draw.Text, new(draw.X, draw.Y), NativeTwoPlayerScene.NameFontSize, 0, textColor);
                     else Raylib.DrawText(draw.Text, draw.X, draw.Y, NativeTwoPlayerScene.NameFontSize, textColor);
                     Raylib.EndScissorMode();
                     break;
@@ -322,8 +322,8 @@ static partial class Game
                     var font = duelTheme.DialogTextFont();
                     if (font is Font listFont)
                     {
-                        var size = Raylib.MeasureTextEx(listFont, draw.Text, NativeTwoPlayerScene.ListFontSize, 0);
-                        Raylib.DrawTextEx(listFont, draw.Text, new(draw.X - size.X / 2, draw.Y - size.Y / 2),
+                        float width = TextWidth(listFont, draw.Text, NativeTwoPlayerScene.ListFontSize);
+                        DrawTextAt(listFont, draw.Text, new(draw.X - width / 2, draw.Y - NativeTwoPlayerScene.ListFontSize / 2f),
                             NativeTwoPlayerScene.ListFontSize, 0, textColor);
                     }
                     else

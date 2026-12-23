@@ -88,6 +88,7 @@ SmoothMotionChecks.Run(Check);
 TurningCardChecks.Run(Check);
 SparkFieldChecks.Run(Check);
 HandLiftChecks.Run(Check);
+CursorArtChecks.Run(Check);
 ShockwaveChecks.Run(Check);
 BattleStrikeChecks.Run(Check);
 ShowcaseChecks.Run(Check);

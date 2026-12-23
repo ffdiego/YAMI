@@ -255,7 +255,7 @@ Status: `Concluído`. [Relato](history/UI.md#e12)
 | Layout | O que é | Precisa do Enhanced |
 | --- | --- | --- |
 | **Classic** (padrão) | A tela do original, pelo mesmo caminho de antes | não |
-| **Tall card** | Pontos de vida em cima e embaixo, como no original, e entre eles a carta no maior tamanho que cabe, sobre tijolos; sem a descrição | sim |
+| **Tall card** | Pontos de vida em cima e embaixo, como no original, e entre eles a carta no maior tamanho que cabe; sem a descrição. O painel tem a largura da carta, e a sobra da tela vai para o outro lado, com tijolos: a mesa fica perto do meio | sim |
 | **Full card** | A carta na altura inteira da tela, para ler nela mesma; pontos de vida em barras em pé ao lado | sim |
 | **Floating card** | Só a mesa e as duas barras; a carta sob o mouse sobe grande do lado oposto, depois de 0,35 s. Um clique a guarda. | sim |
 | **Large text** | Carta do tamanho original e o texto ao lado em letra grande | não |
@@ -342,3 +342,30 @@ Status: `Concluído`. [Relato](history/UI.md#e16)
 **Cantos arredondados: feito** (22/12/2026; pedido do mantenedor; `CardCorners.cs`). No Enhanced as cartas têm os cantos na proporção do YGOPRODECK, 12 px em 440 de largura: nas faces HD, no verso e nas imagens do DAT de cartas sem arte HD. A sombra das cartas grandes acompanha. F4 mostra as do original, retas.
 
 Status: `Concluído`. [Relato](history/UI.md#e17)
+
+## E18
+
+<a id="e18"></a>
+
+**Texto nítido: feito** (23/12/2026; pedido do mantenedor; `FineFonts.cs`, `FineTextScreen.cs`, `DigitArt.cs`). No Enhanced, cada texto é montado no tamanho exato em pixels da janela, com bordas suaves, e nunca é ampliado.
+- Diálogos, menus, listas e descrições usam a fonte das descrições das cartas; nomes e ATK/DEF do painel, a da linha de tipo. Os algarismos da fonte da descrição são de estilo antigo (o 1 parece um I), então fora das cartas entram os da fonte dos nomes.
+- As fontes vêm do modelo de carta que o jogador baixou (`card-template fetch`); sem ele, uma fonte lisa do sistema. Nada é distribuído com o jogo.
+- Os números pequenos da mesa (ATK/DEF, contagem das pilhas, contadores) foram redesenhados nas mesmas células e cores do original.
+- F4 mostra o texto do original. O perfil sem Enhanced não mudou.
+
+Ficam como no original: os números grandes dos pontos de vida e do dano, e as letras que são desenho (botões, fases, avisos).
+
+Status: `Concluído`. [Relato](history/UI.md#e18)
+
+## E19
+
+<a id="e19"></a>
+
+**Cursor vetorial: feito** (23/12/2026; pedido do mantenedor; `CursorArt.cs`, `VectorCanvas.cs`, `VectorCursorScreen.cs`). A mão e os balões do original foram redesenhados com formas e são gerados no tamanho exato da janela.
+- As coordenadas são as do original: o dedo aponta para o mesmo pixel. O polegar e as sombras, que o original corta na borda da imagem, agora aparecem inteiros.
+- São gerados fora do laço do jogo, em menos de um segundo em Full HD, quando a janela para de mudar de tamanho. Enquanto não ficam prontos, e no F4, aparece a imagem do original.
+- As palavras usam uma fonte estreita do sistema, ajustada à largura de cada balão.
+
+Corrigido junto: nos layouts com a mesa deslocada, o cursor lia as zonas do campo no lugar errado e não mostrava as ações (Activate, Attack, troca de posição).
+
+Status: `Concluído`. [Relato](history/UI.md#e19)

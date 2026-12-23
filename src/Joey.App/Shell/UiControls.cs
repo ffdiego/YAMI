@@ -7,9 +7,9 @@ using Raylib_cs;
 static partial class Game
 {
     static Font UiFont => duelTheme.DialogTextFont() ?? Raylib.GetFontDefault();
-    static float UiTextWidth(string text) => Raylib.MeasureTextEx(UiFont, text, NativeDialogText.FontSize, 0).X;
+    static float UiTextWidth(string text) => TextWidth(UiFont, text, NativeDialogText.FontSize, 0);
     static void UiText(string text, float x, float y, Color color) =>
-        Raylib.DrawTextEx(UiFont, text, new(MathF.Round(x), MathF.Round(y)), NativeDialogText.FontSize, 0, color);
+        DrawTextAt(UiFont, text, new(MathF.Round(x), MathF.Round(y)), NativeDialogText.FontSize, 0, color);
 
     /// <summary>A message for the player in a dark box, centred on <paramref name="centerX"/>.</summary>
     static void UiMessage(string text, int centerX, int top)

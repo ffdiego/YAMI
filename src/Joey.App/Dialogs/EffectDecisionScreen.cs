@@ -362,7 +362,8 @@ static partial class Game
 
     // 00488140/00487E70: text area width = base width - 2*areaX, wrapped at that minus 8.
     static int DialogTextWrapWidth(int baseWidth) =>
-        baseWidth - 2 * (dialogFrameEntries![0].Value / 1000) - 8;
+        // The narrower letters of --enhanced fill the line to its end, over the frame: they stop a little earlier.
+        baseWidth - 2 * (dialogFrameEntries![0].Value / 1000) - (fineFonts is not null && enhancedView ? 28 : 8);
 
     static NativeYesNoButton? HoveredYesNoButton(YesNoDialogView view, YesNoLayout layout)
     {
@@ -445,7 +446,7 @@ static partial class Game
 static partial class Game
 {
     static int MeasureDialogRun(string text) => duelTheme.DialogTextFont() is Font font
-        ? (int)MathF.Ceiling(Raylib.MeasureTextEx(font, text, NativeDialogText.FontSize, 0).X)
+        ? (int)MathF.Ceiling(TextWidth(font, text, NativeDialogText.FontSize, 0))
         : Raylib.MeasureText(text, NativeDialogText.FontSize);
 
     static (int Width, int Height) MeasureDialogText(string text, int wrapWidth)
@@ -469,7 +470,12 @@ static partial class Game
                 var tint = new Color(r, g, b, (byte)255);
                 var position = new System.Numerics.Vector2(cursor, y + i * NativeDialogText.LineHeight);
                 if (duelTheme.DialogTextFont() is Font font)
-                    Raylib.DrawTextEx(font, run.Text, position, NativeDialogText.FontSize, 0, tint);
+                {
+                    // The card's letters are thinner than the original's bold: a shadow keeps them clear over the glass.
+                    if (fineFonts?.FaceOf(font) is not null)
+                        DrawTextAt(font, run.Text, position + new System.Numerics.Vector2(1, 1), NativeDialogText.FontSize, 0, new Color(0, 0, 0, 170));
+                    DrawTextAt(font, run.Text, position, NativeDialogText.FontSize, 0, tint);
+                }
                 else Raylib.DrawText(run.Text, (int)position.X, (int)position.Y, NativeDialogText.FontSize, tint);
                 cursor += MeasureDialogRun(run.Text);
             }

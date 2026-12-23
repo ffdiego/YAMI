@@ -1,5 +1,15 @@
 # Histórico — trilha UI
 
+<a id="e18"></a>
+<a id="e19"></a>
+
+### 23/12/2026 — E18 texto nítido, E19 cursor vetorial e "Tall card" mais centralizado (E13)
+
+- Quatro pedidos do mantenedor depois de jogar. O texto era montado para 800×600 e ampliado sem suavização; agora todo `DrawTextEx` do App passa por `DrawTextAt`, que pede a fonte no tamanho da tela e alinha ao pixel.
+- **Cursor nos layouts:** `ActiveWindowCursorSprite` roda fora do deslocamento da mesa; a mão funcionava porque o resultado dela já estava guardado, o campo não.
+- **Conferido** sob Xvfb em 1920×1080: pergunta de sim ou não, Options, montagem de deck, lista de cartas, replays, painel do Classic; balões "Set!!", "Summon!" e "Defense Position" com a mesa deslocada; F4. Sem Enhanced, Classic e Fast comparados com a versão anterior em duas cenas: nenhum pixel mudou. Os dezesseis cursores vistos lado a lado com os originais.
+- **Não conferido:** os balões "Attack!", "Activate!" e "Flip Summon!" dentro de um duelo (só gerados à parte), Windows e placa de vídeo real.
+
 <a id="e16"></a>
 <a id="e17"></a>
 

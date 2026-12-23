@@ -1,4 +1,5 @@
 using Joey.LookAndFeel;
+using Joey.LookAndFeel.Enhanced.Text;
 using Raylib_cs;
 
 /// <summary>Optional GPU resources supplied by the player for the duel screen.</summary>
@@ -13,6 +14,8 @@ sealed class DuelTheme : IDisposable
     public bool UsesNativeCardBack =>
         backEntry?.Equals(DatGraphics.DuelBack, StringComparison.OrdinalIgnoreCase) == true;
     public Font? Text { get; private set; }
+    /// <summary>E18: the text of --enhanced for a face and a size, or null for the original's.</summary>
+    public Func<TextFace, int, Font?>? Fine { get; set; }
     private Font? nativeDetailRegular, nativeDetailBold, nativeDialog;
     private bool nativeDialogTried;
 
@@ -24,6 +27,7 @@ sealed class DuelTheme : IDisposable
     public Font? DialogTextFont()
     {
         if (Text is not null) return Text;
+        if (Fine?.Invoke(TextFace.Description, NativeDialogText.FontSize) is { } fine) return fine;
         if (!nativeDialogTried)
         {
             nativeDialogTried = true;
@@ -38,6 +42,7 @@ sealed class DuelTheme : IDisposable
     /// <summary>Card names in the narrow rows of Deck Construction: the same bold face, smaller.</summary>
     public Font? SmallTextFont()
     {
+        if (Fine?.Invoke(TextFace.Description, 13) is { } fine) return fine;
         if (!smallTried)
         {
             smallTried = true;
@@ -75,7 +80,7 @@ sealed class DuelTheme : IDisposable
     /// by 0041B3E0 -> 0040F650 -> 00544B80 for the English locale.
     /// </summary>
     public Font? DetailTextFont(bool bold) =>
-        Text ?? (bold ? nativeDetailBold ?? nativeDetailRegular :
+        Text ?? Fine?.Invoke(bold ? TextFace.Title : TextFace.Description, NativeDetailPanel.EnglishTextSize) ?? (bold ? nativeDetailBold ?? nativeDetailRegular :
             nativeDetailRegular ?? nativeDetailBold);
 
     public void LoadNativeDetailFonts()

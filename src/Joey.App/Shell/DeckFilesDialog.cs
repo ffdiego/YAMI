@@ -85,7 +85,7 @@ static partial class Game
             bool over = Hit(line), chosen = index == dialog.Selected;
             if (over || chosen) Raylib.DrawRectangleRec(line, chosen ? new Color(70, 84, 130, 255) : new Color(70, 84, 130, 60));
             var (text, ink) = row(index);
-            Raylib.DrawTextEx(SignFont, text, new(line.X + 3, line.Y), SignTextSize, 0, chosen ? Color.White : ink);
+            DrawTextAt(SignFont, text, new(line.X + 3, line.Y), SignTextSize, 0, chosen ? Color.White : ink);
             if (!over || !click) continue;
             double now = Raylib.GetTime();
             if (chosen && now - dialog.LastClick < 0.4) accept = true;
@@ -109,7 +109,7 @@ static partial class Game
 
         var field = new Rectangle(DeckSignX + 47, DeckSignY + 184, 250, 21);
         if (export) TextField(deckNameField, field, "Name of the deck");
-        else if (dialog.Selected >= 0) Raylib.DrawTextEx(font, dialog.Decks[dialog.Selected]?.Name ?? "An empty deck", new(field.X + 5, field.Y + 3), SignTextSize, 0, SignInk);
+        else if (dialog.Selected >= 0) DrawTextAt(font, dialog.Decks[dialog.Selected]?.Name ?? "An empty deck", new(field.X + 5, field.Y + 3), SignTextSize, 0, SignInk);
 
         if (SignButton(export ? "export\\export_e_1_e.bmp" : "import\\import_i_1_e.bmp", export ? "export\\export_e_2_e.bmp" : "import\\import_i_2_e.bmp",
                 DeckSignX + 95, DeckSignY + 219, click)) accept = true;

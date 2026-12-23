@@ -1,4 +1,5 @@
 using Joey.LookAndFeel;
+using Joey.LookAndFeel.Enhanced.Text;
 using Joey.LookAndFeel.Enhanced;
 using Joey.LookAndFeel.Enhanced.CardFaces;
 using Joey.Core;
@@ -249,6 +250,7 @@ static partial class Game
             Raylib.SetWindowSize((int)(800 * factor), (int)(600 * factor));
         enhanced = presentation.Style as EnhancedLookAndFeel;
         graphics.RoundCards = enhanced is not null;
+        LoadFineFonts();
         cardFaces = enhanced?.CreateCardFaces();
         if (Option(args, "--hd-card-review=") is string hdReview)
         {
@@ -408,6 +410,7 @@ static partial class Game
             if (enhanced is not null && Raylib.IsKeyPressed(KeyboardKey.F4) && !ConsoleCapturesInput)
                 ToggleEnhancedView();
             ResizeCanvas(ref canvas, scale);
+            fineFonts?.Trim();
             ActiveCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             if (enhancedView) largeCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             Raylib.BeginTextureMode(canvas); Raylib.ClearBackground(Background);
@@ -589,6 +592,8 @@ static partial class Game
         Raylib.UnloadRenderTexture(canvas);
         cardFaces?.Dispose();
         largeCardFaces?.Dispose();
+        fineFonts?.Dispose();
+        UnloadVectorCursors();
         duelTheme.Dispose();
         graphics.Dispose(); Raylib.CloseWindow();
         LeaveOnline();
@@ -695,13 +700,14 @@ static partial class Game
         Label(caption, x + 8, y + (h - font) / 2, font, enabled ? Color.White : Color.Gray);
         return enabled && hover && PointerPressed(MouseButton.Left);
     }
-    static int MeasureLabel(string text, int size) => screen == "duel" && duelTheme.Text is Font font
-        ? (int)MathF.Ceiling(Raylib.MeasureTextEx(font, text, size, 1).X)
+    static Font? LabelFont => screen == "duel" && duelTheme.Text is Font own ? own : duelTheme.Fine?.Invoke(TextFace.Label, 18);
+    static int MeasureLabel(string text, int size) => LabelFont is Font font
+        ? (int)MathF.Ceiling(TextWidth(font, text, size, 1))
         : Raylib.MeasureText(text, size);
     static void Label(string text, int x, int y, int size = 20, Color? color = null)
     {
-        if (screen == "duel" && duelTheme.Text is Font font)
-            Raylib.DrawTextEx(font, text, new(x, y), size, 1, color ?? Color.White);
+        if (LabelFont is Font font)
+            DrawTextAt(font, text, new(x, y), size, 1, color ?? Color.White);
         else
             Raylib.DrawText(text, x, y, size, color ?? Color.White);
     }

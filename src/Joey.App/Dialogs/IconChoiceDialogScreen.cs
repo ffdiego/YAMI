@@ -172,8 +172,8 @@ static partial class Game
         int nameY = NativeYesNoDialog.CenterY + model.NameDrop;
         if (duelTheme.DialogTextFont() is Font font)
         {
-            float width = Raylib.MeasureTextEx(font, name, size, 0).X;
-            Raylib.DrawTextEx(font, name, new Vector2(NativeYesNoDialog.CenterX - (int)width / 2, nameY), size, 0, color);
+            float width = TextWidth(font, name, size, 0);
+            DrawTextAt(font, name, new Vector2(NativeYesNoDialog.CenterX - (int)width / 2, nameY), size, 0, color);
         }
         else Raylib.DrawText(name, NativeYesNoDialog.CenterX - Raylib.MeasureText(name, size) / 2, nameY, size, color);
     }

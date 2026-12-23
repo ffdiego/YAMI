@@ -112,7 +112,7 @@ static partial class Game
         var field = new Rectangle(DeckSignX + 47, DeckSignY + 184, 250, 21);
         if (save) TextField(deckNameField, field, "Name of the replay");
         else if (dialog.Selected >= 0)
-            Raylib.DrawTextEx(SignFont, dialog.Replays[dialog.Selected].Saved.ToString("g") + (dialog.Replays[dialog.Selected].Original ? "  original game" : ""), new(field.X + 5, field.Y + 3), SignTextSize, 0, SignInk);
+            DrawTextAt(SignFont, dialog.Replays[dialog.Selected].Saved.ToString("g") + (dialog.Replays[dialog.Selected].Original ? "  original game" : ""), new(field.X + 5, field.Y + 3), SignTextSize, 0, SignInk);
         string button = save ? "replay_e\\replay_s_" : "replay_e\\replay_l_";
         if (SignButton(button + "1.bmp", button + "2.bmp", DeckSignX + 95, DeckSignY + 219, click)) accept = true;
         if (SignButton("export\\cancel_e_1_e.bmp", "export\\cancel_e_2_e.bmp", DeckSignX + 195, DeckSignY + 219, click)) { deckDialog = null; return; }

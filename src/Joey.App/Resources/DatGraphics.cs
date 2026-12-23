@@ -232,9 +232,30 @@ sealed class DatGraphics : IDisposable
     /// </summary>
     string Variant(string name) => archive?.Overlay is { Paused: true } overlay && overlay.Replaces(name) ? "#classic" : "";
 
-    /// <summary>--enhanced: the card images, front and back, have rounded corners (<see cref="CardCorners"/>).</summary>
+    /// <summary>--enhanced: the card images, front and back, have rounded corners (<see cref="CardCorners"/>), and the table's
+    /// small digits are drawn from shapes (<see cref="DigitArt"/>).</summary>
     public bool RoundCards { get; set; }
     bool Rounds(string name) => RoundCards && (name.StartsWith(@"card\", StringComparison.OrdinalIgnoreCase) || name.StartsWith(@"mini\", StringComparison.OrdinalIgnoreCase));
+
+    NarrowLettering? lettering;
+    bool FineDigits(string name) => RoundCards && DigitArt.Has(name) && archive?.Overlay?.HighResolutionPathFor(name) is null && (lettering ??= new()).Available;
+
+    /// <summary>A strip of digits drawn from shapes. It reports the native size, as <see cref="UploadHighResolution"/> does.</summary>
+    unsafe Texture2D? UploadDigits(string name, int fieldIntensity)
+    {
+        var native = ReadImage(name);
+        var (width, height) = (native.Width, native.Height);
+        Raylib.UnloadImage(native);
+        var canvas = DigitArt.Draw(name, width, height, 6, fieldIntensity == NativeFieldAttributeFrame.ActiveOpacity ? 1 : fieldIntensity / 256f, lettering!);
+        Texture2D texture;
+        fixed (byte* pixels = canvas.Rgba())
+            texture = Raylib.LoadTextureFromImage(new Image { Data = pixels, Width = canvas.Width, Height = canvas.Height, Mipmaps = 1, Format = PixelFormat.UncompressedR8G8B8A8 });
+        if (texture.Id == 0) return null;
+        Raylib.GenTextureMipmaps(ref texture);
+        Raylib.SetTextureFilter(texture, TextureFilter.Trilinear);
+        (texture.Width, texture.Height) = (width, height);
+        return texture;
+    }
 
     /// <summary>A card image in finer pixels, for its corners to be round and not a missing pixel. It reports the native
     /// size, as <see cref="UploadHighResolution"/> does. The small back is made from the large one.</summary>
@@ -361,8 +382,13 @@ sealed class DatGraphics : IDisposable
     {
         string cacheKey = cornerKey ? name + "#corner-key" :
             fieldIntensity == NativeFieldAttributeFrame.ActiveOpacity ? name : name + "#field-160";
-        cacheKey += Variant(name) + (Rounds(name) ? "#round" : "");
+        cacheKey += Variant(name) + (Rounds(name) ? "#round" : FineDigits(name) ? "#fine" : "");
         if (cache.TryGet(cacheKey, out var cached)) return cached;
+        if (FineDigits(name) && UploadDigits(name, fieldIntensity) is Texture2D digits)
+        {
+            cache.Add(cacheKey, digits);
+            return digits;
+        }
         Texture2D texture;
         if (name.EndsWith(".yga", StringComparison.OrdinalIgnoreCase))
         {

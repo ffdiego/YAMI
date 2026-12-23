@@ -318,7 +318,7 @@ static partial class Game
         Font? titleFont = duelTheme.DetailTextFont(bold: true);
         int Measure(string value) =>
             normalFont is Font font
-                ? (int)MathF.Ceiling(Raylib.MeasureTextEx(font, value, size, 0).X)
+                ? (int)MathF.Ceiling(TextWidth(font, value, size, 0))
                 : Raylib.MeasureText(value, size);
 
         // 0041B3E0: name, then "[Type]" for monsters, then the description; ATK/DEF is drawn
@@ -351,7 +351,7 @@ static partial class Game
             int y = NativeDetailPanel.TextY + i * NativeDetailPanel.EnglishLineAdvance;
             Font? font = line.Kind == NativeDetailPanel.LineKind.Name ? titleFont : normalFont;
             if (font is Font loaded)
-                Raylib.DrawTextEx(loaded, line.Value,
+                DrawTextAt(loaded, line.Value,
                     new Vector2(NativeDetailPanel.TextX, y), size, 0, color);
             else
                 Raylib.DrawText(line.Value, NativeDetailPanel.TextX, y, size, color);
@@ -382,8 +382,8 @@ static partial class Game
         var color = new Color((int)r, (int)g, (int)b, 255);
         if (boldFont is Font font)
         {
-            float width = Raylib.MeasureTextEx(font, stats, size, 0).X;
-            Raylib.DrawTextEx(font, stats, new Vector2(right - MathF.Ceiling(width), y), size, 0, color);
+            float width = TextWidth(font, stats, size, 0);
+            DrawTextAt(font, stats, new Vector2(right - MathF.Ceiling(width), y), size, 0, color);
         }
         else Raylib.DrawText(stats, right - Raylib.MeasureText(stats, size), y, size, color);
     }

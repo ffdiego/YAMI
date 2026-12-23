@@ -119,7 +119,7 @@ static partial class Game
         if (graphics.Menu is { } menu) // the title is the menu's own OPTIONS plank
             Raylib.DrawTextureRec(graphics.Texture(MenuResources.Highlight), new Rectangle(0, 150, 400, 50),
                 new Vector2(menu.Buttons.X, 312), Color.White);
-        Raylib.DrawRectangle(90, 366, 620, 226, new Color(16, 20, 28, 215));
+        Raylib.DrawRectangle(65, 366, 670, 226, new Color(16, 20, 28, 215));
 
         var options = playerOptions;
         OptionRow(369, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),

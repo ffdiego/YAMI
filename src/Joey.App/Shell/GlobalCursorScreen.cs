@@ -33,6 +33,8 @@ static partial class Game
     /// </summary>
     static string ActiveWindowCursorSprite()
     {
+        // The table may be drawn to the side of where its own coordinates say: the pointer is read as the table reads it.
+        using var table = new CanvasShift(screen == "duel" ? DuelTableShift - canvasShift : 0);
         bool pressed = Raylib.IsMouseButtonDown(MouseButton.Left);
         // Response window after "yes": the Activate balloon appears only over a
         // Set card the Core lists as legal for this response (its CanActivate).
@@ -97,6 +99,7 @@ static partial class Game
     static void DrawWindowCursor(float canvasScale)
     {
         string sprite = ActiveWindowCursorSprite();
+        if (TryDrawVectorCursor(sprite, canvasScale)) return;
         var texture = graphics.Texture(sprite);
         CardPoint hotspot = NativeCursorManifest.Hotspot(sprite);
         Vector2 origin = Raylib.GetMousePosition() - new Vector2(hotspot.X, hotspot.Y) * canvasScale;

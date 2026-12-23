@@ -174,7 +174,7 @@ static partial class Game
         Color Ink(uint code) { var (r, g, b) = NativeDetailPanel.DecodeColorRef(code); return new((int)r, (int)g, (int)b, 255); }
         var regular = duelTheme.ReadingFont(bold: false) ?? Raylib.GetFontDefault();
         var bold = duelTheme.ReadingFont(bold: true) ?? regular;
-        float Measure(Font font, string text, float size) => Raylib.MeasureTextEx(font, text, size, 0).X;
+        float Measure(Font font, string text, float size) => TextWidth(font, text, size, 0);
         var heading = place.Heading;
         float y = heading.Y;
         void Line(Font font, string text, float size, Color color)
@@ -182,7 +182,7 @@ static partial class Game
             foreach (var line in NativeDetailPanel.Wrap(text, null, "", value => (int)MathF.Ceiling(Measure(font, value, size)), heading.Width))
             {
                 if (line.Value.Length == 0) continue;
-                Raylib.DrawTextEx(font, line.Value, new(heading.X, y), size, 0, color);
+                DrawTextAt(font, line.Value, new(heading.X, y), size, 0, color);
                 y += size * 1.12f;
             }
         }
@@ -205,7 +205,7 @@ static partial class Game
         if (!GraveyardBrowseOpen) duelDescriptionScroll -= (int)Raylib.GetMouseWheelMove() * 2;
         duelDescriptionScroll = Math.Clamp(duelDescriptionScroll, 0, Math.Max(0, words.Length - visible));
         for (int i = 0; i < visible && i + duelDescriptionScroll < words.Length; i++)
-            Raylib.DrawTextEx(regular, words[i + duelDescriptionScroll].Value, new(box.X, box.Y + i * advance), place.TextSize, 0, Ink(NativeDetailPanel.DescriptionColorRef));
+            DrawTextAt(regular, words[i + duelDescriptionScroll].Value, new(box.X, box.Y + i * advance), place.TextSize, 0, Ink(NativeDetailPanel.DescriptionColorRef));
         if (words.Length > visible) // where the text is, as the original's scroll line
             Raylib.DrawRectangle(box.X + box.Width + 2, (int)(box.Y + box.Height * duelDescriptionScroll / (float)words.Length), 3, (int)(box.Height * visible / (float)words.Length), Ink(NativeDetailPanel.StatsColorRef));
     }

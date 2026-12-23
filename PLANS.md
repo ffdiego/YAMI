@@ -213,6 +213,8 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E15 — Golpe por tipo de monstro.** Status: `Concluído` (22/12/2026). Quinze golpes para os vinte tipos na cena de batalha, uma classe para cada. [Detalhes](docs/plans/ENHANCEMENTS.md#e15)
 - [x] **E16 — Entrada da Invocação-Tributo.** Status: `Concluído` (22/12/2026). O monstro é mostrado grande e desce de uma vez sobre a zona; o tremor do E14 começa no impacto. [Detalhes](docs/plans/ENHANCEMENTS.md#e16)
 - [x] **E17 — Cantos arredondados nas cartas.** Status: `Concluído` (22/12/2026). Na proporção do YGOPRODECK, 12 em 440, só no Enhanced. [Detalhes](docs/plans/ENHANCEMENTS.md#e17)
+- [x] **E18 — Texto nítido no Enhanced.** Status: `Concluído` (23/12/2026). Texto no tamanho exato da janela, com a fonte das cartas nos diálogos e nas descrições; números da mesa redesenhados. [Detalhes](docs/plans/ENHANCEMENTS.md#e18)
+- [x] **E19 — Cursor vetorial.** Status: `Concluído` (23/12/2026). A mão e os balões do original em formas, em qualquer resolução; ações corretas com a mesa deslocada. [Detalhes](docs/plans/ENHANCEMENTS.md#e19)
 
 ## Trilha UI
 

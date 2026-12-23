@@ -137,7 +137,7 @@ static partial class Game
         Font normal = duelTheme.DetailTextFont(bold: false) ?? Raylib.GetFontDefault();
         Font bold = duelTheme.DetailTextFont(bold: true) ?? normal;
         var lines = NativeDetailPanel.Wrap(card.Name, stats, card.Description,
-            text => (int)MathF.Ceiling(Raylib.MeasureTextEx(bold, text, size, 0).X), area.Width);
+            text => (int)MathF.Ceiling(TextWidth(bold, text, size, 0)), area.Width);
         int visible = area.Height / advance;
         scroll = NativeDetailPanel.ClampScroll(scroll, lines.Count, visible);
         BeginLogicalScissor(area.X, area.Y, area.Width, area.Height);
@@ -150,7 +150,7 @@ static partial class Game
                 NativeDetailPanel.LineKind.Stats => NativeDetailPanel.StatsColorRef,
                 _ => NativeDetailPanel.DescriptionColorRef,
             });
-            Raylib.DrawTextEx(line.Kind == NativeDetailPanel.LineKind.Name ? bold : normal, line.Value,
+            DrawTextAt(line.Kind == NativeDetailPanel.LineKind.Name ? bold : normal, line.Value,
                 new(area.X, area.Y + i * advance), size, 0, new Color((int)r, (int)g, (int)b, 255));
         }
         Raylib.EndScissorMode();
