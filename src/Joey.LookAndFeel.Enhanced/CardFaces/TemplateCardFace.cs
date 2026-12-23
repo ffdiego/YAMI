@@ -163,6 +163,13 @@ public static class TemplateText
         return x - at.X;
     }
 
+    /// <summary>From the top of the line box <see cref="Draw"/> takes to the middle of the capitals.</summary>
+    public static float CapitalMiddle(TemplateFont face, float size, float lineHeight)
+    {
+        float scale = size * face.EmRatio / face.Font.BaseSize;
+        return (lineHeight - face.EmRatio) * size / 2 + (Raylib.GetGlyphInfo(face.Font, 'H').OffsetY + Raylib.GetGlyphAtlasRec(face.Font, 'H').Height / 2) * scale;
+    }
+
     /// <summary>One line in a box of <paramref name="width"/>: squeezed when it does not fit.</summary>
     public static void Fit(TemplateFont font, string text, Vector2 at, float width, float size, float spacing, Color color,
         bool alignRight = false, float lineHeight = 1)

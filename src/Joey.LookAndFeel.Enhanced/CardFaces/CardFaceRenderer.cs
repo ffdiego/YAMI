@@ -534,24 +534,26 @@ public class CardFaceRenderer : IDisposable
             42 * T, 36 * T, 1.02f, ink);
     }
 
-    /// <summary>"[Spell Card]" / "[Trap Card]" right-aligned at 145 from the edge, the subtype icon before "]".</summary>
+    /// <summary>"[Spell Card]" / "[Trap Card]" right-aligned at 145 from the edge, the subtype icon before "]", halfway between the
+    /// name and the artwork.</summary>
     protected virtual void DrawTemplateSpellTrapLabel(TemplateAssets assets, CardFaceModel card)
     {
-        const float Size = 74, Top = 254, Spacing = 1;
+        const float Size = 74, Middle = 294, Spacing = 1;
         var font = assets.Race;
+        float top = Middle - TemplateText.CapitalMiddle(font, Size, 1.15f);
         string? icon = CardTemplate.SubtypeIcon(card.SpellSubtype);
         float close = TemplateText.Measure(font, "]", Size * T, Spacing * T) / T;
         float x = CardTemplate.FrameWidth - 145 - close;
-        TemplateText.Draw(font, "]", TP(x, Top), Size * T, 1, Spacing * T, Color.Black, 1.15f);
+        TemplateText.Draw(font, "]", TP(x, top), Size * T, 1, Spacing * T, Color.Black, 1.15f);
         if (icon is not null)
         {
             x -= 72;
-            DrawImage(assets.Texture(icon), x, Top + 10, 72, 72);
+            DrawImage(assets.Texture(icon), x, Middle - 36, 72, 72);
             x -= 10;
         }
         string label = "[" + (card.Frame == CardFrame.Spell ? "Spell Card" : "Trap Card");
         x -= TemplateText.Measure(font, label, Size * T, Spacing * T) / T;
-        TemplateText.Draw(font, label, TP(x, Top), Size * T, 1, Spacing * T, Color.Black, 1.15f);
+        TemplateText.Draw(font, label, TP(x, top), Size * T, 1, Spacing * T, Color.Black, 1.15f);
     }
 
     // ------------------------------------------------------------------ helpers

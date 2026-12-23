@@ -1,5 +1,9 @@
 # Histórico — trilha UI
 
+### 23/12/2026 — E5, "[Spell Card]" no meio da faixa
+
+O mantenedor notou o texto baixo demais. Ele ficava 12 pixels do modelo (1394 de largura) abaixo do meio entre a moldura do nome e a da arte, e o ícone, 6. Agora a posição sai da altura das maiúsculas da fonte (`TemplateText.CapitalMiddle`). Medido numa captura em 1920×1080, com Mystical Space Typhoon.
+
 <a id="e18"></a>
 <a id="e19"></a>
 
