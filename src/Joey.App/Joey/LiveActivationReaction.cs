@@ -136,8 +136,7 @@ static partial class Game
             return;
         }
         if (routed.Kind is not (PersonaSummonKind.SoundOnly or PersonaSummonKind.Reaction)) return;
-        StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
-        flipSummonReactionPending = true;
+        flipSummonReactionPending = StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
     }
 
     /// <summary>Native 0xAD: 00403770(side, card, battle). The Joey side shows reaction05 with voice 0x50, or 0x4F when the
@@ -160,6 +159,7 @@ static partial class Game
         if (!presentation.Style.PlayAnimations || PersonaTriggers.DestroyedMonster(duel, destroy) is not { } card) return;
         if (Reacting.Destroyed(destroy.Target.Side != ViewPlayer, card.Attack, card.Level) is { } request)
         {
+            if (ReactionsBeside) { StartLiveReaction(request); return; }
             pendingDestroyedReaction = request;
             pendingDestroyedUpdates = 0;
             pendingDestroyedClock.Reset();
@@ -179,8 +179,7 @@ static partial class Game
         pendingDestroyedUpdates += pendingDestroyedClock.Advance(elapsed, presentation.Style);
         if (pendingDestroyedUpdates < NativeDestroyReactionStage || liveReaction is not null) return;
         pendingDestroyedReaction = null;
-        StartLiveReaction(request);
-        destroyedReactionRunning = true;
+        destroyedReactionRunning = StartLiveReaction(request);
     }
 
     /// <summary>Native 0x7F stage 0 for a manual position change (B high nonzero, B low 0): 00403E10 on the Joey side
@@ -190,8 +189,7 @@ static partial class Game
     {
         if (!presentation.Style.PlayAnimations ||
             Reacting.PositionChange(change.Side != ViewPlayer, change.Defense) is not { } request) return;
-        StartLiveReaction(request);
-        flipSummonReactionPending = true;
+        flipSummonReactionPending = StartLiveReaction(request);
     }
 
     /// <summary>Native 0xE6 for a Normal Summon (type = Tribute count) before the Tributes and the placement: 00403310.
@@ -214,13 +212,11 @@ static partial class Game
         }
         if (routed.Kind == PersonaSummonKind.Reaction && routed.ReactionNumber != 0 && routed.PrimarySound != 0)
         {
-            StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound, routed.SecondarySound));
-            tributeSummonReactionRunning = true;
+            tributeSummonReactionRunning = StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound, routed.SecondarySound));
         }
         else if (routed.Kind is PersonaSummonKind.SoundOnly or PersonaSummonKind.Reaction && routed.PrimarySound != 0)
         {
-            StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
-            tributeSummonReactionRunning = true;
+            tributeSummonReactionRunning = StartLiveReaction(new(routed.ReactionNumber, routed.PrimarySound));
         }
     }
     static bool tributeSummonReactionRunning;
@@ -242,8 +238,7 @@ static partial class Game
     {
         if (pendingDamageReaction is not { } request || LifePresentationBusy || liveReaction is not null) return;
         pendingDamageReaction = null;
-        StartLiveReaction(request);
-        damageReactionRunning = true;
+        damageReactionRunning = StartLiveReaction(request);
     }
 
     static PersonaReaction? joeyAfterReaction;
@@ -253,15 +248,13 @@ static partial class Game
         if (joeyAfterReaction is { } joeyAfter)
         {
             joeyAfterReaction = null;
-            playerActivationReaction = true;
-            StartLiveReaction(joeyAfter);
+            playerActivationReaction = StartLiveReaction(joeyAfter);
             return;
         }
         if (activationCard is not { } card ||
             Reacting.OpponentActivation(card.ClassCode) is not { } request)
             return;
-        playerActivationReaction = true;
-        StartLiveReaction(request);
+        playerActivationReaction = StartLiveReaction(request);
     }
 
     // 005C0490 waits for the voice to end in real time, so its length costs twice the updates under -speedy (60/s)
@@ -270,7 +263,8 @@ static partial class Game
     static int VoiceFrameCount(double? milliseconds) => milliseconds is { } length && presentation.Style.PlayAnimations
         ? (int)Math.Ceiling(length * presentation.Style.UpdatesPerSecond / 1000) : 0;
 
-    static void StartLiveReaction(PersonaReaction request)
+    /// <returns>True when the duel waits for it, as in the original; false when it plays beside the duel (E7).</returns>
+    static bool StartLiveReaction(PersonaReaction request)
     {
         uint secondary = request.SecondarySound;
         NativeReactionBank? bank = null;
@@ -291,13 +285,46 @@ static partial class Game
         }
         double? ms = joeyVoiceLengths?.Milliseconds(request.Sound);
         int frames = VoiceFrameCount(ms);
-        liveReaction = new(request, bank, new(request.Sound, secondary), NativeReactionBank.VoiceUpdates(ms), frames);
+        var reaction = new LiveReaction(request, bank, new(request.Sound, secondary), NativeReactionBank.VoiceUpdates(ms), frames);
+        if (ReactionsBeside)
+        {
+            OfferSideReaction(reaction);
+            return false;
+        }
+        liveReaction = reaction;
         liveReactionClock.Reset();
+        return true;
+    }
+
+    static bool reactionTexturesQueued;
+
+    /// <summary>The busts, loaded in the menus with what every duel uses: the first of each kind would otherwise stop the duel for a moment.</summary>
+    static void QueueReactionTextures()
+    {
+        if (reactionTexturesQueued || aiReactionsDisabled) return;
+        reactionTexturesQueued = true;
+        void Load(Action texture) => graphics.Resources.Enqueue(DatResourceManager.Group.Fixed, () =>
+        {
+            try { texture(); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException) { } // StartLiveReaction reports it
+        }, "duel preload");
+        foreach (var bank in liveReactionBanks.Values.OfType<NativeReactionBank>())
+        {
+            Load(() => _ = graphics.Texture(bank.BaseResource));
+            if (bank.Backdrop is { } behind)
+            {
+                Load(() => _ = graphics.MaskedBitmapTexture(bank.BaseResource, behind.Mask));
+                Load(() => _ = graphics.Texture(behind.Strip));
+            }
+            foreach (string resource in bank.Resources.Where(r => !r.Equals(bank.BaseResource, StringComparison.OrdinalIgnoreCase)))
+                Load(() => _ = ReactionLayerTexture(resource));
+        }
     }
 
     static bool AdvanceLiveActivationReaction(TimeSpan elapsed)
     {
         AdvancePendingDestroyedReaction(elapsed);
+        AdvanceSideReaction(elapsed);
         if (liveReaction is not { } live) return false;
         var playback = live.Playback;
         // The terminal sample was available for the previous frame's Draw.
@@ -340,6 +367,7 @@ static partial class Game
 
     static void DrawLiveActivationReaction()
     {
+        DrawSideReaction();
         if (liveReaction is not { Bank: { } bank, Playback: { Counter: > 0 } playback } live) return;
         DrawReactionBust(bank, playback.Counter, liveReactionScene, live.VoiceUpdates);
     }

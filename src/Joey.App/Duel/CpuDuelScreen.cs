@@ -214,6 +214,7 @@ static partial class Game
                 graphics.Resources.Enqueue(DatResourceManager.Group.Fixed, () => audio.Preload(path), "duel preload");
         }
         graphics.QueueDuelFixed();
+        QueueReactionTextures();
     }
 
     /// <summary>The faces the opening deal shows. It waits for them, for a moment at most: Joey's speech and "Duel start" are
@@ -261,6 +262,7 @@ static partial class Game
         ClearDuelSelection();
         StopSpellActivation();
         StopLiveActivationReaction();
+        StopSideReactions();
         liveReactionScene = 0;
         persona.BeginDuel();
         ResetCardEffects();

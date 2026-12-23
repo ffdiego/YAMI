@@ -415,6 +415,7 @@ static partial class Game
                 ToggleEnhancedView();
             ResizeCanvas(ref canvas, scale);
             fineFonts?.Trim();
+            ComposeSidePanel();
             ActiveCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             if (enhancedView) largeCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             Raylib.BeginTextureMode(canvas); Raylib.ClearBackground(Background);
@@ -598,6 +599,7 @@ static partial class Game
         largeCardFaces?.Dispose();
         fineFonts?.Dispose();
         UnloadVectorCursors();
+        UnloadSidePanel();
         duelTheme.Dispose();
         graphics.Dispose(); Raylib.CloseWindow();
         packsInUse?.Dispose();

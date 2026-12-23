@@ -1,5 +1,14 @@
 # Histórico — trilha UI
 
+<a id="e7"></a>
+
+### 23/12/2026 — E7 reações ao lado do duelo
+
+- Todo o duelo esperava por uma variável só, `liveReaction`. No modo novo ela fica vazia, e `StartLiveReaction` devolve se o duelo deve esperar: as esperas de ativação, invocação, posição, dano e destruição somem sem mudar o caminho original.
+- A primeira versão cobria o fim do ATK do monstro da ponta e saía serrilhada. O quadro diminuiu, e o busto passou a ser montado em pixels inteiros do original e suavizado depois.
+- **Conferido** sob Xvfb: 75 s de demonstração em "Tall card" com cinco reações, uma delas com duas falas; "Classic" em 800×600; transparência sob o mouse; recortes dos dez bustos; ordem das reações na suíte.
+- **Não conferido:** o som (`--no-audio`), duelo online e uma partida jogada à mão.
+
 <a id="e21"></a>
 
 ### 23/12/2026 — E21 pacotes de melhorias

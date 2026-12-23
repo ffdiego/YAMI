@@ -45,7 +45,7 @@ static partial class Game
     /// cut-in Update, the voice at 0x60, the duel music again at the end.</summary>
     static void AdvanceSummonCutInSounds(SummonCutIn cutIn, int from, int consumed)
     {
-        if (consumed > 0 && from == 0) summonCutInMusic = true;
+        if (consumed > 0 && from == 0) { summonCutInMusic = true; StopSideReactions(); }
         for (int i = from; i < from + consumed && i < cutIn.Steps.Count; i++)
         {
             int counter = cutIn.Steps[i].Counter;

@@ -155,11 +155,18 @@ Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e6)
 
 <a id="e7"></a>
 
-**Reações dinâmicas** (ideia do mantenedor, 17/12/2026, para o futuro). As reações das personas não congelariam o jogo: tocariam em quadros menores, num único lado do campo, enquanto a fila segue. Isso permitiria mostrar os dois personas de uma partida online (ver [O07](ONLINE.md#o07)).
-- Só no Enhanced. No Classic a reação segue segurando o comando, como no original.
-- A decisão continua na persona (Joey.AI) e nos cues do servidor; muda só a apresentação.
+**Reações ao lado do duelo: feito** (23/12/2026; ideia do mantenedor, 17/12/2026; `SideReactions.cs`, `SideReactionScreen.cs`). O adversário reage num quadro inclinado, como um painel de quadrinho, no lado dele da mesa, e o duelo não para.
+- **O que aparece:** o rosto, recortado do busto original, com os olhos, a boca e os fundos animados de sempre. A voz é a mesma.
+- **Onde:** na altura das Mágicas e Armadilhas dele, junto da borda direita da tela. Os monstros ficam à vista. Com o mouse em cima, o quadro fica transparente.
+- **Uma de cada vez:** se outra reação chega, espera a atual terminar. Só a mais recente espera, e desiste depois de 2 s, para não comentar algo que já passou. Uma reação só de voz dá lugar a uma com imagem.
+- **Quem decide** continua sendo a persona (Joey.AI) ou os cues do servidor; mudou só a apresentação.
+- **Continuam parando o duelo:** a fala de abertura, a do resultado e as cenas de tela cheia de duas invocações do Joey (V54), a do Red-Eyes entre elas.
+- **Options → Joey's reactions** ("Stop the duel" ou "Beside the duel"). Sem escolha, ao lado no Enhanced e parando no perfil original; F4 volta ao original.
+- As imagens dos bustos são carregadas no menu, com o resto do que todo duelo usa ([E20](#e20)).
 
-Status: `Pronto` (sem trabalho iniciado).
+Aberto: mostrar também a persona do próprio jogador no online ([O07](ONLINE.md#o07)), que depende dos arquivos dos outros jogos.
+
+Status: `Concluído`. [Relato](history/UI.md#e7)
 
 ## E8
 
@@ -389,7 +396,7 @@ Medido em 1920×1080 numa GPU integrada Intel (Alder Lake-N), da tela de título
 | Primeira compra de turno | 64 ms | 20 ms |
 | Primeira carta em tamanho grande | 506 ms | sem pico |
 
-Continuam carregando na hora, com 30 a 70 ms na primeira vez: as imagens de cada reação do Joey e o primeiro dano.
+Continua carregando na hora, com uns 70 ms: o primeiro dano. As imagens das reações passaram para o menu com o [E7](#e7).
 
 Status: `Concluído`. [Relato](history/UI.md#e20)
 

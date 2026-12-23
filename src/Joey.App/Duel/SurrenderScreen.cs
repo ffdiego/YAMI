@@ -53,6 +53,7 @@ static partial class Game
         demoPlayer = null;
         LeaveOriginalReplay();
         StopLiveActivationReaction();
+        StopSideReactions();
         LeaveOnline();
         screen = next;
     }

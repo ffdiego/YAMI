@@ -24,6 +24,8 @@ sealed record PlayerOptions
     public bool? Lights { get; init; }
     /// <summary>E11: the activated card and the battling monsters shown large. Unset: only with --enhanced.</summary>
     public bool? ExtraAnimations { get; init; }
+    /// <summary>E7: the opponent's reactions beside the duel instead of stopping it. Unset: only with --enhanced.</summary>
+    public bool? ReactionsBeside { get; init; }
     /// <summary>E13: <see cref="DuelLayout.Id"/> of the duel screen. Unset: the original's.</summary>
     public string? DuelLayout { get; init; }
     /// <summary>E21: the packs, the first winning over the others. Unset, or missing one: it is on, above the rest.</summary>
@@ -125,28 +127,30 @@ static partial class Game
 
         if (packsOpen) { DrawPacks(); return; }
         var options = playerOptions;
-        OptionRow(369, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
+        OptionRow(368, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
-        OptionRow(391, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
+        OptionRow(388, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
             pick => options = options with { Joey = (JoeyBehavior)pick });
-        OptionRow(413, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
+        OptionRow(408, "Joey's reactions", ["Stop the duel", "Beside the duel"], ReactionsBeside ? 1 : 0,
+            pick => options = options with { ReactionsBeside = pick == 1 });
+        OptionRow(428, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
             pick => options = options with { SmoothMotion = pick == 1 });
-        OptionRow(435, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
+        OptionRow(448, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
             pick => options = options with { Turns3D = pick == 1 });
-        OptionRow(457, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
+        OptionRow(468, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
             pick => options = options with { Lights = pick == 1 });
-        OptionRow(479, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
+        OptionRow(488, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
             pick => options = options with { ExtraAnimations = pick == 1 });
-        OptionRow(501, "Graphics", ["Original", "High definition"], options.Enhanced ? 1 : 0,
+        OptionRow(508, "Graphics", ["Original", "High definition"], options.Enhanced ? 1 : 0,
             pick => options = options with { Enhanced = pick == 1 });
-        if (options.Enhanced != (enhanced is not null)) UiText("from the next start", 550, 503, Gold);
+        if (options.Enhanced != (enhanced is not null)) UiText("from the next start", 550, 509, Gold);
         int packsOn = ArrangedPacks.Count(choice => choice.On && InstalledPacks.Any(pack => pack.Pack is not null && pack.Id.Equals(choice.Id, StringComparison.OrdinalIgnoreCase)));
-        OptionRow(523, "Packs", [InstalledPacks.Count == 0 ? "None installed" : $"{packsOn} of {InstalledPacks.Count} on"], -1, _ => packsOpen = true);
-        if (PacksWaitForStart) UiText("from the next start", 550, 525, Gold);
+        OptionRow(528, "Packs", [InstalledPacks.Count == 0 ? "None installed" : $"{packsOn} of {InstalledPacks.Count} on"], -1, _ => packsOpen = true);
+        if (PacksWaitForStart) UiText("from the next start", 550, 529, Gold);
         var layouts = DuelLayouts;
-        OptionRow(545, "Duel layout (F2)", [.. layouts.Select(layout => layout.Name)], layouts.ToList().IndexOf(ActiveDuelLayout),
+        OptionRow(548, "Duel layout (F2)", [.. layouts.Select(layout => layout.Name)], layouts.ToList().IndexOf(ActiveDuelLayout),
             pick => options = options with { DuelLayout = layouts[pick].Id });
-        OptionRow(567, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
+        OptionRow(568, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
         UiText("Right click: back", 550, 569, new Color(170, 176, 186, 255));
 
@@ -161,16 +165,16 @@ static partial class Game
 
     static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick)
     {
-        UiText(label, 110, y + 1, Color.White);
+        UiText(label, 110, y, Color.White);
         int x = 300;
         for (int i = 0; i < choices.Length; i++)
         {
             int width = (int)UiTextWidth(choices[i]) + 12;
-            var box = new Rectangle(x, y, width, 21);
+            var box = new Rectangle(x, y, width, 19);
             bool hover = Raylib.CheckCollisionPointRec(mouse, box);
             if (i == current) Raylib.DrawRectangleRec(box, Gold);
             else if (hover || current < 0) Raylib.DrawRectangleRec(box, hover ? new Color(80, 92, 110, 255) : new Color(46, 54, 68, 255));
-            UiText(choices[i], x + 6, y + 1, i == current ? new Color(24, 20, 10, 255) : Color.White);
+            UiText(choices[i], x + 6, y, i == current ? new Color(24, 20, 10, 255) : Color.White);
             if (hover && i != current && PointerPressed(MouseButton.Left)) pick(i);
             x += width + 4;
         }
