@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Numerics;
 using Joey.Cards;
 using Joey.Core;
+using Joey.LookAndFeel.Enhanced.Sprites;
 using Raylib_cs;
 
 namespace Joey.LookAndFeel.Enhanced.CardFaces;
@@ -192,11 +193,37 @@ public class CardFaceRenderer : IDisposable
         if (Scale != 1) Raylib.EndMode2D();
         Raylib.EndBlendMode();
         Rlgl.EnableBackfaceCulling();
+        CutCorners();
         Raylib.EndTextureMode();
         Raylib.UnloadTexture(art);
         Raylib.GenTextureMipmaps(ref target.Texture);
         Raylib.SetTextureFilter(target.Texture, TextureFilter.Trilinear);
         return target;
+    }
+
+    Texture2D? cornerTexture;
+
+    /// <summary>Takes the four corners out of the face being composed: only its alpha, so the edge keeps its colour.</summary>
+    unsafe void CutCorners()
+    {
+        int width = Width * Scale, height = Height * Scale, size = (int)MathF.Ceiling(CardCorners.Radius(width));
+        if (cornerTexture is not Texture2D corner)
+        {
+            var image = Raylib.GenImageColor(size, size, Color.Blank);
+            var pixels = new Span<byte>(image.Data, size * size * 4);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[(y * size + x) * 4 + 3] = (byte)MathF.Round(255 * (1 - CardCorners.Coverage(x, y, width, height)));
+            cornerTexture = corner = Raylib.LoadTextureFromImage(image);
+            Raylib.UnloadImage(image);
+        }
+        Rlgl.SetBlendFactorsSeparate(0, 1, 0, 0x0303, 0x8006, 0x8006); // colour stays; alpha × (1 - corner)
+        Raylib.BeginBlendMode(BlendMode.CustomSeparate);
+        foreach (bool right in new[] { false, true })
+            foreach (bool bottom in new[] { false, true })
+                Raylib.DrawTextureRec(corner, new(0, 0, right ? -size : size, bottom ? -size : size),
+                    new(right ? width - size : 0, bottom ? height - size : 0), Color.White);
+        Raylib.EndBlendMode();
     }
 
     void Evict()
@@ -216,6 +243,8 @@ public class CardFaceRenderer : IDisposable
         while (decoded.TryDequeue(out var ready)) if (ready.Artwork.Width > 0) Raylib.UnloadImage(ready.Artwork);
         foreach (var entry in faces.Values) Raylib.UnloadRenderTexture(entry.Target);
         faces.Clear();
+        if (cornerTexture is Texture2D corner) Raylib.UnloadTexture(corner);
+        cornerTexture = null;
         fonts?.Dispose();
         fonts = null;
         templateAssets?.Dispose();

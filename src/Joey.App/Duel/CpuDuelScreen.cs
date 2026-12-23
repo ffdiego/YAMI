@@ -203,6 +203,8 @@ static partial class Game
         persona.BeginDuel();
         ResetCardEffects();
         foreach (var layout in handLayouts) layout.Clear();
+        nearHandLift.Clear();
+        farHandLift.Clear();
         ResetDuelPhases();
         ResetDuelDetail();
         ResetLiveHelp();
@@ -267,6 +269,7 @@ static partial class Game
     {
         if (flight is not { } f) return;
         static CardBounds Bounds(Rectangle rect) => new((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height);
+        if (SlamsDown(f)) { DrawTributeLanding(f); return; }
         // The flight waits while a Joey reaction plays (AdvanceCpuDuel): nothing to interpolate then.
         var pose=SmoothTravel(travelUpdate,liveReaction is null ? travelClock : null,update=>
             NativePlacementTravel.Sample(Bounds(f.Origin),Bounds(f.Destination),
@@ -490,7 +493,7 @@ static partial class Game
             // Preserve the terminal pose through the observed descriptor
             // commit / summon transition. At most one sample per Draw.
             travelUpdate++;
-            if (travelUpdate >= NativePlacementTravel.ObservedEffectStartOffset(placement.Hidden))
+            if (travelUpdate >= (SlamsDown(placement) ? TributeLanding.Updates : NativePlacementTravel.ObservedEffectStartOffset(placement.Hidden)))
                 flight = null;
         }
         // F7 steps presentation, never authorizes a new CPU decision.

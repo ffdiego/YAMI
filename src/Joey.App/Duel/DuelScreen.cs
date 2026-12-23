@@ -6,9 +6,9 @@ using System.Numerics;
 static partial class Game
 {
     // Native field centers and hand spacing; balloon rendering and update frequency are demo policy.
-    static int hoverHand = -1;
-    static int hoverCpuHand = -1;
-    static int[] cpuHandDrop = [];
+    static readonly HandLift<Card> nearHandLift = new(), farHandLift = new();
+    static int hoverHand { get => nearHandLift.Hovered; set => nearHandLift.Hovered = value; }
+    static int hoverCpuHand { get => farHandLift.Hovered; set => farHandLift.Hovered = value; }
     static bool handActionsWereEnabled;
     static bool setHandAction, choosingTributes, choosingEquip;
     const string TributeQuestion1 = "Summoning this monster requires @31 Tribute@0. Do you wish to @2Summon@0?"; // dlg 0x01
@@ -17,21 +17,23 @@ static partial class Game
     const string NamedTributePrompt = "Tribute @2{0}@0 from either the Field or your hand."; // dlg 0xD3
     // Right-click cycles through the legal actions of the hovered hand card (Special Summon / Summon / Set, Activate / Set).
     static int handActionCycle;
-    static int[] handLift = [];
     // Presentation-only numeric smoothing for the two monster rows.
     // Lazily allocated; no Core state or attribute values are mutated.
     static readonly NativeFieldAttributeTimeline?[,] fieldAttributeTimelines =
         new NativeFieldAttributeTimeline?[2, NativeDuelLayout.MonsterSlots];
     static readonly HandReflow<Card>[] handLayouts = [new(), new()];
     static readonly PresentationTickClock hoverClock = new();
-    static int HandLiftAt(int index) => index < handLift.Length ? handLift[index] : 0;
-    static int CpuHandDropAt(int index) => index < cpuHandDrop.Length ? cpuHandDrop[index] : 0;
+    static int HandLiftAt(int index) => nearHandLift.At(index);
+    static int CpuHandDropAt(int index) => farHandLift.At(index);
     static Rectangle HandBounds(int slot) =>
         ToRectangle(handLayouts[ViewPlayer].Bounds(slot,
             VisibleHand(ViewPlayer).Count, HandLiftAt(slot)));
 
-    static void SynchronizeHand(int player, IReadOnlyList<Card> visible, int updates = 0) =>
+    static void SynchronizeHand(int player, IReadOnlyList<Card> visible, int updates = 0)
+    {
         handLayouts[player].Synchronize(visible, player == ViewPlayer, updates, presentation.Style.PlayAnimations);
+        (player == ViewPlayer ? nearHandLift : farHandLift).Synchronize(visible);
+    }
 
     static bool CanActivateHandCard(int index) => CanActivateOwnCard(DuelZone.Hand, index);
 
@@ -181,7 +183,7 @@ static partial class Game
         if (HotSeat) return;
         int opponent = 1 - ViewPlayer;
         var cards = VisibleHand(opponent);
-        if (cpuHandDrop.Length < cards.Count) Array.Resize(ref cpuHandDrop, cards.Count);
+        farHandLift.Synchronize(cards);
         int next = -1;
         for (int index = 0; index < cards.Count; index++)
         {
@@ -195,19 +197,13 @@ static partial class Game
                 next = index;
         }
         hoverCpuHand = next;
-        for (int index = 0; index < cpuHandDrop.Length; index++)
-        {
-            int target = index == hoverCpuHand ? HandPresentation.HoverOffset : 0;
-            if (!presentation.Style.PlayAnimations) cpuHandDrop[index] = target;
-            else
-                for (int i = 0; i < updates && cpuHandDrop[index] != target; i++)
-                    cpuHandDrop[index] = presentation.Style.MoveCardAxis(cpuHandDrop[index], target);
-        }
+        farHandLift.Move(updates, presentation.Style);
     }
 
+    /// <summary>What was being chosen is dropped. The pointer is still where it was: the card under it stays up.</summary>
     static void ClearDuelSelection()
     {
-        hand = attacker = hoverHand = hoverCpuHand = -1;
+        hand = attacker = -1;
         queuedEquipChoice = null;
         banishSummonChoice = null;
         ritualBoardChoice = null;
@@ -215,8 +211,6 @@ static partial class Game
         setHandAction = choosingTributes = choosingEquip = false;
         handActionCycle = 0;
         tributeZones.Clear(); handTributes.Clear(); lentTribute = null;
-        Array.Clear(handLift);
-        Array.Clear(cpuHandDrop);
     }
     static void UseHandAction(int index)
     {
@@ -379,7 +373,7 @@ static partial class Game
     {
         var visible = VisibleHand(ViewPlayer);
         int count = visible.Count;
-        if (handLift.Length < count) Array.Resize(ref handLift, count);
+        nearHandLift.Synchronize(visible);
         int next = -1;
         for (int slot = 0; slot < count; slot++)
         {
@@ -418,14 +412,7 @@ static partial class Game
             }
         }
         handActionsWereEnabled = allowActions;
-        for (int slot = 0; slot < handLift.Length; slot++)
-        {
-            int target = hoverHand == slot ? HandPresentation.HoverOffset : 0;
-            if (!presentation.Style.PlayAnimations) handLift[slot] = target;
-            else
-                for (int i = 0; i < updates && handLift[slot] != target; i++)
-                    handLift[slot] = presentation.Style.MoveCardAxis(handLift[slot], target);
-        }
+        nearHandLift.Move(updates, presentation.Style);
         if (hoverHand < 0 || !allowActions) return overHand;
         hand = hoverHand; attacker = -1;
         if (PointerPressed(MouseButton.Right) &&

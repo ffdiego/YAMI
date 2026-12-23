@@ -2,6 +2,7 @@ using System.Numerics;
 using Joey.Core;
 using Joey.LookAndFeel;
 using Joey.LookAndFeel.Enhanced.Motion;
+using Joey.LookAndFeel.Enhanced.Sprites;
 using Joey.LookAndFeel.Enhanced.Motion.Strikes;
 using Raylib_cs;
 
@@ -147,12 +148,22 @@ static partial class Game
     /// <summary>The whole screen, wherever the table is.</summary>
     static void CoverCanvas(Color color) => Raylib.DrawRectangle(-canvasShift, 0, logicalWidth, 600, color);
 
+    /// <summary>The shape of a card, with its corners, around this middle.</summary>
+    static void DrawCardShadow(Vector2 center, float width, float height, float degrees, float opacity)
+    {
+        Rlgl.PushMatrix();
+        Rlgl.Translatef(center.X, center.Y, 0);
+        Rlgl.Rotatef(degrees, 0, 0, 1);
+        Raylib.DrawRectangleRounded(new(-width / 2, -height / 2, width, height), graphics.RoundCards ? 2 * CardCorners.Radius(width) / width : 0, 6,
+            new Color(0, 0, 0, (int)opacity));
+        Rlgl.PopMatrix();
+    }
+
     static void DrawFloatingCard(Card card, Vector2 center, float scale, float degrees, float opacity)
     {
         var (texture, upsideDown) = LargeCard(card);
         float width = LargeCardWidth * scale, height = LargeCardHeight * scale;
-        var shadow = new Rectangle(center.X + 26 * scale, center.Y + 34 * scale, width, height);
-        Raylib.DrawRectanglePro(shadow, new Vector2(width / 2, height / 2), degrees, new Color(0, 0, 0, (int)(90 * opacity * scale)));
+        DrawCardShadow(center + new Vector2(26, 34) * scale, width, height, degrees, 90 * opacity * scale);
         Raylib.DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, upsideDown ? -texture.Height : texture.Height),
             new Rectangle(center.X, center.Y, width, height), new Vector2(width / 2, height / 2), degrees, new Color(255, 255, 255, (int)(255 * opacity)));
     }
@@ -165,6 +176,22 @@ static partial class Game
         float small = zone.Width / (float)LargeCardWidth;
         // The opponent's card turns to the player on its way.
         DrawFloatingCard(card, Vector2.Lerp(from, showcaseCenter, lift), small + (1 - small) * lift, nearSide ? 0 : 180 * (1 - lift), 1);
+    }
+
+    /// <summary>E16: a monster that took Tributes is shown and slammed onto the table; the others keep the original's flight.</summary>
+    static bool SlamsDown(CardFlight card) => ExtraAnimations && landingTributes > 0 && card is { Spell: false, Hidden: false };
+
+    static void DrawTributeLanding(CardFlight card)
+    {
+        float update = travelUpdate + (float)UpdateFraction(liveReaction is null ? travelClock : null);
+        static Vector2 Middle(Rectangle place) => new(place.X + place.Width / 2, place.Y + place.Height / 2);
+        var landing = new TributeLanding(Middle(card.Origin), showcaseCenter, Middle(card.Destination),
+            card.Origin.Width / LargeCardWidth, DuelCardLayout.MiniWidth / (float)LargeCardWidth, landingTributes);
+        CoverCanvas(new Color(0, 0, 0, (int)(110 * TributeLanding.Dark(update))));
+        bool near = card.Player == ViewPlayer;
+        float degrees = (near ? 0 : 180 * (1 - TributeLanding.Upright(update))) + landing.Lean(update), scale = landing.Scale(update);
+        if (!near && TributeLanding.FaceUp(update) is < 1 and var faceUp) DrawTurningSceneCard(card.Card, landing.Center(update), scale, faceUp, degrees);
+        else DrawFloatingCard(card.Card, landing.Center(update), scale, degrees, 1);
     }
 
     static void DrawBattleScene(BattleScene scene, float elapsed)
@@ -204,7 +231,7 @@ static partial class Game
         float width = LargeCardWidth * scale, height = LargeCardHeight * scale;
         if (faceUp > 0 && TryDrawTurningCard(card, at, width, height, faceUp, degrees, degrees, always: true)) return;
         if (duelTheme.CardBack is not Texture2D back) return;
-        Raylib.DrawRectanglePro(new(at.X + 26 * scale, at.Y + 34 * scale, width, height), new(width / 2, height / 2), degrees, new Color(0, 0, 0, 85));
+        DrawCardShadow(at + new Vector2(26, 34) * scale, width, height, degrees, 85);
         Raylib.DrawTexturePro(back, new(0, 0, back.Width, back.Height), new(at.X, at.Y, width, height), new(width / 2, height / 2), degrees, Color.White);
     }
 

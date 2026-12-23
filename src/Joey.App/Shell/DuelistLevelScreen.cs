@@ -110,10 +110,10 @@ static partial class Game
         int stars = starChange > 0 ? joeyProgress.Stars - 1 : joeyProgress.Stars;
         for (int i = 0; i < stars; i++) Raylib.DrawTexture(Sprite("d_lv0.bmp"), StarX + i * StarPitch, StarY, Color.White);
         if (starChange == 0) return;
-        int updates = presentation.Style.PlayAnimations ? titleMenu.Updates : 0x100;
-        var (star, down, weight) = NativeTitleMenu.Star(starChange > 0, updates);
+        int count = presentation.Style.PlayAnimations ? titleMenu.Count : 0x100;
+        var (star, down, weight) = NativeTitleMenu.Star(starChange > 0, count);
         static Color Weight(int weight) => new(255, 255, 255, Math.Min(255, weight));
         Raylib.DrawTexture(Sprite(star), StarX + stars * StarPitch, StarY + down, Weight(weight));
-        Raylib.DrawTexture(Sprite(starChange > 0 ? "lv_e_up.bmp" : "lv_e_down.bmp"), StarNoticeX + NativeTitleMenu.LabelOffset(updates), StarNoticeY, Weight(updates * 4));
+        Raylib.DrawTexture(Sprite(starChange > 0 ? "lv_e_up.bmp" : "lv_e_down.bmp"), StarNoticeX + NativeTitleMenu.LabelOffset(count), StarNoticeY, Weight(count * 4));
     }
 }

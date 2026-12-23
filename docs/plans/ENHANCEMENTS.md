@@ -255,11 +255,12 @@ Status: `Concluído`. [Relato](history/UI.md#e12)
 | Layout | O que é | Precisa do Enhanced |
 | --- | --- | --- |
 | **Classic** (padrão) | A tela do original, pelo mesmo caminho de antes | não |
+| **Tall card** | Pontos de vida em cima e embaixo, como no original, e entre eles a carta no maior tamanho que cabe, sobre tijolos; sem a descrição | sim |
 | **Full card** | A carta na altura inteira da tela, para ler nela mesma; pontos de vida em barras em pé ao lado | sim |
 | **Floating card** | Só a mesa e as duas barras; a carta sob o mouse sobe grande do lado oposto, depois de 0,35 s. Um clique a guarda. | sim |
 | **Large text** | Carta do tamanho original e o texto ao lado em letra grande | não |
 
-- "Full card" e "Large text" são 16:9; em janela 4:3 sobram faixas pretas. "Floating card" se ajusta de 4:3 a 16:9.
+- "Full card" e "Large text" são 16:9; em janela 4:3 sobram faixas pretas. "Floating card" se ajusta de 4:3 a 16:9, e "Tall card" de 16:10 a 16:9.
 - As cartas desses layouts são compostas ao dobro do tamanho (`CreateLargeCardFaces`), para o texto continuar nítido em tela cheia.
 - **Para criar outro:** uma classe que deriva de `DuelLayout` (`Joey.LookAndFeel/Board`) e devolve posições, listada em `DuelLookAndFeel.Layouts`. O Enhanced sobrescreve essa lista (`EnhancedDuelLayouts.cs`). O App só desenha (`DuelLayoutScreen.cs`), com a arte do painel original.
 - O harness de tempo (A11) usa sempre o Classic.
@@ -318,3 +319,26 @@ Conferido sob Xvfb: os quinze golpes contra um monstro em ataque; contra defesa,
 Ideias, se fizerem falta: a cor pelo atributo, o tamanho pelo ATK e um som para cada golpe (hoje todos usam o do original).
 
 Status: `Concluído`. [Relato](history/UI.md#e15)
+
+## E16
+
+<a id="e16"></a>
+
+**Entrada da Invocação-Tributo: feito** (22/12/2026; pedido do mantenedor; `TributeLanding.cs`, `ShowcaseScreen.cs`).
+- Pagos os tributos, o monstro sobe da mão até o meio da mesa, grande, como uma Mágica ativada; recua um pouco na direção de quem olha e desce de uma vez sobre a zona. Com dois tributos, recua mais.
+- O tremor do E14 começa quando ela bate. A carta do Joey sai virada para baixo e vira no caminho.
+- São 48 updates (0,8 s a 1×), no lugar do voo do original.
+- Só para invocação virada para cima com tributo. Baixar um monstro e invocar sem tributo continuam com o voo do original.
+- Mesma opção do E11 ("Extra scenes"); F4 volta ao voo do original.
+
+Conferido sob Xvfb, quadro a quadro: dois tributos do lado do jogador e um do lado do Joey. Som não conferido: no impacto ainda não há um próprio.
+
+Status: `Concluído`. [Relato](history/UI.md#e16)
+
+## E17
+
+<a id="e17"></a>
+
+**Cantos arredondados: feito** (22/12/2026; pedido do mantenedor; `CardCorners.cs`). No Enhanced as cartas têm os cantos na proporção do YGOPRODECK, 12 px em 440 de largura: nas faces HD, no verso e nas imagens do DAT de cartas sem arte HD. A sombra das cartas grandes acompanha. F4 mostra as do original, retas.
+
+Status: `Concluído`. [Relato](history/UI.md#e17)

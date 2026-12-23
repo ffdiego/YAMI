@@ -1973,3 +1973,15 @@ Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0
 - **Conferido:** `chainlink-replay` e `esgota-cartas-2` com 2 desenhos por passo, tempos idênticos aos da régua. Capturas do ataque e de uma virada quadro a quadro; durante a espera da voz, 0 pixels de diferença entre os dois desenhos do passo. Suíte com 51770 verificações.
 - Os outros 6 replays estavam em execução no momento do commit.
 - Atualização (21/12/2026): os 8 replays fecharam em Match com 2 desenhos por passo e a interpolação ligada, com o tempo de todos os comandos idêntico ao da régua `t-a59`.
+
+### 22/12/2026 — V53 e V27 corrigidos (contador do título) e V62
+
+O mantenedor notou que os botões do título pareciam rodar na velocidade normal. O Update `0048A150` soma **quatro** ao contador
+`[+18h]` a cada update (`0048A171`), e o App somava um: a animação do botão, a troca das faixas, a estrela do Duelist Lv. e a espera
+da demonstração levavam quatro vezes o tempo do original. A piscada tem 16 updates, a troca 8, a estrela 16 para entrar, e a
+demonstração começa com 450 updates parado, não 1800.
+
+- **Original sob Proton**, clique em DUEL MODE, quadros da tela: com `-speedy`, o botão pisca até 0,28 s e a troca acaba em 0,43 s;
+  sem, 0,54 s e 0,81 s. A demonstração começa cerca de 7 s depois do último toque com `-speedy`, cerca de 15 s sem.
+- **App, depois da correção** (Fast): 0,27 s e cerca de 0,4 s. Antes: 1,08 s e 1,6 s.
+- **V62**, replay `exodia2` com o mouse parado sobre a mão por 40 s: a carta caía e voltava em 17,5 s e 27,7 s; depois da mudança, nenhuma vez.

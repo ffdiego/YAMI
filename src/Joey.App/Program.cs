@@ -248,6 +248,7 @@ static partial class Game
             float.TryParse(windowScale, System.Globalization.CultureInfo.InvariantCulture, out float factor) && factor > 0)
             Raylib.SetWindowSize((int)(800 * factor), (int)(600 * factor));
         enhanced = presentation.Style as EnhancedLookAndFeel;
+        graphics.RoundCards = enhanced is not null;
         cardFaces = enhanced?.CreateCardFaces();
         if (Option(args, "--hd-card-review=") is string hdReview)
         {
@@ -653,6 +654,7 @@ static partial class Game
     {
         enhancedView = !enhancedView;
         if (spriteOverlay is not null) spriteOverlay.Paused = !enhancedView;
+        graphics.RoundCards = enhancedView;
         Console.WriteLine($"[enhanced] F4: {(enhancedView ? "enhanced" : "classic")} view");
     }
 

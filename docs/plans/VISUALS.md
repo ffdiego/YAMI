@@ -228,7 +228,7 @@ Status: `Parcial`. Efeito ligado a BanishCommand aplicado; confirmar transferên
 
 <a id="v27"></a>
 
-Status: `Parcial` (22/12/2026). O letreiro aparece na demonstração: parado 1800 updates no menu, o jogo joga um duelo sozinho (`DemonstrationScreen`). Falta comparar pixels.
+Status: `Parcial` (22/12/2026). O letreiro aparece na demonstração: parado 450 updates no menu (7,5 s com `-speedy`), o jogo joga um duelo sozinho (`DemonstrationScreen`). Falta comparar pixels.
 
 [Histórico](history/VISUALS.md#v27--layerfont-a-00455ff0)
 
@@ -580,12 +580,15 @@ mecanismo exato desse primeiro quadro (`+45`). O original parte do submenu Duel 
 Status: `Concluído` (22/12/2026). Lido no Update `0048A150` e no Draw `00489490`, em `NativeTitleMenu`:
 
 - **Botão sob o cursor:** passa por `menu_?_ani1` a `ani4` na ordem da tabela `005DBD78`, três updates por quadro.
-- **Botão escolhido:** pisca entre `ani6` e `ani5` por 64 updates antes de agir. No nosso jogo, um segundo clique não espera.
-- **Troca entre as duas faixas** (Duel Mode e a volta com o botão direito): uma some enquanto a outra aparece, em 32 updates.
-- **Duelist Lv.:** a estrela ganha entra pulando oito pixels e pisca por 256 updates; a perdida cai dezesseis e some; o aviso
+- **Botão escolhido:** pisca entre `ani6` e `ani5` por 16 updates antes de agir. No nosso jogo, um segundo clique não espera.
+- **Troca entre as duas faixas** (Duel Mode e a volta com o botão direito): uma some enquanto a outra aparece, em 8 updates.
+- **Duelist Lv.:** a estrela ganha entra pulando oito pixels e pisca por 64 updates; a perdida cai dezesseis e some; o aviso
   "level up" ou "level down" entra pela direita e fica até a próxima escolha.
 
-Conferido sob Xvfb. Fora daqui: a entrada da tela de título (logos e fade, estados 0 e 1). A demonstração está em V27.
+O contador da cena anda de quatro em quatro (`0048A171`); até 22/12/2026 o jogo o contava de um em um e o menu saía quatro
+vezes mais lento. Cronometrado no original sob Proton: 0,28 s piscando e 0,15 s de troca com `-speedy`; 0,54 s e 0,27 s sem.
+
+Fora daqui: a entrada da tela de título (logos e fade, estados 0 e 1). A demonstração está em V27.
 
 ## V54 — Cena de invocação do Red-Eyes (`bust_up/summon.txt`)
 
@@ -716,3 +719,11 @@ Feito:
 Falta:
 - Avisos de fase e de turno, contagem de LP e viagem de equipamento. Efeitos quadro a quadro seguem em updates inteiros.
 - Conferir num monitor real de 120 ou 144 Hz.
+
+## V62 — Carta da mão sob o mouse caía a cada ação da fila
+
+<a id="v62"></a>
+
+Status: `Concluído` (22/12/2026). `ClearDuelSelection`, chamada a cada ação da fila, também zerava a altura das cartas das duas mãos:
+a que estava sob o mouse descia e subia de novo. A altura agora pertence à carta (`HandLift`), acompanha a carta quando outra entra
+ou sai, e só zera em duelo novo.

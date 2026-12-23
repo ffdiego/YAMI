@@ -241,7 +241,7 @@ static partial class Game
         }
         float opacity = (float)Math.Min(1, shown / fade);
         int x = right ? logicalWidth - width - 14 : 14, y = (DuelLayout.Height - height) / 2;
-        Raylib.DrawRectangle(x + 10, y + 12, width, height, new Color(0, 0, 0, (int)(110 * opacity)));
+        DrawCardShadow(new(x + 10 + width / 2f, y + 12 + height / 2f), width, height, 0, 110 * opacity);
         DrawInspectedCard(new(x, y, width, height), card, opacity);
     }
 

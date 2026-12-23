@@ -12,6 +12,21 @@ public class FullCardDuelLayout : DuelLayout
         : new(new(414, 6, 58, 24), new(431, 36, 24, 228), new(426, 281));
 }
 
+/// <summary>The Life Points above and below as in the original, and between them the card as large as it fits, on bricks.</summary>
+public class TallCardDuelLayout : DuelLayout
+{
+    private const int Band = 44, CardHeight = Height - 2 * Band - 8, CardWidth = CardHeight * 59 / 86, NarrowestPanel = CardWidth + 20;
+    public override string Id => "tall-card";
+    public override string Name => "Tall card";
+    public override int Width(double windowShape) => Math.Clamp((int)Math.Round(Height * windowShape), NarrowestPanel + TableWidth, Wide);
+    public override CardBounds? Card(int width) => new((TableLeft(width) - CardWidth) / 2, (Height - CardHeight) / 2, CardWidth, CardHeight);
+    public override DuelLifePlace Life(bool near, int width)
+    {
+        int top = near ? Height - Band : 0, marks = TableLeft(width) - 26;
+        return new(new(62, top + 4, 130, 36), new(204, top + 11, marks - 10 - 204, 24), new(marks, top + 3));
+    }
+}
+
 /// <summary>Nothing beside the table but the Life Points, the player's on the left and the opponent's on the right. The
 /// card under the pointer comes up over the table.</summary>
 public class FloatingCardDuelLayout : DuelLayout

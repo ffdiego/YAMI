@@ -232,6 +232,30 @@ sealed class DatGraphics : IDisposable
     /// </summary>
     string Variant(string name) => archive?.Overlay is { Paused: true } overlay && overlay.Replaces(name) ? "#classic" : "";
 
+    /// <summary>--enhanced: the card images, front and back, have rounded corners (<see cref="CardCorners"/>).</summary>
+    public bool RoundCards { get; set; }
+    bool Rounds(string name) => RoundCards && (name.StartsWith(@"card\", StringComparison.OrdinalIgnoreCase) || name.StartsWith(@"mini\", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>A card image in finer pixels, for its corners to be round and not a missing pixel. It reports the native
+    /// size, as <see cref="UploadHighResolution"/> does. The small back is made from the large one.</summary>
+    unsafe Texture2D UploadRounded(string name, Image native)
+    {
+        int width = native.Width, height = native.Height, scale = width > 100 ? 2 : 4;
+        var image = name.Equals(MiniCardBack, StringComparison.OrdinalIgnoreCase) ? ReadImage(DuelBack) : Raylib.ImageCopy(native);
+        try
+        {
+            Raylib.ImageFormat(ref image, PixelFormat.UncompressedR8G8B8A8);
+            Raylib.ImageResize(ref image, width * scale, height * scale);
+            CardCorners.Round(new Span<byte>(image.Data, image.Width * image.Height * 4), image.Width, image.Height);
+            var texture = Raylib.LoadTextureFromImage(image);
+            Raylib.GenTextureMipmaps(ref texture);
+            Raylib.SetTextureFilter(texture, TextureFilter.Trilinear);
+            (texture.Width, texture.Height) = (width, height);
+            return texture;
+        }
+        finally { Raylib.UnloadImage(image); }
+    }
+
     // Separate cache entry: the same bitmap can also be drawn opaque.
     public Texture2D CornerKeyedBitmapTexture(string name)
     {
@@ -337,7 +361,7 @@ sealed class DatGraphics : IDisposable
     {
         string cacheKey = cornerKey ? name + "#corner-key" :
             fieldIntensity == NativeFieldAttributeFrame.ActiveOpacity ? name : name + "#field-160";
-        cacheKey += Variant(name);
+        cacheKey += Variant(name) + (Rounds(name) ? "#round" : "");
         if (cache.TryGet(cacheKey, out var cached)) return cached;
         Texture2D texture;
         if (name.EndsWith(".yga", StringComparison.OrdinalIgnoreCase))
@@ -364,6 +388,13 @@ sealed class DatGraphics : IDisposable
                 {
                     cache.Add(cacheKey, upscaled);
                     return upscaled;
+                }
+                if (Rounds(name))
+                {
+                    var rounded = UploadRounded(name, image);
+                    if (rounded.Id == 0) throw new InvalidDataException($"Cannot upload texture {name}");
+                    cache.Add(cacheKey, rounded);
+                    return rounded;
                 }
                 texture = Raylib.LoadTextureFromImage(image);
             }
@@ -425,6 +456,7 @@ sealed class DatGraphics : IDisposable
                     pixels[i + 1] = (byte)((g << 2) | (g >> 4));
                     pixels[i + 2] = (byte)((b << 3) | (b >> 2));
                 }
+            if (Rounds(name)) CardCorners.Round(pixels, hd.Width, hd.Height);
             var texture = Raylib.LoadTextureFromImage(hd);
             if (texture.Id == 0) return null;
             Raylib.GenTextureMipmaps(ref texture);

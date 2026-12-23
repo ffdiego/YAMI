@@ -167,6 +167,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V59 — Apontador da carta escolhida no campo (0x08).** Status: `Parcial`. O `00404460` põe o objeto da carta no modo 1 (contador 0x100, 16 updates); o Draw `00418EF0` a acende dois updates sim, dois não, com segundo blit aditivo a 0x40 e a moldura de seleção. Desenhado e conferido no `jam` sob Xvfb (Tribute to the Doomed). As zonas bloqueadas ficaram na V60. Falta a comparação de pixels. [Detalhes](docs/plans/VISUALS.md#v59)
 - [ ] **V60 — Ground Collapse no tabuleiro (chinka).** Status: `Parcial`. O objeto do campo (`00449330`, Draw `00449850`) desenha o desabamento nas Zonas de Monstro bloqueadas (chinka1→4, contador de 3 bits até 7, máscara de `00569FC0`/`00569E10`) e o apontador do `0x08` com 0x10000 (chinka_mark2/1 girando −4/−8 por `005F2FB4`, nos updates com `c & 2`). Conferido no `chainlink-replay` sob Xvfb. As marcas surgem depois do apontador, como no original. Falta só a comparação de pixels. [Detalhes](docs/plans/VISUALS.md#v60)
 - [ ] **V61 — Interpolação das animações na taxa do monitor.** Status: `Parcial`. Passo fixo de 60 Hz separado do desenho; viagens de carta, espada do ataque, giros e mão interpolados (opção "Card motion"). Próximo: conferir num monitor acima de 60 Hz; depois avisos de fase. Opção futura: modo mais dramático. [Detalhes](docs/plans/VISUALS.md#v61)
+- [x] **V62 — Carta da mão sob o mouse caía a cada ação da fila.** Status: `Concluído` (22/12/2026). A altura passou a ser da carta (`HandLift`), não da posição, e a fila não a zera mais. [Detalhes](docs/plans/VISUALS.md#v62)
 
 ## Trilha AI
 
@@ -207,9 +208,11 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E10 — Iluminação e partículas leves.** Status: `Concluído` (22/12/2026). Faixa de luz e partículas, sem shader. Custo medido numa GPU integrada Intel: 0,1 ms por quadro no pior caso. [Detalhes](docs/plans/ENHANCEMENTS.md#e10)
 - [x] **E11 — Animações extras de ativação e batalha.** Status: `Concluído`. A carta ativada sobe para o jogador; na batalha, a destruída se despedaça. [Detalhes](docs/plans/ENHANCEMENTS.md#e11)
 - [x] **E12 — Batalha inteira em 3D.** Status: `Concluído`. Sem o voo da espada: cena com ATK/DEF, virada do monstro oculto e LP perdidos. [Detalhes](docs/plans/ENHANCEMENTS.md#e12)
-- [x] **E13 — Layouts do duelo.** Status: `Concluído`. Classic, Full card, Floating card e Large text; F2 ou Options. [Detalhes](docs/plans/ENHANCEMENTS.md#e13)
+- [x] **E13 — Layouts do duelo.** Status: `Concluído`. Classic, Tall card, Full card, Floating card e Large text; F2 ou Options. [Detalhes](docs/plans/ENHANCEMENTS.md#e13)
 - [x] **E14 — Tremor da Invocação-Tributo.** Status: `Concluído` (22/12/2026). As cartas da mesa saltam quando o monstro pousa, as próximas muito e as distantes pouco; com dois tributos, mais forte e mais longe. [Detalhes](docs/plans/ENHANCEMENTS.md#e14)
 - [x] **E15 — Golpe por tipo de monstro.** Status: `Concluído` (22/12/2026). Quinze golpes para os vinte tipos na cena de batalha, uma classe para cada. [Detalhes](docs/plans/ENHANCEMENTS.md#e15)
+- [x] **E16 — Entrada da Invocação-Tributo.** Status: `Concluído` (22/12/2026). O monstro é mostrado grande e desce de uma vez sobre a zona; o tremor do E14 começa no impacto. [Detalhes](docs/plans/ENHANCEMENTS.md#e16)
+- [x] **E17 — Cantos arredondados nas cartas.** Status: `Concluído` (22/12/2026). Na proporção do YGOPRODECK, 12 em 440, só no Enhanced. [Detalhes](docs/plans/ENHANCEMENTS.md#e17)
 
 ## Trilha UI
 

@@ -1,5 +1,15 @@
 # Histórico — trilha UI
 
+<a id="e16"></a>
+<a id="e17"></a>
+
+### 22/12/2026 — E16 entrada da Invocação-Tributo, E17 cantos arredondados, "Tall card" (E13) e a mão sob o mouse (V62)
+
+- Quatro pedidos do mantenedor e uma ideia de layout. A cena do E16 ocupa o lugar do voo da carta: a fila espera por ela como esperava pelo voo.
+- **Cantos:** as faces HD são recortadas quando compostas; as imagens do DAT ganham uma cópia mais fina, que informa o tamanho nativo, para o canto não virar um pixel faltando. O verso pequeno é feito a partir do grande.
+- **"Tall card":** só posições novas, numa classe.
+- **Conferido** sob Xvfb: a cena dos dois lados; os cantos ampliados na mesa, na mão, no verso e no painel; "Tall card" em 1280×720 e 1280×800; a linha dos cinco layouts nas Options. **Não conferido:** som e placa de vídeo real.
+
 <a id="e13"></a>
 
 ### 22/12/2026 — E13 layouts do duelo

@@ -159,14 +159,14 @@ static partial class Game
         int x = 300;
         for (int i = 0; i < choices.Length; i++)
         {
-            int width = (int)UiTextWidth(choices[i]) + 18;
+            int width = (int)UiTextWidth(choices[i]) + 12;
             var box = new Rectangle(x, y, width, 23);
             bool hover = Raylib.CheckCollisionPointRec(mouse, box);
             if (i == current) Raylib.DrawRectangleRec(box, Gold);
             else if (hover) Raylib.DrawRectangleRec(box, new Color(80, 92, 110, 255));
-            UiText(choices[i], x + 9, y + 2, i == current ? new Color(24, 20, 10, 255) : Color.White);
+            UiText(choices[i], x + 6, y + 2, i == current ? new Color(24, 20, 10, 255) : Color.White);
             if (hover && i != current && PointerPressed(MouseButton.Left)) pick(i);
-            x += width + 6;
+            x += width + 4;
         }
     }
 }

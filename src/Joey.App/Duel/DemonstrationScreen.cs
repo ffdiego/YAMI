@@ -7,8 +7,8 @@ using Raylib_cs;
 // "DEMONSTRATION" pulsing in the corner (layerfont A, 00455FF0). Any key or button goes back to the title.
 static partial class Game
 {
-    /// <summary>0048A513: 1800 updates on the main menu, the last 450 without a touch.</summary>
-    const int DemonstrationUpdates = 0x708, DemonstrationIdleUpdates = 0x1C2;
+    /// <summary>0048A513: 450 updates on the main menu (its counter goes four by four to 0x708), all of them without a touch.</summary>
+    const int DemonstrationCount = 0x708, DemonstrationIdleCount = 0x1C2 * NativeTitleMenu.CountsPerUpdate;
 
     /// <summary>The CPU on the near side, only in a demonstration; <see cref="cpuOpponent"/> plays the other one.</summary>
     static CpuDuelController? demoPlayer;
@@ -23,9 +23,9 @@ static partial class Game
 
     static bool DemonstrationDue()
     {
-        if (titleMenu.Updates < titleTouched || Touched() || mouse != titleMouse) (titleTouched, titleMouse) = (titleMenu.Updates, mouse);
+        if (titleMenu.Count < titleTouched || Touched() || mouse != titleMouse) (titleTouched, titleMouse) = (titleMenu.Count, mouse);
         return titleMenu.Now == NativeTitleMenu.Stage.Open && presentation.Style.PlayAnimations && !ConsoleCapturesInput && !Raylib.IsWindowMinimized() &&
-            titleMenu.Updates >= DemonstrationUpdates && titleMenu.Updates - titleTouched > DemonstrationIdleUpdates && duelDeckChooser is not null;
+            titleMenu.Count >= DemonstrationCount && titleMenu.Count - titleTouched >= DemonstrationIdleCount && duelDeckChooser is not null;
     }
 
     static void StartDemonstration()
