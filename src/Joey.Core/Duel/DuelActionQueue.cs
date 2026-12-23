@@ -852,7 +852,7 @@ public sealed partial class Duel
             // A response/choice is opened on a later pass, after the summon gate.
             var observation = new PlacementObservation(source, card.Id, index, DuelZone.Monster,
                 slot, faceDown, faceDown || defense, paidTributes.Count, TributeWaived: Duel.NormalTributes(card) > 0 && paidTributes.Count == 0);
-            duel.CommitNormalPlacement(index, source.Side, slot, faceDown, defense);
+            duel.CommitNormalPlacement(index, source.Side, slot, faceDown, defense, paidTributes.Count);
             // A summon that waived its Tribute is an inherent Special Summon: the turn's Normal Summon stays available (relinquished 598-618).
             if (observation.TributeWaived) duel.summoned = false;
             placement = null;

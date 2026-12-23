@@ -367,6 +367,7 @@ static partial class Game
         duelAudio = audio;
         if (error.Length == 0) ConfigureJoeyVoiceLengths(Option(args, "--voice-dat="), dataArchivePath);
         bool quit = false;
+        measuringEffects = args.Contains("--measure-effects");
         ReplayDriver? replayDriver = null;
         if (error.Length == 0 && Option(args, "--replay-timing=") is { } timingReplay)
         {
@@ -386,7 +387,8 @@ static partial class Game
             // Native order: Joey's opening, then rock-paper-scissors (0045E670), then the duel.
             if (screen == "duel" && pendingJanken) BeginLiveJanken();
             if (Raylib.IsKeyPressed(KeyboardKey.F11)) ToggleFullscreen();
-            ApplyFrameRate(); // the window may have moved to another monitor
+            if (!measuringEffects) ApplyFrameRate(); // the window may have moved to another monitor
+            else if (AdvanceEffectMeasure()) break;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? summonCutInMusic ? DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream) : DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1], nativeMode: liveMatch is null ? 0 : 1) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();

@@ -1,0 +1,30 @@
+# A full table for --measure-effects and for looking at the light effects and the shockwave.
+spawn 47 0 monster 0 attack
+spawn 99 0 monster 1 defense
+spawn 81 0 monster 2 attack
+spawn 63 0 monster 3 attack
+spawn 1503 0 monster 4 attack
+spawn 81 1 monster 0 attack
+spawn 760 1 monster 1 attack
+spawn 77 1 monster 2 set
+spawn 751 1 monster 3 attack
+spawn 47 1 monster 4 defense
+spawn 1079 0 spell 0
+spawn 1204 0 spell 1
+spawn 1095 0 spell 2
+spawn 1029 0 spell 3
+spawn 1214 0 spell 4
+spawn 1079 1 spell 0
+spawn 1204 1 spell 1
+spawn 1095 1 spell 2
+spawn 1029 1 spell 3
+spawn 1214 1 spell 4
+spawn 47 0 deck
+spawn 47 1 deck
+spawn 63 0 grave
+spawn 63 1 grave
+spawn 81 0 hand
+spawn 47 0 hand
+spawn 63 0 hand
+spawn 77 0 hand
+spawn 760 0 hand

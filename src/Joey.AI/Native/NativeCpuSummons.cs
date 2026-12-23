@@ -15,7 +15,7 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
 {
     private const ushort Sangan = 0x2F, WitchOfTheBlackForest = 0x23D, Relinquished = 0x2DA, ThousandEyes = 0x536, Umi = 0x14D,
         SwordsOfRevealingLight = 0x15B, GravityBind = 0x52B, LightOfIntervention = 0x47F, AncientLamp = 0x4DB, BlastSphere = 0x2DF,
-        Kiseitai = 0x492, Nuvia = 0x585, Fisherman = 0x52E, DeepseaWarrior = 0x531, DancingFairy = 0x59E;
+        Kiseitai = 0x492, Nuvia = 0x585, Fisherman = 0x52E, DeepseaWarrior = 0x531, DancingFairy = 0x59E, DragonCaptureJar = 0x148;
 
     private readonly int enemy = 1 - side;
     private readonly NativeCpuField now = new(duel, side);
@@ -148,14 +148,14 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
     {
         const ushort manEaterBug = 0x1F4, haneHane = 0x21C, magicianOfFaith = 0x1AB, maskOfDarkness = 0x65, skelengel = 0x21B, morphingJar = 0x24E,
             weatherReport = 0x246, dragonPiper = 0x27, princessOfTsurugi = 0x109, greenkappa = 0x249, trapMaster = 0xDF, morphingJar2 = 0x48B,
-            cyberJar = 0x452, dragonCaptureJar = 0x148;
+            cyberJar = 0x452;
         int hand = Hand.Count;
         (ushort Card, bool Useful)[] order =
         [
             (manEaterBug, now.EnemyCount > 0), (haneHane, now.EnemyCount > 0),
             (magicianOfFaith, InGraveyard(22)), (maskOfDarkness, InGraveyard(21)),
             (skelengel, hand < 3 || hand + 2 < duel.HandFor(enemy).Count), (morphingJar, hand < 3 || hand + 2 < duel.HandFor(enemy).Count),
-            (weatherReport, duel.FaceUpSpellTraps(SwordsOfRevealingLight, enemy) > 0), (dragonPiper, duel.FaceUpSpellTraps(dragonCaptureJar, enemy) > 0),
+            (weatherReport, duel.FaceUpSpellTraps(SwordsOfRevealingLight, enemy) > 0), (dragonPiper, duel.FaceUpSpellTraps(DragonCaptureJar, enemy) > 0),
             (princessOfTsurugi, EnemySpellTraps > 1), (greenkappa, EnemySets > 1), (trapMaster, EnemySets > 0),
             (morphingJar2, now.Balance < 0), (cyberJar, now.Balance < 0),
         ];
@@ -165,7 +165,7 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
     }
 
     /// <summary>005AE3E0: monsters he keeps in the hand. Strictness 1 applies when the opponent could defeat him next turn.
-    /// Not here: Dragon Piper and Weather Report, whose rule looks into the opponent's hand.</summary>
+    /// Dragon Piper and Weather Report wait for the card they answer while the opponent still has it in the hand or the Graveyard.</summary>
     private bool Unwanted(Card card, int strictness) => card.Id switch
     {
         >= 0x10 and <= 0x14 => true, // Exodia
@@ -176,6 +176,8 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
         0xF => now.Balance > 0, // Time Wizard
         0x39 or 0x76D => true, // Kuriboh
         0x65 => !InGraveyard(21), // Mask of Darkness
+        0x27 => StillToCome(DragonCaptureJar), // Dragon Piper
+        0x246 => StillToCome(SwordsOfRevealingLight), // Weather Report
         0x1AB => !InGraveyard(22), // Magician of Faith
         0xDF or 0x109 or 0x249 => EnemySets == 0, // Trap Master, Princess of Tsurugi, Greenkappa
         0x182 or 0x18C or 0x18D or 0x1A5 or 0x1E7 or 0x27A => duel.FaceUpSpellTraps(GravityBind) == 0, // the weak direct attackers
@@ -183,6 +185,8 @@ internal sealed class NativeCpuSummons(Duel duel, int side)
         Fisherman or DeepseaWarrior => duel.FaceUpSpellTraps(Umi) == 0 && duel.HandFor(side).Concat(duel.Graveyard(side)).Any(other => other.Id == Umi),
         _ => false,
     };
+
+    private bool StillToCome(ushort card) => duel.FaceUpSpellTraps(card, enemy) == 0 && duel.HandFor(enemy).Concat(duel.Graveyard(enemy)).Any(held => held.Id == card);
 
     // ---- Position ----
 

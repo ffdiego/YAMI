@@ -60,6 +60,8 @@ static partial class Game
         if (active && !dragging && !ConsoleCapturesInput)
         {
             using var space = new WindowSpace(view.Drag, draw: false);
+            var (firstX, firstY) = NativePositionDialog.CardCenter(0, NativeYesNoDialog.CenterY, frameHeight);
+            PointAtFirst(view, firstX, firstY, view.Drag);
             // 00440900: left and right take the pointer to a card; Enter takes the card under it (00440820).
             if (Raylib.IsKeyPressed(KeyboardKey.Left) || Raylib.IsKeyPressed(KeyboardKey.Right))
             {

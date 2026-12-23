@@ -218,6 +218,13 @@ internal static class NativeCpuTurnChecks
         check(Wish(ahead, megamorph) == false && Wish(ahead, share) == false, "I03 Megamorph waits until his Life Points are lower, Share the Pain until he has more monsters");
         ahead.Life[0] = 3000;
         check(Wish(ahead, megamorph) == true, "I03 Megamorph with lower Life Points and a monster of 1500 ATK");
+        // Joey looks at the opponent's hand for these two, as the original does.
+        Card destruction = Spell(1221, "Card Destruction"), exchange = Spell(1205, "Exchange");
+        Duel Facing(params Card[] held) => Duel.FromPartialObservation(1, held, Row(), Row(), 8000, side0Deck: [Monster(20, "A", 100)], side1Deck: [Monster(21, "B", 100)]);
+        var strong = Facing(Monster(3, "Weak", 1000), swords);
+        var plain = Facing(Monster(3, "Weak", 1000), Monster(5, "Middle", 1500));
+        check(Wish(strong, destruction) == true && Wish(strong, exchange) == true && Wish(plain, destruction) == false && Wish(plain, exchange) == false &&
+            Wish(Facing(swords), destruction) == false && Wish(Facing(swords), exchange) == true, "I03 Card Destruction and Exchange when the opponent holds a strong card");
         check(Wish(behind, block) == true && Wish(ahead, block) == false, "I03 Block Attack for an attacker he could only beat in Defense Position");
     }
 

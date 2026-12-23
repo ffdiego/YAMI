@@ -125,6 +125,7 @@ static partial class Game
                 NativeCinematicRouting.DestinyBoardVictory(completed.Player);
         duel.MonsterNormalSummoned += normal =>
         {
+            landingTributes = normal.FaceDown ? 0 : normal.Tributes;
             lastSignatureCandidate = NativeCinematicRouting.SignatureCandidate(
                 normal.Player, normal.Card.Id, normal.FaceDown);
             // Presentation events also cover forced/automatic normal Summons.
@@ -304,8 +305,14 @@ static partial class Game
             ToRectangle(DuelCardLayout.BoardPortrait(DuelCardLayout.Center(cardZone, player == ViewPlayer, zone))));
         switch (kind)
         {
-            case NormalSummonPlacement summon: At(LightBurst.Summon, summon.Player, summon.Zone); break;
-            case SpecialSummonPlacement { Summon: { FaceDownDefense: false } special }: At(LightBurst.Summon, special.Player, special.Zone); break;
+            case NormalSummonPlacement summon:
+                At(LightBurst.Summon, summon.Player, summon.Zone);
+                BeginShockwave(summon.Player, summon.Zone);
+                break;
+            case SpecialSummonPlacement { Summon: { FaceDownDefense: false } special }:
+                At(LightBurst.Summon, special.Player, special.Zone);
+                BeginShockwave(special.Player, special.Zone);
+                break;
             case Destruction { Monster: var lost }: At(LightBurst.Shatter, lost.Player, lost.Zone); break;
             case BreakDestruction { Target: var target }:
                 At(LightBurst.Shatter, target.Side, target.FieldZone % 5, target.FieldZone < 5 ? DuelCardZone.Monster : target.FieldZone < 10 ? DuelCardZone.Spell : DuelCardZone.Field);
@@ -506,6 +513,7 @@ static partial class Game
         if (count <= 0) return;
         var center = new CardPoint(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
         var stack = NativePileStack.Compose(center, count);
+        using var shaken = new Shaken(center);
         if (!stack.Shadow.IsEmpty)
             DrawPileBlit(graphics.CornerKeyedBitmapTexture(NativePileStack.Shadow), stack.Shadow,
                 new Color(255, 255, 255, NativePileStack.ShadowAlpha));

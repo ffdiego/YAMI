@@ -532,6 +532,7 @@ static partial class Game
                 {
                     var geometry = DuelCardLayout.OnBoard(
                         DuelCardZone.Field, own, 0, false, duel.FieldSpellFaceDown[player]);
+                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Field, own, 0));
                     DrawDuelCard(fieldCard, geometry);
                     if (Hit(fieldRect) && CanHighlightSpell(player, SpellTrapTargetRules.FieldZone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
@@ -565,6 +566,7 @@ static partial class Game
                 {
                     var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster, own, zone,
                         duel.DefensePosition[player, zone], duel.MonsterFaceDown[player, zone]);
+                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Monster, own, zone));
                     if (!TryDrawFieldPoseTransition(player, zone, monster)) DrawDuelCard(monster, geometry);
                     if (ritualBoardChoice is { } ritual
                         ? own && (IsRitualPick(DuelZone.Monster, zone) ||
@@ -607,6 +609,7 @@ static partial class Game
                 {
                     var geometry = DuelCardLayout.OnBoard(
                         DuelCardZone.Spell, own, zone, false, duel.SpellFaceDown[player, zone]);
+                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Spell, own, zone));
                     if (!TryDrawSetCardReveal(player, zone, spell)) DrawDuelCard(spell, geometry);
                     if (Hit(spellRect) && CanHighlightSpell(player, zone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
@@ -786,6 +789,7 @@ static partial class Game
     {
         TimeSpan frameElapsed = AdvanceDuelSteps(out int hoverUpdates);
         RecordJoeyDuel();
+        AdvanceShockwaves();
         var pendingOwner = CpuDuelController.PendingOwner(duel);
         var fusion = duel.PendingFusionSummon;
         bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null || fusion is not null;

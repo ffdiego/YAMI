@@ -45,6 +45,8 @@ static partial class Game
         if (model.AcceptsInput && !dragging && !ConsoleCapturesInput)
         {
             using var space = new WindowSpace(view.Drag, draw: false);
+            var (firstX, firstY) = NativeCoinCallDialog.CoinOrigin(0, frameHeight, coinWidth, strip.Height);
+            PointAtFirst(view, firstX + coinWidth / 2, firstY + strip.Height / 2, view.Drag);
             // 00440FA5..00440FEC: left/right take the pointer to a coin.
             if (Raylib.IsKeyPressed(KeyboardKey.Left) || Raylib.IsKeyPressed(KeyboardKey.Right))
             {

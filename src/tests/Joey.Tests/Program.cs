@@ -87,6 +87,7 @@ LookAndFeelChecks.Run(Check);
 SmoothMotionChecks.Run(Check);
 TurningCardChecks.Run(Check);
 SparkFieldChecks.Run(Check);
+ShockwaveChecks.Run(Check);
 ShowcaseChecks.Run(Check);
 DuelLayoutChecks.Run(Check);
 UserDirectoryChecks.Run(Check);

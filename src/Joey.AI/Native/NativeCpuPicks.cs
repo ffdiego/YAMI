@@ -156,6 +156,10 @@ public sealed class NativeCpuPicks(Duel duel, int side)
         left.FirstOrDefault(option => Limited.Contains(option.Card.Id)) ??
         StrongCards.Select(wanted => left.FirstOrDefault(option => option.Card.Id == wanted)).FirstOrDefault(found => found is not null);
 
+    /// <summary>The same function asked whether that hand holds any of them. Joey looks at the opponent's cards for it, as the original
+    /// does (maintainer, 22/12/2026).</summary>
+    internal static bool HoldsStrongCard(Duel duel, int player) => duel.HandFor(player).Any(card => Limited.Contains(card.Id) || StrongCards.Contains(card.Id));
+
     private static readonly ushort[] Limited = [1106, 1071, 1081, 1027, 336, 671, 1154, 474, 47, 573, 751, 20, 17, 19, 16, 18, 1070, 1061, 1077, 1068, 1010, 1008, 1449, 1221,
         968, 1065, 1160, 347, 335, 1450, 1056, 1150, 939, 1214, 1095, 1163, 590, 1157];
     private static readonly ushort[] StrongCards = [1027, 1056, 336, 1008, 1068, 751, 335, 671, 1010, 601, 500, 427, 1049, 561, 540, 1033, 1154, 1029, 1030, 531, 837, 21, 798, 573, 47];

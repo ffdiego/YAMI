@@ -85,8 +85,9 @@ Jowgen, Amazon Archer, Crimson Sentry, The Forgiving Maiden, Karate Man, Valkyri
 **Limiter Removal** (`005B6660`) sai na hora de entrar na Battle Phase, com um ataque planejado. **Thunder Dragon** (`005B6360`) é
 descartado depois da primeira lista e antes da Invocação Normal, enquanto o Deck dele tiver outro; depois a lista recomeça.
 
-**Não portado:** Card Destruction e Exchange (`005B58B0`, `005B5920`) olham a **mão do oponente** (`005B0420`: cartas limitadas e 25 cartas
-fortes, de Change of Heart a Sangan). Copiar isso é fazer o Joey espiar a mão do jogador, então fica para o mantenedor decidir.
+**Card Destruction e Exchange** (`005B58B0`, `005B5920`) olham a **mão do oponente** (`005B0420`: cartas limitadas e 25 cartas fortes, de
+Change of Heart a Sangan). Card Destruction exige ainda duas cartas lá, ou vale também com Magic Thorn dele em campo. Portado por decisão do
+mantenedor (22/12/2026).
 
 **Ele não volta atrás.** A primeira lista vale só na etapa 1: Giant Trunade não sai mais depois da invocação. Depois de acertar as
 posições na etapa 6, só restam a última lista e os Sets. O controlador guarda as duas coisas.

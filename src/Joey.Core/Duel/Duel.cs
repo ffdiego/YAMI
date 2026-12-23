@@ -34,7 +34,11 @@ public sealed record DuelSpecialSummon(int Player, int Zone, Card Card, bool Fac
     public IReadOnlyList<Card>? FusionMaterials { get; init; }
 }
 /// <summary>Committed normal summon or face-down Set; not a special summon or FLIP.</summary>
-public sealed record DuelNormalSummon(int Player, int Zone, Card Card, bool FaceDown);
+public sealed record DuelNormalSummon(int Player, int Zone, Card Card, bool FaceDown)
+{
+    /// <summary>Tributes paid for it.</summary>
+    public int Tributes { get; init; }
+}
 /// <summary>Observable Exodia win; five card snapshots in head, arms, legs order.</summary>
 public sealed record DuelExodiaCompletion(int Player, IReadOnlyList<Card> Pieces);
 /// <summary>Observed field placement of a Spirit Message during an opponent End Phase.</summary>
@@ -627,7 +631,7 @@ public sealed partial class Duel
     private static bool SummonedInDefense(Card monster) =>
         CardEffects.Behavior(monster) is MonsterCard { SummonedInDefense: true };
 
-    private void CommitNormalPlacement(int index, int player, int zone, bool faceDown, bool defense = false)
+    private void CommitNormalPlacement(int index, int player, int zone, bool faceDown, bool defense = false, int tributes = 0)
     {
         Monsters[player, zone] = hands[player][index];
         hands[player].RemoveAt(index);
@@ -636,7 +640,7 @@ public sealed partial class Duel
         MonsterFaceDown[player, zone] = faceDown;
         MonsterWasFlipped[player, zone] = false;
         MonsterSummonTurn[player, zone] = faceDown ? 0 : Turn;
-        MonsterNormalSummoned?.Invoke(new(player, zone, Monsters[player, zone]!, faceDown));
+        MonsterNormalSummoned?.Invoke(new(player, zone, Monsters[player, zone]!, faceDown) { Tributes = tributes });
         RaiseMonsterEvent(faceDown ? DuelEventKind.MonsterSet : DuelEventKind.MonsterSummoned, player, zone);
         // Native placement 0x00568610 sets the same turn lock read by 0x0056B5A0.
         changedPosition[player, zone] = true;

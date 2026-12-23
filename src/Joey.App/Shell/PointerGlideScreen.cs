@@ -4,7 +4,8 @@ using Raylib_cs;
 
 static partial class Game
 {
-    // The arrows of the native windows take the pointer to the next button (0047FC80), which then answers as if pointed at.
+    // The native windows take the pointer to their first choice when they settle (0043FAA0, 00440170, 004407C0, 00440D40, 004420A0, 00442A40,
+    // 0043AC20) and the arrows take it to the next one (0047FC80); the choice then answers as if pointed at.
     static readonly NativePointerGlide pointerGlide = new();
     static readonly PresentationTickClock pointerGlideClock = new();
 
@@ -17,6 +18,16 @@ static partial class Game
         var pointer = CanvasPointer();
         pointerGlide.Start(((int)MathF.Floor(pointer.X), (int)MathF.Floor(pointer.Y)), (x + canvasShift, y));
         pointerGlideClock.Reset();
+    }
+
+    static object? settledWindow;
+
+    /// <summary>Takes the pointer to the first choice of a window, once, when it has settled.</summary>
+    static void PointAtFirst(object window, int x, int y, NativeWindowDrag? drag)
+    {
+        if (ReferenceEquals(settledWindow, window)) return;
+        settledWindow = window;
+        GlidePointer(x, y, drag);
     }
 
     /// <summary>Once per frame, after the pointer was read.</summary>

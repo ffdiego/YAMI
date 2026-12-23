@@ -23,6 +23,8 @@ Limite: equivalência com o original continua fora de escopo (I01/I03).
 
 <a id="i03"></a>
 
+**22/12/2026 — O Joey olha a mão do oponente, como no original.** Decisão do mantenedor. Card Destruction (`005B58B0`) com duas cartas ou mais na mão do oponente e uma forte entre elas; Exchange (`005B5920`) com uma forte. Dragon Piper e Weather Report ficam na mão enquanto a carta que eles respondem ainda está na mão ou no Cemitério do oponente (`005AE3E0`). Nos 454 duelos nada mudou: nenhum passa por essas quatro decisões. No online funciona igual, porque a CPU recebe o duelo inteiro; quando houver informação oculta, ela precisará rodar no servidor. Suíte com 52051 verificações.
+
 **22/12/2026 — As respostas do Joey.** `NativeCpuResponses` segue as duas listas do original (ataques e eventos; correntes) e as regras de cada carta: 271 de 272 respostas iguais (era 81 de 314), e as 686 decisões do turno continuam iguais. Ele não gasta carta anulada nem repete uma que já está na corrente. Regras do motor corrigidas: Forced Requisition só responde a um descarte do dono, e Michizure não responde a um Tributo. Sobra uma diferença sem explicação (Appropriate, chainlink 107). Suíte com 51948 verificações; 60 de 60 duelos de fumaça terminam (991 ataques); os oito replays continuam `Match`.
 
 **22/12/2026 — As últimas três decisões.** Alvo de Monster Reborn e Premature Burial (`CpuRevival`), Graverobber e a invocação especial na etapa 1: 686 de 686. Regra nova no motor: `InfoInPlace` impede reviver monstro só de Invocação Especial que nunca saiu. Mais 20 condições de cartas do turno dele (`NativeCpuBoardWishes`) lidas e portadas; o placar não mudou. Suíte com 51945 verificações; os oito replays continuam `Match`.

@@ -29,6 +29,9 @@ internal sealed class NativeCpuBoardWishes(Duel duel, int side)
         1230 or 347 => Alone(1230, card) && Alone(347, card) && Balance < 0, // 005B4F10, Nightmare's Steelcage, Swords of Revealing Light
         1352 => Alone(card.Id, card) && Theirs.Any(m => m.FaceUp && m.Type == 10), // 005B4F70, Insect Barrier
         1067 => Balance < 0, // 005B5100, Final Destiny
+        // 005B58B0, Card Destruction: two cards or more in the opponent's hand, a strong one among them, or his own Magic Thorn to be paid by.
+        1221 => duel.HandFor(enemy).Count >= 2 && (NativeCpuPicks.HoldsStrongCard(duel, enemy) || duel.FaceUpSpellTraps(1038, side) > 0),
+        1205 => NativeCpuPicks.HoldsStrongCard(duel, enemy), // 005B5920, Exchange
         1059 => Theirs.Count < Own.Count, // 005B5230, Share the Pain
         1213 => Own.Count > 1, // 005B5270, Mystic Box
         1168 => Theirs.Any(m => m.FaceUp && m.Atk >= 1800), // 005B5290, Mr. Volcano

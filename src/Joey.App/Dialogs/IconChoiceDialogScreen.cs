@@ -74,6 +74,11 @@ static partial class Game
 
         bool active = model.Settled && !model.Complete && !view.Submitted;
         bool onIcon;
+        if (active)
+        {
+            var (firstX, firstY) = model.IconOrigin(0, NativeYesNoDialog.CenterX, NativeYesNoDialog.CenterY);
+            PointAtFirst(view, firstX + 0x10, firstY + 0x10, view.Drag);
+        }
         using (new WindowSpace(view.Drag, draw: false))
         {
             // The click handlers (00442A70, 004420D0) track the icon under the pointer on every mouse event.

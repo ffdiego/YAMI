@@ -81,6 +81,13 @@ static partial class Game
         var bounds = NativeSelectionManifest.BackgroundBounds(texture.Width, texture.Height);
         bool dragging = ContinueWindowDrag(view.Drag, true, texture.Width, texture.Height);
         bool onCard = false;
+        if (view.Window.VisibleCount > 0 && !ConsoleCapturesInput)
+        {
+            int slot = Math.Max(0, view.Window.SelectedSlot);
+            var art = graphics.Texture(graphics.Artwork.MiniFor(candidateAt(view.Window.CardIndexAtSlot(slot)))!);
+            var first = NativeSelectionManifest.SlotBounds(slot, texture.Height, view.Background.SlotYOffset, art.Width, art.Height);
+            PointAtFirst(view, first.X + first.Width / 2, first.Y + first.Height / 2, view.Drag);
+        }
         using (var space = new WindowSpace(view.Drag, draw: true))
         {
             Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);

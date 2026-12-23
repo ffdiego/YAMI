@@ -271,6 +271,8 @@ static partial class Game
         if (active && !dragging && !ConsoleCapturesInput)
         {
             using var space = new WindowSpace(view.Drag, draw: false);
+            var (firstX, firstY) = YesNoButtonCenter(view, layout, view.Buttons[0]);
+            PointAtFirst(view, firstX, firstY, view.Drag);
             // 0043FB80: left and right take the pointer to "yes" and "no"; 004402A0: up and down go through the options.
             if (view.IsOptions)
             {

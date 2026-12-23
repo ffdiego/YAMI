@@ -204,9 +204,18 @@ Status: `Concluído`. [Relato](history/UI.md#e9)
 - Nada no duelo espera por eles; seguem a velocidade e a pausa.
 - Ligado no Enhanced; nas Options ("Light effects") pode ser ligado também no Classic. F4 desliga.
 
-Falta, se valer a pena: luz que segue o cursor na carta em destaque, reflexo conforme a inclinação durante a virada (E9) e a medida do custo numa placa de vídeo real, inclusive integrada.
+**Custo** (22/12/2026, `RE/scripts/measure_effects.sh`): numa GPU integrada Intel (Alder Lake-N), com os 320 pontos e o tremor do E14 sem parar, até 0,1 ms por quadro, 0,5% do tempo de um quadro a 60 Hz.
 
-Status: `Parcial`. [Relato](history/UI.md#e10)
+| Janela | Só a mesa | Luz no máximo | Tremor | Os dois |
+| --- | --- | --- | --- | --- |
+| 1440×1041 (tela 1080p) | 2,52 ms | +0,04 | −0,03 | +0,02 |
+| 2880×2121 (tela 4K) | 10,78 ms | +0,09 | +0,01 | +0,04 |
+
+A diferença fica dentro da variação entre medidas. O que pesa em 4K é a própria mesa ampliada. O tempo é o do mais lento entre processador e placa, com o limite de quadros solto.
+
+Ideias, se fizerem falta: luz que segue o cursor na carta em destaque e reflexo conforme a inclinação durante a virada (E9).
+
+Status: `Concluído`. [Relato](history/UI.md#e10)
 
 ## E11
 
@@ -258,3 +267,18 @@ Status: `Concluído`. [Relato](history/UI.md#e12)
 Ideias, se fizerem falta: histórico das jogadas no espaço livre do "Large text" e do "Floating card" em 16:9.
 
 Status: `Concluído`. [Relato](history/UI.md#e13)
+
+## E14
+
+<a id="e14"></a>
+
+**Tremor da Invocação-Tributo: feito** (22/12/2026; pedido do mantenedor; `Shockwave.cs`, `ShockwaveScreen.cs`).
+- Quando o monstro invocado com tributo pousa, um golpe corre pela mesa. Cada carta salta quando ele chega e treme até assentar: as próximas muito, as distantes pouco. A carta que pousou fica parada.
+- **Dois tributos** batem mais forte (26 px de pico contra 15) e alcançam mais longe.
+- Só as cartas e as pilhas se mexem; a mesa não. O desenho muda, a zona não: cada carta termina exatamente onde estava.
+- Baixar um monstro com tributo não treme. Nada no duelo espera por ele.
+- Liga e desliga com "Light effects"; F4 desliga.
+
+Conferido sob Xvfb com um e dois tributos: o lado do oponente antes e depois do tremor é idêntico pixel a pixel. Não vale ainda para invocações especiais que pagam tributo (Toons) nem para rituais.
+
+Status: `Concluído`. [Relato](history/UI.md#e14)

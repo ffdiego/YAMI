@@ -25,8 +25,13 @@ static partial class Game
         if (kind is LightBurst.Activation or LightBurst.Summon) lightSweeps.Add((card, kind == LightBurst.Activation ? -FlashSeconds : 0));
     }
 
+    /// <summary>They follow the duel's speed, and stand still with it.</summary>
+    static float LightSeconds() => visualReviewPaused ? 0
+        : (float)((replayFrameElapsed?.TotalSeconds ?? Raylib.GetFrameTime()) * presentation.Style.UpdatesPerSecond / 60);
+
     static void ResetLights()
     {
+        shockwaves.Clear();
         sparkField.Clear();
         lightSweeps.Clear();
     }
@@ -35,9 +40,7 @@ static partial class Game
     {
         if (!LightsOn) { ResetLights(); return; }
         if (sparkField.Count == 0 && lightSweeps.Count == 0) return;
-        // They follow the duel's speed, and stand still with it.
-        float seconds = visualReviewPaused ? 0
-            : (float)((replayFrameElapsed?.TotalSeconds ?? Raylib.GetFrameTime()) * presentation.Style.UpdatesPerSecond / 60);
+        float seconds = LightSeconds();
         sparkField.Advance(seconds);
         for (int i = lightSweeps.Count - 1; i >= 0; i--)
         {
