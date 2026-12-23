@@ -1,5 +1,14 @@
 # Histórico — trilha UI
 
+<a id="e20"></a>
+
+### 23/12/2026 — E20 tudo carregado antes do duelo
+
+- Medido quadro a quadro com um registro provisório, na GPU Intel por um Mutter sem tela: o tempo de cada quadro lento e o que carregou nele.
+- `RasterFont` separa a parte lenta de uma fonte (feita em outra thread) do envio à placa. As imagens do modelo passaram a ser divididas entre as faces normais e as grandes.
+- **Conferido:** folha de revisão com uma face de cada moldura e subtipo, idêntica pixel a pixel à anterior; menu → fala pulada → pedra-papel-tesoura → duelo; sem o modelo de carta, com a moldura simples; fechar o jogo logo ao abrir, durante a leitura.
+- **Não conferido:** Windows, disco lento e duelo online.
+
 ### 23/12/2026 — E5, "[Spell Card]" no meio da faixa
 
 O mantenedor notou o texto baixo demais. Ele ficava 12 pixels do modelo (1394 de largura) abaixo do meio entre a moldura do nome e a da arte, e o ícone, 6. Agora a posição sai da altura das maiúsculas da fonte (`TemplateText.CapitalMiddle`). Medido numa captura em 1920×1080, com Mystical Space Typhoon.

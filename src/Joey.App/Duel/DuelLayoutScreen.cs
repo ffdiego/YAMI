@@ -162,8 +162,7 @@ static partial class Game
         if (card is null) { if (duelTheme.CardBack is Texture2D back) Fit(back, false); return; }
         if (enhanced is not null && enhancedView && place.Height * canvasZoom > CardFaceRenderer.Height)
         {
-            largeCardFaces ??= enhanced.CreateLargeCardFaces();
-            if (largeCardFaces.TryTexture(card, out var large)) { Fit(large, true); return; }
+            if (largeCardFaces!.TryTexture(card, out var large)) { Fit(large, true); return; }
         }
         var (texture, turned) = LargeCard(card);
         Fit(texture, turned);

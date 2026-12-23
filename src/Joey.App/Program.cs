@@ -252,6 +252,7 @@ static partial class Game
         graphics.RoundCards = enhanced is not null;
         LoadFineFonts();
         cardFaces = enhanced?.CreateCardFaces();
+        largeCardFaces = enhanced?.CreateLargeCardFaces(); // used by some layouts, but its fonts take as long to read
         if (Option(args, "--hd-card-review=") is string hdReview)
         {
             int code = RunHdCardFaceReview(hdReview, Option(args, "--hd-card-ids="));
@@ -368,7 +369,12 @@ static partial class Game
         Raylib.SetTextureFilter(canvas.Texture, TextureFilter.Point);
         using var audio = error.Length == 0 ? DuelAudioPlayer.Open(Option(args,"--voice-dat="),dataArchivePath,args.Contains("--no-audio")) : null;
         duelAudio = audio;
-        if (error.Length == 0) ConfigureJoeyVoiceLengths(Option(args, "--voice-dat="), dataArchivePath);
+        if (error.Length == 0)
+        {
+            ConfigureJoeyVoiceLengths(Option(args, "--voice-dat="), dataArchivePath);
+            QueueDuelResources();
+            if (Option(args, "--replay-timing=") is null) WarmUpRules();
+        }
         bool quit = false;
         measuringEffects = args.Contains("--measure-effects");
         ReplayDriver? replayDriver = null;

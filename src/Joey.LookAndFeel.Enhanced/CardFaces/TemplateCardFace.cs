@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Numerics;
+using Joey.LookAndFeel.Enhanced.Text;
 using Raylib_cs;
 
 namespace Joey.LookAndFeel.Enhanced.CardFaces;
@@ -32,78 +33,163 @@ public readonly record struct TemplateFont(Font Font, float Ascent, float Descen
 }
 
 /// <summary>
-/// GPU resources of a <see cref="CardTemplate"/>, loaded on the first composition and owned by the
-/// <see cref="CardFaceRenderer"/>. Fonts are rasterized at about twice their size on the face.
+/// The images of a <see cref="CardTemplate"/>, read once for every renderer that uses the same directory: the frames alone are
+/// some 15 MB each on the graphics card.
+/// </summary>
+sealed class TemplateImages
+{
+    static readonly Dictionary<string, TemplateImages> shared = [];
+    readonly string directory;
+    readonly Dictionary<string, Texture2D> textures = [];
+    readonly Task<Queue<(string Name, Image Image)>?> reading;
+    int users;
+
+    TemplateImages(CardTemplate template)
+    {
+        directory = template.Directory;
+        reading = Task.Run(() =>
+        {
+            if (!template.IsComplete) return null;
+            var images = new (string, Image)[CardTemplate.Images.Length];
+            Parallel.For(0, images.Length, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i =>
+            {
+                string name = CardTemplate.Images[i];
+                // The one drawing among the photographs is rasterized for each size, with the fonts.
+                images[i] = (name, name.EndsWith(".svg", StringComparison.Ordinal) ? default : Raylib.LoadImage(template.ImagePath(name)));
+            });
+            return new Queue<(string, Image)>(images);
+        });
+    }
+
+    public static TemplateImages Share(CardTemplate template)
+    {
+        if (!shared.TryGetValue(template.Directory, out var images)) shared[template.Directory] = images = new(template);
+        images.users++;
+        return images;
+    }
+
+    public Texture2D this[string name] => textures[name];
+
+    /// <summary>Uploads one image. True when there is nothing left to do; <paramref name="failed"/> says how it ended.</summary>
+    public bool Advance(out bool failed)
+    {
+        failed = false;
+        if (!reading.IsCompleted) return false;
+        if (reading.IsFaulted || reading.Result is not { } left) { failed = true; return true; }
+        if (left.Count == 0)
+        {
+            failed = CardTemplate.Images.Any(name => !name.EndsWith(".svg", StringComparison.Ordinal) && !textures.ContainsKey(name));
+            return true;
+        }
+        var (name, image) = left.Dequeue();
+        if (image.Width == 0) return false;
+        var texture = Raylib.LoadTextureFromImage(image);
+        Raylib.UnloadImage(image);
+        if (Raylib.IsTextureValid(texture))
+        {
+            Raylib.GenTextureMipmaps(ref texture);
+            Raylib.SetTextureFilter(texture, TextureFilter.Trilinear);
+            textures[name] = texture;
+        }
+        else Console.Error.WriteLine($"[enhanced] card template image {name} did not load; keeping the procedural card frame.");
+        return false;
+    }
+
+    public void Release()
+    {
+        if (--users > 0) return;
+        shared.Remove(directory);
+        reading.ContinueWith(static _ => { }).Wait();
+        if (reading.IsCompletedSuccessfully && reading.Result is { } left)
+            foreach (var (_, image) in left) if (image.Width > 0) Raylib.UnloadImage(image);
+        foreach (var texture in textures.Values) Raylib.UnloadTexture(texture);
+        textures.Clear();
+    }
+}
+
+/// <summary>
+/// GPU resources of a <see cref="CardTemplate"/>, owned by the <see cref="CardFaceRenderer"/>. Files are read and fonts rasterized, at
+/// about twice their size on the face, on other threads; the drawing thread only uploads, one piece at a time.
 /// </summary>
 public sealed class TemplateAssets : IDisposable
 {
-    readonly Dictionary<string, Texture2D> textures = [];
-    readonly List<Font> fonts = [];
+    static readonly (string Name, float Size)[] faces = [("ygo-en-name", 158), ("ygo-en", 42), ("ygo-en-italic", 42), ("ygo-en-race", 74), ("ygo-atk-def", 62)];
 
-    public required TemplateFont Name { get; init; }
-    public required TemplateFont Body { get; init; }
-    public required TemplateFont Italic { get; init; }
-    public required TemplateFont Race { get; init; }
-    public required TemplateFont Stats { get; init; }
+    readonly TemplateImages images;
+    readonly Task<(List<(RasterFont Font, float Ascent, float Descent)> Fonts, Image Rule)?> reading;
+    readonly List<TemplateFont> fonts = [];
+    Texture2D? rule;
 
-    public Texture2D Texture(string name) => textures[name];
+    public TemplateFont Name => fonts[0];
+    public TemplateFont Body => fonts[1];
+    public TemplateFont Italic => fonts[2];
+    public TemplateFont Race => fonts[3];
+    public TemplateFont Stats => fonts[4];
 
-    public static TemplateAssets? Load(CardTemplate template, float scale)
+    public Texture2D Texture(string name) => name.EndsWith(".svg", StringComparison.Ordinal) ? rule!.Value : images[name];
+
+    /// <summary>Starts to read the template. Nothing can be drawn with it until <see cref="Advance"/> says so.</summary>
+    public TemplateAssets(CardTemplate template, float scale)
     {
-        if (!template.IsComplete) return null;
-        var loaded = new List<Font>();
-        TemplateFont? Load(string name, float drawnSize)
+        images = TemplateImages.Share(template);
+        reading = Task.Run<(List<(RasterFont, float, float)>, Image)?>(() =>
         {
-            string path = template.FontPath(name)!;
-            (float ascent, float descent) metrics;
-            try { metrics = TemplateFont.Metrics(File.ReadAllBytes(path)); }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentOutOfRangeException) { return null; }
-            int size = Math.Clamp((int)MathF.Ceiling(drawnSize * (metrics.ascent - metrics.descent) * scale * 2.2f), 32, 192);
-            var font = Raylib.LoadFontEx(path, size, SystemFonts.Latin, SystemFonts.Latin.Length);
-            if (!Raylib.IsFontValid(font) || font.Texture.Id == Raylib.GetFontDefault().Texture.Id) return null;
-            Raylib.GenTextureMipmaps(ref font.Texture);
-            Raylib.SetTextureFilter(font.Texture, TextureFilter.Trilinear);
-            loaded.Add(font);
-            return new TemplateFont(font, metrics.ascent, metrics.descent);
-        }
-        TemplateFont? name = Load("ygo-en-name", 158), body = Load("ygo-en", 42), italic = Load("ygo-en-italic", 42),
-            race = Load("ygo-en-race", 74), stats = Load("ygo-atk-def", 62);
-        if (name is not { } n || body is not { } b || italic is not { } i || race is not { } r || stats is not { } s)
-        {
-            Console.Error.WriteLine("[enhanced] card template fonts did not load; keeping the procedural card frame.");
-            foreach (var font in loaded) Raylib.UnloadFont(font);
-            return null;
-        }
-        var assets = new TemplateAssets { Name = n, Body = b, Italic = i, Race = r, Stats = s };
-        assets.fonts.AddRange(loaded);
-        foreach (string image in CardTemplate.Images)
-        {
-            Texture2D texture;
-            if (image.EndsWith(".svg", StringComparison.Ordinal))
-                texture = SvgPathRaster.Load(template.ImagePath(image), scale * 2, Color.Black);
-            else
+            if (!template.IsComplete) return null;
+            var read = new List<(RasterFont, float, float)>();
+            foreach (var (name, drawn) in faces)
             {
-                texture = Raylib.LoadTexture(template.ImagePath(image));
-                Raylib.GenTextureMipmaps(ref texture);
-                Raylib.SetTextureFilter(texture, TextureFilter.Trilinear);
+                byte[] file = File.ReadAllBytes(template.FontPath(name)!);
+                var (ascent, descent) = TemplateFont.Metrics(file);
+                int size = Math.Clamp((int)MathF.Ceiling(drawn * (ascent - descent) * scale * 2.2f), 32, 192);
+                read.Add((RasterFont.Read(file, size, SystemFonts.Latin) ?? throw new InvalidDataException("Cannot read font " + name), ascent, descent));
             }
-            if (!Raylib.IsTextureValid(texture))
-            {
-                Console.Error.WriteLine($"[enhanced] card template image {image} did not load; keeping the procedural card frame.");
-                assets.Dispose();
-                return null;
-            }
-            assets.textures[image] = texture;
+            string drawing = CardTemplate.Images.First(name => name.EndsWith(".svg", StringComparison.Ordinal));
+            return (read, SvgPathRaster.LoadImage(template.ImagePath(drawing), scale * 2, Color.Black));
+        });
+    }
+
+    /// <summary>Uploads until <paramref name="spent"/> says the time is over, one piece at least. True once it ended, well or not.</summary>
+    public bool Advance(Func<bool> spent, out bool failed)
+    {
+        do
+        {
+            if (images.Advance(out failed)) break;
+            if (spent()) return false;
+        } while (true);
+        if (failed) return true;
+        if (!reading.IsCompleted) return false;
+        if (reading.IsFaulted || reading.Result is not { } read) { failed = true; return true; }
+        while (fonts.Count < read.Fonts.Count)
+        {
+            var (font, ascent, descent) = read.Fonts[fonts.Count];
+            if (font.Upload() is not { } loaded) { failed = true; return true; }
+            font.Dispose();
+            fonts.Add(new(loaded, ascent, descent));
+            if (spent()) return false;
         }
-        return assets;
+        if (rule is null)
+        {
+            var texture = Raylib.LoadTextureFromImage(read.Rule);
+            Raylib.UnloadImage(read.Rule);
+            Raylib.SetTextureFilter(texture, TextureFilter.Bilinear);
+            rule = texture;
+        }
+        return true;
     }
 
     public void Dispose()
     {
-        foreach (var texture in textures.Values) Raylib.UnloadTexture(texture);
-        textures.Clear();
-        foreach (var font in fonts) Raylib.UnloadFont(font);
+        reading.ContinueWith(static _ => { }).Wait();
+        if (reading.IsCompletedSuccessfully && reading.Result is { } read)
+        {
+            foreach (var (font, _, _) in read.Fonts.Skip(fonts.Count)) font.Dispose();
+            if (rule is null) Raylib.UnloadImage(read.Rule);
+        }
+        if (rule is { } texture) Raylib.UnloadTexture(texture);
+        rule = null;
+        foreach (var font in fonts) Raylib.UnloadFont(font.Font);
         fonts.Clear();
+        images.Release();
     }
 }
 

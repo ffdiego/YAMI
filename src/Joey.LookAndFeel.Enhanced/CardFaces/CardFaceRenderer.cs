@@ -30,7 +30,7 @@ public class CardFaceRenderer : IDisposable
     readonly HdArtworkStore store;
     readonly CardTemplate? template;
     TemplateAssets? templateAssets;
-    bool templateTried;
+    bool templateReady;
     readonly Dictionary<ushort, Entry> faces = [];
     readonly Queue<Card> pending = new();
     readonly HashSet<ushort> queued = [], missing = [];
@@ -57,21 +57,27 @@ public class CardFaceRenderer : IDisposable
     }
 
     /// <summary>The printed-card template's resources, or null when its cache is incomplete (procedural frame).</summary>
-    protected TemplateAssets? Template
+    protected TemplateAssets? Template => templateReady ? templateAssets : null;
+
+    /// <summary>Has the template been read, or found missing? Called every frame from the start, it is ready long before the first card.</summary>
+    bool PrepareTemplate(Func<bool> spent)
     {
-        get
+        if (templateReady || template is null) return true;
+        templateAssets ??= new(template, T * Scale);
+        if (!templateAssets.Advance(spent, out bool failed)) return false;
+        templateReady = true;
+        if (failed)
         {
-            if (!templateTried && template is not null)
-            {
-                templateTried = true;
-                templateAssets = TemplateAssets.Load(template, T * Scale);
-                if (templateAssets is null && !template.IsComplete)
-                    Console.Error.WriteLine($"[enhanced] no complete card template in {template.Directory} " +
-                        "(Joey.Tools card-template fetch); keeping the procedural card frame.");
-            }
-            return templateAssets;
+            templateAssets.Dispose();
+            templateAssets = null;
+            Console.Error.WriteLine($"[enhanced] no complete card template in {template.Directory} " +
+                "(Joey.Tools card-template fetch); keeping the procedural card frame.");
         }
+        return true;
     }
+
+    /// <summary>The card's face can be composed: there is artwork for it.</summary>
+    public bool HasArtwork(Card card) => !missing.Contains(card.Id) && store.ArtworkPath(card) is not null;
 
     /// <summary>Face pixels per template pixel (the template frames are 1394×2031).</summary>
     protected const float T = Width / (float)CardTemplate.FrameWidth;
@@ -127,6 +133,7 @@ public class CardFaceRenderer : IDisposable
         var clock = Stopwatch.StartNew();
         StartDecoding();
         int composed = 0;
+        if (!PrepareTemplate(() => clock.Elapsed >= budget)) { frame++; return; }
         while ((composed == 0 || clock.Elapsed < budget) && decoded.TryDequeue(out var ready))
         {
             var (card, artwork) = ready;
@@ -249,7 +256,7 @@ public class CardFaceRenderer : IDisposable
         fonts = null;
         templateAssets?.Dispose();
         templateAssets = null;
-        templateTried = false;
+        templateReady = false;
         GC.SuppressFinalize(this);
     }
 

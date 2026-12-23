@@ -148,8 +148,8 @@ public static class SvgPathRaster
         return [.. coverage.Select(c => (byte)(c * 255 / (Samples * Samples)))];
     }
 
-    /// <summary>An RGBA texture of the SVG file's paths in <paramref name="color"/>, scaled by <paramref name="scale"/>.</summary>
-    public static unsafe Texture2D Load(string svgPath, float scale, Color color)
+    /// <summary>An RGBA image of the SVG file's paths in <paramref name="color"/>, scaled by <paramref name="scale"/>.</summary>
+    public static unsafe Image LoadImage(string svgPath, float scale, Color color)
     {
         string svg = File.ReadAllText(svgPath);
         float Dimension(string name) => float.Parse(
@@ -166,9 +166,6 @@ public static class SvgPathRaster
             pixels[i * 4 + 2] = color.B;
             pixels[i * 4 + 3] = (byte)(alpha[i] * color.A / 255);
         }
-        var texture = Raylib.LoadTextureFromImage(image);
-        Raylib.UnloadImage(image);
-        Raylib.SetTextureFilter(texture, TextureFilter.Bilinear);
-        return texture;
+        return image;
     }
 }

@@ -82,6 +82,43 @@ static partial class Game
         message = "Your turn.";
     }
 
+    /// <summary>
+    /// Plays a short duel nobody sees while the player is on the title screen. .NET compiles each method the first time it
+    /// runs; without this, the first draw and the first decision of the CPU each stopped the real duel for some 70 ms.
+    /// It is a duel of its own: the rules and the CPU keep nothing outside it.
+    /// </summary>
+    static void WarmUpRules()
+    {
+        var known = playableCards;
+        new Thread(() =>
+        {
+            try
+            {
+                var deck = StarterDeck.Create(known);
+                var fusion = StarterDeck.CreateFusionDeck(known);
+                var practice = Duel.FromDecks(deck, deck, 1979, fusion, fusion);
+                var queue = practice.Actions;
+                practice.UseCpuPlayer(0);
+                practice.UseCpuPlayer(1);
+                CpuDuelController[] sides = [new(0), new(1)];
+                for (int step = 0; step < 200 && practice.Turn <= 10 && !practice.GameOver; step++)
+                {
+                    if (sides[CpuDuelController.PendingOwner(practice) ?? practice.ActivePlayer].Step(practice).Status != CpuStepStatus.Acted) return;
+                    for (int tick = 0; queue is { IsBusy: true } && tick < 1000; tick++)
+                    {
+                        if (queue.PendingDecision is { } decision)
+                        {
+                            var (answer, choice) = CpuDuelController.DecideActivation(practice, decision);
+                            practice.Submit(new DecisionIntent(decision.Id, answer, choice), out _, ActionOrigin.Cpu);
+                        }
+                        queue.Tick();
+                    }
+                }
+            }
+            catch (Exception ex) { Console.Error.WriteLine("[warm-up] " + ex.Message); } // the real duel would say more
+        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "rules warm-up" }.Start();
+    }
+
     static int RunCpuDuelHeadless()
     {
         int seed = int.TryParse(Environment.GetEnvironmentVariable("YUGIRE_DUEL_SEED"), out int chosen) ? chosen : 1979;
@@ -156,6 +193,19 @@ static partial class Game
             cards.AddRange(duel.Graveyard(player));
             cards.AddRange(duel.Banished(player));
         }
+        QueueDuelResources();
+        // With an HD face the original's large picture is not shown (F4 loads it when asked).
+        graphics.BeginDuel(cards, card => ActiveCardFaces?.HasArtwork(card) != true);
+        if (ActiveCardFaces is not { } faces) return;
+        // The hands first: they are dealt face-up.
+        foreach (var card in duel.HandFor(ViewPlayer).Concat(duel.HandFor(1 - ViewPlayer)).Concat(cards)) faces.Request(card);
+        openingFaces = [.. duel.HandFor(ViewPlayer)];
+        openingFacesSince = Raylib.GetTime();
+    }
+
+    /// <summary>What every duel uses, queued on the title screen: loaded a little per frame while the player is in the menus.</summary>
+    static void QueueDuelResources()
+    {
         // Voices and the start sound first: they are needed before the cards are.
         if (duelAudio is { } audio && !duelSoundsQueued)
         {
@@ -163,19 +213,31 @@ static partial class Game
             foreach (string path in DuelAudioPlayer.DuelPreloadPaths())
                 graphics.Resources.Enqueue(DatResourceManager.Group.Fixed, () => audio.Preload(path), "duel preload");
         }
-        graphics.BeginDuel(cards);
+        graphics.QueueDuelFixed();
+    }
+
+    /// <summary>The faces the opening deal shows. It waits for them, for a moment at most: Joey's speech and "Duel start" are
+    /// usually more than enough.</summary>
+    static Card[] openingFaces = [];
+    static double openingFacesSince;
+    static bool OpeningFacesLoading()
+    {
+        if (openingFaces.Length == 0) return false;
+        if (replayFrameElapsed is null && Raylib.GetTime() - openingFacesSince < 12 && ActiveCardFaces is { } faces && openingFaces.Any(faces.IsLoading)) return true;
+        openingFaces = [];
+        return false;
     }
 
     static bool duelSoundsQueued;
 
-    /// <summary>Per-frame pump of the preload queue. A short budget while Joey speaks (the animation is
-    /// frame-paced and must not hitch); anywhere else nothing hides a wait, so it finishes at once.</summary>
+    /// <summary>Per-frame pump of the preload queue. A short budget in the menus and while Joey speaks (nothing there may
+    /// hitch); once the duel shows, what is left finishes at once.</summary>
     static void PumpResources()
     {
         var resources = graphics.Resources;
         if (resources.Pending == 0) return;
-        if (screen is "opening-bust" or "janken") resources.Pump(TimeSpan.FromMilliseconds(2));
-        else resources.Complete();
+        if (screen == "duel") resources.Complete();
+        else resources.Pump(TimeSpan.FromMilliseconds(screen is "opening-bust" or "janken" ? 2 : 4));
     }
 
     static void ResetDuelPresentation()

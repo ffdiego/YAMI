@@ -325,6 +325,7 @@ static partial class Game
         if (cardEffects.Current is not { } current) return;
         // The new scene does not update while the scene manager's transition runs (00411336).
         if (JankenWipeActive) return;
+        if (current.Kind is HandTransfer && OpeningFacesLoading()) return;
         int updates = cardEffectClock.Advance(elapsed, presentation.Style);
         // The logical hand count changes at transfer START, not when the
         // animation ends. SynchronizeHand performs the reflow; removing

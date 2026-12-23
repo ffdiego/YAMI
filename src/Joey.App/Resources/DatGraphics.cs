@@ -174,6 +174,7 @@ sealed class DatGraphics : IDisposable
             .. ActivationSpriteNames.All];
         foreach (string name in names.Distinct(StringComparer.OrdinalIgnoreCase))
             cache.Enqueue(DatResourceManager.Group.Fixed, () => _ = Texture(name));
+        cache.Enqueue(DatResourceManager.Group.Fixed, () => _ = CornerKeyedBitmapTexture(NativePileCount.FontResource));
         foreach (string font in FieldAttributeFonts)
             cache.Enqueue(DatResourceManager.Group.Fixed, () =>
             {
@@ -182,13 +183,13 @@ sealed class DatGraphics : IDisposable
             });
     }
 
-    /// <summary>Releases the previous duel's cards and queues the artwork (full size and miniature) of the
-    /// given ones. Nothing loads here: <see cref="DatResourceManager.Pump"/> does it, over frames.</summary>
-    public void BeginDuel(IEnumerable<Card> cards)
+    /// <summary>Releases the previous duel's cards and queues the artwork (miniature and, for the cards that <paramref name="needsLarge"/>
+    /// picks, full size) of the given ones. Nothing loads here: <see cref="DatResourceManager.Pump"/> does it, over frames.</summary>
+    public void BeginDuel(IEnumerable<Card> cards, Func<Card, bool> needsLarge)
     {
         cache.BeginDuel();
         QueueDuelFixed();
-        foreach (string name in cards.SelectMany(card => new[] { Artwork.For(card), Artwork.MiniFor(card) })
+        foreach (string name in cards.SelectMany(card => new[] { needsLarge(card) ? Artwork.For(card) : null, Artwork.MiniFor(card) })
                      .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
             cache.Enqueue(DatResourceManager.Group.Duel, () => _ = Texture(name), "duel preload");
     }
@@ -246,7 +247,7 @@ sealed class DatGraphics : IDisposable
         var native = ReadImage(name);
         var (width, height) = (native.Width, native.Height);
         Raylib.UnloadImage(native);
-        var canvas = DigitArt.Draw(name, width, height, 6, fieldIntensity == NativeFieldAttributeFrame.ActiveOpacity ? 1 : fieldIntensity / 256f, lettering!);
+        var canvas = DigitArt.Draw(name, width, height, 4, fieldIntensity == NativeFieldAttributeFrame.ActiveOpacity ? 1 : fieldIntensity / 256f, lettering!);
         Texture2D texture;
         fixed (byte* pixels = canvas.Rgba())
             texture = Raylib.LoadTextureFromImage(new Image { Data = pixels, Width = canvas.Width, Height = canvas.Height, Mipmaps = 1, Format = PixelFormat.UncompressedR8G8B8A8 });

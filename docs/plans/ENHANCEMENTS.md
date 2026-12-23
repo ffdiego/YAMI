@@ -369,3 +369,26 @@ Status: `Concluído`. [Relato](history/UI.md#e18)
 Corrigido junto: nos layouts com a mesa deslocada, o cursor lia as zonas do campo no lugar errado e não mostrava as ações (Activate, Attack, troca de posição).
 
 Status: `Concluído`. [Relato](history/UI.md#e19)
+
+## E20
+
+<a id="e20"></a>
+
+**Tudo carregado antes do duelo: feito** (23/12/2026; pedido do mantenedor, que notou uma travada quando as cartas começam a ser distribuídas).
+- **Causa principal:** o modelo das cartas HD (molduras e fontes) só era lido quando a primeira carta aparecia, e de novo na primeira carta em tamanho grande. Agora é lido uma vez, fora do laço do jogo, já no menu (`TemplateAssets`).
+- As faces HD dos dois decks são pedidas quando o duelo é criado e montadas durante a fala do Joey e o pedra-papel-tesoura. Se ainda assim faltar alguma da mão, a distribuição espera por ela.
+- Os sprites e sons que todo duelo usa são carregados aos poucos no menu. A imagem grande do DAT não é mais carregada para cartas que têm face HD.
+- Um duelo curto e invisível roda no menu em outra thread, para o .NET compilar as regras e a CPU antes do duelo de verdade (`WarmUpRules`).
+
+Medido em 1920×1080 numa GPU integrada Intel (Alder Lake-N), da tela de título ao fim da distribuição, no caminho mais curto (demonstração, sem a fala do Joey):
+
+| Momento | Antes | Depois |
+| --- | --- | --- |
+| Troca para o duelo | 561 ms | 118 ms |
+| Primeira carta distribuída | 489 ms | sem pico |
+| Primeira compra de turno | 64 ms | 20 ms |
+| Primeira carta em tamanho grande | 506 ms | sem pico |
+
+Continuam carregando na hora, com 30 a 70 ms na primeira vez: as imagens de cada reação do Joey e o primeiro dano.
+
+Status: `Concluído`. [Relato](history/UI.md#e20)

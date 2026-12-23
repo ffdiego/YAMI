@@ -215,6 +215,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E17 — Cantos arredondados nas cartas.** Status: `Concluído` (22/12/2026). Na proporção do YGOPRODECK, 12 em 440, só no Enhanced. [Detalhes](docs/plans/ENHANCEMENTS.md#e17)
 - [x] **E18 — Texto nítido no Enhanced.** Status: `Concluído` (23/12/2026). Texto no tamanho exato da janela, com a fonte das cartas nos diálogos e nas descrições; números da mesa redesenhados. [Detalhes](docs/plans/ENHANCEMENTS.md#e18)
 - [x] **E19 — Cursor vetorial.** Status: `Concluído` (23/12/2026). A mão e os balões do original em formas, em qualquer resolução; ações corretas com a mesa deslocada. [Detalhes](docs/plans/ENHANCEMENTS.md#e19)
+- [x] **E20 — Tudo carregado antes do duelo.** Status: `Concluído` (23/12/2026). Fim da travada de meio segundo na distribuição das cartas: modelo HD, faces dos decks e sprites prontos antes. [Detalhes](docs/plans/ENHANCEMENTS.md#e20)
 
 ## Trilha UI
 
