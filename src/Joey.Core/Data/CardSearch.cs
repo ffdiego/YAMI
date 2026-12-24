@@ -1,13 +1,17 @@
+using System.Globalization;
+using System.Text;
+
 namespace Joey.Core;
 
 /// <summary>Finds cards by name as people type it: case, hyphens and other punctuation do not matter, and the words may
 /// come in any order ("eyes blue" finds Blue-Eyes White Dragon).</summary>
 public static class CardSearch
 {
-    public static List<Card> ByName(IEnumerable<Card> cards, string query)
+    /// <param name="otherName">Another name a card is known by, such as a translation: either one will do.</param>
+    public static List<Card> ByName(IEnumerable<Card> cards, string query, Func<Card, string?>? otherName = null)
     {
         string[] words = Words(query);
-        return [.. cards.Where(card => words.Length == 0 || Matches(card.Name, words))];
+        return [.. cards.Where(card => words.Length == 0 || Matches(card.Name, words) || otherName?.Invoke(card) is { } other && Matches(other, words))];
     }
 
     public static bool Matches(string name, string query) => Matches(name, Words(query));
@@ -21,7 +25,9 @@ public static class CardSearch
         return words.All(word => parts.Any(part => part.Contains(word)) || joined.Any(rest => rest.StartsWith(word)));
     }
 
+    /// <summary>Without accents: "dragao" finds Dragão.</summary>
     private static string[] Words(string text) =>
-        new string([.. text.Replace("'", "").ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : ' ')])
+        new string([.. text.Replace("'", "").Normalize(NormalizationForm.FormD).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            .Select(char.ToLowerInvariant).Select(c => char.IsLetterOrDigit(c) ? c : ' ')])
             .Split(' ', StringSplitOptions.RemoveEmptyEntries);
 }

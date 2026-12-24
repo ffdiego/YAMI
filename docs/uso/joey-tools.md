@@ -135,4 +135,16 @@ Um pacote é um `.zip` com um `pack.json` opcional (`name`, `version`, `descript
 dotnet run --project src/tools/Joey.Tools -- pack create highresjoeyui.zip --name "High resolution UI" --version 1.0 --sprites data
 ```
 
+### Textos das cartas
+
+`pack text` faz `cards-pt.zip` com nomes e descrições em português (`--language fr|de|it` para os outros). `--database ARQ` usa uma cópia já baixada de
+`https://db.ygoprodeck.com/api/v7/cardinfo.php?language=pt`.
+
+O pacote tem um arquivo só, `text/cards.json`, fácil de corrigir à mão. O número é o ID da carta no `data.dat` (`deck find` mostra); o que faltar
+fica como no jogo:
+
+```json
+{ "language": "pt", "cards": { "34": { "name": "Mago Negro", "description": "O mago definitivo em termos de ataque e defesa." } } }
+```
+
 Durante a criação, a pasta `data/` (ou `--data-overlay=DIR`) vale sobre todos os pacotes. `--hd-art=DIR` e `--card-template=DIR` fazem o mesmo com a arte e o template.

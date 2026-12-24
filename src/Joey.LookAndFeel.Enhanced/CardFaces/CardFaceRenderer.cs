@@ -50,6 +50,9 @@ public class CardFaceRenderer : IDisposable
         public long LastUsed;
     }
 
+    /// <summary>The names and descriptions printed on the faces made from now on.</summary>
+    public CardTexts Texts { get; set; } = CardTexts.None;
+
     public CardFaceRenderer(HdArtworkStore store, CardTemplate? template = null)
     {
         this.store = store;
@@ -196,8 +199,8 @@ public class CardFaceRenderer : IDisposable
         Raylib.BeginBlendMode(BlendMode.CustomSeparate);
         Rlgl.DisableBackfaceCulling();
         if (Scale != 1) Raylib.BeginMode2D(new Camera2D { Zoom = Scale });
-        if (assets is not null) DrawTemplateFace(assets, CardFaceModel.From(card), art);
-        else DrawFace(CardFaceModel.From(card), art);
+        if (assets is not null) DrawTemplateFace(assets, CardFaceModel.From(card, Texts), art);
+        else DrawFace(CardFaceModel.From(card, Texts), art);
         if (Scale != 1) Raylib.EndMode2D();
         Raylib.EndBlendMode();
         Rlgl.EnableBackfaceCulling();

@@ -213,9 +213,9 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E11 — Animações extras de ativação e batalha.** Status: `Concluído`. A carta ativada sobe para o jogador; na batalha, a destruída se despedaça. [Detalhes](docs/plans/ENHANCEMENTS.md#e11)
 - [x] **E12 — Batalha inteira em 3D.** Status: `Concluído`. Sem o voo da espada: cena com ATK/DEF, virada do monstro oculto e LP perdidos. [Detalhes](docs/plans/ENHANCEMENTS.md#e12)
 - [x] **E13 — Layouts do duelo.** Status: `Concluído`. Classic e Tall card (o padrão do Enhanced); F2 ou Options. Os outros três ficam no código, fora da lista. [Detalhes](docs/plans/ENHANCEMENTS.md#e13)
-- [x] **E14 — Tremor da Invocação-Tributo.** Status: `Concluído` (22/12/2026). As cartas da mesa saltam quando o monstro pousa, as próximas muito e as distantes pouco; com dois tributos, mais forte e mais longe. [Detalhes](docs/plans/ENHANCEMENTS.md#e14)
+- [x] **E14 — Soco na mesa da Invocação-Tributo.** Status: `Concluído` (refeito em 24/12/2026). Quando o monstro cai, todas as cartas pulam e inclinam um pouco, cada uma para um lado, e assentam no lugar; mais forte com dois tributos. [Detalhes](docs/plans/ENHANCEMENTS.md#e14)
 - [x] **E15 — Golpe por tipo de monstro.** Status: `Concluído` (22/12/2026). Quinze golpes para os vinte tipos na cena de batalha, uma classe para cada. [Detalhes](docs/plans/ENHANCEMENTS.md#e15)
-- [x] **E16 — Entrada da Invocação-Tributo.** Status: `Concluído` (22/12/2026). O monstro é mostrado grande e desce de uma vez sobre a zona; o tremor do E14 começa no impacto. [Detalhes](docs/plans/ENHANCEMENTS.md#e16)
+- [x] **E16 — Entrada da Invocação-Tributo.** Status: `Concluído` (refeito em 24/12/2026). O monstro fica elevado sobre o slot, à vista, e cai de uma vez; o soco do E14 começa no impacto. [Detalhes](docs/plans/ENHANCEMENTS.md#e16)
 - [x] **E17 — Cantos arredondados nas cartas.** Status: `Concluído` (22/12/2026). Na proporção do YGOPRODECK, 12 em 440, só no Enhanced. [Detalhes](docs/plans/ENHANCEMENTS.md#e17)
 - [x] **E18 — Texto nítido no Enhanced.** Status: `Concluído` (23/12/2026). Texto no tamanho exato da janela, com a fonte das cartas nos diálogos e nas descrições; números da mesa redesenhados. [Detalhes](docs/plans/ENHANCEMENTS.md#e18)
 - [x] **E19 — Cursor vetorial.** Status: `Concluído` (23/12/2026). A mão e os balões do original em formas, em qualquer resolução; ações corretas com a mesa deslocada. [Detalhes](docs/plans/ENHANCEMENTS.md#e19)
@@ -223,6 +223,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E21 — Pacotes de melhorias em `.zip`.** Status: `Concluído` (23/12/2026). Imagens e fontes do Enhanced lidas de pacotes, com lista em Options e `Joey.Tools pack`. Próximos: sprites ampliados e sons. [Detalhes](docs/plans/ENHANCEMENTS.md#e21)
 - [x] **E22 — Lugar sorteado das reações.** Status: `Concluído` (24/12/2026). O quadro aparece em qualquer ponto livre da mesa e muda de lugar se uma carta chega ali. [Detalhes](docs/plans/ENHANCEMENTS.md#e22)
 - [x] **E23 — Alta definição também em movimento e no verso.** Status: `Concluído` (24/12/2026). Invocações, viradas, quebra, exclusão e fusão com a carta HD; verso HD no pacote. [Detalhes](docs/plans/ENHANCEMENTS.md#e23)
+- [x] **E24 — Textos das cartas em outro idioma, num pacote.** Status: `Concluído` (24/12/2026). Nome e descrição em português (705 de 771 cartas) pela API do YGOPRODeck; o jogo por dentro segue igual. [Detalhes](docs/plans/ENHANCEMENTS.md#e24)
 
 ## Trilha UI
 

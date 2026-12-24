@@ -182,12 +182,12 @@ static partial class Game
         if (Math.Min(width, height) > 70) cardsShownLarge.Add(new(center.X - width / 2, center.Y - height / 2, width, height)); // larger than on the table
     }
 
-    static void DrawFloatingCard(Card card, Vector2 center, float scale, float degrees, float opacity)
+    static void DrawFloatingCard(Card card, Vector2 center, float scale, float degrees, float opacity, bool shadow = true)
     {
         if (opacity > 0.5f) NoteLargeCard(center, LargeCardWidth * scale, LargeCardHeight * scale, degrees);
         var (texture, upsideDown) = LargeCard(card);
         float width = LargeCardWidth * scale, height = LargeCardHeight * scale;
-        DrawCardShadow(center + new Vector2(26, 34) * scale, width, height, degrees, 90 * opacity * scale);
+        if (shadow) DrawCardShadow(center + new Vector2(26, 34) * scale, width, height, degrees, 90 * opacity * scale);
         Raylib.DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, upsideDown ? -texture.Height : texture.Height),
             new Rectangle(center.X, center.Y, width, height), new Vector2(width / 2, height / 2), degrees, new Color(255, 255, 255, (int)(255 * opacity)));
     }
@@ -202,20 +202,21 @@ static partial class Game
         DrawFloatingCard(card, Vector2.Lerp(from, showcaseCenter, lift), small + (1 - small) * lift, nearSide ? 0 : 180 * (1 - lift), 1);
     }
 
-    /// <summary>E16: a monster that took Tributes is shown and slammed onto the table; the others keep the original's flight.</summary>
+    /// <summary>E16: a monster that took Tributes is shown over its zone and slammed onto it; the others keep the original's flight.</summary>
     static bool SlamsDown(CardFlight card) => ExtraAnimations && landingTributes > 0 && card is { Spell: false, Hidden: false };
 
     static void DrawTributeLanding(CardFlight card)
     {
         float update = travelUpdate + (float)UpdateFraction(liveReaction is null ? travelClock : null);
         static Vector2 Middle(Rectangle place) => new(place.X + place.Width / 2, place.Y + place.Height / 2);
-        var landing = new TributeLanding(Middle(card.Origin), showcaseCenter, Middle(card.Destination),
-            card.Origin.Width / LargeCardWidth, DuelCardLayout.MiniWidth / (float)LargeCardWidth, landingTributes);
-        CoverCanvas(new Color(0, 0, 0, (int)(110 * TributeLanding.Dark(update))));
+        var landing = new TributeLanding(Middle(card.Origin), Middle(card.Destination), card.Origin.Width / LargeCardWidth, DuelCardLayout.MiniWidth / (float)LargeCardWidth, landingTributes);
+        CoverCanvas(new Color(0, 0, 0, (int)(70 * TributeLanding.Dark(update))));
         bool near = card.Player == ViewPlayer;
-        float degrees = (near ? 0 : 180 * (1 - TributeLanding.Upright(update))) + landing.Lean(update), scale = landing.Scale(update);
+        float degrees = (near ? 0 : 180 * (1 - TributeLanding.Upright(update))) + TributeLanding.Lean(update), scale = landing.Scale(update);
+        var (at, size, dark) = landing.Shadow(update);
+        DrawCardShadow(at, LargeCardWidth * size, LargeCardHeight * size, degrees, 130 * dark);
         if (!near && TributeLanding.FaceUp(update) is < 1 and var faceUp) DrawTurningSceneCard(card.Card, landing.Center(update), scale, faceUp, degrees);
-        else DrawFloatingCard(card.Card, landing.Center(update), scale, degrees, 1);
+        else DrawFloatingCard(card.Card, landing.Center(update), scale, degrees, 1, shadow: false);
     }
 
     static void DrawBattleScene(BattleScene scene, float elapsed)

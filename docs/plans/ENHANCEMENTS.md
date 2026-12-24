@@ -280,14 +280,18 @@ Status: `Concluído`. [Relato](history/UI.md#e13)
 
 <a id="e14"></a>
 
-**Tremor da Invocação-Tributo: feito** (22/12/2026; pedido do mantenedor; `Shockwave.cs`, `ShockwaveScreen.cs`).
-- Quando o monstro invocado com tributo pousa, um golpe corre pela mesa. Cada carta salta quando ele chega e treme até assentar: as próximas muito, as distantes pouco. A carta que pousou fica parada.
-- **Dois tributos** batem mais forte (26 px de pico contra 15) e alcançam mais longe.
-- Só as cartas e as pilhas se mexem; a mesa não. O desenho muda, a zona não: cada carta termina exatamente onde estava.
+**Soco na mesa da Invocação-Tributo: feito** (24/12/2026; refeito a pedido do mantenedor; `TableBlow.cs`, `TableBlowScreen.cs`).
+- Quando o monstro invocado com tributo cai, é como um soco na mesa: todas as cartas pulam quase juntas, inclinam um pouco, cada uma para um lado sorteado, e
+  caem exatamente onde estavam, em menos de um segundo. Nenhuma desliza. A carta que caiu fica parada.
+- A inclinação é em perspectiva, vista do mesmo ponto que a virada de carta (E9), com a sombra na mesa. Os decks e cemitérios pulam menos, em bloco.
+- **Dois tributos** batem mais forte (até 38° contra 27°).
+- Só as cartas e as pilhas se mexem; a mesa não. O desenho muda, a zona não.
 - Baixar um monstro com tributo não treme. Nada no duelo espera por ele.
 - Liga e desliga com "Light effects"; F4 desliga.
 
-Conferido sob Xvfb com um e dois tributos: o lado do oponente antes e depois do tremor é idêntico pixel a pixel. Não vale ainda para invocações especiais que pagam tributo (Toons) nem para rituais.
+A primeira versão (22/12/2026) corria pela mesa como uma onda e empurrava as cartas para o lado; não era o que o mantenedor queria.
+
+Conferido sob Xvfb com um e dois tributos: o lado do oponente assenta idêntico pixel a pixel. Não vale ainda para invocações especiais que pagam tributo (Toons) nem para rituais.
 
 Status: `Concluído`. [Relato](history/UI.md#e14)
 
@@ -332,9 +336,10 @@ Status: `Concluído`. [Relato](history/UI.md#e15)
 <a id="e16"></a>
 
 **Entrada da Invocação-Tributo: feito** (22/12/2026; pedido do mantenedor; `TributeLanding.cs`, `ShowcaseScreen.cs`).
-- Pagos os tributos, o monstro sobe da mão até o meio da mesa, grande, como uma Mágica ativada; recua um pouco na direção de quem olha e desce de uma vez sobre a zona. Com dois tributos, recua mais.
-- O tremor do E14 começa quando ela bate. A carta do Joey sai virada para baixo e vira no caminho.
-- São 48 updates (0,8 s a 1×), no lugar do voo do original.
+- Pagos os tributos, o monstro vai da mão para o alto do próprio slot e fica ali, elevado e maior, o bastante para ser visto; então é puxado um pouco
+  para cima e cai reto, de uma vez (refeito em 24/12/2026; antes era mostrado grande no meio da mesa). Com dois tributos, sobe mais.
+- O soco na mesa do E14 começa quando ela bate. A carta do Joey sai virada para baixo e vira no caminho.
+- São 54 updates (0,9 s a 1×), no lugar do voo do original.
 - Só para invocação virada para cima com tributo. Baixar um monstro e invocar sem tributo continuam com o voo do original.
 - Mesma opção do E11 ("Extra scenes"); F4 volta ao voo do original.
 
@@ -437,3 +442,22 @@ Status: `Concluído`. [Relato](history/UI.md#e22)
 - **Verso:** o do jogo tem 200×290 e ficava borrado no "Tall card". O Enhanced usa `card-back.png` do template, um verso ocidental de 927×1353 (Yugipedia) que `card-template fetch` baixa e `pack cards` põe no pacote. A miniatura do verso sai dele também. Sem o arquivo, o do jogo.
 
 Status: `Concluído`. [Relato](history/UI.md#e23)
+
+## E24
+
+<a id="e24"></a>
+
+**Pacote com os textos das cartas em outro idioma: feito** (24/12/2026; pedido do mantenedor; `CardTexts.cs`, `CardTextCli.cs`).
+- `text/cards.json` num pacote troca o nome e a descrição das cartas. Tipo, atributo e o resto da tela continuam em inglês, como pedido.
+- **Só o que aparece muda:** faces em alta definição, painéis, listas, janelas e a busca, que aceita os dois nomes e ignora acentos. Decks, replays, regras e
+  partidas em rede seguem com o nome do `data.dat`: quem joga em rede não precisa do mesmo pacote.
+- `Joey.Tools pack text` faz o pacote com um único download da API pública do YGOPRODeck, pelos códigos já mapeados em `hd-art-passcodes.json`. Em português:
+  705 das 771 cartas; as outras ficam em inglês. Também há francês, alemão e italiano.
+- As notas modernas de arquétipo são retiradas. O pacote não é versionado nem distribuído: os textos têm dono.
+- F4 mostra os textos do original.
+
+**Limite:** as descrições são as oficiais de hoje. Onde uma carta mudou de efeito com os anos, o jogo segue a regra da época, e o texto pode dizer outra coisa.
+
+Conferido sob Xvfb: lista, busca, montagem de deck, mão, painel nos dois layouts e F4.
+
+Status: `Concluído`.

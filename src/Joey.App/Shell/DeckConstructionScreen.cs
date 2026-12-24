@@ -238,7 +238,7 @@ static partial class Game
     static List<Card> TrunkCards()
     {
         if (trunkCards is not null) return trunkCards;
-        var found = CardSearch.ByName(playableCards, trunkSearch.Text).Where(card => trunkKind is null || DeckEditor.Kind(card) == trunkKind);
+        var found = CardSearch.ByName(playableCards, trunkSearch.Text, cardTexts.Translated).Where(card => trunkKind is null || DeckEditor.Kind(card) == trunkKind);
         // Within a tie, and for Spells and Traps in the monster orders, the Card List's own order stays.
         IOrderedEnumerable<Card> Monsters(Func<Card, int> key) => found.OrderBy(card => card.IsMonster ? 0 : 1).ThenBy(card => card.IsMonster ? key(card) : 0);
         return trunkCards = [.. trunkSort switch
@@ -365,7 +365,7 @@ static partial class Game
             DrawTrunkNumber(card.Defense, 4, x + 72, y + 24);
             return;
         }
-        DrawTextAt(SmallFont, FitSmallText(card.Name, width - 54), new(x + 50, y + 5), SmallTextSize, 0, new Color(255, 224, 64, 255));
+        DrawTextAt(SmallFont, FitSmallText(CardName(card), width - 54), new(x + 50, y + 5), SmallTextSize, 0, new Color(255, 224, 64, 255));
         int attribute = NativeDetailPanel.AttributeCode(card.ClassCode, card.Properties);
         if (!card.IsMonster)
         {

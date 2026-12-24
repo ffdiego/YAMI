@@ -70,3 +70,16 @@ Options → Graphics alterna entre o visual original, em 800×600, e o de alta d
 
 Pacotes de imagens (`.zip`) melhoram as artes das cartas e os botões. Ponha-os em `packs/`, dentro da pasta `user/`, e ligue ou desligue cada um
 em Options → Packs. Você pode [criar os seus](joey-tools.md).
+
+### Cartas em português
+
+Um pacote pode trocar o nome e a descrição das cartas. Com o código-fonte e o SDK do .NET 10, este comando baixa os textos do YGOPRODeck e deixa o
+pacote no lugar certo, já ligado:
+
+```sh
+dotnet run --project src/tools/Joey.Tools -- pack text
+```
+
+- A busca aceita os dois nomes, e os decks continuam os mesmos. Em rede, só você precisa do pacote.
+- 66 das 771 cartas não têm tradução e ficam em inglês. `--language fr`, `de` ou `it` fazem os outros idiomas.
+- As descrições são as atuais. Se uma carta mudou com os anos, vale a regra da época do jogo; F4 mostra o texto original.

@@ -25,7 +25,7 @@ static partial class Game
     }
 
     static string CardNameByResource(int resourceId) =>
-        cards.FirstOrDefault(card => card.Id == resourceId)?.Name ?? "";
+        cards.FirstOrDefault(card => card.Id == resourceId) is { } named ? CardName(named) : "";
 
     /// <summary>True when the card's native target step shows its own text first (00593440 → 00592BB0).</summary>
     /// <summary>Not native: how to end a pick that may stop short. The original's lists end with the right button too.</summary>

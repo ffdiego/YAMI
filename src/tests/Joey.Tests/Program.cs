@@ -94,7 +94,7 @@ SideReactionChecks.Run(Check);
 OpponentChecks.Run(Check);
 HandLiftChecks.Run(Check);
 CursorArtChecks.Run(Check);
-ShockwaveChecks.Run(Check);
+TableBlowChecks.Run(Check);
 BattleStrikeChecks.Run(Check);
 ShowcaseChecks.Run(Check);
 DuelLayoutChecks.Run(Check);

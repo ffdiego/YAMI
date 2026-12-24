@@ -34,6 +34,7 @@ public static class PackCli
                     [(options.GetValueOrDefault("--art") ?? HdArtCli.DefaultCache, ResourcePack.CardArt),
                      (options.GetValueOrDefault("--template") ?? CardTemplateCli.DefaultCache, ResourcePack.CardTemplate)], options.ContainsKey("--force"), output);
             }
+            case ["text", ..]: return CardTextCli.Run(Parse(args[1..], "--language", "--database", "--map", "--output", "--force"), output);
             case ["create", var file, ..] when !file.StartsWith("--", StringComparison.Ordinal):
             {
                 var options = Parse(args[2..], "--name", "--version", "--description", "--art", "--template", "--sprites", "--force");
@@ -53,11 +54,11 @@ public static class PackCli
                     output.WriteLine($"{files.Length,6} files {files.Sum(file => file.Length) / 1048576.0,8:0.0} MB  {(folder.Length == 0 ? "." : folder)}");
                 return 0;
             }
-            default: throw new ArgumentException("Expected pack cards, pack create <FILE.zip> or pack show <FILE.zip>.");
+            default: throw new ArgumentException("Expected pack cards, pack text, pack create <FILE.zip> or pack show <FILE.zip>.");
         }
     }
 
-    private static int Create(string path, (string Name, string? Version, string? Description) about, (string Directory, string Mount)[] folders, bool force, TextWriter output)
+    internal static int Create(string path, (string Name, string? Version, string? Description) about, (string Directory, string Mount)[] folders, bool force, TextWriter output)
     {
         path = Path.GetFullPath(path);
         if (!path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("A pack is a .zip file.");

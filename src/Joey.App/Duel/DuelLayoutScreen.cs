@@ -188,7 +188,7 @@ static partial class Game
                 y += size * 1.12f;
             }
         }
-        Line(bold, card.Name, place.TextSize * 1.5f, Ink(NativeDetailPanel.NameColorRef));
+        Line(bold, CardName(card), place.TextSize * 1.5f, Ink(NativeDetailPanel.NameColorRef));
         y += 6;
         Line(regular, card.IsMonster ? NativeDetailPanel.TypeLine(card.ClassCode) ?? "" : card.ClassCode == 21 ? "[Trap Card]" : "[Spell Card]", place.TextSize, Ink(NativeDetailPanel.StatsColorRef));
         if (card.IsMonster)
@@ -201,7 +201,7 @@ static partial class Game
 
         var box = place.Description;
         float advance = place.TextSize * 1.16f;
-        var words = NativeDetailPanel.Wrap("", null, card.Description, value => (int)MathF.Ceiling(Measure(regular, value, place.TextSize)), box.Width)
+        var words = NativeDetailPanel.Wrap("", null, CardDescription(card), value => (int)MathF.Ceiling(Measure(regular, value, place.TextSize)), box.Width)
             .Where(line => line.Kind == NativeDetailPanel.LineKind.Description).ToArray();
         int visible = (int)(box.Height / advance);
         if (!GraveyardBrowseOpen) duelDescriptionScroll -= (int)Raylib.GetMouseWheelMove() * 2;

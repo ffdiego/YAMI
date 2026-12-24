@@ -20,15 +20,15 @@ public sealed class PackFile(string name, long length, Func<byte[]> read)
 /// <summary>
 /// E21: images, fonts and other data that improve the presentation, in a <c>.zip</c> read as it is, or in a folder with the same
 /// contents. Never code. The first folder says what a file is for:
-/// <c>cards/art/&lt;passcode&gt;.jpg</c>, <c>cards/template/</c> and <c>sprites/&lt;path in data.dat&gt;</c>.
+/// <c>cards/art/&lt;passcode&gt;.jpg</c>, <c>cards/template/</c>, <c>sprites/&lt;path in data.dat&gt;</c> and <c>text/cards.json</c> (<see cref="CardTexts"/>).
 /// <c>pack.json</c> (<c>name</c>, <c>version</c>, <c>description</c>) is optional. A pack zipped together with its own folder works too.
 /// </summary>
 public sealed class ResourcePack : IDisposable
 {
-    public const string CardArt = "cards/art/", CardTemplate = "cards/template/", Sprites = "sprites/", Manifest = "pack.json";
+    public const string CardArt = "cards/art/", CardTemplate = "cards/template/", Sprites = "sprites/", CardText = "text/cards.json", Manifest = "pack.json";
     public const int FileByteLimit = 64 * 1024 * 1024;
     private const int MostFiles = 100_000;
-    private static readonly string[] roots = ["cards", "sprites", "sounds"];
+    private static readonly string[] roots = ["cards", "sprites", "sounds", "text"];
 
     private readonly Dictionary<string, PackFile> files;
     private readonly ZipArchive? zip;

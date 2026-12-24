@@ -22,15 +22,16 @@ static class HandLiftChecks
 
         foreach (int tributes in new[] { 1, 2 })
         {
-            Vector2 from = new(525, 600), shown = new(525, 296), zone = new(440, 370);
-            var landing = new TributeLanding(from, shown, zone, 0.5f, 0.25f, tributes);
-            float Speed(int update) => Vector2.Distance(landing.Center(update), landing.Center(update - 1));
+            Vector2 from = new(525, 600), zone = new(440, 370);
+            var landing = new TributeLanding(from, zone, 0.5f, 0.25f, tributes);
+            float Fallen(int update) => landing.Height(update - 1) - landing.Height(update);
             const int still = TributeLanding.Rise + TributeLanding.Hold, end = TributeLanding.Updates;
-            check(landing.Center(0) == from && landing.Scale(0) == 0.5f && landing.Center(still) == shown && landing.Scale(still) == 1 &&
-                landing.Center(end) == zone && MathF.Abs(landing.Scale(end) - 0.25f) < 0.001f && landing.Lean(end) == 0 && TributeLanding.Upright(end) == 0 && TributeLanding.Dark(end) == 0,
-                $"E16 {tributes} Tribute(s): from the hand, shown large, and exactly onto its zone");
-            check(Enumerable.Range(end - TributeLanding.Slam + 1, TributeLanding.Slam - 1).All(i => Speed(i + 1) > Speed(i)) && landing.Scale(end - TributeLanding.Slam) > 1.1f,
-                $"E16 {tributes} Tribute(s): it is drawn back and hits at its fastest");
+            check(landing.Center(0) == from && landing.Scale(0) == 0.5f && landing.Center(still).X == zone.X && landing.Center(still).Y < zone.Y && MathF.Abs(landing.Scale(still) - TributeLanding.ShownScale) < 0.001f &&
+                landing.Center(end) == zone && MathF.Abs(landing.Scale(end) - 0.25f) < 0.001f && TributeLanding.Lean(end) == 0 && TributeLanding.Upright(end) == 0 && TributeLanding.Dark(end) == 0,
+                $"E16 {tributes} Tribute(s): from the hand, shown over its own zone, and exactly onto it");
+            check(Enumerable.Range(end - TributeLanding.Fall + 1, TributeLanding.Fall - 1).All(i => Fallen(i + 1) > Fallen(i)) && landing.Height(end - TributeLanding.Fall) > landing.Height(still) &&
+                Enumerable.Range(TributeLanding.Rise, end - TributeLanding.Rise).All(i => landing.Center(i).X == zone.X) && MathF.Abs(landing.Scale(TributeLanding.Rise - 0.01f) - landing.Scale(TributeLanding.Rise)) < 0.01f,
+                $"E16 {tributes} Tribute(s): it is drawn up, falls straight down and hits at its fastest");
         }
 
         foreach (var (width, height) in new[] { (472, 688), (944, 1376), (400, 580), (200, 288) })

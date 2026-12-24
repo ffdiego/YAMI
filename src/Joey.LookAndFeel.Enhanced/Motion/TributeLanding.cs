@@ -3,46 +3,58 @@ using System.Numerics;
 namespace Joey.LookAndFeel.Enhanced.Motion;
 
 /// <summary>
-/// E16: a monster summoned with Tributes is shown large, as an activated Spell is, drawn back, and slammed onto its zone. It
-/// lands at full speed: the shockwave (E14) starts on the update this ends.
+/// E16: a monster summoned with Tributes goes from the hand to over its own zone, stays there raised long enough to be seen, is drawn
+/// up, and falls straight down onto it. It hits at full speed: the blow on the table (E14) starts on the update this ends. Its size and
+/// its place on the screen both come from its height, as for a card that turns over (<see cref="TurningCard"/>).
 /// </summary>
 /// <param name="hand">The middle of the card where it leaves the hand.</param>
-/// <param name="shown">Where it is shown.</param>
 /// <param name="zone">The middle of its zone.</param>
-/// <param name="handScale">Sizes, 1 being the card as it is shown.</param>
-public sealed class TributeLanding(Vector2 hand, Vector2 shown, Vector2 zone, float handScale, float zoneScale, int tributes)
+/// <param name="handScale">Sizes, 1 being a card as large as the detail panel's.</param>
+public sealed class TributeLanding(Vector2 hand, Vector2 zone, float handScale, float zoneScale, int tributes)
 {
-    public const int Rise = 14, Hold = 20, DrawBack = 9, Slam = 5, Updates = Rise + Hold + DrawBack + Slam;
+    public const int Rise = 14, Hold = 28, DrawUp = 8, Fall = 4, Updates = Rise + Hold + DrawUp + Fall;
 
-    /// <summary>How much it grows, nearer to the eye, before it comes down.</summary>
-    private readonly float reach = tributes > 1 ? 0.3f : 0.18f;
+    /// <summary>How large it is seen while it is raised.</summary>
+    public const float ShownScale = 0.62f;
+    /// <summary>The eye's height over the table, in pixels of it.</summary>
+    private const float Eye = 420, SeenUp = 0.16f;
+
+    private readonly float highest = tributes > 1 ? 0.84f : 0.74f;
 
     private static float Risen(float update) => ActivationShowcase.Ease(update / Rise);
-    private static float Drawn(float update) => ActivationShowcase.Ease((update - Rise - Hold) / DrawBack);
+    private static float Drawn(float update) => ActivationShowcase.Ease((update - Rise - Hold) / DrawUp);
     /// <summary>Faster and faster until it hits.</summary>
     private static float Fallen(float update)
     {
-        float t = Math.Clamp((update - Rise - Hold - DrawBack) / Slam, 0, 1);
+        float t = Math.Clamp((update - Rise - Hold - DrawUp) / Fall, 0, 1);
         return t * t;
     }
 
-    public Vector2 Center(float update)
-    {
-        var top = shown + (shown - zone) * (0.12f * Drawn(update));
-        return Vector2.Lerp(Vector2.Lerp(hand, top, Risen(update)), zone, Fallen(update));
-    }
+    private float HeightFor(float scale) => Eye * (1 - zoneScale / scale);
+
+    /// <summary>Over the table, once it is above its zone.</summary>
+    public float Height(float update) => float.Lerp(HeightFor(ShownScale), HeightFor(highest), Drawn(update)) * Risen(update) * (1 - Fallen(update));
+
+    public Vector2 Center(float update) => Vector2.Lerp(hand, zone - new Vector2(0, SeenUp * Height(update)), Risen(update));
 
     public float Scale(float update)
     {
-        float top = 1 + reach * Drawn(update);
-        return float.Lerp(float.Lerp(handScale, top, Risen(update)), zoneScale, Fallen(update));
+        float over = zoneScale * Eye / (Eye - Height(update));
+        return update < Rise ? float.Lerp(handScale, ShownScale, Risen(update)) : over;
     }
 
-    /// <summary>0 as it lies on its owner's side, 1 upright to the player.</summary>
-    public static float Upright(float update) => Risen(update) * (1 - Fallen(update));
+    /// <summary>Where its shadow is on the table, how large, and how dark from 0 to 1: it closes in as the card falls.</summary>
+    public (Vector2 Center, float Scale, float Dark) Shadow(float update)
+    {
+        float height = Height(update), high = height / HeightFor(ShownScale);
+        return (Vector2.Lerp(hand, zone, Risen(update)) + new Vector2(0.18f, 0.2f) * height, zoneScale * (1 + 0.35f * high), Risen(update) * (1 - 0.45f * MathF.Min(1, high)));
+    }
+
+    /// <summary>0 as it lies on its owner's side, 1 upright to the player. The far side's card turns back before it falls, not as it does.</summary>
+    public static float Upright(float update) => Risen(update) * (1 - Drawn(update));
 
     /// <summary>It leans back before the blow, and lands straight.</summary>
-    public float Lean(float update) => (shown.X <= zone.X ? -1 : 1) * 7 * Drawn(update) * (1 - Fallen(update));
+    public static float Lean(float update) => -6 * Drawn(update) * (1 - Fallen(update));
 
     /// <summary>The far side's card leaves the hand face-down. 0 its back, 1 its face.</summary>
     public static float FaceUp(float update) => ActivationShowcase.Ease((update - 2) / (Rise - 2));

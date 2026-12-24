@@ -323,8 +323,8 @@ static partial class Game
 
         // 0041B3E0: name, then "[Type]" for monsters, then the description; ATK/DEF is drawn
         // apart, below the scrolling text (0041BB40).
-        var lines = NativeDetailPanel.Wrap(card.Name,
-            card.IsMonster ? NativeDetailPanel.TypeLine(card.ClassCode) : null, card.Description, Measure);
+        var lines = NativeDetailPanel.Wrap(CardName(card),
+            card.IsMonster ? NativeDetailPanel.TypeLine(card.ClassCode) : null, CardDescription(card), Measure);
         int visibleLines = NativeDetailPanel.VisibleLineCount(card.IsMonster);
         // 0041C6D0 applies the mouse wheel to the description wherever the pointer is.
         if (!GraveyardBrowseOpen)

@@ -174,7 +174,7 @@ static partial class Game
             heading = request.Options[selectedIndex].Result.Name;
         Label(heading, 250, 95, 21, Gold);
         int lastPage = (options - 1) / CardSelectionPageSize;
-        Label(result is null ? "Choose a Fusion Monster." : $"Choose materials for {result.Result.Name}.",
+        Label(result is null ? "Choose a Fusion Monster." : $"Choose materials for {CardName(result.Result)}.",
             250, 126, 16);
         if (result is not null)
         {
@@ -186,7 +186,7 @@ static partial class Game
             if (fusionSelectionList?.Window.SelectedCardIndex is int focus && focus >= 0 && focus < options)
             {
                 var material = result.Materials[focus];
-                help = $"{material.Card.Name} | {material.Zone} {material.Index + 1}";
+                help = $"{CardName(material.Card)} | {material.Zone} {material.Index + 1}";
             }
             Label(help, 250, 151, 13);
         }

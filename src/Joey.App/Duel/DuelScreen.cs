@@ -315,7 +315,7 @@ static partial class Game
         if (CurrentNamedTribute() is not { } id) return;
         var card = ViewHand[hand];
         int index = hand, step = PickedTributes;
-        string name = cards.FirstOrDefault(c => c.Id == id)?.Name ?? $"{id}";
+        string name = cards.FirstOrDefault(c => c.Id == id) is { } wanted ? CardName(wanted) : $"{id}";
         message = $"Tribute {name} from either the Field or your hand.";
         if (LoadDialogResources())
             ShowPromptDialog(("named-tribute", card, step), NamedTributePrompt.Replace("{0}", name),
@@ -519,7 +519,7 @@ static partial class Game
                 {
                     var geometry = DuelCardLayout.OnBoard(
                         DuelCardZone.Field, own, 0, false, duel.FieldSpellFaceDown[player]);
-                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Field, own, 0));
+                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Field, own, 0), geometry.Degrees);
                     DrawDuelCard(fieldCard, geometry);
                     if (Hit(fieldRect) && CanHighlightSpell(player, SpellTrapTargetRules.FieldZone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
@@ -553,7 +553,7 @@ static partial class Game
                 {
                     var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster, own, zone,
                         duel.DefensePosition[player, zone], duel.MonsterFaceDown[player, zone]);
-                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Monster, own, zone));
+                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Monster, own, zone), geometry.Degrees);
                     if (!TryDrawFieldPoseTransition(player, zone, monster)) DrawDuelCard(monster, geometry);
                     if (ritualBoardChoice is { } ritual
                         ? own && (IsRitualPick(DuelZone.Monster, zone) ||
@@ -596,7 +596,7 @@ static partial class Game
                 {
                     var geometry = DuelCardLayout.OnBoard(
                         DuelCardZone.Spell, own, zone, false, duel.SpellFaceDown[player, zone]);
-                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Spell, own, zone));
+                    using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Spell, own, zone), geometry.Degrees);
                     if (!TryDrawSetCardReveal(player, zone, spell)) DrawDuelCard(spell, geometry);
                     if (Hit(spellRect) && CanHighlightSpell(player, zone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
@@ -777,7 +777,7 @@ static partial class Game
         cardsShownLarge.Clear();
         TimeSpan frameElapsed = AdvanceDuelSteps(out int hoverUpdates);
         RecordJoeyDuel();
-        AdvanceShockwaves();
+        AdvanceTableBlows();
         var pendingOwner = CpuDuelController.PendingOwner(duel);
         var fusion = duel.PendingFusionSummon;
         bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null || fusion is not null;
@@ -899,7 +899,7 @@ static partial class Game
             !selectingCard && !MotionBusy && !PhaseBusy && queuedDuel?.IsBusy == false, handHovered);
         // Provisional caption, only without the DAT's windows.
         if (duel.PendingCardChoice is { Prompt: null } pendingChoice && !HasNativeTargetPrompt(pendingChoice.Source) && !LoadDialogResources())
-            Label($"{pendingChoice.Source.Name}: select {(pendingChoice.PicksSpellTrap ? pendingChoice.PicksMonster ? "a card" : "a Spell/Trap" : "a monster")}" +
+            Label($"{CardName(pendingChoice.Source)}: select {(pendingChoice.PicksSpellTrap ? pendingChoice.PicksMonster ? "a card" : "a Spell/Trap" : "a monster")}" +
                   (pendingChoice.MayDecline ? " or Done" : ""), 10, 587, 11, Gold);
         if (actionInput && ritualBoardChoice is { } ritual && !LoadDialogResources())
             Label($"Ritual: {ritual.Selection.RemainingLevel} levels left. Right-click: {(ritual.Defense ? "DEF" : "ATK")}. Backspace cancels.",

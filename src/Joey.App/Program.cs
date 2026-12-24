@@ -255,8 +255,11 @@ static partial class Game
         graphics.RoundCards = enhanced is not null;
         graphics.CardBack = enhanced is null ? null : new CardTemplate(enhanced.Packs).Image(CardTemplate.Back);
         LoadFineFonts();
+        cardTexts = enhanced is null || packsInUse is null ? CardTexts.None : CardTexts.From(packsInUse.InUse);
         cardFaces = enhanced?.CreateCardFaces();
+        if (cardFaces is not null) cardFaces.Texts = cardTexts;
         largeCardFaces = enhanced?.CreateLargeCardFaces(); // used by some layouts, but its fonts take as long to read
+        if (largeCardFaces is not null) largeCardFaces.Texts = cardTexts;
         if (Option(args, "--hd-card-review=") is string hdReview)
         {
             int code = RunHdCardFaceReview(hdReview, Option(args, "--hd-card-ids="));

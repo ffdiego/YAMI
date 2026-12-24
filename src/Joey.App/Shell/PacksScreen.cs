@@ -45,10 +45,15 @@ static partial class Game
         return packsInUse = new(packs);
     }
 
+    /// <summary>E24: the names and descriptions of the packs in use. F4, the original's view, shows its own.</summary>
+    static CardTexts cardTexts = CardTexts.None;
+    static string CardName(Card card) => enhancedView ? cardTexts.Name(card) : card.Name;
+    static string CardDescription(Card card) => enhancedView ? cardTexts.Description(card) : card.Description;
+
     static string PackContents(ResourcePack pack)
     {
         int art = pack.Count(ResourcePack.CardArt), template = pack.Count(ResourcePack.CardTemplate), sprites = pack.Count(ResourcePack.Sprites);
-        string[] parts = [.. new[] { art > 0 ? $"{art} card picture{(art == 1 ? "" : "s")}" : "", template > 0 ? "card frames" : "", sprites > 0 ? $"{sprites} image{(sprites == 1 ? "" : "s")} of the game" : "" }.Where(part => part.Length > 0)];
+        string[] parts = [.. new[] { art > 0 ? $"{art} card picture{(art == 1 ? "" : "s")}" : "", template > 0 ? "card frames" : "", sprites > 0 ? $"{sprites} image{(sprites == 1 ? "" : "s")} of the game" : "", pack.Find(ResourcePack.CardText) is null ? "" : "card names and descriptions" }.Where(part => part.Length > 0)];
         return parts.Length > 0 ? string.Join(", ", parts) : "nothing the game uses";
     }
 

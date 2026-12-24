@@ -35,7 +35,7 @@ static partial class Game
         { joeyOnly = true; Restart(); }
         if (cardListMatches is null || cardListMatchesJoey != joeyOnly)
         {
-            cardListMatches = CardSearch.ByName(joeyOnly ? joeyCards : orderedCards, cardSearch.Text);
+            cardListMatches = CardSearch.ByName(joeyOnly ? joeyCards : orderedCards, cardSearch.Text, cardTexts.Translated);
             cardListMatchesJoey = joeyOnly;
         }
         var found = cardListMatches;
@@ -138,7 +138,7 @@ static partial class Game
         const int size = NativeDetailPanel.EnglishTextSize, advance = NativeDetailPanel.EnglishLineAdvance;
         Font normal = duelTheme.DetailTextFont(bold: false) ?? Raylib.GetFontDefault();
         Font bold = duelTheme.DetailTextFont(bold: true) ?? normal;
-        var lines = NativeDetailPanel.Wrap(card.Name, stats, card.Description,
+        var lines = NativeDetailPanel.Wrap(CardName(card), stats, CardDescription(card),
             text => (int)MathF.Ceiling(TextWidth(bold, text, size, 0)), area.Width);
         int visible = area.Height / advance;
         scroll = NativeDetailPanel.ClampScroll(scroll, lines.Count, visible);

@@ -4,7 +4,7 @@ using Joey.LookAndFeel;
 using Joey.LookAndFeel.Enhanced.Motion;
 using Raylib_cs;
 
-// --measure-effects: what the light effects (E10) and the shockwave (E14) cost on this machine. The frame rate is let go, so that a
+// --measure-effects: what the light effects (E10) and the blow on the table (E14) cost on this machine. The frame rate is let go, so that a
 // frame takes as long as the slower of processor and graphics card needs, and the same table is drawn with each effect at its
 // worst, without a pause. Use it with --duel-script=RE/scripts/fixtures/effects-table.txt, in the window size that matters.
 static partial class Game
@@ -15,7 +15,7 @@ static partial class Game
     }
 
     static readonly EffectLoad[] effectLoads =
-        [new("table only", false, false), new("light, 320 specks", true, false), new("shockwave", false, true), new("both", true, true)];
+        [new("table only", false, false), new("light, 320 specks", true, false), new("blow on the table", false, true), new("both", true, true)];
     static bool measuringEffects;
     static int effectLoad = -1;
     static readonly Stopwatch effectPhase = new(), effectFrame = new();
@@ -41,10 +41,10 @@ static partial class Game
         if (load.Sparks)
             for (int zone = 0; sparkField.Count < SparkField.Capacity - 44; zone++)
                 AddLight(LightBurst.Shatter, ToRectangle(DuelCardLayout.BoardPortrait(DuelCardLayout.Center(DuelCardZone.Monster, zone % 2 == 0, zone / 2 % 5))));
-        if (load.Wave && shockwaves.Count == 0)
+        if (load.Wave && tableBlows.Count == 0)
         {
             var center = DuelCardLayout.Center(DuelCardZone.Monster, true, 1);
-            shockwaves.Add(new(new Vector2(center.X, center.Y), 2));
+            tableBlows.Add(new(new Vector2(center.X, center.Y), 2, 1));
         }
         return false;
     }

@@ -64,6 +64,28 @@ static class ResourcePackChecks
                 Tool("create", made, "--name", "Mine", "--art", art, "--force") == 0 && Tool("create", Path.Combine(root, "x.zip"), "--name", "Empty") == 1, "E21 Joey.Tools makes a pack, and replaces one only when told to");
             using var mine = ResourcePack.OpenZip(made);
             check(mine is { Name: "Mine", Id: "made" } && Text(mine.Find("cards/art/1.jpg")) == "one" && mine.Files.Count == 2, "E21 the pack made has its manifest and the finished downloads only");
+
+            // E24: card texts.
+            string map = Path.Combine(root, "map.json"), database = Path.Combine(root, "pt.json"), texts = Path.Combine(root, "cards-pt.zip"), mended = Path.Combine(root, "mended");
+            File.WriteAllText(map, """{"cards":{"34":{"name":"Dark Magician","passcode":10,"images":[10,11]},"21":{"name":"Summoned Skull","passcode":21},"99":{"name":"Bat","passcode":99}}}""");
+            File.WriteAllText(database, """{"data":[{"id":11,"name":"Mago Negro","desc":"● O mago.\r\nForte.","card_images":[{"id":11}]},{"id":21,"name":"Caveira Invocada","desc":"Um demônio (dos \"grandes\").\n\n(Este card é tratado como um card \"Arquidemônio\".)","card_images":[]}]}""");
+            Directory.CreateDirectory(Path.Combine(mended, "text"));
+            File.WriteAllText(Path.Combine(mended, "pack.json"), "{}");
+            File.WriteAllText(Path.Combine(mended, "text", "cards.json"), """{"cards":{"21":{"name":"Caveira"}}}""");
+            check(Tool("text", "--database", database, "--map", map, "--output", texts) == 0 && Tool("text", "--database", database, "--map", map, "--output", texts) == 1 && Tool("text", "--language", "xx", "--output", Path.Combine(root, "y.zip")) == 1,
+                "E24 Joey.Tools makes a pack of card texts from the site's answer");
+            Card magician = new(0, 34, "Dark Magician", "The ultimate wizard.", 0), skull = new(1, 21, "Summoned Skull", "A fiend.", 0), bat = new(2, 99, "Bat", "A bat.", 0);
+            using (ResourcePack translated = ResourcePack.OpenZip(texts), mine2 = ResourcePack.OpenFolder(mended))
+            {
+                var read = CardTexts.From([mine2, translated]);
+                check(read.Name(magician) == "Mago Negro" && read.Description(magician) == "• O mago.\nForte." && read.Description(skull) == "Um demônio (dos \"grandes\")." && read.Name(bat) == "Bat" && read.Description(bat) == "A bat.",
+                    "E24 a translated card shows its texts, without the notes about archetypes; another keeps its own");
+                check(read.Name(skull) == "Caveira" && CardTexts.From([translated]).Name(skull) == "Caveira Invocada" && CardTexts.None.Name(skull) == skull.Name, "E24 the first pack wins, one text at a time");
+                check(CardSearch.ByName([magician, skull, bat], "magico negro", read.Translated).Count == 0 && CardSearch.ByName([magician, skull, bat], "MAGO", read.Translated).Single() == magician &&
+                    CardSearch.ByName([magician, skull, bat], "dark", read.Translated).Single() == magician && CardSearch.Matches("Dragão Negro", "dragao"), "E24 a card is found by either name, with or without accents");
+            }
+            bool Refused(string json) { try { CardTexts.Parse(System.Text.Encoding.UTF8.GetBytes(json)); return false; } catch (InvalidDataException) { return true; } }
+            check(Refused("[]") && Refused("{}") && Refused("""{"cards":{"x":{"name":"a"}}}""") && Refused("""{"cards":{"1":{"name":2}}}"""), "E24 a file that is not a list of card texts is refused");
             foreach (var pack in installed.Concat(both)) pack.Pack?.Dispose();
         }
         finally { Directory.Delete(root, true); }

@@ -24,7 +24,8 @@ public sealed record CardFaceModel(
 {
     public bool IsMonster => Frame is not (CardFrame.Spell or CardFrame.Trap);
 
-    public static CardFaceModel From(Card card)
+    /// <param name="texts">The name and description to print.</param>
+    public static CardFaceModel From(Card card, CardTexts? texts = null)
     {
         var frame = card.ClassCode switch
         {
@@ -41,12 +42,12 @@ public sealed record CardFaceModel(
         };
         bool monster = frame is not (CardFrame.Spell or CardFrame.Trap);
         return new(
-            card.Name,
+            (texts ?? CardTexts.None).Name(card),
             frame,
             monster ? (CardAttribute)(card.Properties >> 29 & 7) : CardAttribute.None,
             monster ? card.Level : 0,
             monster ? TypeLineFor(card.ClassCode, frame) : null,
-            card.Description.Replace("\r", "", StringComparison.Ordinal).Trim(),
+            (texts ?? CardTexts.None).Description(card).Replace("\r", "", StringComparison.Ordinal).Trim(),
             card.Attack,
             card.Defense,
             card.SpellSubtype);

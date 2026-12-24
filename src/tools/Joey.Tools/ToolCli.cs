@@ -20,6 +20,7 @@ public static class ToolCli
         {HdArtCli.Usage}
         {CardTemplateCli.Usage}
         {PackCli.Usage}
+        {CardTextCli.Usage}
 
         deck build reads a text spec ([main]/[fusion]/[side], lines "3 Card Name" or "#ID"),
         writes a .ydc and reads it back. --pad fills [main] to 40 cards (the game's minimum)

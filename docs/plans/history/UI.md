@@ -146,6 +146,11 @@ O mantenedor notou o texto baixo demais. Ele ficava 12 pixels do modelo (1394 de
 
 **22/12/2026 — E14, tremor da Invocação-Tributo, e o custo do E10.** O mantenedor pediu uma shockwave que sacudisse as cartas conforme a distância, mais forte com dois tributos. A primeira versão também ondulava a mesa; ele preferiu só as cartas. `DuelNormalSummon.Tributes` leva ao App quantos tributos foram pagos. O `--measure-effects` do App solta o limite de quadros e mede a mesa com e sem os efeitos; rodou na GPU integrada desta máquina, numa sessão gráfica à parte. `ShockwaveChecks`: toda carta volta ao lugar, sem salto no fim. Suíte com 52051 verificações.
 
+**24/12/2026 — E14 e E16 refeitos.** O mantenedor explicou melhor a ideia: a carta elevada sobre o slot, a queda violenta, e a mesa levando um soco. Saíram a onda e o
+empurrão lateral. A inclinação muda só a projeção do desenho (`LeaningCard`), então vale para a carta, os números e a moldura de seleção. Filmado sob Xvfb com um e dois
+tributos: o lado do oponente termina com diferença zero contra o quadro final. Do lado do Joey a carta é mostrada de
+pé para o jogador e volta à posição dele antes de cair. **Não conferido:** o som (não há um próprio para a batida).
+
 <a id="e10"></a>
 
 ### 22/12/2026 — E10 luz e partículas
@@ -212,3 +217,9 @@ O mantenedor notou o texto baixo demais. Ele ficava 12 pixels do modelo (1394 de
 - `KeyboardNavigationChecks`: a tabela da mesa e a navegação por proximidade. Suíte com 52273 verificações; 60 de 60 duelos de fumaça e os 8 replays
   do original como antes.
 - **Não conferido:** um controle de verdade, Windows, e as janelas de escolha de cartas pelas setas novas.
+
+### 24/12/2026 — E24 textos das cartas em outro idioma
+
+- Pedido do mantenedor: trocar nome e descrição por um `.zip`. Nada de raspar páginas: a API pública do site responde todas as cartas de um idioma de uma vez.
+- Todas as letras dos 978 textos existem nas fontes da carta. Testes E24 em `ResourcePackChecks`.
+- **Não conferido:** os textos carta a carta contra as regras daqui; francês, alemão e italiano, que só passam pelo mesmo caminho.

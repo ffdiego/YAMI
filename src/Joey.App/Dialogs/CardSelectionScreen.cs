@@ -81,7 +81,7 @@ static partial class Game
         // using the existing provisional heading (no new native geometry).
         if (cardSelectionList?.Window.SelectedCardIndex is int focus && focus >= 0 &&
             focus < request.EligibleCards.Count)
-            heading = request.EligibleCards[focus].Card.Name;
+            heading = CardName(request.EligibleCards[focus].Card);
         if (!nativeList) Label(heading, 250, 95, 21, Gold);
         if (!nativeList) Label($"P{request.SourceSide + 1} {request.Source}", 250, 126, 17);
         if (!nativeList) Label(request.MinSelections > 0 ? "Select a card (mandatory)." : request.MaxSelections > 1
@@ -402,9 +402,9 @@ static partial class Game
         bool hovered = selectable && Hit(bounds);
         Raylib.DrawRectangleLinesEx(bounds, chosen || hovered ? 3 : 1,
             chosen ? Color.Lime : hovered ? Color.White : selectable ? Gold : Color.Gray);
-        string name = card.Name;
+        string whole = CardName(card), name = whole;
         while (name.Length > 4 && MeasureLabel(name, 12) > 98) name = name[..^1];
-        if (name.Length < card.Name.Length) name = name[..^3] + "...";
+        if (name.Length < whole.Length) name = name[..^3] + "...";
         Label(name, x, y + 116, 12);
         if (source is not null) Label(source, x, y + 131, 12, Gold);
         return hovered && PointerPressed(MouseButton.Left);

@@ -64,10 +64,10 @@ static partial class Game
     // Native dlg texts with their @ colour tags (dlg_texteng.bin).
     static string DecisionText(PendingEffectDecision request) => request.Kind switch
     {
-        EffectDecisionKind.OptionalEffect => request.Text ?? $"Activate the effect of @2{request.Source.Name}@0?", // 0xFA
+        EffectDecisionKind.OptionalEffect => request.Text?.Replace(request.Source.Name, CardName(request.Source)) ?? $"Activate the effect of @2{CardName(request.Source)}@0?", // 0xFA
         EffectDecisionKind.ActivateCard => ActivationPromptText(request.Prompt, request.Owner),
         EffectDecisionKind.CoinCall => CoinCallText, // legacy fallback only; the native window is type 7
-        _ => $"Do you wish to pay @3{request.LifePointCost}LP@0 to Special-Summon @2{request.Source.Name}@0 " +
+        _ => $"Do you wish to pay @3{request.LifePointCost}LP@0 to Special-Summon @2{CardName(request.Source)}@0 " +
              "in your next @2Standby Phase@0?" // 0x48
     };
 
@@ -84,10 +84,10 @@ static partial class Game
         // 005BAAB0: a chain question names the card just activated, one sentence.
         if (p is { Event: ActivationPromptEvent.ChainLink, ChainedTo: { } linked })
             return linked.ClassCode < 21
-                ? $"@2{linked.Name}@0's effect is activated. @3Chain@0 another card?" // dlg 7
-                : $"@2{linked.Name}@0 is activated. @3Chain@0 another card?";          // dlg 8
+                ? $"@2{CardName(linked)}@0's effect is activated. @3Chain@0 another card?" // dlg 7
+                : $"@2{CardName(linked)}@0 is activated. @3Chain@0 another card?";          // dlg 8
         if (p.Event == ActivationPromptEvent.BattleStep) // 0xB1
-            return p.ChainedTo is { } attacked ? $"The target for attack is @3'{attacked.Name}.'@0\n{Activate}" : Activate;
+            return p.ChainedTo is { } attacked ? $"The target for attack is @3'{CardName(attacked)}.'@0\n{Activate}" : Activate;
         bool self = p.Actor == asked;
         string line = p.Event switch
         {

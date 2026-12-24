@@ -31,7 +31,7 @@ static partial class Game
 
     static void ResetLights()
     {
-        shockwaves.Clear();
+        tableBlows.Clear();
         sparkField.Clear();
         lightSweeps.Clear();
     }
