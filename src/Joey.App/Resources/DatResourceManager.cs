@@ -81,10 +81,14 @@ sealed class DatResourceManager : IDisposable
     /// <summary>Card textures loaded after the duel started (not covered by the preload).</summary>
     public int LateDuelLoads { get; private set; }
 
-    public bool TryGet(string key, out Texture2D texture) =>
-        fixedSet.TryGetValue(key, out texture) ||
-        duelSet.TryGetValue(key, out texture) ||
-        transient.TryGetValue(key, out texture);
+    public bool TryGet(string key, out Texture2D texture)
+    {
+        if (fixedSet.TryGetValue(key, out texture) || duelSet.TryGetValue(key, out texture)) return true;
+        if (!transient.TryGetValue(key, out texture)) return false;
+        // Seen before its preload (the card back, on the title screen): from now on it stays.
+        if (loading == Group.Fixed && transient.Remove(key)) fixedSet.Add(key, texture);
+        return true;
+    }
 
     /// <summary>Registers a freshly created texture in the group that fits it.</summary>
     public void Add(string key, Texture2D texture)
@@ -101,8 +105,12 @@ sealed class DatResourceManager : IDisposable
         Store(Group.Transient, key, texture);
     }
 
+    /// <summary>What was loaded last, to say what a slow frame was doing.</summary>
+    public string? LastLoaded { get; set; }
+
     void Store(Group group, string key, Texture2D texture)
     {
+        LastLoaded = key;
         switch (group)
         {
             case Group.Fixed: fixedSet.Add(key, texture); break;
@@ -149,8 +157,7 @@ sealed class DatResourceManager : IDisposable
         while (transient.Count > TransientLimit)
         {
             string name = transientOrder.Dequeue();
-            Raylib.UnloadTexture(transient[name]);
-            transient.Remove(name);
+            if (transient.Remove(name, out var old)) Raylib.UnloadTexture(old);
         }
     }
 

@@ -403,6 +403,7 @@ static partial class Game
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? cutInMusic ?? DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1], nativeMode: liveMatch is null ? 0 : 1) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
+            if (reactionLog) LogSlowFrame();
             CaptureJankenExit();
             CaptureSceneTransition(canvas);
             PumpResources();

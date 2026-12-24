@@ -117,4 +117,4 @@ Endereços: tabelas e cenas em [relato](history/AI.md#i08).
 
 Aberto:
 - As falas ditas sem espera (Kaiba 0x4E e Yugi 0x4B, quando o oponente invoca por efeito) não tocam, como a do Joey.
-- Som e comparação em imagem com os originais: não conferidos.
+- Comparação em imagem com os originais: não feita.

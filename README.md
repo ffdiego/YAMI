@@ -62,7 +62,7 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | `--packs=DIR` | Pasta dos pacotes `.zip` do Enhanced nesta execução. Sem ela valem `packs/` na pasta do usuário e a pasta comum `<LocalApplicationData>/YugiRE/packs`; a lista fica em Options → Packs. |
 | `--hotseat`, `--test-fixture` | Desenvolvimento: duelo local com os dois lados na mão (aceita `--deck=`, `--deck-1=`), ou o mesmo com mãos cheias de cartas de teste. |
 | `--mute-joey` | Joey sem bustos e sem voz. |
-| `--reaction-log` | Escreve no terminal cada reação pedida, com a voz e a duração. |
+| `--reaction-log` | Escreve no terminal cada reação pedida, com a voz e a duração, e os quadros do duelo que passaram de 100 ms. |
 | `--disable-ai-reactions` | Sem as reações da persona (Joey) durante o duelo: sem busto, fala nem pausa. Mantém o perfil de velocidade e os bustos de abertura e de resultado. |
 | `--no-audio`, `--no-music`, `--voice-dat=PATH` | Sem áudio, sem música, ou outro `Voice.dat`. |
 | `--include-unused` | Card List com os 1114 registros internos, inclusive os sem nome. |

@@ -89,8 +89,11 @@ static partial class Game
         else StopSideReactions();
     }
 
-    static void SpeakBeside(uint request) =>
+    static void SpeakBeside(uint request)
+    {
         sideVoiceStarted = presentation.Style.PlayJoeyVoice && PlayOpponentVoice(request);
+        if (reactionLog) Console.WriteLine($"[voice] {request:x} {(sideVoiceStarted ? "plays" : "silent")} at {Raylib.GetTime():0.00}");
+    }
 
     /// <summary>Between frames, with no other render target bound: the face as it is now. It is put together in whole pixels of the original,
     /// whose layers have hard edges, and smoothed as one picture when it is drawn.</summary>

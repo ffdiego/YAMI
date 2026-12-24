@@ -269,8 +269,24 @@ static partial class Game
     static int VoiceFrameCount(double? milliseconds) => milliseconds is { } length && presentation.Style.PlayAnimations
         ? (int)Math.Ceiling(length * presentation.Style.UpdatesPerSecond / 1000) : 0;
 
-    /// <summary><c>--reaction-log</c>: every reaction asked for, with its voice.</summary>
+    /// <summary><c>--reaction-log</c>: every reaction asked for, with its voice; when a voice starts; when one holds the duel; and the frames
+    /// that took long enough to be seen.</summary>
     static readonly bool reactionLog = Environment.GetCommandLineArgs().Contains("--reaction-log");
+    static double lastLoggedFrame, slowestFrame;
+    static long loggedFrames;
+    static bool loggedHold;
+
+    static void LogSlowFrame()
+    {
+        double now = Raylib.GetTime(), took = (now - lastLoggedFrame) * 1000;
+        lastLoggedFrame = now;
+        if (screen == "duel" && liveReaction is not null != loggedHold && (loggedHold = !loggedHold)) Console.WriteLine($"[reaction] holds the duel: {liveReaction?.Request.Reaction}");
+        if (screen != "duel") return;
+        slowestFrame = Math.Max(slowestFrame, took);
+        if (took > 100) Console.WriteLine($"[frame] {took:0} ms at {now:0.0} s, reaction {sideReactions.Current?.Request.Reaction}, effect {cardEffects.Current?.Kind.GetType().Name}, over {duel.GameOver}, dialog {deckDialog?.Kind}, command {queuedDuel?.Active?.Command.GetType().Name}, loaded {graphics.Resources.LastLoaded}");
+        graphics.Resources.LastLoaded = null;
+        if (++loggedFrames % 1800 == 0) Console.WriteLine($"[frame] {loggedFrames} in the duel, the slowest {slowestFrame:0} ms");
+    }
 
     /// <returns>True when the duel waits for it, as in the original; false when it plays beside the duel (E7).</returns>
     static bool StartLiveReaction(PersonaReaction request)
