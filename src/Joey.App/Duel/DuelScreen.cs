@@ -774,6 +774,7 @@ static partial class Game
 
     static void DrawDuel()
     {
+        cardsShownLarge.Clear();
         TimeSpan frameElapsed = AdvanceDuelSteps(out int hoverUpdates);
         RecordJoeyDuel();
         AdvanceShockwaves();

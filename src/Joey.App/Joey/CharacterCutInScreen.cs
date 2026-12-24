@@ -3,27 +3,48 @@ using Joey.AI;
 using Joey.LookAndFeel;
 using Raylib_cs;
 
-// The scenes that stop the duel for one card of Kaiba's or Yugi's (CharacterCutIn). They hold it as a reaction does, whatever the option
-// about the reactions says: they are scenes.
+// Kaiba's and Yugi's scenes for one card (CharacterCutIn). With the reactions beside the duel, his face is seen and heard in the panel and
+// nothing waits; otherwise the whole scene stops the duel, as in their games.
 static partial class Game
 {
-    /// <returns>False when the pictures are missing: the voice alone remains.</returns>
-    static bool StartCharacterCutIn(PersonaReaction request)
+    /// <returns>Null when the pictures are missing: the voice alone remains.</returns>
+    static LiveReaction? CharacterCutInFor(PersonaReaction request)
     {
         int kind = request.Reaction >= CharacterCutIn.Summon ? CharacterCutIn.Summon : CharacterCutIn.Activation;
-        if (CurrentOpponent?.CutIns.GetValueOrDefault(kind) is not { } scene || !presentation.Style.PlayAnimations) return false;
+        if (CurrentOpponent?.CutIns.GetValueOrDefault(kind) is not { } scene || !presentation.Style.PlayAnimations) return null;
         try { foreach (string resource in scene.Resources) _ = SceneTexture(resource); }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
         {
             Console.Error.WriteLine("[cut-in] not drawn: " + ex.Message);
-            return false;
+            return null;
         }
-        StopSideReactions();
         int variant = request.Reaction - kind;
-        liveReaction = new(request, null, new(request.Sound), 0, 0) { CutIn = (scene, scene.Steps(variant, request.Sound, VoiceFrameCount), variant) };
+        var steps = scene.Steps(variant, request.Sound, VoiceFrameCount);
+        return new(request, null, new(request.Sound), 0, 0)
+        {
+            CutIn = (scene, steps, variant),
+            // Beside the duel it begins when he is in place, just before he speaks.
+            Updates = ReactionsBeside ? steps.TakeWhile(step => step.Counter < scene.InPlace).Count() - 1 : 0,
+        };
+    }
+
+    static void StartCharacterCutIn(LiveReaction reaction)
+    {
+        StopSideReactions();
+        liveReaction = reaction;
         liveReactionClock.Reset();
-        cutInMusic = scene.Music;
-        return true;
+        cutInMusic = reaction.CutIn!.Value.Scene.Music;
+    }
+
+    /// <summary>His face in the scene, for the panel: without the words, and over a sky where the scene has the table.</summary>
+    static void DrawCutInFace((CharacterCutIn Scene, IReadOnlyList<CutInStep> Steps, int Variant) cutIn, int update, (int X, int Y, int Width, int Height) face)
+    {
+        var step = cutIn.Steps[Math.Clamp(update, 0, cutIn.Steps.Count - 1)];
+        if (step.Counter < 0) step = cutIn.Steps.Last(earlier => earlier.Counter >= 0);
+        Raylib.DrawRectangleGradientV(face.X, face.Y, face.Width, face.Height, new Color(28, 44, 120, 255), new Color(150, 190, 250, 255));
+        static (int, int) Measure(string resource) => SceneTexture(resource) is var texture ? (texture.Width, texture.Height) : default;
+        foreach (var layer in cutIn.Scene.Layers(step.Counter, step.Tick, cutIn.Variant, effectCosine, Measure))
+            if (layer.Window == 0) DrawCutInLayer(cutIn.Scene, layer, 255);
     }
 
     static bool AdvanceCharacterCutIn(LiveReaction live, CharacterCutIn scene, IReadOnlyList<CutInStep> steps)

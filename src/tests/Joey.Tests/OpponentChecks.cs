@@ -120,6 +120,16 @@ static class OpponentChecks
                         $"I08 {character.Name}'s {(summon ? "summon" : "activation")} scene, line {variant}, begins, speaks and ends");
                 }
             }
+            if (GameFiles.VoiceOf(found) is { } voiceFile)
+            {
+                using var voices = new Archive(voiceFile);
+                var wrong = character.Voices.Where(path =>
+                {
+                    try { return NativeWaveInfo.ReadVoiceArchiveEntry(voices.Read(path), out _).ByteRateDurationMilliseconds is not > 100; }
+                    catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException) { return true; }
+                }).ToArray();
+                check(wrong.Length == 0 && character.Voices.Count() == (character == DuelCharacter.Kaiba ? 69 : 72), $"I08 all of {character.Name}'s voices are in his Voice.dat ({string.Join(", ", wrong)})");
+            }
             foreach (string deck in OpponentDecks.All(character.Id))
             {
                 var file = DeckFile.Read(archive.Read(OpponentDecks.Entry(character.Id, deck)));

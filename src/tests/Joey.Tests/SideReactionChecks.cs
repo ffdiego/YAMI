@@ -24,6 +24,11 @@ static class SideReactionChecks
                 var (x, y, width, height) = ReactionFrame.Face(character.Id, reaction);
                 check(x >= 0 && y >= 0 && Math.Abs(width * ReactionFrame.Height - height * ReactionFrame.Width) <= 2 * ReactionFrame.Width, $"E7 the face of {character.Name}'s reaction{reaction:00} keeps the panel's proportions");
             }
+        foreach (var (who, scene) in new[] { ("kaiba", 100), ("yugi", 100), ("yugi", 101) }.Concat(Enumerable.Range(110, 6).Select(scene => ("yugi", scene))))
+        {
+            var (x, y, width, height) = ReactionFrame.Face(who, scene);
+            check(x >= 0 && y >= 0 && x + width <= 800 && y + height <= 600 && Math.Abs(width * ReactionFrame.Height - height * ReactionFrame.Width) <= 2 * ReactionFrame.Width, $"I08 {who}'s scene {scene} has a face for the panel");
+        }
         check(MathF.Abs(ReactionFrame.Growth(0, null)) < 0.001f && ReactionFrame.Growth(ReactionFrame.In / 2f, null) > 0.9f && MathF.Abs(ReactionFrame.Growth(200, null) - 1) < 0.001f &&
             ReactionFrame.Growth(200, 0) == 0 && MathF.Abs(ReactionFrame.Growth(200, ReactionFrame.Out) - 1) < 0.001f, "E22 the panel springs up, stays and shrinks away");
         var corners = ReactionFrame.Corners(new Vector2(100, 50), 1, 0);

@@ -173,8 +173,18 @@ static partial class Game
         Rlgl.PopMatrix();
     }
 
+    /// <summary>The cards shown large in this frame, which the opponent's reactions keep clear of.</summary>
+    static readonly List<System.Drawing.RectangleF> cardsShownLarge = [];
+
+    static void NoteLargeCard(Vector2 center, float width, float height, float degrees)
+    {
+        if (MathF.Abs(MathF.Sin(degrees * MathF.PI / 180)) > 0.7f) (width, height) = (height, width);
+        if (Math.Min(width, height) > 70) cardsShownLarge.Add(new(center.X - width / 2, center.Y - height / 2, width, height)); // larger than on the table
+    }
+
     static void DrawFloatingCard(Card card, Vector2 center, float scale, float degrees, float opacity)
     {
+        if (opacity > 0.5f) NoteLargeCard(center, LargeCardWidth * scale, LargeCardHeight * scale, degrees);
         var (texture, upsideDown) = LargeCard(card);
         float width = LargeCardWidth * scale, height = LargeCardHeight * scale;
         DrawCardShadow(center + new Vector2(26, 34) * scale, width, height, degrees, 90 * opacity * scale);
@@ -243,6 +253,7 @@ static partial class Game
     static void DrawTurningSceneCard(Card card, Vector2 at, float scale, float faceUp, float degrees)
     {
         float width = LargeCardWidth * scale, height = LargeCardHeight * scale;
+        NoteLargeCard(at, width, height, degrees);
         if (faceUp > 0 && TryDrawTurningCard(card, at, width, height, faceUp, degrees, degrees, always: true)) return;
         if (duelTheme.CardBack is not Texture2D back) return;
         DrawCardShadow(at + new Vector2(26, 34) * scale, width, height, degrees, 85);

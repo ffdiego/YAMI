@@ -5,7 +5,8 @@ using Joey.LookAndFeel.Enhanced.Motion;
 using Raylib_cs;
 
 // E7: the opponent's reactions beside the duel, in a small panel somewhere on the table where it hides no card (E22). Nothing waits for them. The persona chooses them as always
-// (LiveActivationReaction.cs); only where and when they are seen changes. The signature cut-ins of a summon stay as they are: they are scenes.
+// (LiveActivationReaction.cs); only where and when they are seen changes. Kaiba's and Yugi's scenes for one card (CharacterCutInScreen.cs) come here
+// too; Joey's two summon cut-ins stay as they are.
 static partial class Game
 {
     static readonly ReactionTurn<LiveReaction> sideReactions = new();
@@ -21,7 +22,9 @@ static partial class Game
 
     static void OfferSideReaction(LiveReaction reaction)
     {
-        if (sideReactions.Offer(reaction, reaction.Bank is not null, Raylib.GetTime())) BeginSideReaction();
+        // The word for a card of his own does not wait for a remark to end: it would be too late.
+        if (reaction.CutIn is not null) StopSideReactions();
+        if (sideReactions.Offer(reaction, reaction.HasPicture, Raylib.GetTime())) BeginSideReaction();
     }
 
     static void BeginSideReaction()
@@ -52,6 +55,13 @@ static partial class Game
                 if (gone + 1 < ReactionFrame.Out) continue;
                 EndSideReaction();
                 return;
+            }
+            if (live.CutIn is { } cutIn)
+            {
+                // The scene's own steps, from where he stands in place; the dim around them is left out.
+                if (++live.Updates >= cutIn.Steps.Count || cutIn.Steps[live.Updates].Counter < 0) sideReactionLeaving = 0;
+                else if (cutIn.Steps[live.Updates].Sound is > 0 and var line && line != CharacterCutIn.StartSound) SpeakBeside(line);
+                continue;
             }
             // As in AdvanceLiveActivationReaction: the voice lasts what its file says, with or without a sound device.
             bool complete = live.Updates >= live.Frames && (!sideVoiceStarted || duelAudio?.OpeningVoiceComplete != false);
@@ -86,8 +96,9 @@ static partial class Game
     /// whose layers have hard edges, and smoothed as one picture when it is drawn.</summary>
     static void ComposeSidePanel()
     {
-        if (screen != "duel" || sideReactions.Current is not { Bank: { } bank, Playback: { Counter: > 0 } playback } live) return;
-        var face = ReactionFrame.Face(bank.Character.Id, bank.Reaction);
+        if (screen != "duel" || sideReactions.Current is not { HasPicture: true } live || live.Bank is not null && live.Playback.Counter == 0) return;
+        var face = live.Bank is { } bust ? ReactionFrame.Face(bust.Character.Id, bust.Reaction) : ReactionFrame.Face(live.CutIn!.Value.Scene.Character.Id, live.Request.Reaction);
+        var origin = live.Bank?.Origin ?? default;
         int scale = Math.Max(1, (int)MathF.Ceiling(ReactionFrame.Width * canvasZoom / face.Width));
         if (sidePanel is not { } made || made.Texture.Width != face.Width * scale || made.Texture.Height != face.Height * scale)
         {
@@ -99,8 +110,9 @@ static partial class Game
         var target = made;
         Raylib.BeginTextureMode(target);
         Raylib.ClearBackground(new Color(12, 14, 20, 255));
-        Raylib.BeginMode2D(new Camera2D { Zoom = scale, Target = new(bank.Origin.X + face.X, bank.Origin.Y + face.Y) });
-        DrawReactionBust(bank, playback.Counter, liveReactionScene, live.VoiceUpdates);
+        Raylib.BeginMode2D(new Camera2D { Zoom = scale, Target = new(origin.X + face.X, origin.Y + face.Y) });
+        if (live.Bank is { } bank) DrawReactionBust(bank, live.Playback.Counter, liveReactionScene, live.VoiceUpdates);
+        else DrawCutInFace(live.CutIn!.Value, live.Updates, face);
         Raylib.EndMode2D();
         Raylib.EndTextureMode();
     }
@@ -143,12 +155,14 @@ static partial class Game
     static ReactionPlace SideReactionPlace()
     {
         const int settle = 15; // no jumping about faster than this
+        const float touched = 0.08f; // of the picture: a card's edge under it is no reason to jump
         var covered = CardsOnTheTable();
-        if (sidePlace is { } place && (sideReactionLeaving is not null || sideReactionUpdates < sidePlaceSettled || place.Cost(covered) <= 0)) return place;
+        covered.AddRange(cardsShownLarge);
+        if (sidePlace is { } place && (sideReactionLeaving is not null || sideReactionUpdates < sidePlaceSettled || place.Cost(covered) <= touched * ReactionFrame.Width * ReactionFrame.Height * place.Size * place.Size)) return place;
         // The bricks on the right of a wide screen are as good a place as the table.
         var table = new System.Drawing.RectangleF(DuelLayout.NativeTableLeft, 0, Math.Max(DuelLayout.TableWidth, logicalWidth - canvasShift - DuelLayout.NativeTableLeft), DuelLayout.Height);
-        var buttons = Enumerable.Range(0, DatGraphics.PhaseButtons.Length).Select(i => DuelSurfaceLayout.PhaseButton(i)).Select(at => new System.Drawing.RectangleF(at.X, at.Y, at.Width, at.Height)).ToArray();
-        var next = ReactionPlace.Choose(table, covered, (sidePlace ?? lastSidePlace)?.Middle, Random.Shared, buttons);
+        var better = Enumerable.Range(0, DatGraphics.PhaseButtons.Length).Select(i => DuelSurfaceLayout.PhaseButton(i)).Select(at => new System.Drawing.RectangleF(at.X, at.Y, at.Width, at.Height)).ToArray();
+        var next = ReactionPlace.Choose(table, covered, (sidePlace ?? lastSidePlace)?.Middle, Random.Shared, better);
         sidePlaceSettled = sideReactionUpdates + settle;
         if (sidePlace is { } here && next.Cost(covered) > 0 && here.Cost(covered) <= next.Cost(covered) * 1.5f) return here;
         (sidePlace, sidePlaceUpdate) = (next, sideReactionUpdates);
@@ -159,7 +173,7 @@ static partial class Game
 
     static void DrawSideReaction()
     {
-        if (sideReactions.Current is not { Bank: not null, Playback.Counter: > 0 } || sidePanel is not { } panel) return;
+        if (sideReactions.Current is not { HasPicture: true } current || current.Bank is not null && current.Playback.Counter == 0 || sidePanel is not { } panel) return;
         var place = SideReactionPlace();
         float fraction = (float)UpdateFraction(sideReactionClock), since = sideReactionUpdates - sidePlaceUpdate + fraction;
         float size = place.Size * ReactionFrame.Growth(since, sideReactionLeaving is { } gone ? ReactionFrame.Out - gone - fraction : null);

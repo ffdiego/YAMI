@@ -104,6 +104,9 @@ public sealed class CharacterCutIn
 
     private CardPoint At(int row) => new(rows[row].Value / 1000, rows[row].Value % 1000);
 
+    /// <summary>The counter from which he stands where he stays; his first words come next.</summary>
+    public int InPlace => IsSummon ? 0x60 : 0x40;
+
     /// <summary>What is on slot 2, under what moves: it stays while the dim goes out.</summary>
     public IReadOnlyList<CutInLayer> Behind(int counter, int variant)
     {

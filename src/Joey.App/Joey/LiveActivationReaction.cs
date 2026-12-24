@@ -16,6 +16,7 @@ static partial class Game
         public int Frames = VoiceFrames;
         /// <summary>Not a bust: a scene for one card (Kaiba's Blue-Eyes; Yugi's Swords and summons).</summary>
         public (CharacterCutIn Scene, IReadOnlyList<CutInStep> Steps, int Variant)? CutIn;
+        public bool HasPicture => Bank is not null || CutIn is not null;
     }
 
     static bool playerActivationReaction;
@@ -268,11 +269,20 @@ static partial class Game
     static int VoiceFrameCount(double? milliseconds) => milliseconds is { } length && presentation.Style.PlayAnimations
         ? (int)Math.Ceiling(length * presentation.Style.UpdatesPerSecond / 1000) : 0;
 
+    /// <summary><c>--reaction-log</c>: every reaction asked for, with its voice.</summary>
+    static readonly bool reactionLog = Environment.GetCommandLineArgs().Contains("--reaction-log");
+
     /// <returns>True when the duel waits for it, as in the original; false when it plays beside the duel (E7).</returns>
     static bool StartLiveReaction(PersonaReaction request)
     {
         uint secondary = request.SecondarySound;
-        if (request.Reaction >= CharacterCutIn.Activation && StartCharacterCutIn(request)) return true;
+        if (reactionLog) Console.WriteLine($"[reaction] {OpponentCharacter.Id} {request.Reaction} voice {request.Sound:x}{(secondary != 0 ? $" then {secondary:x}" : "")} {VoiceMilliseconds(request.Sound):0} ms");
+        if (request.Reaction >= CharacterCutIn.Activation && CharacterCutInFor(request) is { } scene)
+        {
+            if (!ReactionsBeside) { StartCharacterCutIn(scene); return true; }
+            OfferSideReaction(scene);
+            return false;
+        }
         NativeReactionBank? bank = null;
         if (request.Reaction != 0 && ReactionBanks.GetValueOrDefault(request.Reaction) is { } known)
         {

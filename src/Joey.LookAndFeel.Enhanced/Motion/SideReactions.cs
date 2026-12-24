@@ -83,6 +83,10 @@ public static class ReactionFrame
         ("yugi", 5) => (400, 104, 232, 174),
         ("yugi", 6) => (88, 190, 312, 234),
         ("yugi", 7) => (20, 250, 118, 88),
+        // The scenes for one card (CharacterCutIn), in pixels of the screen.
+        ("kaiba", 100) => (444, 78, 240, 180),
+        ("yugi", 100 or 101) => (120, 150, 252, 189),
+        ("yugi", >= 110 and <= 115) => (90, 150, 240, 180),
         _ => throw new ArgumentOutOfRangeException(nameof(reaction)),
     };
 

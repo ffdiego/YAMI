@@ -108,8 +108,9 @@ Status: `Concluído` (24/12/2026).
 - **Reações** (`KaibaPersona`, `YugiPersona`): as nove perguntas do Joey, na mesma ordem, na tabela 0059D4AC do Kaiba e nas rotinas 00404210–00404B60 do Yugi. O Kaiba fala a cada carta Setada e não olha o Nível do monstro perdido. O Yugi quase só fala: o rosto aparece quando o oponente age ou quando leva dano, e ele olha a Mágica do oponente **antes** de ela ser revelada (`OpponentActivationBefore`).
 - **Bustos** (`NativeReactionBank`): os manifestos têm as mesmas linhas, mas o Kaiba conta de outro modo os códigos 3 e 8 e usa o 5 (a respiração) e o 6 (uma imagem que entra sobre a outra); o Yugi tem um código 3 próprio.
 - **Abertura e resultado** (`CharacterScenes.cs`): mesma contagem do Joey, composição de cada jogo.
-- **Cenas de uma carta** (`CharacterCutIn`), que param o duelo mesmo com as reações ao lado: o Blue-Eyes White Dragon do Kaiba; Swords of Revealing Light e as Invocações-Normais de Dark Magician, Summoned Skull e Curse of Dragon do Yugi, cada uma com a música dela. Sem as imagens, só a voz.
+- **Cenas de uma carta** (`CharacterCutIn`), que param o duelo como nos jogos deles **ou, com as reações ao lado (o padrão do Enhanced), aparecem no quadro pequeno**, só o rosto e as falas, sem esperar nada (mantenedor, 24/12/2026): o Blue-Eyes White Dragon do Kaiba; Swords of Revealing Light e as Invocações-Normais de Dark Magician, Summoned Skull e Curse of Dragon do Yugi, cada uma com a música dela. Sem as imagens, só a voz.
 - **Decks** (`OpponentDecks`): os 19 do Kaiba e os 8 do Yugi. Os jogos deles não têm estrelas, e escolhem pelo desempenho recente do jogador; quais estrelas encontram quais decks é escolha deste projeto. As estrelas são as mesmas contra os três.
+- **Demonstração:** joga contra o adversário escolhido.
 - **Online:** as duas personas valem no servidor. Quem não tem os arquivos vê o duelo sem os bustos.
 
 Endereços: tabelas e cenas em [relato](history/AI.md#i08).

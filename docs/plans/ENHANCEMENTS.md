@@ -160,7 +160,7 @@ Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e6)
 - **Onde:** num lugar sorteado da mesa, sem carta embaixo ([E22](#e22)). Com o mouse em cima, o quadro fica transparente.
 - **Uma de cada vez:** se outra reação chega, espera a atual terminar. Só a mais recente espera, e desiste depois de 2 s, para não comentar algo que já passou. Uma reação só de voz dá lugar a uma com imagem.
 - **Quem decide** continua sendo a persona (Joey.AI) ou os cues do servidor; mudou só a apresentação.
-- **Continuam parando o duelo:** a fala de abertura, a do resultado e as cenas de tela cheia de duas invocações do Joey (V54), a do Red-Eyes entre elas.
+- **Continuam parando o duelo:** a fala de abertura, a do resultado e as cenas de tela cheia de duas invocações do Joey (V54), a do Red-Eyes entre elas. As do Kaiba e do Yugi vêm para o quadro ([I08](AI.md#i08)), na frente do que ele estiver dizendo.
 - **Options → Reactions** ("Stop the duel" ou "Beside the duel"). Sem escolha, ao lado no Enhanced e parando no perfil original; F4 volta ao original.
 - As imagens dos bustos são carregadas no menu, com o resto do que todo duelo usa ([E20](#e20)).
 
@@ -421,7 +421,7 @@ Status: `Concluído`. [Relato](history/UI.md#e21)
 <a id="e22"></a>
 
 **Lugar sorteado das reações: feito** (24/12/2026; ideia do mantenedor; `ReactionPlace` em `SideReactions.cs`). O quadro do [E7](#e7) aparece em qualquer ponto da mesa, um pouco torto, como nos quadros de humor do anime.
-- **Nunca sobre uma carta enquanto houver lugar:** campo, mãos, decks, Cemitérios e cartas fora do jogo contam. Os botões das fases também são poupados, mas valem menos que uma carta. Numa tela larga, os tijolos à direita também servem.
+- **Nunca sobre uma carta enquanto houver lugar:** campo, mãos, decks, Cemitérios e cartas fora do jogo contam. As cartas mostradas grandes (ativação, batalha) contam também. Os botões das fases são poupados, mas valem menos que uma carta. Numa tela larga, os tijolos à direita também servem.
 - **Mesa cheia:** o quadro diminui (85% e 70%) antes de cobrir algo; sem saída, vai para onde esconde menos.
 - **Dois seguidos** aparecem em lugares diferentes. Se uma carta chega embaixo do quadro, ele pula para outro lugar.
 - O quadro surge crescendo e some encolhendo, em vez de vir da borda.

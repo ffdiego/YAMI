@@ -31,7 +31,8 @@ static partial class Game
     static void StartDemonstration()
     {
         DuelDeckChooser.Choice near, far;
-        try { (near, far) = (duelDeckChooser!.ChooseCpu(Random.Shared, joeyProgress.Stars), duelDeckChooser.ChooseCpu(Random.Shared, joeyProgress.Stars)); }
+        var opponent = SeatOpponent(); // the player's choice; the original has Joey only
+        try { (near, far) = (duelDeckChooser!.ChooseCpu(Random.Shared, joeyProgress.Stars), duelDeckChooser.ChooseCpu(Random.Shared, joeyProgress.Stars, opponent.Id)); }
         catch (InvalidDataException ex)
         {
             Console.Error.WriteLine("[demonstration] " + ex.Message);
@@ -47,7 +48,7 @@ static partial class Game
         cpuOpponent = new(1);
         cpuBlocked = false;
         cpuDelay = TimeSpan.Zero;
-        StartDuelPresentation();
+        StartDuelPresentation(against: opponent);
         demoPlayer = new(0);
         demonstrationWords = new();
         QueueDuelOpening();
