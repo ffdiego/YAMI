@@ -14,6 +14,6 @@ Os dois precisam da mesma versao do YAMI e do mesmo data.dat.
 
 Algo deu errado? As mensagens do jogo ficam em user/yami.log.
 
-Guia completo: https://github.com/ffdiego/YugiRE/blob/main/docs/uso/jogar.md
+Guia completo: https://github.com/ffdiego/YAMI/blob/main/docs/uso/jogar.md
 
 Projeto de fas, sem vinculo com a Konami. Nenhum arquivo do jogo original acompanha o YAMI.

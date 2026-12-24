@@ -1,7 +1,7 @@
 # Fluxo de trabalho no Fedora
 
-Repositório: `YugiRE/`; branch `main`; remoto `origin`:
-`https://github.com/ffdiego/YugiRE.git`.
+Repositório: `YAMI`; branch `main`; remoto `origin`:
+`https://github.com/ffdiego/YAMI.git`.
 
 Identidade local configurada conforme o commit original do Windows:
 `Diego Fernandes <diegogkx@gmail.com>`. A configuração é específica deste

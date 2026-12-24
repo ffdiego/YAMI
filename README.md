@@ -15,7 +15,7 @@
 
 Você precisa dos arquivos de uma cópia de *Joey the Passion*. Nenhum arquivo do jogo original acompanha o YAMI.
 
-1. Baixe o YAMI em [Releases](https://github.com/ffdiego/YugiRE/releases) e descompacte numa pasta.
+1. Baixe o YAMI em [Releases](https://github.com/ffdiego/YAMI/releases) e descompacte numa pasta.
 2. Copie para ela o `data.dat` e o `Voice.dat` do jogo.
 3. Abra o `YAMI`.
 

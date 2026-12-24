@@ -24,10 +24,10 @@
 
 ## Progresso
 
-[![ACTIONS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYugiRE%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Factions.json)](../PLANS.md#itens-da-trilha-actions)
-[![CARDS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYugiRE%2Fmain%2Fdocs%2Fcards%2Fbadges%2Fall-packs.json)](cards/PLAYABILITY.md)
-[![VISUALS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYugiRE%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Fvisual.json)](architecture/VISUAL_COVERAGE.md)
-[![AI](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYugiRE%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Fai.json)](plans/AI.md#i07)
+[![ACTIONS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYAMI%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Factions.json)](../PLANS.md#itens-da-trilha-actions)
+[![CARDS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYAMI%2Fmain%2Fdocs%2Fcards%2Fbadges%2Fall-packs.json)](cards/PLAYABILITY.md)
+[![VISUALS](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYAMI%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Fvisual.json)](architecture/VISUAL_COVERAGE.md)
+[![AI](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fffdiego%2FYAMI%2Fmain%2Fdocs%2Farchitecture%2Fbadges%2Fai.json)](plans/AI.md#i07)
 
 As badges acompanham quatro frentes do [PLANS.md](../PLANS.md):
 
