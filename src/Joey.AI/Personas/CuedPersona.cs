@@ -31,10 +31,11 @@ public sealed class CuedPersona(IReadOnlyList<string?> personas) : IDuelPersona
 
     private PersonaReaction? Reaction(PersonaTrigger trigger) => Cue(trigger)?.AsReaction();
 
-    public PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase) =>
+    public PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase, bool ownTurn) =>
         Reaction(PersonaTrigger.OwnActivation);
-    public PersonaReaction? OwnActivationAfter(ushort resourceId) => Reaction(PersonaTrigger.OwnActivationAfter);
-    public PersonaReaction? OpponentActivation(int cardClass) => Reaction(PersonaTrigger.OpponentActivation);
+    public PersonaReaction? OwnActivationAfter(ushort resourceId, int cardClass) => Reaction(PersonaTrigger.OwnActivationAfter);
+    public PersonaReaction? OpponentActivationBefore(int cardClass) => Reaction(PersonaTrigger.OpponentActivationBefore);
+    public PersonaReaction? OpponentActivation(ushort resourceId, int cardClass) => Reaction(PersonaTrigger.OpponentActivation);
     public PersonaReaction? Set(bool own, int turn) => Reaction(PersonaTrigger.Set);
     public PersonaSummonReaction Summon(bool own, int resourceId, int printedAttack, int eventType) =>
         Cue(PersonaTrigger.Summon)?.AsSummon() ?? default;

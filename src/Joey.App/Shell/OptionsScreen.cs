@@ -15,7 +15,7 @@ sealed record PlayerOptions
     public double DuelSpeed { get; init; } = 1;
     public bool Fullscreen { get; init; }
     /// <summary>High-definition cards and canvas (--enhanced), from the next start: they load with the game.</summary>
-    public bool Enhanced { get; init; }
+    public bool Enhanced { get; init; } = true;
     /// <summary>V61: draw between updates at the monitor's rate. Unset: only with --enhanced.</summary>
     public bool? SmoothMotion { get; init; }
     /// <summary>E9: cards turn over in perspective. Unset: only with --enhanced.</summary>
@@ -26,10 +26,12 @@ sealed record PlayerOptions
     public bool? ExtraAnimations { get; init; }
     /// <summary>E7: the opponent's reactions beside the duel instead of stopping it. Unset: only with --enhanced.</summary>
     public bool? ReactionsBeside { get; init; }
-    /// <summary>E13: <see cref="DuelLayout.Id"/> of the duel screen. Unset: the original's.</summary>
+    /// <summary>E13: <see cref="DuelLayout.Id"/> of the duel screen. Unset: the look and feel's own.</summary>
     public string? DuelLayout { get; init; }
     /// <summary>E21: the packs, the first winning over the others. Unset, or missing one: it is on, above the rest.</summary>
     public IReadOnlyList<PackChoice>? Packs { get; init; }
+    /// <summary>Who the duels against the computer are against: "joey", "kaiba", "yugi" or "random". Unset, or without his files: Joey.</summary>
+    public string? Opponent { get; init; }
     public JoeyBehavior Joey { get; init; } = JoeyBehavior.Full;
     /// <summary>The deck of the duels (<see cref="SavedDeck.Id"/>), the last one opened or saved in Deck Construction.</summary>
     public string? Deck { get; init; }
@@ -129,18 +131,22 @@ static partial class Game
         var options = playerOptions;
         OptionRow(368, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
-        OptionRow(388, "Joey", ["Full", "No voice", "No reactions"], (int)options.Joey,
+        var opponents = OpponentChoices;
+        OptionRow(388, "Opponent", [.. opponents.Select(choice => choice.Name)], Math.Max(0, opponents.ToList().FindIndex(choice => choice.Id == options.Opponent)),
+            pick => options = options with { Opponent = opponents[pick].Id });
+        if (opponents.Count == 1) UiText("Kaiba and Yugi: put their games beside Joey's", 360, 389, new Color(170, 176, 186, 255));
+        OptionRow(408, "Behaviour", ["Full", "No voice", "No reactions"], (int)options.Joey,
             pick => options = options with { Joey = (JoeyBehavior)pick });
-        OptionRow(408, "Joey's reactions", ["Stop the duel", "Beside the duel"], ReactionsBeside ? 1 : 0,
+        OptionRow(428, "Reactions", ["Stop the duel", "Beside the duel"], ReactionsBeside ? 1 : 0,
             pick => options = options with { ReactionsBeside = pick == 1 });
-        OptionRow(428, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
+        OptionRow(448, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
             pick => options = options with { SmoothMotion = pick == 1 });
-        OptionRow(448, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
+        OptionRow(468, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
             pick => options = options with { Turns3D = pick == 1 });
-        OptionRow(468, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
+        OptionRow(488, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
             pick => options = options with { Lights = pick == 1 });
         OptionRow(488, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
-            pick => options = options with { ExtraAnimations = pick == 1 });
+            pick => options = options with { ExtraAnimations = pick == 1 }, 440);
         OptionRow(508, "Graphics", ["Original", "High definition"], options.Enhanced ? 1 : 0,
             pick => options = options with { Enhanced = pick == 1 });
         if (options.Enhanced != (enhanced is not null)) UiText("from the next start", 550, 509, Gold);
@@ -163,10 +169,11 @@ static partial class Game
         if (Raylib.IsMouseButtonPressed(MouseButton.Right)) ReturnToMenu();
     }
 
-    static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick)
+    /// <param name="left">Where the label is; the choices are 190 further, or right after it in the second half of a row.</param>
+    static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick, int left = 110)
     {
-        UiText(label, 110, y, Color.White);
-        int x = 300;
+        UiText(label, left, y, Color.White);
+        int x = left == 110 ? 300 : left + 110;
         for (int i = 0; i < choices.Length; i++)
         {
             int width = (int)UiTextWidth(choices[i]) + 12;

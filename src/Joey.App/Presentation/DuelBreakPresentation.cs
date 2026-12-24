@@ -79,6 +79,7 @@ static partial class Game
         // paired capture (the isolated review exposes the raw bit convention).
         if (NativeBreakFieldReview.Sample(broken.Timeline,broken.Target.Center(broken.Perspective),
             broken.Target.Descriptor,broken.Perspective,card.Width,card.Height,effectCosine) is { } frame)
-            DrawBreakFrame(frame,broken.CardPath,broken.ShinePath);
+            DrawBreakFrame(frame,broken.CardPath,broken.ShinePath,
+                broken.CardPath==DatGraphics.MiniCardBack?null:broken.Card);
     }
 }

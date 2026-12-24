@@ -101,7 +101,7 @@ Correções de nomes que não casam ficam em `docs/cards/hd-art-overrides.json` 
 
 Para as faces terem o fundo, os ícones e as fontes de uma carta real (como no card maker do ygoprodeck), baixe uma vez o
 template. Ele vem do `kooriookami/yugioh-card`, num commit fixado, e vai para um cache local que nunca é versionado; as
-fontes WOFF são convertidas para OTF:
+fontes WOFF são convertidas para OTF. O verso da carta (`card-back.png`) vem do Yugipedia:
 
 ```sh
 dotnet run --project src/tools/Joey.Tools -- card-template fetch

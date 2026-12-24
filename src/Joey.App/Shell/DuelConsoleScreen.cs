@@ -67,6 +67,7 @@ static partial class Game
         // controller is never stepped while labSession exists.
         cpuOpponent=new(1);
         cpuBlocked=false;
+        persona=SeatOpponent(); // Joey, unless --opponent= says
         ResetDuelPresentation();
         labSession=new DuelConsoleSession(duel,new AppActionPresentationGate(),cards);
         queuedDuel=labSession.Queue;

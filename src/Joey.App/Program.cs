@@ -103,7 +103,7 @@ static partial class Game
         aiReactionsDisabled = args.Contains("--disable-ai-reactions");
         duelUserDir = Option(args, "--user-dir=") ?? UserDirectory.Default();
         // The Options may ask for the Enhanced resources, which are loaded with the rest of the game.
-        if (ReadPlayerOptions(args) is { Enhanced: true } && !args.Contains("--enhanced") && !args.Contains("--classic")) args = [.. args, "--enhanced"];
+        if (!IgnoresPlayerOptions(args) && (ReadPlayerOptions(args) ?? new()).Enhanced && !args.Any(arg => arg is "--enhanced" or "--classic" or "--instant")) args = [.. args, "--enhanced"];
         presentation.SetStyle(SelectPresentationStyle(args));
         if (Option(args, "--native-cosine=") is string cosinePath)
         {
@@ -127,8 +127,8 @@ static partial class Game
             {
                 for (var d = new DirectoryInfo(Environment.CurrentDirectory); d != null; d = d.Parent)
                 {
-                    string candidate = Path.Combine(d.FullName, "passion", "data.dat");
-                    if (File.Exists(candidate)) { path = candidate; break; }
+                    string folder = Path.Combine(d.FullName, "passion");
+                    if (GameFiles.Plain(folder) is { } found) { path = found; break; }
                 }
             }
             if (path == null) throw new FileNotFoundException("data.dat not found. Pass its path: dotnet run -- /path/to/data.dat");
@@ -187,6 +187,7 @@ static partial class Game
             InitializeDeck(args, path);
             LoadPlayerOptions(args);
             duelDeckChooser = DuelDeckChooser.FromArgs(archive, cards, duelUserDir, args);
+            if (Option(args, "--replay-timing=") is null) ConfigureOpponents(args, path);
             if (!IgnoresPlayerOptions(args))
             {
                 duelDeckChooser.WritePresets(archive);
@@ -248,6 +249,7 @@ static partial class Game
             Raylib.SetWindowSize((int)(800 * factor), (int)(600 * factor));
         enhanced = presentation.Style as EnhancedLookAndFeel;
         graphics.RoundCards = enhanced is not null;
+        graphics.CardBack = enhanced is null ? null : new CardTemplate(enhanced.Packs).Image(CardTemplate.Back);
         LoadFineFonts();
         cardFaces = enhanced?.CreateCardFaces();
         largeCardFaces = enhanced?.CreateLargeCardFaces(); // used by some layouts, but its fonts take as long to read
@@ -367,6 +369,8 @@ static partial class Game
         Raylib.SetTextureFilter(canvas.Texture, TextureFilter.Point);
         using var audio = error.Length == 0 ? DuelAudioPlayer.Open(Option(args,"--voice-dat="),dataArchivePath,args.Contains("--no-audio")) : null;
         duelAudio = audio;
+        foreach (var other in otherOpponents.Values)
+            if (other.VoiceFile is { } voices) audio?.Add(other.Character, voices);
         if (error.Length == 0)
         {
             ConfigureJoeyVoiceLengths(Option(args, "--voice-dat="), dataArchivePath);
@@ -591,7 +595,7 @@ static partial class Game
             if (replayDriver is not null && (replayDraw = (replayDraw + 1) % replayDrawsPerStep) == 0) replayDriver.EndFrame();
         }
         duelAudio = null;
-        duelSoundsQueued = false;
+        duelSoundsQueued.Clear();
         audio?.Dispose();
         if (useNativeCursor) Raylib.ShowCursor();
         Raylib.UnloadRenderTexture(canvas);

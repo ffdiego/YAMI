@@ -10,6 +10,8 @@ namespace Joey.LookAndFeel;
 /// flag*1000 + code, layers from the next row on. Only the codes the reveal/activation reactions need are ported:
 /// 0 (nothing), 1/2/9, 3/8, 10, 4, 7, 11, 12 and 13, which are all the banks use; 5 and 6 are refused by Parse. The flag of 1/2/9 only sends the layer
 /// through the clip quad (00417F40).
+/// Kaiba's banks have the same rows and the same codes 1, 2, 4 and 7, but 3 and 8 count otherwise and 5 and 6 are used
+/// (kaiba_pc.exe 0040E740); Yugi's have 1 and 2, and a 3 of their own (yugi_pc.exe 0040D890).
 /// </summary>
 public sealed class NativeReactionBank
 {
@@ -18,8 +20,12 @@ public sealed class NativeReactionBank
         public CardPoint Offset => new(Value / 1000, Value % 1000);
     }
 
-    public readonly record struct Layer(string Resource, CardPoint Position);
+    /// <param name="Alpha">Of 256.</param>
+    /// <param name="Size">Of 256, about the middle of the picture, which <paramref name="Position"/> is then.</param>
+    /// <param name="Clipped">Seen inside the bust's outline only.</param>
+    public readonly record struct Layer(string Resource, CardPoint Position, int Alpha = 256, int? Size = null, bool Clipped = false);
 
+    public DuelCharacter Character { get; }
     public int Reaction { get; }
     public CardPoint Origin { get; }
     public string BaseResource { get; }
@@ -27,8 +33,9 @@ public sealed class NativeReactionBank
     public CardPoint[] Corners { get; }
     private readonly Row[] rows;
 
-    private NativeReactionBank(int reaction, Row[] rows)
+    private NativeReactionBank(DuelCharacter character, int reaction, Row[] rows)
     {
+        Character = character;
         Reaction = reaction;
         this.rows = rows;
         Origin = rows[0].Offset;
@@ -36,13 +43,15 @@ public sealed class NativeReactionBank
         Corners = [.. Enumerable.Range(1, 4).Select(row => Add(Origin, rows[row].Offset))];
     }
 
-    public static string Manifest(int reaction) =>
-        NativeJoeyBustAssets.Prefix + $"reaction{reaction:00}.txt";
+    public static string Manifest(int reaction) => DuelCharacter.Joey.ReactionManifest(reaction);
 
     public IEnumerable<string> Resources =>
         rows.Select(row => row.Resource).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase);
 
-    public static NativeReactionBank Parse(int reaction, string text, IEnumerable<string> archiveNames)
+    public static NativeReactionBank Parse(int reaction, string text, IEnumerable<string> archiveNames) =>
+        Parse(DuelCharacter.Joey, reaction, text, archiveNames);
+
+    public static NativeReactionBank Parse(DuelCharacter character, int reaction, string text, IEnumerable<string> archiveNames)
     {
         var names = new HashSet<string>(archiveNames, StringComparer.OrdinalIgnoreCase);
         var rows = new List<Row>();
@@ -50,7 +59,7 @@ public sealed class NativeReactionBank
         {
             var words = line.Split("//", 2)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length == 0) continue;
-            // reaction06 leaves the number of an empty row out.
+            // Joey's reaction06 leaves the number of an empty row out.
             int value = 0;
             if (words.Length != 2 && !(words.Length == 1 && words[0].Equals("null.bmp", StringComparison.OrdinalIgnoreCase)) ||
                 words.Length == 2 && !int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out value))
@@ -58,7 +67,7 @@ public sealed class NativeReactionBank
             string? resource = null;
             if (!words[0].Equals("null.bmp", StringComparison.OrdinalIgnoreCase))
             {
-                resource = NativeJoeyBustAssets.Prefix + words[0].Replace('/', '\\');
+                resource = character.Resource(words[0]);
                 if (!names.Contains(resource))
                     throw new InvalidDataException($"Missing reaction{reaction:00} bitmap at row {rows.Count}: {resource}");
             }
@@ -70,7 +79,7 @@ public sealed class NativeReactionBank
             if (rows[header].Resource is not null)
                 throw new InvalidDataException($"Reaction{reaction:00} row {header} is not a group header.");
             int code = rows[header].Value % 1000;
-            bool supported = code switch
+            bool supported = character == DuelCharacter.Kaiba ? code is >= 0 and <= 8 : character == DuelCharacter.Yugi ? code is >= 0 and <= 3 : code switch
             {
                 0 or 1 or 2 or 9 or 3 or 8 or 10 or 4 or 7 or 11 or 12 => true,
                 13 => rows.Count > header + 2 && rows[header + 1].Resource is not null && rows[header + 2].Resource is not null,
@@ -79,7 +88,7 @@ public sealed class NativeReactionBank
             if (!supported)
                 throw new NotSupportedException($"Reaction{reaction:00} group code {rows[header].Value} is not ported.");
         }
-        return new(reaction, [.. rows]);
+        return new(character, reaction, [.. rows]);
     }
 
     /// <summary>Code 13 (0041774E): a tall strip scrolls behind the character, seen where the mask is white; the mask has the
@@ -104,8 +113,10 @@ public sealed class NativeReactionBank
 
     /// <summary>The layers drawn over the base for one Draw: counter = reaction counter (8 per Update), scene = the
     /// global scene state 005F2FB4, voiceUpdates = <see cref="VoiceUpdates"/>.</summary>
-    public IReadOnlyList<Layer> Sample(int counter, uint scene, int voiceUpdates)
+    /// <param name="cosine">The game's 512-entry cosine table (16.16), for Kaiba's code 5; without it, that group is not drawn.</param>
+    public IReadOnlyList<Layer> Sample(int counter, uint scene, int voiceUpdates, IReadOnlyList<int>? cosine = null)
     {
+        if (!Character.IsJoey) return SampleElsewhere(counter, scene, voiceUpdates, cosine);
         var drawn = new List<Layer>();
         int t = counter / 8;
         int start = Math.Min(voiceUpdates / 2, 16);
@@ -159,6 +170,59 @@ public sealed class NativeReactionBank
                     if (frame > 0) Draw(first + frame);
                     break;
                 }
+            }
+        }
+        return drawn;
+    }
+
+    /// <summary>0040E740 of kaiba_pc.exe and 0040D890 of yugi_pc.exe.</summary>
+    private IReadOnlyList<Layer> SampleElsewhere(int counter, uint scene, int voiceUpdates, IReadOnlyList<int>? cosine)
+    {
+        var drawn = new List<Layer>();
+        bool kaiba = Character == DuelCharacter.Kaiba;
+        int t = counter / 8;
+        void Draw(int row, int alpha = 256, bool clipped = false)
+        {
+            if (row < rows.Length && rows[row].Resource is { } resource)
+                drawn.Add(new(resource, Add(Origin, rows[row].Offset), alpha, Clipped: clipped));
+        }
+        for (int group = 0; group < 2; group++)
+        {
+            int header = 5 + 3 * group, first = header + 1, flag = rows[header].Value / 1000;
+            switch (rows[header].Value % 1000)
+            {
+                case 2 when (scene & 0x18) != 0: break;
+                case 1 or 2:
+                    if (((scene >> 1) & 3) switch { 0 => -1, 2 => 1, _ => 0 } is >= 0 and var pick) Draw(first + pick);
+                    break;
+                case 3 when !kaiba:
+                    // The eyes close once, sixteen updates in.
+                    if (counter >= 0x80) Draw(first + (counter - 0x80 >= 2 ? 1 : 0));
+                    break;
+                case 3 or 8 when voiceUpdates / 2 is var start && t >= start:
+                    Draw(first + Math.Min((t - start) / (rows[header].Value % 1000 == 3 ? 2 : 1), Math.Max(2, flag) - 1));
+                    break;
+                case 4 when t >= voiceUpdates / 2:
+                    Draw(first);
+                    break;
+                case 5 when cosine is not null && rows[first].Resource is { } breath:
+                    // Two puffs, half a cycle apart, growing and fading from the first point to the second.
+                    for (int half = 0; half < 0x80; half += 0x40)
+                    {
+                        int at = counter / 2 + half, phase = at & 0x7f;
+                        int along = cosine[(phase - 0x80) & 0x1ff] >> 8, seen = cosine[((2 * at & 0xff) - 0x80) & 0x1ff] >> 8;
+                        CardPoint a = rows[first].Offset, b = rows[first + 1].Offset;
+                        drawn.Add(new(breath, Add(Origin, new((a.X * (0x100 - along) + b.X * along) >> 8, (a.Y * (0x100 - along) + b.Y * along) >> 8)),
+                            seen, phase + 0x80));
+                    }
+                    break;
+                case 6:
+                    // Another picture of the same size comes over the first.
+                    Draw(first, Math.Min(256, counter / 2), clipped: true);
+                    break;
+                case 7:
+                    if ((t - 8) / 3 is >= 0 and var step && t >= 6) Draw(Math.Min(first + step, rows.Length - 1));
+                    break;
             }
         }
         return drawn;

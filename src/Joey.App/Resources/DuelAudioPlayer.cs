@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 internal sealed class DuelAudioPlayer : IDisposable
 {
     readonly Archive archive;
+    readonly List<(DuelCharacter Character, Archive Archive)> others = [];
     readonly Dictionary<string,Sound> effects=new(StringComparer.OrdinalIgnoreCase);
     readonly HashSet<string> failed=new(StringComparer.OrdinalIgnoreCase);
     Music? music;
@@ -25,14 +26,7 @@ internal sealed class DuelAudioPlayer : IDisposable
         bool device=false;
         try
         {
-            string? path=explicitPath;
-            if(path is null&&dataPath is not null)
-            {
-                string? dir=Path.GetDirectoryName(Path.GetFullPath(dataPath));
-                if(dir is not null)
-                    path=Directory.EnumerateFiles(dir).FirstOrDefault(p=>
-                        Path.GetFileName(p).Equals("Voice.dat",StringComparison.OrdinalIgnoreCase));
-            }
+            string? path=explicitPath??(dataPath is null?null:GameFiles.VoiceOf(dataPath));
             if(string.IsNullOrWhiteSpace(path))
             {
                 Console.Error.WriteLine("[audio] Voice.dat not found alongside data.dat; use --voice-dat=PATH.");
@@ -55,12 +49,27 @@ internal sealed class DuelAudioPlayer : IDisposable
         }
     }
 
+    /// <summary>Another game's Voice.dat, for its character.</summary>
+    internal void Add(DuelCharacter character, string path)
+    {
+        try { others.Add((character, new Archive(path))); }
+        catch(Exception ex) when(ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        { Console.Error.WriteLine("[audio] "+path+": "+ex.Message); }
+    }
+
+    byte[] Read(string path)
+    {
+        foreach(var (character,other) in others)
+            if(character.VoiceFolder is { } folder&&path.StartsWith(folder,StringComparison.OrdinalIgnoreCase))return other.Read(path);
+        return archive.Read(path);
+    }
+
     Sound? Load(string path)
     {
         if(failed.Contains(path))return null;
         try
         {
-            byte[] bytes=NativeWaveInfo.PrepareVoiceArchiveEntry(archive.Read(path),out _);
+            byte[] bytes=NativeWaveInfo.PrepareVoiceArchiveEntry(Read(path),out _);
             var wave=Raylib.LoadWaveFromMemory(".wav",bytes);
             if(!Raylib.IsWaveValid(wave))throw new InvalidDataException("Could not decode WAV.");
             try
@@ -90,15 +99,12 @@ internal sealed class DuelAudioPlayer : IDisposable
         if(Load(path) is { } sound)effects.Add(path,sound);
     }
 
-    /// <summary>Everything a duel plays as a one-shot: the effects, and Joey's voices (opening, activation
-    /// reactions and results are all in the 0x10000025..0x1000006D request range).</summary>
-    internal static IEnumerable<string> DuelPreloadPaths()
+    /// <summary>Everything a duel plays as a one-shot: the effects, and the opponent's voices.</summary>
+    internal static IEnumerable<string> DuelPreloadPaths(DuelCharacter character)
     {
         // Opening voices (the first thing a duel plays) come first, then the effects heard right after it.
-        for(uint request=0x10000025u;request<=0x10000027u;request++)yield return NativeOpeningPlayback.VoicePath(request);
-        foreach(var cue in Enum.GetValues<DuelSoundCue>())yield return DuelSoundAssets.Effect(cue);
-        for(uint request=0x10000028u;request<=0x1000006Du;request++)
-            if(NativeJoeyVoice.Path(request) is { } path)yield return path;
+        var voices=character.Voices.ToArray();
+        return voices.Take(3).Concat(Enum.GetValues<DuelSoundCue>().Select(DuelSoundAssets.Effect)).Concat(voices.Skip(3));
     }
 
     internal void Play(DuelSoundCue cue) => PlayFile(DuelSoundAssets.Effect(cue));
@@ -120,10 +126,7 @@ internal sealed class DuelAudioPlayer : IDisposable
     internal bool PlayOpeningVoice(uint request) => PlayBustVoice(NativeOpeningPlayback.VoicePath(request));
     internal bool PlayResultVoice(uint request) => PlayBustVoice(NativeResultPlayback.VoicePath(request));
 
-    internal bool PlayActivationReactionVoice(uint request) =>
-        NativeJoeyVoice.Path(request) is { } path && PlayBustVoice(path);
-
-    private bool PlayBustVoice(string path)
+    internal bool PlayBustVoice(string path)
     {
         StopOpeningVoice();
         if(disposed)return false;
@@ -182,7 +185,7 @@ internal sealed class DuelAudioPlayer : IDisposable
         bool valid=false;
         try
         {
-            byte[] bytes=NativeWaveInfo.PrepareVoiceArchiveEntry(archive.Read(path),out _);
+            byte[] bytes=NativeWaveInfo.PrepareVoiceArchiveEntry(Read(path),out _);
             // raylib's decoder retains a pointer into the WAV for the life
             // of the stream, including across compacting collections.
             buffer=GCHandle.Alloc(bytes,GCHandleType.Pinned);
@@ -238,6 +241,7 @@ internal sealed class DuelAudioPlayer : IDisposable
         }
         effects.Clear();
         archive.Dispose();
+        foreach(var (_,other) in others)other.Dispose();
         Raylib.CloseAudioDevice();
     }
 }

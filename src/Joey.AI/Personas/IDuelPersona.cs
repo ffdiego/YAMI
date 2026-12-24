@@ -7,7 +7,7 @@ public readonly record struct PersonaReaction(int Reaction, uint Sound, uint Sec
 public enum PersonaSummonKind { None, SoundOnly, Reaction, Signature }
 
 /// <summary>The persona's answer to a summon. Signature is the cut-in index (1 or 2, Joey's summon.txt and
-/// summon2.txt); the presentation maps it to its own assets.</summary>
+/// summon2.txt); the presentation maps it to its own assets. ImmediateSound is played with no picture and no wait.</summary>
 public readonly record struct PersonaSummonReaction(
     PersonaSummonKind Kind, int ReactionNumber, int Signature,
     uint PrimarySound, uint SecondarySound, uint ImmediateSound,
@@ -17,7 +17,7 @@ public readonly record struct PersonaSummonReaction(
 public readonly record struct PersonaResult(int Code, int Variant, uint Sound);
 
 /// <summary>
-/// The character that reacts at the table (Joey; Kaiba and Yugi come with the other games' DATs). The persona decides
+/// The character that reacts at the table: Joey, Kaiba or Yugi, each from its own game. The persona decides
 /// which reaction, opening and result to request; the presentation only plays the request, with its own timing.
 /// "Own" means the event happened on the persona's side. Each method draws from the injected presentation RNG only on
 /// the branch that consumes the sample (Joey's Result always draws, as the App did), never from the rules RNG. Keep the
@@ -31,14 +31,18 @@ public interface IDuelPersona
     /// <summary>A new duel starts: forget what the persona remembers of the last one.</summary>
     void BeginDuel();
 
-    /// <summary>The persona activates a Spell or Trap from the hand or a Set card: the reaction before it is revealed.</summary>
-    PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase);
+    /// <summary>The persona activates a Spell or Trap from the hand or a Set card: the reaction before it is revealed. Joey's choice of a Trap
+    /// voice depends on the opponent's Battle Phase, Kaiba's and Yugi's on whose turn it is.</summary>
+    PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase, bool ownTurn);
 
     /// <summary>The card-specific reaction after the persona's own activation, or null.</summary>
-    PersonaReaction? OwnActivationAfter(ushort resourceId);
+    PersonaReaction? OwnActivationAfter(ushort resourceId, int cardClass);
+
+    /// <summary>The opponent activates a Spell or Trap: the reaction before the reveal (Yugi's; the others have none).</summary>
+    PersonaReaction? OpponentActivationBefore(int cardClass) => null;
 
     /// <summary>The opponent activates a Spell or Trap: the reaction after the reveal.</summary>
-    PersonaReaction? OpponentActivation(int cardClass);
+    PersonaReaction? OpponentActivation(ushort resourceId, int cardClass);
 
     /// <summary>A card Set by the given side; turn is the duel's zero-based turn.</summary>
     PersonaReaction? Set(bool own, int turn);

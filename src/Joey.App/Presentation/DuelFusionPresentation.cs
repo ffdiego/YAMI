@@ -74,9 +74,7 @@ static partial class Game
         void DrawMini(int index, CardBounds bounds)
         {
             if (bounds.Width <= 0 || bounds.Height <= 0) return;
-            var texture = graphics.Texture(fusion.Miniatures[index]);
-            Raylib.DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, texture.Height),
-                ToRectangle(bounds), Vector2.Zero, 0, Color.White);
+            DrawTableCard(index < fusion.Summon.FusionMaterials!.Count ? fusion.Summon.FusionMaterials[index] : fusion.Summon.Card, ToRectangle(bounds), Vector2.Zero, 0, Color.White);
         }
         foreach (var material in cardsFrame.Materials) DrawMini(material.MaterialIndex, material.Destination);
         if (cardsFrame.Result is { } result) DrawMini(fusion.Miniatures.Length - 1, result);

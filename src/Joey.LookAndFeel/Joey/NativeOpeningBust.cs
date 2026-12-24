@@ -9,7 +9,7 @@ public sealed class NativeOpeningPlayback
     public const int VoiceCounter = 128, FirstPollCounter = 388;
     public const int ExitStart = 0x10000, ExitEnd = 0x10100;
     public int Variant { get; }
-    public uint VoiceRequest => 0x10000025u + (uint)Variant;
+    public uint VoiceRequest { get; }
 
     // Roteiro 71: descriptor pointers 005F0798, 005F078C, 005F0780.
     public static string VoicePath(uint request) => DuelSoundAssets.InternalPrefix + (request switch
@@ -23,10 +23,13 @@ public sealed class NativeOpeningPlayback
     public bool Active { get; private set; } = true;
     public bool VoiceRequested { get; private set; }
 
-    public NativeOpeningPlayback(int variant)
+    /// <param name="firstVoice">The first of the three opening voices: Joey's, unless another character opens the duel with the same counter
+    /// (kaiba_pc.exe 0040D950, yugi_pc.exe 0040CC50).</param>
+    public NativeOpeningPlayback(int variant, uint firstVoice = 0x10000025)
     {
         if (variant is < 0 or > 2) throw new ArgumentOutOfRangeException(nameof(variant));
         Variant = variant;
+        VoiceRequest = firstVoice + (uint)variant;
     }
 
     // The request occurs on INPUT 128. The successful poll returns

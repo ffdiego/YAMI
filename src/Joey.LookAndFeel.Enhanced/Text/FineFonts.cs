@@ -13,6 +13,8 @@ public enum TextFace
     Title,
     /// <summary>A plain bold face, for labels.</summary>
     Label,
+    /// <summary>The name at the top of a card.</summary>
+    Name,
 }
 
 /// <summary>
@@ -73,7 +75,7 @@ public sealed unsafe class FineFonts(CardTemplate template) : IDisposable
     private Font? Load(TextFace face, float line)
     {
         // How large the letters are for a line this high. The original's Arial has 0.9 em in it.
-        var (name, em) = face switch { TextFace.Description => ("ygo-en", 1.04f), TextFace.Title => ("ygo-en-race", 0.88f), _ => (null, 0.9f) };
+        var (name, em) = face switch { TextFace.Description => ("ygo-en", 1.04f), TextFace.Title => ("ygo-en-race", 0.88f), TextFace.Name => ("ygo-en-name", 1f), _ => (null, 0.9f) };
         if (CardFont(name) is { } card)
             // The description's own figures are old-style, with a 1 like an I; those of the card names line up and weigh the same.
             return Build(card, face == TextFace.Description ? CardFont("ygo-en-name") : null, line, em);

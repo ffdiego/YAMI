@@ -35,17 +35,19 @@ static partial class Game
     static CardFaceRenderer? largeCardFaces;
     static readonly DuelLookAndFeel plainLookAndFeel = new();
 
-    static IReadOnlyList<DuelLayout> DuelLayouts => enhanced is not null && enhancedView ? enhanced.Layouts : plainLookAndFeel.Layouts;
+    static DuelLookAndFeel LayoutsFrom => enhanced is not null && enhancedView ? enhanced : plainLookAndFeel;
+    static IReadOnlyList<DuelLayout> DuelLayouts => LayoutsFrom.Layouts;
 
-    /// <summary>The player's choice, or <c>--duel-layout=ID</c>. What this look and feel does not have falls back to the first,
-    /// and the runs that measure the original's timing always take it.</summary>
+    /// <summary>The player's choice, or <c>--duel-layout=ID</c>. What this look and feel does not offer falls back to its default,
+    /// and the runs that measure the original's timing always take the original's.</summary>
     static DuelLayout ActiveDuelLayout
     {
         get
         {
             var layouts = DuelLayouts;
-            string? id = replayFrameElapsed is not null ? null : playerOptions.DuelLayout ?? Option(startupArgs, "--duel-layout=");
-            return layouts.FirstOrDefault(layout => layout.Id == id) ?? layouts[0];
+            if (replayFrameElapsed is not null) return layouts[0];
+            string? id = playerOptions.DuelLayout ?? Option(startupArgs, "--duel-layout=");
+            return layouts.FirstOrDefault(layout => layout.Id == id) ?? LayoutsFrom.DefaultLayout;
         }
     }
 
@@ -57,6 +59,7 @@ static partial class Game
     {
         if (ConsoleCapturesInput || !Raylib.IsKeyPressed(KeyboardKey.F2)) return;
         var layouts = DuelLayouts;
+        if (layouts.Count < 2) return;
         int next = (layouts.ToList().IndexOf(ActiveDuelLayout) + 1) % layouts.Count;
         ChangePlayerOptions(playerOptions with { DuelLayout = layouts[next].Id }, applyStyle: false);
         layoutNoticeUntil = Raylib.GetTime() + 2.5;

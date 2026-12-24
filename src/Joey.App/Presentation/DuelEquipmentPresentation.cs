@@ -15,7 +15,7 @@ static partial class Game
             QueueCardEffect(new EquipmentPick(picked),NativeFieldPickUpdates);
         var source=DuelCardLayout.Center(DuelCardZone.Spell,equip.Owner==ViewPlayer,equip.SourceSlot);
         var target=DuelCardLayout.Center(DuelCardZone.Monster,equip.TargetSide==ViewPlayer,equip.TargetSlot);
-        QueueCardEffect(new EquipmentTravelVisual(artwork,source,target,256*(equip.Owner^ViewPlayer)),
+        QueueCardEffect(new EquipmentTravelVisual(equip.Card,artwork,source,target,256*(equip.Owner^ViewPlayer)),
             NativeEquipmentTravel.Updates+1);
     }
 
@@ -27,7 +27,8 @@ static partial class Game
         float w=texture.Width*frame.ScaleFixed16/65536f,h=texture.Height*frame.ScaleFixed16/65536f;
         // Same native center/scale and raw argument; RGBA tint is still a
         // diagnostic approximation of 00422C00, not pixel-equivalent blending.
-        Raylib.DrawTexturePro(texture,new Rectangle(0,0,texture.Width,texture.Height),
+        var (picture,upsideDown)=LargeCard(equip.Card);
+        Raylib.DrawTexturePro(picture,new Rectangle(0,0,picture.Width,(upsideDown?-1:1)*picture.Height),
             new Rectangle(frame.Center.X,frame.Center.Y,w,h),new Vector2(w/2,h/2),
             frame.RotationIndex*360f/512,new Color(255,255,255,frame.Intensity));
         // The terminal sound request is modeled, but Voice.dat mapping

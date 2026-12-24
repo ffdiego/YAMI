@@ -5,7 +5,7 @@ namespace Joey.Core;
 /// <list type="bullet">
 /// <item><b>CPU</b>: one of Joey's own CPU decks, read from <c>data.dat</c> (<c>j\file\cpu_*.ydc</c> and
 /// <c>j\file\ful_*.ydc</c>, the files listed by <see cref="CpuDeckSelection"/>, selector VA 0044BBE0).
-/// The player's stars choose the row (<see cref="JoeyDecks.At"/>).</item>
+/// The player's stars choose the row (<see cref="JoeyDecks.At"/>). Kaiba and Yugi bring their own (<see cref="OpponentDecks"/>).</item>
 /// <item><b>Player</b>: the deck set up in Deck Construction, or a random one (<c>.txt</c> by card name, or the original's <c>.ydc</c>) from the user's deck
 /// folder (<c>user/decks/</c>); when it has none, one of the preset decks in <c>user/decks/Preset/</c>, which are
 /// Joey's decks written there the first time.</item>
@@ -58,9 +58,17 @@ public sealed class DuelDeckChooser
     /// <summary>Joey's deck was chosen on the command line: the duel does not count for the stars.</summary>
     public bool CpuDeckForced => forcedCpu is not null;
 
-    public Choice ChooseCpu(Random random, int stars) =>
+    /// <summary>Reads the decks of Kaiba or Yugi from his own game (<see cref="OpponentDecks"/>).</summary>
+    public void AddOpponent(string opponent, Archive archive)
+    {
+        foreach (string deck in OpponentDecks.All(opponent))
+            if (archive.Contains(OpponentDecks.Entry(opponent, deck))) cpuDecks[deck] = archive.Read(OpponentDecks.Entry(opponent, deck));
+    }
+
+    /// <param name="opponent">Whose decks: "joey", or one added with <see cref="AddOpponent"/>.</param>
+    public Choice ChooseCpu(Random random, int stars, string opponent = "joey") =>
         forcedCpu is not null ? Forced(forcedCpu)
-            : PickCpu(random, JoeyDecks.At(stars)) ?? throw new InvalidDataException("No usable CPU deck in data.dat.");
+            : PickCpu(random, OpponentDecks.At(opponent, stars).Where(cpuDecks.ContainsKey)) ?? PickCpu(random, JoeyDecks.At(stars)) ?? throw new InvalidDataException("No usable CPU deck in data.dat.");
 
     /// <summary>The player's decks, for the Deck Construction screen.</summary>
     public DeckLibrary Library { get; }
@@ -91,7 +99,7 @@ public sealed class DuelDeckChooser
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
             { Console.Error.WriteLine($"[deck] skipping {deck.Id}: {ex.Message}"); }
         }
-        return PickCpu(random, cpuDecks.Keys) ?? throw new InvalidDataException("No usable deck in user/decks or data.dat.");
+        return PickCpu(random, JoeyDecks.All) ?? throw new InvalidDataException("No usable deck in user/decks or data.dat.");
     }
 
     /// <summary>Writes Joey's decks to the preset folder the first time; a folder the player emptied stays empty.</summary>

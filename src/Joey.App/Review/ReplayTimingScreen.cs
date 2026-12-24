@@ -106,6 +106,7 @@ static partial class Game
         cpuOpponent = new(nearSide); // as the console lab: fixed near/far view, never stepped while a lab session exists
         cpuBlocked = false;
         fixedViewPlayer = nearSide; // native Replay Mode: native side 1 near, Joey (native 0) far; engine side 0 takes turn 1
+        persona = offlinePersona;
         ResetDuelPresentation();
         labSession = new DuelConsoleSession(replayDuel, new AppActionPresentationGate(), catalog);
         queuedDuel = labSession.Queue; // phases start from the reset, as a live duel: turn 1 shows its Draw banner

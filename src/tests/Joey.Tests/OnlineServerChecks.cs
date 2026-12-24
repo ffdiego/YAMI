@@ -117,7 +117,7 @@ internal static class OnlineServerChecks
         var players = await Task.WhenAll(yugi, joey);
         var watched = await watcher;
         var seen = watched.Client;
-        check(live is { Moves: >= 6 } && live.Seats.Select(s => s.Persona).Order().SequenceEqual([null, "joey"]),
+        check(live is { Moves: >= 6 } && live.Seats.Select(s => s.Persona).Order().ToArray() is [null, "joey" or "yugi"],
             $"O08 the status page lists the running match with its personas, one player with one (O07) ({live?.Moves} moves when seen)");
         check(sawStart && refusedMove, "O08 a spectator gets the match start and cannot move");
         check(players.All(p => p.Failure is null && p.Client?.Result?.Reason == MatchEndReason.Duel),
@@ -127,12 +127,12 @@ internal static class OnlineServerChecks
             seen.Result?.Winner == players[0].Client?.Result?.Winner && seen.LastSeq == players[0].Client?.LastSeq,
             $"O08 a spectator joining mid-match rebuilds it and ends with the players' state ({watched.Failure ?? "ok"})");
         // O07: the server decides the reactions; players and the spectator (from the history) receive the same cues.
-        int joeySeat = players[1].Client?.Side ?? -1;
+        int joeySeat = live!.Seats.First(seat => seat.Persona is not null).Side; // who came in first
         var cues = players[0].Client?.ReceivedCues ?? [];
         check(cues.Count > 0 && cues.All(c => c.Seat == joeySeat) && players[1].Client!.ReceivedCues.SequenceEqual(cues) &&
             seen!.ReceivedCues.SequenceEqual(cues) && seen.Start.Cues!.All(c => c.Seat == joeySeat) &&
             seen.Start.Cues!.Count == 2,
-            $"O07 players and spectator receive the same cues, only for the persona this build plays ({cues.Count})");
+            $"O07 players and spectator receive the same cues, only for the one with a persona ({cues.Count})");
         for (int i = 0; i < 1000 && server.RunningMatches().Count > 0; i++) await Task.Delay(10, timeout.Token);
         check(server.RunningMatches().Count == 0, "O08 a match leaves the running list when it ends");
 

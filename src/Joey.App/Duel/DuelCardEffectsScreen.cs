@@ -7,7 +7,7 @@ static partial class Game
 {
     abstract record CardEffect;
     sealed record Destruction(DuelMonsterDestruction Monster) : CardEffect;
-    sealed record EquipmentTravelVisual(string Artwork, CardPoint Source, CardPoint Target,
+    sealed record EquipmentTravelVisual(Card Card, string Artwork, CardPoint Source, CardPoint Target,
         int RotationIndex) : CardEffect
     {
         public bool TerminalDrawn { get; set; }
@@ -653,14 +653,8 @@ static partial class Game
         foreach (var pose in frame.Cards)
         {
             if (pose.Opacity == 0) continue;
-            string? full = graphics.Artwork.For(completion.Pieces[pose.Sequence]);
-            if (full is null || !full.StartsWith(@"card\", StringComparison.OrdinalIgnoreCase))
-                continue;
-            var texture = graphics.Texture(@"mini\" + full[5..]);
-            Raylib.DrawTexture(texture,
-                pose.Center.X - texture.Width / 2,
-                pose.Center.Y - texture.Height / 2,
-                new Color(255, 255, 255, pose.Opacity));
+            DrawTableCard(completion.Pieces[pose.Sequence], new(pose.Center.X - DuelCardLayout.MiniWidth / 2, pose.Center.Y - DuelCardLayout.MiniHeight / 2, DuelCardLayout.MiniWidth, DuelCardLayout.MiniHeight),
+                default, 0, new Color(255, 255, 255, pose.Opacity));
         }
 
         // This is ONLY t=0..312 of 00454010. Its remaining stages (assembled
@@ -801,9 +795,7 @@ static partial class Game
         {
             float scale = frame.ScaleFixed16 / 65536f;
             float width = sprite.Width * scale, height = sprite.Height * scale;
-            Raylib.DrawTexturePro(sprite, new Rectangle(0, 0, sprite.Width, sprite.Height),
-                new Rectangle(center.X, center.Y, width, height),
-                new System.Numerics.Vector2(width / 2, height / 2), summon.Player == ViewPlayer ? 0 : 180, tint);
+            DrawTableCard(summon.Card, new(center.X, center.Y, width, height), new(width / 2, height / 2), summon.Player == ViewPlayer ? 0 : 180, tint);
             return;
         }
 
@@ -834,12 +826,6 @@ static partial class Game
         // Native 0054E890 transforms the card at obj+0x108. The resource
         // and size/mask are not fully reconstructed; this is the client's
         // provisional card overlay using original mini/back DAT textures.
-        string? full = graphics.Artwork.For(summon.Card);
-        string nameOfCard = summon.FaceDownDefense
-            ? DatGraphics.DuelBack
-            : full is not null && full.StartsWith(@"card\", StringComparison.OrdinalIgnoreCase)
-                ? @"mini\" + full[5..] : DatGraphics.DuelBack;
-        var texture = graphics.Texture(nameOfCard);
         var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster,
             summon.Player == ViewPlayer, summon.Zone, summon.InDefense, summon.FaceDownDefense);
         float scale = frame.OverlayScaleFixed8 / 256f;
@@ -848,11 +834,7 @@ static partial class Game
         bool sideways = geometry.Degrees % 180 != 0;
         float width = (sideways ? geometry.Bounds.Height : geometry.Bounds.Width) * scale;
         float height = (sideways ? geometry.Bounds.Width : geometry.Bounds.Height) * scale;
-        Raylib.DrawTexturePro(texture,
-            new Rectangle(0, 0, texture.Width, texture.Height),
-            new Rectangle(center.X, center.Y, width, height),
-            new System.Numerics.Vector2(width / 2, height / 2),
-            geometry.Degrees, Color.White);
+        DrawTableCard(summon.FaceDownDefense ? null : summon.Card, new(center.X, center.Y, width, height), new(width / 2, height / 2), geometry.Degrees, Color.White);
     }
 
     static void DrawHandTransfer(HandTransfer effect)

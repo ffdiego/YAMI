@@ -6,7 +6,7 @@ using System.Text;
 
 static partial class Game
 {
-    /// <summary>One Joey reaction in play: the persona's request, its bust (null for reaction 0, the voice-only
+    /// <summary>One reaction in play: the persona's request, its bust (null for reaction 0, the voice-only
     /// object 00403090, and for a manifest that could not be read), the V31 counter and the voice length.</summary>
     sealed record LiveReaction(PersonaReaction Request, NativeReactionBank? Bank,
         NativeReactionPlayback Playback, int VoiceUpdates, int VoiceFrames)
@@ -17,6 +17,7 @@ static partial class Game
     }
 
     static bool playerActivationReaction;
+    /// <summary>Joey's; <see cref="ReactionBanks"/> are the ones of the opponent at the table.</summary>
     static readonly Dictionary<int, NativeReactionBank?> liveReactionBanks = [];
     static LiveReaction? liveReaction;
     static NativeReactionPlayback? liveActivationReaction => liveReaction?.Playback;
@@ -97,16 +98,18 @@ static partial class Game
         if (action.Source.Side == ViewPlayer)
         {
             activationReactionPending = true;
+            // Yugi looks at a Spell before it is seen.
+            if (Reacting.OpponentActivationBefore(action.Card.ClassCode) is { } early) StartLiveReaction(early);
             return;
         }
         // 004030F0 also runs for the Joey side after the reveal: card-specific reactions only.
-        if (Reacting.OwnActivationAfter(action.Card.Id) is { } after)
+        if (Reacting.OwnActivationAfter(action.Card.Id, action.Card.ClassCode) is { } after)
         {
             joeyAfterReaction = after;
             activationReactionPending = true;
         }
         if (Reacting.OwnActivation(action.Card.Id, action.Card.ClassCode, PersonaTriggers.SpellSubtype(action.Card),
-                PersonaTriggers.OpponentBattlePhase(duel, action.Source.Side)) is { } request)
+                PersonaTriggers.OpponentBattlePhase(duel, action.Source.Side), duel.ActivePlayer == action.Source.Side) is { } request)
             StartLiveReaction(request);
     }
 
@@ -252,14 +255,14 @@ static partial class Game
             return;
         }
         if (activationCard is not { } card ||
-            Reacting.OpponentActivation(card.ClassCode) is not { } request)
+            Reacting.OpponentActivation(card.Id, card.ClassCode) is not { } request)
             return;
         playerActivationReaction = StartLiveReaction(request);
     }
 
     // 005C0490 waits for the voice to end in real time, so its length costs twice the updates under -speedy (60/s)
     // as in Classic: convert at the profile's rate, not at 30 (chainlink 0xAD +41 under -speedy, 14/12/2026).
-    static int VoiceFrameCount(uint sound) => VoiceFrameCount(joeyVoiceLengths?.Milliseconds(sound));
+    static int VoiceFrameCount(uint sound) => VoiceFrameCount(VoiceMilliseconds(sound));
     static int VoiceFrameCount(double? milliseconds) => milliseconds is { } length && presentation.Style.PlayAnimations
         ? (int)Math.Ceiling(length * presentation.Style.UpdatesPerSecond / 1000) : 0;
 
@@ -268,7 +271,7 @@ static partial class Game
     {
         uint secondary = request.SecondarySound;
         NativeReactionBank? bank = null;
-        if (request.Reaction != 0 && liveReactionBanks.TryGetValue(request.Reaction, out var known) && known is not null)
+        if (request.Reaction != 0 && ReactionBanks.GetValueOrDefault(request.Reaction) is { } known)
         {
             try
             {
@@ -279,11 +282,11 @@ static partial class Game
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
             {
-                liveReactionBanks[request.Reaction] = null;
+                if (ReactionBanks is Dictionary<int, NativeReactionBank?> banks) banks[request.Reaction] = null;
                 Console.Error.WriteLine($"[reaction{request.Reaction:00}] Bust not drawn: " + ex.Message);
             }
         }
-        double? ms = joeyVoiceLengths?.Milliseconds(request.Sound);
+        double? ms = VoiceMilliseconds(request.Sound);
         int frames = VoiceFrameCount(ms);
         var reaction = new LiveReaction(request, bank, new(request.Sound, secondary), NativeReactionBank.VoiceUpdates(ms), frames);
         if (ReactionsBeside)
@@ -296,19 +299,18 @@ static partial class Game
         return true;
     }
 
-    static bool reactionTexturesQueued;
+    static readonly HashSet<string> reactionTexturesQueued = [];
 
     /// <summary>The busts, loaded in the menus with what every duel uses: the first of each kind would otherwise stop the duel for a moment.</summary>
     static void QueueReactionTextures()
     {
-        if (reactionTexturesQueued || aiReactionsDisabled) return;
-        reactionTexturesQueued = true;
+        if (aiReactionsDisabled || !reactionTexturesQueued.Add(OpponentCharacter.Id)) return;
         void Load(Action texture) => graphics.Resources.Enqueue(DatResourceManager.Group.Fixed, () =>
         {
             try { texture(); }
             catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException) { } // StartLiveReaction reports it
         }, "duel preload");
-        foreach (var bank in liveReactionBanks.Values.OfType<NativeReactionBank>())
+        foreach (var bank in ReactionBanks.Values.OfType<NativeReactionBank>())
         {
             Load(() => _ = graphics.Texture(bank.BaseResource));
             if (bank.Backdrop is { } behind)
@@ -361,7 +363,7 @@ static partial class Game
     static void RequestReactionVoice(uint request)
     {
         if (!presentation.Style.PlayJoeyVoice) return;
-        liveActivationVoiceStarted = duelAudio?.PlayActivationReactionVoice(request) == true;
+        liveActivationVoiceStarted = PlayOpponentVoice(request);
         if (liveActivationVoiceStarted) duelAudio?.SetOpeningVoicePaused(visualReviewPaused);
     }
 
@@ -384,10 +386,28 @@ static partial class Game
             int row = NativeReactionBank.BackdropRow(counter, voiceUpdates, basis.Height, strip.Height);
             Raylib.DrawTextureRec(strip, new Rectangle(0, row, basis.Width, basis.Height), new System.Numerics.Vector2(bank.Origin.X, bank.Origin.Y), Color.White);
         }
+        DrawClipped(basis, bank, Color.White);
+        foreach (var layer in bank.Sample(counter, scene, voiceUpdates, effectCosine))
+        {
+            var picture = ReactionLayerTexture(layer.Resource);
+            var tint = new Color(255, 255, 255, Math.Clamp(layer.Alpha, 0, 255));
+            if (layer.Clipped) DrawClipped(picture, bank, tint);
+            else if (layer.Size is { } size)
+            {
+                float width = picture.Width * size / 256f, height = picture.Height * size / 256f;
+                Raylib.DrawTexturePro(picture, new(0, 0, picture.Width, picture.Height), new(layer.Position.X - width / 2, layer.Position.Y - height / 2, width, height), default, 0, tint);
+            }
+            else Raylib.DrawTexture(picture, layer.Position.X, layer.Position.Y, tint);
+        }
+    }
+
+    /// <summary>A picture of the size of the bust, seen inside its slanted outline.</summary>
+    static void DrawClipped(Texture2D basis, NativeReactionBank bank, Color tint)
+    {
         Rlgl.CheckRenderBatchLimit(4);
         Rlgl.SetTexture(basis.Id);
         Rlgl.Begin(DrawMode.Quads);
-        Rlgl.Color4ub(255, 255, 255, 255);
+        Rlgl.Color4ub(tint.R, tint.G, tint.B, tint.A);
         void Vertex(CardPoint corner)
         {
             Rlgl.TexCoord2f((corner.X - bank.Origin.X) / (float)basis.Width, (corner.Y - bank.Origin.Y) / (float)basis.Height);
@@ -400,8 +420,6 @@ static partial class Game
         Vertex(bank.Corners[1]);
         Rlgl.End();
         Rlgl.SetTexture(0);
-        foreach (var layer in bank.Sample(counter, scene, voiceUpdates))
-            Raylib.DrawTexture(ReactionLayerTexture(layer.Resource), layer.Position.X, layer.Position.Y, Color.White);
     }
 
     /// <summary>Eyes, mouth, hand and sweat over the base: the surface color key, sampled at (0,0) of the decoded

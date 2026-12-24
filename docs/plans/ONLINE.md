@@ -142,7 +142,7 @@ Status: `Parcial`. Tempo de jogada feito (05/12/2026): 5 min por padrão no `app
 A CPU joga como qualquer jogador: um participante que entra com `join { name, deck, persona }` e joga por intents, de qualquer lado. Isso permite Joey × Yugi entre duas CPUs.
 - `persona` opcional no `join` e em `matchStarted.seats` (Joey; depois Kaiba e Yugi). A IA é a mesma (`CpuDuelController`); muda só busto e voz.
 - O servidor pode ocupar um assento com uma CPU embutida (`join` com `cpu: true` ou sala com CPU). O `online-bot` já cobre a CPU em processo separado.
-- Os assets de Kaiba e Yugi vêm dos DATs dos outros jogos. Até lá, só o Joey tem banco de reações.
+- Os assets de Kaiba e Yugi vêm dos DATs dos outros jogos ([I08](AI.md#i08), 24/12/2026).
 
 Status: `Parcial` (05/12/2026). A parte de rede está feita:
 - `persona` (`joey`, `kaiba`, `yugi` ou nenhuma) vai no `join` e é ecoada em `matchStarted.seats`. Persona desconhecida é recusada.

@@ -1,4 +1,6 @@
+using System.Drawing;
 using System.Numerics;
+using Joey.LookAndFeel;
 using Joey.LookAndFeel.Enhanced.Motion;
 
 /// <summary>E7: the reactions beside the duel take turns, and their panel shows a face.</summary>
@@ -16,14 +18,34 @@ static class SideReactionChecks
         turn.Clear();
         check(turn.Current is null && !turn.Next(0), "E7 a duel that ends leaves no reaction waiting");
 
-        foreach (int reaction in new[] { 1, 2, 4, 5, 6, 7, 8, 10, 12, 13 })
-        {
-            var (x, y, width, height) = ReactionFrame.Face(reaction);
-            check(x >= 0 && y >= 0 && Math.Abs(width * ReactionFrame.Height - height * ReactionFrame.Width) <= 2 * ReactionFrame.Width, $"E7 the face of reaction{reaction:00} keeps the panel's proportions");
-        }
-        check(MathF.Abs(ReactionFrame.Outside(0, null) - 1) < 0.001f && MathF.Abs(ReactionFrame.Outside(ReactionFrame.In, null)) < 0.001f && MathF.Abs(ReactionFrame.Outside(200, null)) < 0.001f && ReactionFrame.Outside(200, 0) == 1 &&
-            MathF.Abs(ReactionFrame.Outside(200, ReactionFrame.Out)) < 0.001f, "E7 the panel comes from the border, stays and goes back to it");
-        var corners = ReactionFrame.Corners(new Vector2(100, 50));
-        check(corners.All(c => c.X >= 100 && c.X <= 100 + ReactionFrame.Width && c.Y >= 50 && c.Y <= 50 + ReactionFrame.Height), "E7 the slanted panel stays in its box");
+        foreach (var character in DuelCharacter.All)
+            foreach (int reaction in character.Reactions)
+            {
+                var (x, y, width, height) = ReactionFrame.Face(character.Id, reaction);
+                check(x >= 0 && y >= 0 && Math.Abs(width * ReactionFrame.Height - height * ReactionFrame.Width) <= 2 * ReactionFrame.Width, $"E7 the face of {character.Name}'s reaction{reaction:00} keeps the panel's proportions");
+            }
+        check(MathF.Abs(ReactionFrame.Growth(0, null)) < 0.001f && ReactionFrame.Growth(ReactionFrame.In / 2f, null) > 0.9f && MathF.Abs(ReactionFrame.Growth(200, null) - 1) < 0.001f &&
+            ReactionFrame.Growth(200, 0) == 0 && MathF.Abs(ReactionFrame.Growth(200, ReactionFrame.Out) - 1) < 0.001f, "E22 the panel springs up, stays and shrinks away");
+        var corners = ReactionFrame.Corners(new Vector2(100, 50), 1, 0);
+        check(corners.All(c => MathF.Abs(c.X - 100) <= ReactionFrame.Width / 2f && MathF.Abs(c.Y - 50) <= ReactionFrame.Height / 2f), "E7 the slanted panel stays in its box");
+        check(ReactionFrame.Corners(new(100, 50), 0.5f, 5).All(c => Vector2.Distance(c, new(100, 50)) <= Vector2.Distance(default, new(ReactionFrame.Width, ReactionFrame.Height)) / 4 + 0.01f), "E22 a smaller panel is smaller, tilted or not");
+
+        var table = new RectangleF(205, 0, 595, 600);
+        var random = new Random(22);
+        RectangleF[] some = [new(300, 200, 80, 114), new(500, 80, 80, 114), new(420, 330, 80, 114)];
+        var places = Enumerable.Range(0, 60).Select(_ => ReactionPlace.Choose(table, some, null, random)).ToArray();
+        check(places.All(place => place.Cost(some) == 0 && place.Size == 1), "E22 with room, no card is under the picture");
+        check(places.Select(place => place.Middle).Distinct().Count() > 30 && places.All(place => ReactionFrame.Corners(place.Middle, 1, 0).All(c => c.X >= table.Left && c.X <= table.Right && c.Y >= 0 && c.Y <= 600)),
+            "E22 the place is drawn by lot, on the table");
+        check(places.All(place => Vector2.Distance(ReactionPlace.Choose(table, some, place.Middle, random).Middle, place.Middle) > ReactionFrame.Width), "E22 the next one is somewhere else");
+        // Cards everywhere but for a gap where only the smaller picture fits.
+        RectangleF[] narrow = [new(205, 0, 595, 240), new(205, 360, 595, 240), new(205, 240, 200, 120), new(600, 240, 200, 120)];
+        check(ReactionPlace.Choose(table, narrow, null, random) is { Size: < 1 } small && small.Cost(narrow) == 0, "E22 a smaller picture rather than a covered card");
+        // The same gap, over the phase buttons: they give way to a card, not to an empty table.
+        check(ReactionPlace.Choose(table, narrow, null, random, [new(405, 240, 195, 120)]).Cost(narrow) == 0 &&
+            Enumerable.Range(0, 20).All(_ => ReactionPlace.Choose(table, some, null, random, [new(205, 0, 60, 600)]) is { Middle.X: > 340 }), "E22 the buttons are covered only to spare a card");
+        RectangleF[] full = [new(205, 0, 595, 400), new(205, 400, 300, 200), new(505, 400, 295, 180)];
+        var least = ReactionPlace.Choose(table, full, null, random);
+        check(least.Cost(full) > 0 && least.Middle.X > 500 && least.Middle.Y > 500, "E22 on a full table, where it hides the least");
     }
 }

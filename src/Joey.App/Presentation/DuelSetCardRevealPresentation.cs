@@ -74,16 +74,11 @@ static partial class Game
         if (setCardReveal is not { } reveal || reveal.Player != player || reveal.Slot != slot ||
             !ReferenceEquals(reveal.Card, card)) return false;
         var motion = reveal.Motion.Ahead(UpdateFraction(setCardRevealClock));
-        string? resource = motion.ShowsBack ? DatGraphics.MiniCardBack : graphics.Artwork.MiniFor(card);
-        if (resource is null) return false;
         var center = DuelCardLayout.Center(DuelCardZone.Spell, player == ViewPlayer, slot);
         if (motion.TurnsOver && TryDrawTurningCard(card, new(center.X, center.Y), DuelCardLayout.MiniWidth, DuelCardLayout.MiniHeight,
                 1 - motion.Face / 256f, motion.EndDegrees.FaceUp, motion.EndDegrees.FaceDown)) return true;
-        var texture = graphics.Texture(resource);
         float width = DuelCardLayout.MiniWidth * motion.WidthScale, height = DuelCardLayout.MiniHeight;
-        Raylib.DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, texture.Height),
-            new Rectangle(center.X, center.Y, width, height), new Vector2(width / 2f, height / 2f),
-            motion.Degrees, Color.White);
+        DrawTableCard(motion.ShowsBack ? null : card, new(center.X, center.Y, width, height), new(width / 2f, height / 2f), motion.Degrees, Color.White);
         return true;
     }
 }

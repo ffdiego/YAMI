@@ -89,6 +89,7 @@ TurningCardChecks.Run(Check);
 SparkFieldChecks.Run(Check);
 ResourcePackChecks.Run(Check);
 SideReactionChecks.Run(Check);
+OpponentChecks.Run(Check);
 HandLiftChecks.Run(Check);
 CursorArtChecks.Run(Check);
 ShockwaveChecks.Run(Check);
@@ -189,6 +190,7 @@ if (args.Length > 0)
     var cards = Catalog.Load(archive);
     CpuDeckSelectionTests.RunWithArchive(archive, cards, Check);
     JoeyDeckChecks.RunWithArchive(archive, cards, Check);
+    OpponentChecks.RunWithGames(args[0], cards, Check);
     DifferentialNormalSummonTests.RunWithCatalog(cards, Check,
         Environment.GetEnvironmentVariable("YUGIRE_DIFFERENTIAL_FIXTURES"));
     if (historicalCards) NormalMonsterPlayabilityChecks.RunWithCatalog(cards, Check);

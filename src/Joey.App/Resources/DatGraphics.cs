@@ -98,6 +98,21 @@ sealed class DatGraphics : IDisposable
     readonly DatResourceManager cache = new();
     public DatResourceManager Resources => cache;
     Archive? archive;
+    /// <summary>The other games' <c>data.dat</c>, for the entries under their character's folder (<see cref="DuelCharacter.Prefix"/>).</summary>
+    readonly List<(DuelCharacter Character, Archive Archive)> others = [];
+    public void Add(DuelCharacter character, Archive other)
+    {
+        other.Overlay = archive?.Overlay;
+        others.Add((character, other));
+    }
+
+    Archive Source(string name)
+    {
+        foreach (var (character, other) in others)
+            if (character.Owns(name)) return other;
+        return archive ?? throw new InvalidOperationException("No DAT open");
+    }
+
     public MenuResources? Menu { get; private set; }
     public CardListResources CardList { get; private set; } = null!;
     public CardArtwork Artwork { get; private set; } = null!;
@@ -220,18 +235,34 @@ sealed class DatGraphics : IDisposable
     public Texture2D Texture(string name) => Texture(name, NativeFieldAttributeFrame.ActiveOpacity);
 
     /// <summary>A raw resource from the open DAT.</summary>
-    public byte[] ReadBytes(string name) =>
-        (archive ?? throw new InvalidOperationException("No DAT open")).Read(name);
+    public byte[] ReadBytes(string name) => Source(name).Read(name);
 
     /// <summary>A Latin-1 text resource (manifest) from the open DAT.</summary>
-    public string ReadText(string name) => System.Text.Encoding.Latin1.GetString(
-        (archive ?? throw new InvalidOperationException("No DAT open")).Read(name));
+    public string ReadText(string name) => System.Text.Encoding.Latin1.GetString(ReadBytes(name));
 
     /// <summary>
     /// Cache-key suffix of an entry the Enhanced overlay replaces while the overlay is paused (F4 classic view):
     /// both variants stay cached under their own keys, so toggling never unloads a texture still in use.
     /// </summary>
-    string Variant(string name) => archive?.Overlay is { Paused: true } overlay && overlay.Replaces(name) ? "#classic" : "";
+    string Variant(string name) => archive?.Overlay is { Paused: true } overlay && (overlay.Replaces(name) || CardBack is not null && IsCardBack(name)) ? "#classic" : "";
+
+    /// <summary>--enhanced: the back of a card in high definition, of any size, in place of the game's two.</summary>
+    public PackFile? CardBack { get; set; }
+    static bool IsCardBack(string name) => name.Equals(DuelBack, StringComparison.OrdinalIgnoreCase) || name.Equals(MiniCardBack, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The larger back there is, for either size.</summary>
+    Image LargestCardBack()
+    {
+        if (CardBack is { } file && archive?.Overlay is not { Paused: true })
+        {
+            var image = Raylib.LoadImageFromMemory(file.Extension, file.Read());
+            if (Raylib.IsImageValid(image) && image.Width >= 200) return image;
+            Raylib.UnloadImage(image);
+            Console.Error.WriteLine($"[enhanced] {file.Name} is not a picture of a card back; using the original.");
+            CardBack = null;
+        }
+        return ReadImage(DuelBack);
+    }
 
     /// <summary>--enhanced: the card images, front and back, have rounded corners (<see cref="CardCorners"/>), and the table's
     /// small digits are drawn from shapes (<see cref="DigitArt"/>).</summary>
@@ -262,8 +293,9 @@ sealed class DatGraphics : IDisposable
     /// size, as <see cref="UploadHighResolution"/> does. The small back is made from the large one.</summary>
     unsafe Texture2D UploadRounded(string name, Image native)
     {
-        int width = native.Width, height = native.Height, scale = width > 100 ? 2 : 4;
-        var image = name.Equals(MiniCardBack, StringComparison.OrdinalIgnoreCase) ? ReadImage(DuelBack) : Raylib.ImageCopy(native);
+        int width = native.Width, height = native.Height;
+        var image = IsCardBack(name) ? LargestCardBack() : Raylib.ImageCopy(native);
+        int scale = width > 100 ? Math.Max(2, image.Width / width) : 4;
         try
         {
             Raylib.ImageFormat(ref image, PixelFormat.UncompressedR8G8B8A8);
@@ -376,7 +408,7 @@ sealed class DatGraphics : IDisposable
 
     /// <summary>The pixels of a .yga sprite with their own alpha, for a drawing put together on the CPU.</summary>
     public NativeYgaSprite ReadSprite(string name) => NativeYgaSprite.Decode(
-        (archive ?? throw new InvalidOperationException("No DAT open")).Read(name),
+        ReadBytes(name),
         static (data, size) => Archive.Decode(data, size), YgaTransparencyMode.SourceAlpha);
 
     private Texture2D Texture(string name, int fieldIntensity, bool cornerKey = false)
@@ -394,9 +426,10 @@ sealed class DatGraphics : IDisposable
         if (name.EndsWith(".yga", StringComparison.OrdinalIgnoreCase))
         {
             var sprite = NativeYgaSprite.Decode(
-                (archive ?? throw new InvalidOperationException("No DAT open")).Read(name),
+                ReadBytes(name),
                 static (data, size) => Archive.Decode(data, size),
                 NativeDuelCursor.UsesSourceAlpha(name) || NativePhaseNoticeResources.UsesSourceAlpha(name) || NativeSummonCutIn.UsesSourceAlpha(name) ||
+                    others.Any(other => other.Character.Owns(name)) ||
                     name.StartsWith(NativeVijaResources.Prefix + "vija_", StringComparison.OrdinalIgnoreCase)
                     ? YgaTransparencyMode.SourceAlpha
                     : name.Equals(ShuffleFrameEnglish, StringComparison.OrdinalIgnoreCase)
@@ -561,7 +594,7 @@ sealed class DatGraphics : IDisposable
 
     public unsafe Image ReadImage(string name, int fieldIntensity = NativeFieldAttributeFrame.ActiveOpacity, bool cornerKey = false)
     {
-        byte[] bytes = (archive ?? throw new InvalidOperationException("No DAT open")).Read(name);
+        byte[] bytes = ReadBytes(name);
         BitmapInfo info;
         try { info = BitmapInfo.Read(bytes); }
         catch (InvalidDataException ex)
@@ -760,5 +793,6 @@ sealed class DatGraphics : IDisposable
     {
         cache.Dispose();
         archive?.Dispose();
+        foreach (var (_, other) in others) other.Dispose();
     }
 }

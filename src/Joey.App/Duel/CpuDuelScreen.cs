@@ -49,12 +49,14 @@ static partial class Game
     /// <param name="next">The Match whose next duel starts; null begins a new game.</param>
     static void StartCpuDuel(LiveMatch? next = null, bool match = false)
     {
+        var seated = persona;
         try
         {
             // DuelDeckChooser: the CPU plays one of Joey's CPU decks; the player a deck from user/decks (or a CPU deck).
             var chooser = duelDeckChooser ?? throw new InvalidDataException("Deck chooser unavailable.");
             var player = next?.Player ?? chooser.ChoosePlayer(Random.Shared, playerOptions.Deck);
-            var cpu = next?.Cpu ?? chooser.ChooseCpu(Random.Shared, joeyProgress.Stars);
+            if (next is null) seated = SeatOpponent();
+            var cpu = next?.Cpu ?? chooser.ChooseCpu(Random.Shared, joeyProgress.Stars, seated.Id);
             Console.WriteLine($"[deck] player: {player.Source} | CPU: {cpu.Source}, {joeyProgress.Stars} star(s)");
             if (next is null) joeyDuelCounts = !chooser.CpuDeckForced;
             liveMatch = next ?? (match ? new(player, cpu) : null);
@@ -72,7 +74,7 @@ static partial class Game
         cpuOpponent = new(1);
         cpuBlocked = false;
         cpuDelay = TimeSpan.Zero;
-        StartDuelPresentation();
+        StartDuelPresentation(against: seated);
         QueueDuelOpening();
         QueueOpeningDeal();
         QueueInitialExodiaOpening();
@@ -170,10 +172,11 @@ static partial class Game
 
     /// <param name="onlineQueue">Online, the mirror's queue, already configured by the match client with this App's
     /// gate and without laboratory edits.</param>
-    static void StartDuelPresentation(ActionQueue? onlineQueue = null)
+    /// <param name="against">Who plays the other side offline; Joey if nobody says.</param>
+    static void StartDuelPresentation(ActionQueue? onlineQueue = null, IDuelPersona? against = null)
     {
+        if (onlineQueue is null) persona = against ?? offlinePersona;
         PreloadDuelGraphics();
-        if (onlineQueue is null) persona = offlinePersona;
         ResetDuelPresentation();
         queuedDuel = onlineQueue ?? duel.ConfigureActionQueue(new AppActionPresentationGate(), allowLabEdits: true);
     }
@@ -207,10 +210,9 @@ static partial class Game
     static void QueueDuelResources()
     {
         // Voices and the start sound first: they are needed before the cards are.
-        if (duelAudio is { } audio && !duelSoundsQueued)
+        if (duelAudio is { } audio && duelSoundsQueued.Add(OpponentCharacter.Id))
         {
-            duelSoundsQueued = true;
-            foreach (string path in DuelAudioPlayer.DuelPreloadPaths())
+            foreach (string path in DuelAudioPlayer.DuelPreloadPaths(OpponentCharacter))
                 graphics.Resources.Enqueue(DatResourceManager.Group.Fixed, () => audio.Preload(path), "duel preload");
         }
         graphics.QueueDuelFixed();
@@ -229,7 +231,7 @@ static partial class Game
         return false;
     }
 
-    static bool duelSoundsQueued;
+    static readonly HashSet<string> duelSoundsQueued = [];
 
     /// <summary>Per-frame pump of the preload queue. A short budget in the menus and while Joey speaks (nothing there may
     /// hitch); once the duel shows, what is left finishes at once.</summary>

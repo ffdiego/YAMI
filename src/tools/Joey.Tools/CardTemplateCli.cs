@@ -28,6 +28,9 @@ public static class CardTemplateCli
         "attribute-earth-en.png", "attribute-wind-en.png", "attribute-spell-en.png", "attribute-trap-en.png",
     ];
 
+    /// <summary>The Western card back, scanned by Yugipedia (927x1353; the game's has 200x290). Same name as CardTemplate.Back.</summary>
+    public const string Back = "card-back.png", BackSource = "https://img.yugipedia.com/e/e5/Back-EN.png";
+
     /// <summary>Same list as CardTemplate.Fonts; each is stored as <c>name.otf</c> or <c>name.ttf</c> by its flavour.</summary>
     public static readonly string[] Fonts = ["ygo-en-name", "ygo-en", "ygo-en-italic", "ygo-en-race", "ygo-atk-def"];
 
@@ -35,7 +38,7 @@ public static class CardTemplateCli
           card-template fetch [--cache DIR]
 
         card-template fetch downloads the printed-card frames, icons and fonts (kooriookami/yugioh-card,
-        pinned commit) into the Enhanced look and feel's cache (default <LocalApplicationData>/YugiRE/card-template),
+        pinned commit) and the back of a card (Yugipedia) into the Enhanced look and feel's cache (default <LocalApplicationData>/YugiRE/card-template),
         skipping files already present; WOFF fonts are unwrapped to OpenType/TrueType for raylib.
         Without a complete cache the HD card faces keep their procedural frame.
         """;
@@ -59,11 +62,11 @@ public static class CardTemplateCli
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("YugiRE-card-template/1.0");
         int fetched = 0, present = 0, failed = 0;
-        foreach (string image in Images)
+        foreach (string image in Images.Append(Back))
         {
             string path = Path.Combine(cache, image);
             if (File.Exists(path)) { present++; continue; }
-            if (Download(client, Base + "image/" + image, error) is byte[] bytes)
+            if (Download(client, image == Back ? BackSource : Base + "image/" + image, error) is byte[] bytes)
             {
                 File.WriteAllBytes(path, bytes);
                 fetched++;

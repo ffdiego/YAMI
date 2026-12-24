@@ -10,6 +10,8 @@ static partial class Game
     static readonly PresentationTickClock liveResultClock = new();
     static NativeResultBank? liveResultBank;
     static NativeResultPlayback? liveResultPlayback;
+    /// <summary>Kaiba's or Yugi's last word; null when it is Joey's.</summary>
+    static CharacterScene? liveResultScene;
     static int liveResultVariant;
     static bool liveResultVoiceStarted;
 
@@ -38,16 +40,20 @@ static partial class Game
 
     static void BeginLiveResultBust(int code)
     {
+        NativeResultBank? bank = null;
+        var scene = CurrentOpponent?.Scenes[code];
         if (!presentation.Style.PlayAnimations || persona is CuedPersona { Plays: false } ||
-            !liveResultBanks.TryGetValue(code, out var bank))
+            (OpponentCharacter.IsJoey ? !liveResultBanks.TryGetValue(code, out bank) : scene is null))
         {
             EndLiveResultBust();
             return;
         }
 
+        var result = persona.Result(code, (uint)(scene?.VariantCount ?? bank!.VariantCount));
         try
         {
-            ValidateResultBustTextures(bank);
+            if (scene is not null) foreach (string resource in scene.Resources(result.Variant)) _ = SceneTexture(resource);
+            else ValidateResultBustTextures(bank!);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
         {
@@ -56,8 +62,7 @@ static partial class Game
             return;
         }
 
-        liveResultBank = bank;
-        var result = persona.Result(code, (uint)bank.VariantCount);
+        (liveResultBank, liveResultScene) = (bank, scene);
         liveResultVariant = result.Variant;
         liveResultPlayback = new(code, result.Variant, result.Sound);
         liveResultClock.Reset();
@@ -68,7 +73,7 @@ static partial class Game
     {
         if (liveResultPlayback is not null) duelAudio?.StopOpeningVoice();
         liveResultPlayback = null;
-        liveResultBank = null;
+        (liveResultBank, liveResultScene) = (null, null);
         liveResultVoiceStarted = false;
         liveResultClock.Reset();
     }
@@ -87,10 +92,11 @@ static partial class Game
         {
             bool audioComplete = !liveResultVoiceStarted || duelAudio?.OpeningVoiceComplete != false;
             if (playback.AdvanceNativeUpdate(audioComplete) is uint request && presentation.Style.PlayJoeyVoice)
-                liveResultVoiceStarted = duelAudio?.PlayResultVoice(request) == true;
+                liveResultVoiceStarted = PlayOpponentVoice(request);
         }
 
-        DrawResultBustLayers(liveResultBank!.Sample(playback.Counter, liveResultVariant, effectCosine));
+        if (liveResultScene is { } scene) DrawCharacterScene(scene, playback.Counter, liveResultVariant, (uint)playback.Counter / 4);
+        else DrawResultBustLayers(liveResultBank!.Sample(playback.Counter, liveResultVariant, effectCosine));
         if (!advance) return;
         playback.CompleteNativeDraw();
         if (!playback.Active) EndLiveResultBust();

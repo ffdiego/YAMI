@@ -166,7 +166,7 @@ static partial class Game
         duel = replay.Duel;
         cpuOpponent = new(1);
         (cpuBlocked, cpuDelay, fixedViewPlayer) = (false, TimeSpan.Zero, null);
-        StartDuelPresentation();
+        StartDuelPresentation(against: OpponentPersona(OpponentDecks.OwnerOf(replay.Recording.Sides[1].Deck)));
         watching = replay;
         QueueDuelOpening();
         QueueOpeningDeal();

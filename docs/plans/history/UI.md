@@ -1,5 +1,21 @@
 # Histórico — trilha UI
 
+<a id="e23"></a>
+
+### 24/12/2026 — E23 alta definição em movimento e no verso
+
+- Cada efeito da mesa buscava a miniatura do DAT por conta própria. `TableCard`/`DrawTableCard` dão a face HD, a miniatura enquanto ela não está pronta, ou o verso.
+- O verso do pacote só precisa ter 200 pixels de largura ou mais; o jogo o leva à proporção da carta, arredonda os cantos e gera a miniatura.
+- **Conferido** sob Xvfb: Monster Reborn em 1920×1080, do brilho ao repouso; verso grande e pequeno. O pacote desta máquina foi refeito.
+- **Não conferido** em imagem: exclusão, fusão e equipamento com a carta HD.
+
+<a id="e22"></a>
+
+### 24/12/2026 — E22 lugar sorteado das reações; padrões
+
+- **Conferido** sob Xvfb com mesa vazia, com três e com oito monstros: nenhuma carta coberta. Suíte: sorteio, mesa apertada, mesa cheia e botões.
+- Enhanced e "Tall card" passaram a ser o padrão. Quem já tem `options.json` continua com o que está salvo.
+
 <a id="e7"></a>
 
 ### 23/12/2026 — E7 reações ao lado do duelo

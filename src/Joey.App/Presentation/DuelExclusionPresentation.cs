@@ -5,8 +5,9 @@ using System.Text;
 static partial class Game
 {
     sealed class ExclusionVisual(NativeExclusionTimeline timeline,string cardPath,CardPoint center,int perspective,
-        int width,int height)
+        int width,int height,Card? visible)
     {
+        public Card? Visible {get;}=visible;
         public NativeExclusionTimeline Timeline {get;}=timeline;
         public string CardPath {get;}=cardPath;
         public NativeExclusionDraw? Frame {get;private set;}
@@ -52,7 +53,7 @@ static partial class Game
             var start=NativeExclusionDestination.Start(movement.Side,visible is not null,
                 visible is null?0u:(uint)visible.Index);
             var visual=new ExclusionVisual(new(start),cardPath,
-                NativeExclusionDestination.Center(movement.Side==ViewPlayer),ViewPlayer,card.Width,card.Height);
+                NativeExclusionDestination.Center(movement.Side==ViewPlayer),ViewPlayer,card.Width,card.Height,visible);
             // The command does NOT own this lifetime: native virtual +4
             // always false. Prime the first frame; subsequent draws follow
             // the independent presentation clock, including while busy.
@@ -88,7 +89,10 @@ static partial class Game
         foreach(var effect in liveExclusions)
             if(effect.Frame is {} frame)
                 foreach(var pass in frame.Passes)
-                    DrawAltExTexture(pass.ResourceKey is int k ? liveExclusionResources[k] : effect.CardPath,
+                    if(pass.ResourceKey is null && pass.Bounds is { Width: >0, Height: >0 } b && pass.Intensity>0)
+                        DrawTableCard(effect.Visible,new(b.X+b.Width/2,b.Y+b.Height/2,b.Width,b.Height),new(b.Width/2,b.Height/2),
+                            pass.RotationDegrees,new Raylib_cs.Color(255,255,255,Math.Clamp(pass.Intensity,0,255)));
+                    else DrawAltExTexture(pass.ResourceKey is int k ? liveExclusionResources[k] : effect.CardPath,
                         pass.Bounds,pass.Intensity,pass.RotationDegrees);
     }
 }

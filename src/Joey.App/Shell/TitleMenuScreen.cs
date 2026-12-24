@@ -1,5 +1,6 @@
 using Joey.Core;
 using Joey.LookAndFeel;
+using Joey.LookAndFeel.Enhanced.Text;
 using Raylib_cs;
 using System.Numerics;
 
@@ -23,6 +24,7 @@ static partial class Game
         if (titleMenu.Now == NativeTitleMenu.Stage.Switching && !presentation.Style.PlayAnimations) titleMenu.Open(duelStrip);
 
         Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
+        DrawOtherGames();
         if (!duelStrip && chosen < 0 && !click && DemonstrationDue()) { StartDemonstration(); return -1; }
         int hover = menu.Hit(mouse.X, mouse.Y);
         if (duelStrip && hover == DuelistLevelRow) hover = -1;
@@ -46,5 +48,23 @@ static partial class Game
 
         void Strip(bool ofDuel, int weight) =>
             Raylib.DrawTexture(TitleMenuStrip(ofDuel, 0), menu.Buttons.X, menu.Buttons.Y, new Color(255, 255, 255, Math.Min(255, weight)));
+    }
+
+    /// <summary>The other games whose files were found, in the letters of a card's name: who can be played against besides Joey.</summary>
+    static void DrawOtherGames()
+    {
+        const int size = 24, left = 14, bottom = 590;
+        var font = duelTheme.Fine?.Invoke(TextFace.Name, size) ?? duelTheme.ReadingFont(bold: true) ?? Raylib.GetFontDefault();
+        float y = bottom - size * otherOpponents.Count;
+        foreach (var other in otherOpponents.Values)
+        {
+            string words = $"+ {other.Character.Game}";
+            // Over the wire fence: an outline all around keeps it readable.
+            for (int x = -2; x <= 2; x++)
+                for (int up = -2; up <= 2; up++)
+                    if (x * x + up * up is > 0 and <= 5) DrawTextAt(font, words, new(left + x, y + up), size, 0.5f, new Color(20, 14, 10, 90));
+            DrawTextAt(font, words, new(left, y), size, 0.5f, Color.White);
+            y += size;
+        }
     }
 }

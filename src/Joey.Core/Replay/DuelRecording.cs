@@ -62,6 +62,7 @@ public sealed class DuelRecorder
 public sealed class DuelReplay
 {
     private readonly DuelRecording recording;
+    public DuelRecording Recording => recording;
     private int next;
 
     /// <exception cref="InvalidDataException">A card of the Decks is not in the catalog.</exception>

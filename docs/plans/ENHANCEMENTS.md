@@ -1,6 +1,6 @@
 # ENHANCEMENTS — look and feel Enhanced
 
-**Objetivo:** melhorias opt-in de apresentação (`--enhanced`). Por definição ficam **fora da fidelidade nativa**: nunca são o padrão e o Classic não muda. A ordem dos comandos e o resultado lógico são os mesmos; só mudam os recursos, a resolução e a velocidade de apresentação.
+**Objetivo:** melhorias de apresentação do modo `--enhanced`. Por definição ficam **fora da fidelidade nativa**, e o Classic não muda. Desde 24/12/2026 é o padrão do jogo (mantenedor); Options → Graphics volta ao original. Medições, verificações e roteiros continuam no original. A ordem dos comandos e o resultado lógico são os mesmos; só mudam os recursos, a resolução e a velocidade de apresentação.
 
 O assembly `Joey.LookAndFeel.Enhanced` sobrescreve, por herança, os recursos do look and feel original. A trilha foi criada em 11/12/2026, a pedido do mantenedor, a partir do V49 da trilha VISUALS, que agora só aponta para cá. O histórico das fatias fica em [history/ENHANCEMENTS.md](history/ENHANCEMENTS.md).
 
@@ -155,13 +155,13 @@ Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e6)
 
 <a id="e7"></a>
 
-**Reações ao lado do duelo: feito** (23/12/2026; ideia do mantenedor, 17/12/2026; `SideReactions.cs`, `SideReactionScreen.cs`). O adversário reage num quadro inclinado, como um painel de quadrinho, no lado dele da mesa, e o duelo não para.
+**Reações ao lado do duelo: feito** (23/12/2026; ideia do mantenedor, 17/12/2026; `SideReactions.cs`, `SideReactionScreen.cs`). O adversário reage num quadro inclinado, como um painel de quadrinho, e o duelo não para.
 - **O que aparece:** o rosto, recortado do busto original, com os olhos, a boca e os fundos animados de sempre. A voz é a mesma.
-- **Onde:** na altura das Mágicas e Armadilhas dele, junto da borda direita da tela. Os monstros ficam à vista. Com o mouse em cima, o quadro fica transparente.
+- **Onde:** num lugar sorteado da mesa, sem carta embaixo ([E22](#e22)). Com o mouse em cima, o quadro fica transparente.
 - **Uma de cada vez:** se outra reação chega, espera a atual terminar. Só a mais recente espera, e desiste depois de 2 s, para não comentar algo que já passou. Uma reação só de voz dá lugar a uma com imagem.
 - **Quem decide** continua sendo a persona (Joey.AI) ou os cues do servidor; mudou só a apresentação.
 - **Continuam parando o duelo:** a fala de abertura, a do resultado e as cenas de tela cheia de duas invocações do Joey (V54), a do Red-Eyes entre elas.
-- **Options → Joey's reactions** ("Stop the duel" ou "Beside the duel"). Sem escolha, ao lado no Enhanced e parando no perfil original; F4 volta ao original.
+- **Options → Reactions** ("Stop the duel" ou "Beside the duel"). Sem escolha, ao lado no Enhanced e parando no perfil original; F4 volta ao original.
 - As imagens dos bustos são carregadas no menu, com o resto do que todo duelo usa ([E20](#e20)).
 
 Aberto: mostrar também a persona do próprio jogador no online ([O07](ONLINE.md#o07)), que depende dos arquivos dos outros jogos.
@@ -257,19 +257,19 @@ Status: `Concluído`. [Relato](history/UI.md#e12)
 
 <a id="e13"></a>
 
-**Layouts do duelo: feito** (22/12/2026; pedido do mantenedor). O campo é sempre o do original; muda o que fica em volta. Escolha nas Options ("Duel layout") ou com **F2 durante o duelo**, que troca na hora e salva.
+**Layouts do duelo: feito** (22/12/2026; pedido do mantenedor). O campo é sempre o do original; muda o que fica em volta. Só **Classic** e **Tall card** são oferecidos (mantenedor, 24/12/2026); os outros continuam no código e nos testes (`ShelvedLayouts`). Escolha nas Options ("Duel layout") ou com **F2 durante o duelo**, que troca na hora e salva.
 
 | Layout | O que é | Precisa do Enhanced |
 | --- | --- | --- |
-| **Classic** (padrão) | A tela do original, pelo mesmo caminho de antes | não |
-| **Tall card** | Pontos de vida em cima e embaixo, como no original, e entre eles a carta no maior tamanho que cabe; sem a descrição. O painel tem a largura da carta, e a sobra da tela vai para o outro lado, com tijolos: a mesa fica perto do meio | sim |
+| **Classic** (padrão fora do Enhanced) | A tela do original, pelo mesmo caminho de antes | não |
+| **Tall card** (padrão do Enhanced) | Pontos de vida em cima e embaixo, como no original, e entre eles a carta no maior tamanho que cabe; sem a descrição. O painel tem a largura da carta, e a sobra da tela vai para o outro lado, com tijolos: a mesa fica perto do meio | sim |
 | **Full card** | A carta na altura inteira da tela, para ler nela mesma; pontos de vida em barras em pé ao lado | sim |
 | **Floating card** | Só a mesa e as duas barras; a carta sob o mouse sobe grande do lado oposto, depois de 0,35 s. Um clique a guarda. | sim |
 | **Large text** | Carta do tamanho original e o texto ao lado em letra grande | não |
 
 - "Full card" e "Large text" são 16:9; em janela 4:3 sobram faixas pretas. "Floating card" se ajusta de 4:3 a 16:9, e "Tall card" de 16:10 a 16:9.
 - As cartas desses layouts são compostas ao dobro do tamanho (`CreateLargeCardFaces`), para o texto continuar nítido em tela cheia.
-- **Para criar outro:** uma classe que deriva de `DuelLayout` (`Joey.LookAndFeel/Board`) e devolve posições, listada em `DuelLookAndFeel.Layouts`. O Enhanced sobrescreve essa lista (`EnhancedDuelLayouts.cs`). O App só desenha (`DuelLayoutScreen.cs`), com a arte do painel original.
+- **Para criar outro:** uma classe que deriva de `DuelLayout` (`Joey.LookAndFeel/Board`) e devolve posições, listada em `DuelLookAndFeel.Layouts`; `DefaultLayout` diz qual vale sem escolha. O Enhanced sobrescreve essa lista (`EnhancedDuelLayouts.cs`). O App só desenha (`DuelLayoutScreen.cs`), com a arte do painel original.
 - O harness de tempo (A11) usa sempre o Classic.
 
 Ideias, se fizerem falta: histórico das jogadas no espaço livre do "Large text" e do "Floating card" em 16:9.
@@ -415,3 +415,25 @@ Status: `Concluído`. [Relato](history/UI.md#e20)
 Próximos: o pacote de sprites ampliados (E4 cobre só os BMP; as animações YGA ficam de fora) e uma pasta de sons.
 
 Status: `Concluído`. [Relato](history/UI.md#e21)
+
+## E22
+
+<a id="e22"></a>
+
+**Lugar sorteado das reações: feito** (24/12/2026; ideia do mantenedor; `ReactionPlace` em `SideReactions.cs`). O quadro do [E7](#e7) aparece em qualquer ponto da mesa, um pouco torto, como nos quadros de humor do anime.
+- **Nunca sobre uma carta enquanto houver lugar:** campo, mãos, decks, Cemitérios e cartas fora do jogo contam. Os botões das fases também são poupados, mas valem menos que uma carta. Numa tela larga, os tijolos à direita também servem.
+- **Mesa cheia:** o quadro diminui (85% e 70%) antes de cobrir algo; sem saída, vai para onde esconde menos.
+- **Dois seguidos** aparecem em lugares diferentes. Se uma carta chega embaixo do quadro, ele pula para outro lugar.
+- O quadro surge crescendo e some encolhendo, em vez de vir da borda.
+
+Status: `Concluído`. [Relato](history/UI.md#e22)
+
+## E23
+
+<a id="e23"></a>
+
+**Alta definição em movimento e no verso: feito** (24/12/2026; relato e pedido do mantenedor).
+- **Em movimento:** na Invocação-Especial, na Normal, nas mudanças de posição, na quebra, na exclusão, na fusão, no Exodia e na viagem do equipamento, a carta aparecia com a miniatura original e só no fim virava a HD. Agora é a mesma imagem do começo ao fim (`DrawTableCard`).
+- **Verso:** o do jogo tem 200×290 e ficava borrado no "Tall card". O Enhanced usa `card-back.png` do template, um verso ocidental de 927×1353 (Yugipedia) que `card-template fetch` baixa e `pack cards` põe no pacote. A miniatura do verso sai dele também. Sem o arquivo, o do jogo.
+
+Status: `Concluído`. [Relato](history/UI.md#e23)

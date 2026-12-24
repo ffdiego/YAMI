@@ -97,14 +97,19 @@ public sealed class PersonaDirector : ICommandPresentationGate
             {
                 if (own)
                 {
-                    if (persona.OwnActivationAfter(action.Card.Id) is { } after)
+                    if (persona.OwnActivationAfter(action.Card.Id, action.Card.ClassCode) is { } after)
                         cues.Add(PersonaCue.Of(at, seat, PersonaTrigger.OwnActivationAfter, after));
                     if (persona.OwnActivation(action.Card.Id, action.Card.ClassCode, PersonaTriggers.SpellSubtype(action.Card),
-                            PersonaTriggers.OpponentBattlePhase(duel, action.Source.Side)) is { } before)
+                            PersonaTriggers.OpponentBattlePhase(duel, action.Source.Side), duel.ActivePlayer == seat) is { } before)
                         cues.Add(PersonaCue.Of(at, seat, PersonaTrigger.OwnActivation, before));
                 }
-                else if (persona.OpponentActivation(action.Card.ClassCode) is { } other)
-                    cues.Add(PersonaCue.Of(at, seat, PersonaTrigger.OpponentActivation, other));
+                else
+                {
+                    if (persona.OpponentActivationBefore(action.Card.ClassCode) is { } early)
+                        cues.Add(PersonaCue.Of(at, seat, PersonaTrigger.OpponentActivationBefore, early));
+                    if (persona.OpponentActivation(action.Card.Id, action.Card.ClassCode) is { } other)
+                        cues.Add(PersonaCue.Of(at, seat, PersonaTrigger.OpponentActivation, other));
+                }
             }
             if (PersonaTriggers.SetReacts(action) && persona.Set(own, PersonaTriggers.SetTurn(duel)) is { } set)
                 cues.Add(PersonaCue.Of(at, seat, PersonaTrigger.Set, set));

@@ -57,15 +57,15 @@ internal static class NativeReactionBankChecks
         uint[] draws=[0,1,2,3,4,5];
         int i=0;
         var picker=new Joey.AI.JoeyPersona(_=>draws[i++],()=>0);
-        var picks=draws.Select(_=>picker.OwnActivation(342,21,0,opponentBattlePhase:true)).ToArray();
+        var picks=draws.Select(_=>picker.OwnActivation(342,21,0,opponentBattlePhase:true,ownTurn:false)).ToArray();
         check(picks.Select(p=>p!.Value.Reaction).SequenceEqual([2,0,2,1,5,10]) &&
             picks[2]!.Value.Sound==0x10000038,"V31.11 00402BE0 Trap table");
         var zero=new Joey.AI.JoeyPersona(_=>0,()=>0);
         var one=new Joey.AI.JoeyPersona(_=>1,()=>0);
-        check(zero.OwnActivation(342,22,2,false)==new Joey.AI.PersonaReaction(7,0x10000051) &&
-            zero.OwnActivation(0x420,22,0,false)==new Joey.AI.PersonaReaction(5,0x10000037) && // Mirror Force: reaction05 (96a9e18)
-            one.OpponentActivation(21)==new Joey.AI.PersonaReaction(4,0x10000053) &&
-            zero.OpponentActivation(22)==new Joey.AI.PersonaReaction(4,0x10000057),
+        check(zero.OwnActivation(342,22,2,false,true)==new Joey.AI.PersonaReaction(7,0x10000051) &&
+            zero.OwnActivation(0x420,22,0,false,true)==new Joey.AI.PersonaReaction(5,0x10000037) && // Mirror Force: reaction05 (96a9e18)
+            one.OpponentActivation(0,21)==new Joey.AI.PersonaReaction(4,0x10000053) &&
+            zero.OpponentActivation(0,22)==new Joey.AI.PersonaReaction(4,0x10000057),
             "V31.11 Spell subtype, special IDs and 004030F0");
         check(NativeJoeyVoice.Path(0x10000038)==DuelSoundAssets.InternalPrefix+"joey_20.wav" &&
             NativeJoeyVoice.Path(0x1000006d)==DuelSoundAssets.InternalPrefix+"joey_74.wav" &&

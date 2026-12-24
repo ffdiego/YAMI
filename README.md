@@ -15,7 +15,7 @@ A engenharia reversa que dá base ao projeto fica em [RE/](RE/README.md).
 - 🃏 **Duelo contra a CPU** com a IA do Joey portada do original (ranking, combate e busca de jogadas).
 - 📚 **As 771 cartas dos três jogos**, todas jogáveis. Cada carta com efeito é uma classe pequena em `Joey.Cards`.
 - 🎨 **Visual do original** em 800×600: fundos, sprites, fontes, animações e tempos tirados do assembly.
-- 🗣️ **Bustos, reações e voz do Joey**, com música e efeitos sonoros.
+- 🗣️ **Bustos, reações e voz do Joey**, com música e efeitos sonoros. Com os arquivos dos outros dois jogos, também o **Kaiba** e o **Yugi**.
 - 📺 **Demonstração:** parado no menu, o jogo joga um duelo sozinho, como o original.
 - 📖 **Card List** com busca, filtros "All cards"/"Joey" e descrição completa.
 - 🧰 **Deck Construction** (inspetor) e ferramentas de linha de comando para montar e conferir decks `.ydc`.
@@ -30,6 +30,10 @@ A engenharia reversa que dá base ao projeto fica em [RE/](RE/README.md).
 
 Requisitos: SDK .NET 10, um desktop gráfico com as bibliotecas usadas pelo raylib e uma cópia local do jogo
 (`data.dat`; `Voice.dat` para o áudio).
+
+Para jogar também contra o Kaiba e o Yugi, ponha ao lado desses dois arquivos os de *Kaiba the Revenge* com os nomes `dataK.dat` e
+`voiceK.dat`, e os de *Yugi the Destiny* como `dataY.dat` e `voiceY.dat`. As pastas dos jogos, uma ao lado da outra e com os nomes
+originais, também são achadas. A tela de título mostra os que foram carregados; sem os arquivos, nada muda.
 
 ```sh
 dotnet restore YugiRE.sln
@@ -50,9 +54,11 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | Opção | Efeito |
 | --- | --- |
 | `--duel` | Abre direto o duelo contra a CPU (`YUGIRE_DUEL_SEED` fixa a seed). |
+| `--enhanced` | Gráficos em alta definição. É o padrão (Options → Graphics); `--classic` e `--instant` abrem com os originais. |
+| `--opponent=joey\|kaiba\|yugi\|random` | Adversário da CPU só nesta execução (a escolha fica em Options). `--kaiba-dat=PATH` e `--yugi-dat=PATH` dizem onde está o `data.dat` dele. |
 | `--classic`, `--instant` | Metade da velocidade ou sem animação; o padrão é Fast (igual ao original em `-speedy`). |
 | `--speed=0.5\|1\|1.5`, `--user-dir=DIR` | Velocidade do duelo só nesta execução; pasta das opções e dos decks (padrão: `user/` ao lado do executável). |
-| `--duel-layout=ID` | Disposição da tela do duelo nesta execução: `classic`, `large-text` e, com `--enhanced`, `tall-card`, `full-card` e `floating-card`. F2 troca durante o duelo e salva a escolha. |
+| `--duel-layout=ID` | Disposição da tela do duelo nesta execução: `classic` ou, no Enhanced, `tall-card` (o padrão dele). F2 troca durante o duelo e salva a escolha. |
 | `--packs=DIR` | Pasta dos pacotes `.zip` do Enhanced nesta execução. Sem ela valem `packs/` na pasta do usuário e a pasta comum `<LocalApplicationData>/YugiRE/packs`; a lista fica em Options → Packs. |
 | `--hotseat`, `--test-fixture` | Desenvolvimento: duelo local com os dois lados na mão (aceita `--deck=`, `--deck-1=`), ou o mesmo com mãos cheias de cartas de teste. |
 | `--mute-joey` | Joey sem bustos e sem voz. |

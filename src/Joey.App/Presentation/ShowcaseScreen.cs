@@ -145,6 +145,20 @@ static partial class Game
         ActiveCardFaces is { } faces && faces.TryTexture(card, out var face) ? (face, true)
             : (graphics.Texture(DuelArtworkPolicy.Require(card, graphics.Artwork.For(card), false)), false);
 
+    /// <summary>A card of the table's size, for the effects that move or stretch it: the HD face when there is one, else the original's
+    /// miniature; null is the back. Until the face is made, the miniature stands for it.</summary>
+    static (Texture2D Texture, bool UpsideDown) TableCard(Card? card) => card is not null && ActiveCardFaces is { } faces && faces.TryTexture(card, out var face) ? (face, true)
+        : (graphics.Texture(card is null ? DatGraphics.MiniCardBack : graphics.Artwork.MiniFor(card) ?? DatGraphics.MiniCardBack), false);
+
+    /// <param name="part">Of the picture, from 0 to 1; null is all of it.</param>
+    static void DrawTableCard(Card? card, Rectangle at, Vector2 origin, float degrees, Color tint, Rectangle? part = null)
+    {
+        var (texture, upsideDown) = TableCard(card);
+        var seen = part ?? new(0, 0, 1, 1);
+        float top = upsideDown ? 1 - seen.Y - seen.Height : seen.Y;
+        Raylib.DrawTexturePro(texture, new(seen.X * texture.Width, top * texture.Height, seen.Width * texture.Width, (upsideDown ? -1 : 1) * seen.Height * texture.Height), at, origin, degrees, tint);
+    }
+
     /// <summary>The whole screen, wherever the table is.</summary>
     static void CoverCanvas(Color color) => Raylib.DrawRectangle(-canvasShift, 0, logicalWidth, 600, color);
 

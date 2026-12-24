@@ -27,14 +27,15 @@ internal static class OnlinePersonaChecks
             DuelStateHash.Compute(plain.Session.Duel) == DuelStateHash.Compute(a.Session.Duel),
             "O07 personas change no rule: the same duel with and without them");
 
+        // Several seeds: Yugi speaks less than Joey, and one duel may have little for him.
         var mixed = Play("yugi", "joey", 1979);
-        check(mixed.Failure is null && mixed.Clients[0].ReceivedCues.Count > 0 && mixed.Clients[0].ReceivedCues.All(c => c.Seat == 1) &&
-            mixed.Clients[0].Start.Seats.Select(seat => seat.Persona).SequenceEqual([null, "joey"]),
-            "O07 with two personas the playable one stays (yugi has no tables in this build)");
-        var lone = Play("yugi", null, 1979);
-        check(lone.Failure is null && lone.Clients.All(c => c.ReceivedCues.Count == 0 && c.Start.Cues!.Count == 0) &&
-            lone.Clients[0].Start.Seats[0].Persona == "yugi",
-            "O07 a persona without tables in this build reacts with nothing and fails nothing");
+        check(mixed.Failure is null && mixed.Clients[0].ReceivedCues.Count > 0 && mixed.Clients[0].ReceivedCues.All(c => c.Seat == 0) &&
+            mixed.Clients[0].Start.Seats.Select(seat => seat.Persona).SequenceEqual(["yugi", null]),
+            "O07 with two personas the first seat's stays");
+        var kaiba = Play(null, "kaiba", 1979);
+        check(kaiba.Failure is null && kaiba.Clients[0].ReceivedCues.Count > 0 && kaiba.Clients.All(c => c.ReceivedCues.SequenceEqual(kaiba.Clients[0].ReceivedCues)) &&
+            DuelStateHash.Compute(kaiba.Session.Duel) == DuelStateHash.Compute(a.Session.Duel),
+            "O07 Kaiba reacts online as well, and changes no rule");
 
         // The client side: a cued persona answers only for its seat and the command presenting.
         var shown = new CuedPersona(["joey", "joey"]) { Seat = 1 };
@@ -43,7 +44,7 @@ internal static class OnlinePersonaChecks
         bool none = shown.Damage(true, 8000, 3000) is null;
         shown.Current = 5;
         check(none && shown.Damage(true, 8000, 3000) == new PersonaReaction(12, 0x10000049) &&
-            shown.Result(1, 3) == new PersonaResult(1, 1, 0x1000005e) && shown.OpponentActivation(21) is null,
+            shown.Result(1, 3) == new PersonaResult(1, 1, 0x1000005e) && shown.OpponentActivation(0, 21) is null,
             "O07 a cued persona plays the server's answer for its seat and command, never a local draw");
     }
 }

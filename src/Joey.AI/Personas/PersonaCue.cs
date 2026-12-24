@@ -4,7 +4,7 @@ namespace Joey.AI;
 public enum PersonaTrigger
 {
     OwnActivation, OwnActivationAfter, OpponentActivation, Set, Summon, FlipEffect, Destroyed, PositionChange, Damage,
-    Opening, Result
+    Opening, Result, OpponentActivationBefore
 }
 
 /// <summary>

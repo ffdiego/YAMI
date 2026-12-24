@@ -177,8 +177,9 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **I03 — Comparador de decisões.** Status: `Concluído` (22/12/2026). `ydr-decisions` compara jogadas, respostas, escolhas, sim ou não e posições; 1123/1124 nos oito replays. [Detalhes](docs/plans/AI.md#i03)
 - [x] **I04 — Validação IA vs IA ponta a ponta.** Status: `Concluído` (22/12/2026). Cada rodada de [I07](docs/plans/AI.md#i07) mede a CPU em duelos novos antes de usar as diferenças. [Detalhes](docs/plans/AI.md#i04)
 - [x] **I05 — Battle Phase só para atacar.** Status: `Concluído`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1; confirmado no despachante nativo. [Detalhes](docs/plans/AI.md#i05)
-- [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Próximo: Kaiba/Yugi quando o .dat chegar; O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
+- [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Kaiba e Yugi em [I08](docs/plans/AI.md#i08); O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
 - [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 99,89% das decisões iguais em 289 duelos sem ajuste, escolhas dentro dos efeitos incluídas. Corrigido o que mostraram, os 454 gravados vão até o fim, com duas decisões diferentes em 44601. Próximo: outra gravação para medir de novo. [Detalhes](docs/plans/AI.md#i07)
+- [ ] **I08 — Kaiba e Yugi como adversários.** Status: `Parcial` (24/12/2026). Reações, vozes, abertura, resultado e decks dos jogos deles, escolhidos nas Options. Próximo: as cenas do Blue-Eyes, do Dark Magician e das Swords of Revealing Light. [Detalhes](docs/plans/AI.md#i08)
 
 ## Trilha ONLINE
 
@@ -190,26 +191,26 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **O04 — Cliente online no App.** Status: `Parcial` (17/12/2026). Menu como no original: DUEL MODE → submenu de Duelo → 2-PLAYER DUEL (tela `j\lan_duel` pelo assembly; HOST abre jogo listado no servidor, GUEST lista e entra). Validado em Xvfb nos dois papéis contra o `online-bot`. Próximo: o mantenedor jogar com cliques humanos, App × App. [Detalhes](docs/plans/ONLINE.md#o04)
 - [ ] **O05 — Resync, reconexão e desconexão.** Status: `Parcial`. Tempo de jogada de 5 min no `appsettings.json` (quem estoura perde). Log legível por partida em `match-logs/`. Falta resync e retomada. [Detalhes](docs/plans/ONLINE.md#o05)
 - [ ] **O06 — CPU com persona como participante de rede.** Status: `Parcial` (rede feita: `persona` no `join`/assentos, `online-bot --persona`; faltam bustos). Joey, Kaiba e Yugi com a mesma IA; CPU de qualquer lado, CPU × CPU. [Detalhes](docs/plans/ONLINE.md#o06)
-- [x] **O07 — Bustos decididos pelo servidor.** Status: `Concluído`. `PersonaDirector` (Joey.AI) observa a fila do servidor e manda `cues` após cada `applied`; o cliente apresenta a jogada só com eles e toca as reações da persona do assento de lá (`CuedPersona`). Só um jogador da partida tem persona (o primeiro assento com persona tocável). Próximo: Kaiba/Yugi quando o .dat chegar. [Detalhes](docs/plans/ONLINE.md#o07)
+- [x] **O07 — Bustos decididos pelo servidor.** Status: `Concluído`. `PersonaDirector` (Joey.AI) observa a fila do servidor e manda `cues` após cada `applied`; o cliente apresenta a jogada só com eles e toca as reações da persona do assento de lá (`CuedPersona`). Só um jogador da partida tem persona (o primeiro assento). Kaiba e Yugi também ([I08](docs/plans/AI.md#i08)). [Detalhes](docs/plans/ONLINE.md#o07)
 - [ ] **O08 — Assistir partidas.** Status: `Parcial` (servidor e espectador headless `online-watch` feitos; falta a tela, após O04). `watch` com log completo da partida; lado de vista livre. [Detalhes](docs/plans/ONLINE.md#o08)
 
 ## Trilha ENHANCEMENTS
 
-> Melhorias opt-in (`--enhanced`), fora da fidelidade nativa por definição; o Classic não muda. Criada em 11/12/2026 a partir do V49. [Detalhes](docs/plans/ENHANCEMENTS.md)
+> Melhorias do modo `--enhanced`, o padrão desde 24/12/2026, fora da fidelidade nativa por definição; o Classic não muda. Criada em 11/12/2026 a partir do V49. [Detalhes](docs/plans/ENHANCEMENTS.md)
 
 - [x] **E1 — Assembly Enhanced e canvas escalado.** Status: `Concluído`. `Joey.LookAndFeel.Enhanced` por herança; canvas 800k×600k com `Camera2D`; Fast por padrão; `--window-scale`. [Detalhes](docs/plans/ENHANCEMENTS.md#e1)
-- [x] **E2 — Cartas em alta definição.** Status: `Concluído`. Frame em código com dados do DAT e arte quadrada do ygoprodeck (`hd-art map/fetch`, 1109/1110, arte mais antiga); faltam efeitos que ainda usam a miniatura DAT. [Detalhes](docs/plans/ENHANCEMENTS.md#e2)
+- [x] **E2 — Cartas em alta definição.** Status: `Concluído`. Frame em código com dados do DAT e arte quadrada do ygoprodeck (`hd-art map/fetch`, 1109/1110, arte mais antiga); os efeitos da mesa em [E23](docs/plans/ENHANCEMENTS.md#e23). [Detalhes](docs/plans/ENHANCEMENTS.md#e2)
 - [x] **E3 — Sprites de `data/` com precedência sobre o data.dat.** Status: `Concluído`. `ResourceOverlay` no `Archive.Read`, `--data-overlay`. [Detalhes](docs/plans/ENHANCEMENTS.md#e3)
 - [x] **E4 — Sprites ampliados e pipeline reproduzível.** Status: `Concluído`. PNG 2×–4× na geometria nativa; `tools/upscale/` (sh/ps1, Real-ESRGAN fixado); YGA e `AffectTexture` fora; ps1 não executado. [Detalhes](docs/plans/ENHANCEMENTS.md#e4)
 - [x] **E5 — Faces com template de carta impressa.** Status: `Concluído`. `card-template fetch` (kooriookami/yugioh-card fixado, WOFF→OTF, cache local); layout inglês do card maker; frame procedural sem o cache. [Detalhes](docs/plans/ENHANCEMENTS.md#e5)
 - [x] **E6 — F4 alterna Enhanced/clássico.** Status: `Concluído`. Só recursos (overlay pausado, faces, canvas); relógio intacto; cache com variante `#classic`; exige partida com `--enhanced`. [Detalhes](docs/plans/ENHANCEMENTS.md#e6)
-- [x] **E7 — Reações ao lado do duelo.** Status: `Concluído` (23/12/2026). No Enhanced, o adversário reage num quadro pequeno do lado dele e o duelo não para. [Detalhes](docs/plans/ENHANCEMENTS.md#e7)
+- [x] **E7 — Reações ao lado do duelo.** Status: `Concluído` (23/12/2026). No Enhanced, o adversário reage num quadro pequeno e o duelo não para; o lugar é sorteado ([E22](docs/plans/ENHANCEMENTS.md#e22)). [Detalhes](docs/plans/ENHANCEMENTS.md#e7)
 - [x] **E8 — Velocidade do duelo configurável.** Status: `Concluído`. 0,5× = normal, 1× = speedy (base), 1,5×; na tela de opções ou `--speed=`. [Detalhes](docs/plans/ENHANCEMENTS.md#e8)
 - [x] **E9 — Viradas em 3D.** Status: `Concluído`. A carta tomba apoiada na mesa; o Flip Summon, pela diagonal. [Detalhes](docs/plans/ENHANCEMENTS.md#e9)
 - [x] **E10 — Iluminação e partículas leves.** Status: `Concluído` (22/12/2026). Faixa de luz e partículas, sem shader. Custo medido numa GPU integrada Intel: 0,1 ms por quadro no pior caso. [Detalhes](docs/plans/ENHANCEMENTS.md#e10)
 - [x] **E11 — Animações extras de ativação e batalha.** Status: `Concluído`. A carta ativada sobe para o jogador; na batalha, a destruída se despedaça. [Detalhes](docs/plans/ENHANCEMENTS.md#e11)
 - [x] **E12 — Batalha inteira em 3D.** Status: `Concluído`. Sem o voo da espada: cena com ATK/DEF, virada do monstro oculto e LP perdidos. [Detalhes](docs/plans/ENHANCEMENTS.md#e12)
-- [x] **E13 — Layouts do duelo.** Status: `Concluído`. Classic, Tall card, Full card, Floating card e Large text; F2 ou Options. [Detalhes](docs/plans/ENHANCEMENTS.md#e13)
+- [x] **E13 — Layouts do duelo.** Status: `Concluído`. Classic e Tall card (o padrão do Enhanced); F2 ou Options. Os outros três ficam no código, fora da lista. [Detalhes](docs/plans/ENHANCEMENTS.md#e13)
 - [x] **E14 — Tremor da Invocação-Tributo.** Status: `Concluído` (22/12/2026). As cartas da mesa saltam quando o monstro pousa, as próximas muito e as distantes pouco; com dois tributos, mais forte e mais longe. [Detalhes](docs/plans/ENHANCEMENTS.md#e14)
 - [x] **E15 — Golpe por tipo de monstro.** Status: `Concluído` (22/12/2026). Quinze golpes para os vinte tipos na cena de batalha, uma classe para cada. [Detalhes](docs/plans/ENHANCEMENTS.md#e15)
 - [x] **E16 — Entrada da Invocação-Tributo.** Status: `Concluído` (22/12/2026). O monstro é mostrado grande e desce de uma vez sobre a zona; o tremor do E14 começa no impacto. [Detalhes](docs/plans/ENHANCEMENTS.md#e16)
@@ -218,6 +219,8 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E19 — Cursor vetorial.** Status: `Concluído` (23/12/2026). A mão e os balões do original em formas, em qualquer resolução; ações corretas com a mesa deslocada. [Detalhes](docs/plans/ENHANCEMENTS.md#e19)
 - [x] **E20 — Tudo carregado antes do duelo.** Status: `Concluído` (23/12/2026). Fim da travada de meio segundo na distribuição das cartas: modelo HD, faces dos decks e sprites prontos antes. [Detalhes](docs/plans/ENHANCEMENTS.md#e20)
 - [x] **E21 — Pacotes de melhorias em `.zip`.** Status: `Concluído` (23/12/2026). Imagens e fontes do Enhanced lidas de pacotes, com lista em Options e `Joey.Tools pack`. Próximos: sprites ampliados e sons. [Detalhes](docs/plans/ENHANCEMENTS.md#e21)
+- [x] **E22 — Lugar sorteado das reações.** Status: `Concluído` (24/12/2026). O quadro aparece em qualquer ponto livre da mesa e muda de lugar se uma carta chega ali. [Detalhes](docs/plans/ENHANCEMENTS.md#e22)
+- [x] **E23 — Alta definição também em movimento e no verso.** Status: `Concluído` (24/12/2026). Invocações, viradas, quebra, exclusão e fusão com a carta HD; verso HD no pacote. [Detalhes](docs/plans/ENHANCEMENTS.md#e23)
 
 ## Trilha UI
 

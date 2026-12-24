@@ -29,6 +29,9 @@ public class CardTemplate(ResourcePacks packs)
         "attribute-earth-en.png", "attribute-wind-en.png", "attribute-spell-en.png", "attribute-trap-en.png",
     ];
 
+    /// <summary>The back of a card, printed as in the West. Without it, the one of the game is used.</summary>
+    public const string Back = "card-back.png";
+
     /// <summary>Same list as CardTemplateCli.Fonts (stored as .otf or .ttf).</summary>
     public static readonly string[] Fonts = ["ygo-en-name", "ygo-en", "ygo-en-italic", "ygo-en-race", "ygo-atk-def"];
 

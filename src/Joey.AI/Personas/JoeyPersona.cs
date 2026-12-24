@@ -26,7 +26,7 @@ public sealed class JoeyPersona(Func<string, uint> reactionSample, Func<uint> bu
 
     /// <summary>00402BE0 for a card of class 21 (Trap) or 22 (Spell); null when it requests nothing or takes a special
     /// branch. opponentBattlePhase: 00A577FA has the other side's bit and state 6 in bits 1..3 (six choices instead of three).</summary>
-    public PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase)
+    public PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase, bool ownTurn)
     {
         uint Random() => reactionSample("00402BE0");
         // Monster Reborn, Call of the Haunted, The Shallow Grave: voice 0x43/0x44 (one sample); Mirror Force: reaction05.
@@ -47,11 +47,11 @@ public sealed class JoeyPersona(Func<string, uint> reactionSample, Func<uint> bu
     }
 
     /// <summary>004030F0 on the Joey side: the card-specific reaction after the activation, or null.</summary>
-    public PersonaReaction? OwnActivationAfter(ushort resourceId) =>
+    public PersonaReaction? OwnActivationAfter(ushort resourceId, int cardClass) =>
         OwnAfterSpecial.TryGetValue(resourceId, out var request) ? request : null;
 
     /// <summary>004030F0 else-branch: reaction 4 with a Trap or Spell voice.</summary>
-    public PersonaReaction? OpponentActivation(int cardClass) => cardClass switch
+    public PersonaReaction? OpponentActivation(ushort resourceId, int cardClass) => cardClass switch
     {
         21 => new(4, 0x10000052u + (reactionSample("004030F0") & 1)),
         22 => new(4, 0x10000057u),

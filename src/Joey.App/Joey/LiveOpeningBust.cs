@@ -8,6 +8,8 @@ static partial class Game
 {
     static NativeOpeningBank? liveOpeningBank;
     static NativeOpeningPlayback? liveOpeningPlayback;
+    /// <summary>Kaiba's or Yugi's opening; null when it is Joey's.</summary>
+    static CharacterScene? liveOpeningScene;
     static readonly PresentationTickClock liveOpeningClock = new();
     static bool liveOpeningTexturesReady, liveOpeningVoiceStarted;
     static bool duelFromMenu;
@@ -32,9 +34,10 @@ static partial class Game
     static void BeginLiveOpeningBust()
     {
         // Online, a far seat without a persona this build plays shows no bust (O07).
-        if(liveOpeningBank is null || !presentation.Style.PlayAnimations || persona is CuedPersona { Plays: false })return;
+        liveOpeningScene=CurrentOpponent?.Scenes[0];
+        if((OpponentCharacter.IsJoey ? liveOpeningBank is null : liveOpeningScene is null) || !presentation.Style.PlayAnimations || persona is CuedPersona { Plays: false })return;
         int variant=persona.OpeningVariant();
-        liveOpeningPlayback=new(variant);
+        liveOpeningPlayback=new(variant,OpponentCharacter.OpeningVoice);
         liveOpeningTexturesReady=false;
         liveOpeningVoiceStarted=false;
         liveOpeningClock.Reset();
@@ -51,7 +54,7 @@ static partial class Game
         liveOpeningClock.Reset();
     }
 
-    /// <summary>Ends Joey's greeting, spoken to the end or cut by Escape: rock-paper-scissors comes next.</summary>
+    /// <summary>Ends the opponent's greeting, spoken to the end or cut by Escape: rock-paper-scissors comes next.</summary>
     static void SkipLiveOpeningBust()
     {
         ResetLiveOpeningBust();
@@ -61,18 +64,24 @@ static partial class Game
 
     static void DrawLiveOpeningBust()
     {
-        if(liveOpeningBank is not { } bank || liveOpeningPlayback is not { } playback)
+        if(liveOpeningPlayback is not { } playback || liveOpeningScene is null && liveOpeningBank is null)
         {
             ResetLiveOpeningBust();
             screen="duel";
             return;
+        }
+        void Draw()
+        {
+            if(liveOpeningScene is { } scene)DrawCharacterScene(scene,playback.Counter,playback.Variant,(uint)playback.Counter/4);
+            else DrawOpeningBustLayers(liveOpeningBank!.Sample(playback.Counter,playback.Variant));
         }
         // --duel initializes before the GL context/audio device.
         try
         {
             if(!liveOpeningTexturesReady)
             {
-                ValidateOpeningBustTextures(bank);
+                if(liveOpeningScene is { } scene)foreach(string resource in scene.Resources(playback.Variant))_=SceneTexture(resource);
+                else ValidateOpeningBustTextures(liveOpeningBank!);
                 liveOpeningTexturesReady=true;
             }
             // The new scene does not update during the transition from the menu.
@@ -80,13 +89,13 @@ static partial class Game
             {
                 bool audioComplete=!liveOpeningVoiceStarted || duelAudio?.OpeningVoiceComplete!=false;
                 if(playback.AdvanceNativeUpdate(audioComplete) is uint request && presentation.Style.PlayJoeyVoice)
-                    liveOpeningVoiceStarted=duelAudio?.PlayOpeningVoice(request)==true;
+                    liveOpeningVoiceStarted=PlayOpponentVoice(request);
                 // One Update/Draw per host frame, WAV at normal rate.
-                DrawOpeningBustLayers(bank.Sample(playback.Counter,playback.Variant));
+                Draw();
                 playback.CompleteNativeDraw();
                 if(!playback.Active) SkipLiveOpeningBust();
             }
-            else DrawOpeningBustLayers(bank.Sample(playback.Counter,playback.Variant));
+            else Draw();
         }
         catch(Exception ex) when(ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
         {

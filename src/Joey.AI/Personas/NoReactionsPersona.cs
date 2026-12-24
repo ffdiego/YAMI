@@ -11,9 +11,9 @@ public sealed class NoReactionsPersona : IDuelPersona
 
     public string Id => "";
     public void BeginDuel() { }
-    public PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase) => null;
-    public PersonaReaction? OwnActivationAfter(ushort resourceId) => null;
-    public PersonaReaction? OpponentActivation(int cardClass) => null;
+    public PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase, bool ownTurn) => null;
+    public PersonaReaction? OwnActivationAfter(ushort resourceId, int cardClass) => null;
+    public PersonaReaction? OpponentActivation(ushort resourceId, int cardClass) => null;
     public PersonaReaction? Set(bool own, int turn) => null;
     public PersonaSummonReaction Summon(bool own, int resourceId, int printedAttack, int eventType) => default;
     public PersonaReaction? FlipEffect(bool own, bool battle) => null;

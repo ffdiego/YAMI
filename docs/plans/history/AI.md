@@ -91,3 +91,14 @@ Limite: o App ainda usa uma persona Joey fixa para o lado da CPU; escolher perso
 **22/12/2026 — Mais regras achadas pela demonstração.** A CPU também é perguntada no fim do próprio turno (`Duel.UseCpuPlayer`): eu tinha lido o bit ao contrário. Corrigidos ainda o embaralhar da mão depois de devolver várias cartas, Morphing Jar #2, Magic-Arm Shield, Premature Burial em Gearfried, a perda de ATK de Zombyra e o ataque direto interrompido. O executor de replays lê moedas, dados e o efeito de monstro recém-invocado. 31 de 45 duelos vão até o fim; 3415 de 3461 decisões iguais. Suíte com 51961 verificações, 60 de 60 duelos de fumaça (932 ataques), oito replays em `Match`. Um replay gravado pelo App antes desta versão pode divergir e avisa.
 
 **22/12/2026 — A demonstração do original como oráculo.** O probe 96 grava os duelos que o jogo joga sozinho e `demo_replays.py` os transforma em `.ydr`; `ydr-decisions --both` compara os dois lados. Primeira medida sem ajuste: 298 de 303. As diferenças eram quase todas regras do motor, corrigidas aqui: quando a janela de resposta abre, Magia Rápida do defensor, corrente em Cartas de Equipamento, FLIP sem alvo, Rocket Warrior, Blast Sphere, Backup Soldier e Dark-Eyes Illusionist. No App 3D, a Blast Sphere atacada vira na mesa, já que não há cena de batalha. Agora 1590 de 1618 em 21 duelos. Suíte com 51958 verificações, 60 de 60 duelos de fumaça (964 ataques), oito replays em `Match`. Falta: onze duelos ainda param antes do fim, dois deles num embaralhamento sem semente.
+
+## I08
+
+<a id="i08"></a>
+
+**24/12/2026 — Kaiba e Yugi.** Lidos `kaiba_pc.exe` (SHA-256 `d38fe884b7d85def…`) e `yugi_pc.exe` (`f9b87e7b01e70ef7…`); endereços virtuais.
+- **Kaiba:** ativação própria 00401C80 e 00401E40, invocação 004021A0, Set 004023A0, efeito de virar 004023E0, destruição 00402460, dano 004028E0. Vozes 0x10000021 (`ka01.wav`) a 0x10000065 (`ka69.wav`). Desenho dos bustos 0040E740; abertura 0040D950/0040DA70; resultado 0040E280/0040E340; decks 00438230.
+- **Yugi:** 00404210, 004043D0 e 00404B60 (dano). Vozes 0x1000001E (`yugi_01.wav`) a 0x10000065 (`yugi_72.wav`). Bustos 0040D890; abertura 0040CC50/0040CEB0; resultado 0040D400/0040D580; decks 00434D50.
+- Os pedidos 0x100000NN são os mesmos números nos três jogos, com arquivos diferentes: `DuelCharacter.Voice` traduz por personagem.
+- **Conferido** sob Xvfb: abertura dos dois, "You win" dos dois, "You lose" do Yugi, os bustos de dano do Kaiba (2, 3, 6, 7 e 10) e o 6 e o 7 do Yugi, recortes dos dezoito rostos, decks do Kaiba no duelo. Suíte (`OpponentChecks`): tabelas, arquivos, todos os quadros das cenas com os jogos reais e os 27 decks.
+- **Não conferido:** o som (`--no-audio`), "You lose" e "Draw" do Kaiba em imagem, duelo online com eles e a comparação lado a lado com os originais.

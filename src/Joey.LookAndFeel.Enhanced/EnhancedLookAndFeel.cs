@@ -37,7 +37,12 @@ public class EnhancedLookAndFeel : DuelLookAndFeel
 
     /// <summary>E13: the high-definition cards can be read, so there are layouts that show them large.</summary>
     public override IReadOnlyList<DuelLayout> Layouts { get; } =
-        [new ClassicDuelLayout(), new TallCardDuelLayout(), new FullCardDuelLayout(), new FloatingCardDuelLayout(), new LargeTextDuelLayout()];
+        [new ClassicDuelLayout(), new TallCardDuelLayout()];
+
+    public override DuelLayout DefaultLayout => Layouts[1];
+
+    public override IReadOnlyList<DuelLayout> ShelvedLayouts { get; } =
+        [new FullCardDuelLayout(), new FloatingCardDuelLayout(), new LargeTextDuelLayout()];
 
     /// <summary>The same faces at twice the size, for the one card shown as tall as the screen.</summary>
     public virtual CardFaceRenderer CreateLargeCardFaces() =>
