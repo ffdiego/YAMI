@@ -1,0 +1,64 @@
+# Guia do jogo
+
+## Instalar
+
+1. Descompacte o YAMI numa pasta em que você possa gravar.
+2. Copie para ela o `data.dat` e o `Voice.dat` da sua cópia de *Joey the Passion*. Sem o `Voice.dat` o jogo funciona sem som.
+3. Abra o `YAMI` (`YAMI.exe` no Windows).
+
+Os arquivos do jogo original são só lidos. O que o YAMI grava (opções, decks, estrelas, replays) fica na pasta `user/`, ao lado dele, ou na pasta
+de dados do seu usuário (`%appdata%/YAMI` no Windows) se ali não der para gravar.
+
+## Kaiba e Yugi
+
+O Joey é o adversário de *Joey the Passion*. Para enfrentar os outros dois, copie os arquivos dos jogos deles para a mesma pasta, com estes nomes:
+
+| Jogo | `data.dat` vira | `voice.dat` vira |
+| --- | --- | --- |
+| *Kaiba the Revenge* | `dataK.dat` | `voiceK.dat` |
+| *Yugi the Destiny* | `dataY.dat` | `voiceY.dat` |
+
+A tela de título mostra quais foram encontrados. Escolha com quem jogar em Options → Opponent.
+
+## Menu
+
+| Botão | O que faz |
+| --- | --- |
+| **Duel Mode → Single Duel** | Um duelo contra a CPU |
+| **Duel Mode → Match Duel** | Até três duelos, com troca de cartas pelo Side Deck entre eles |
+| **Duel Mode → Duelist Lv.** | Suas estrelas: vencer dá uma, perder tira uma, e a CPU usa decks melhores quando você tem mais |
+| **Duel Mode → Replay** | Os duelos que você gravou e os `.ydr` do jogo original postos em `user/replays` |
+| **Duel Mode → 2-Player Duel** | [Partida em rede](partidas-em-rede.md) |
+| **Deck Construction** | Montar decks |
+| **Card List** | As 771 cartas, com busca: digite o nome |
+| **Options** | Velocidade, adversário, reações, animações, gráficos, pacotes, tela cheia |
+
+Parado no menu, o jogo joga uma demonstração sozinho, como o original.
+
+## Durante o duelo
+
+| Entrada | O que faz |
+| --- | --- |
+| Clique | Joga a carta ou escolhe o alvo |
+| Botão direito | Troca o que a carta sob o ponteiro vai fazer (Summon, Set, Activate) ou cancela |
+| Esc | Pula a cena do adversário; nas outras telas, volta |
+| F2 | Troca a disposição da tela (só em alta definição) |
+| F4 | Mostra o visual original e volta |
+| F11 | Tela cheia |
+| F3 | Informações de depuração |
+| F10 ou `'` | [Console de laboratório](../architecture/duel-console.md): montar cenários, comprar, invocar |
+
+## Decks
+
+Os decks ficam em `user/decks`, em texto (`.txt`, uma carta por linha) ou no formato do original (`.ydc`). Em Deck Construction, IMPORT abre um
+deles e EXPORT salva uma cópia em texto. Em `user/decks/Preset` ficam decks prontos do Joey. Você joga com
+o último deck salvo ou aberto ali; sem escolha, um dos seus é sorteado.
+
+Para montar ou conferir decks sem abrir o jogo, veja o [Joey.Tools](joey-tools.md).
+
+## Alta definição
+
+Options → Graphics alterna entre o visual original, em 800×600, e o de alta definição, que ocupa a tela larga e é o padrão.
+
+Pacotes de imagens (`.zip`) melhoram as artes das cartas e os botões. Ponha-os em `packs/`, dentro da pasta `user/`, e ligue ou desligue cada um
+em Options → Packs. Você pode [criar os seus](joey-tools.md).

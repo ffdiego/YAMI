@@ -47,7 +47,7 @@ public sealed record DuelDestinyBoardMessagePlaced(int Player, int Zone, Card Ca
 public sealed record DuelDestinyBoardCompletion(int Player, IReadOnlyList<Card> Pieces);
 
 // Temporary local two-player turn engine. Deck order and progression are demo policy.
-// Selected RE-backed battle/spell rules are marked individually; see src/README.md.
+// Selected RE-backed battle/spell rules are marked individually; see archive/prototipo-2026-11.md.
 public sealed partial class Duel
 {
     public event Action<DuelMonsterDestruction>? MonsterDestroyed;

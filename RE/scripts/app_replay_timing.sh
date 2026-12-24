@@ -19,5 +19,5 @@ xvfb_pid=$!
 trap 'kill "$xvfb_pid" 2>/dev/null || true' EXIT
 for _ in {1..50}; do test -S "/tmp/.X11-unix/X${display_number}" && break; sleep 0.1; done
 cd "$root"
-dotnet "$root/src/Joey.App/bin/Debug/net10.0/Joey.App.dll" "$root/../passion/data.dat" --no-audio --no-music \
+dotnet "$root/src/Joey.App/bin/Debug/net10.0/YAMI.dll" "$root/../passion/data.dat" --no-audio --no-music \
     --replay-timing="$replay" --timing-out="$out" "$@" 2>&1 | grep -v "^INFO:\|lab timing" | tail -15

@@ -123,6 +123,8 @@ static partial class Game
         try
         {
             string? path = args.FirstOrDefault(a => !a.StartsWith("--"));
+            // A released copy has the original's files beside it; a developer's, in ../passion.
+            path ??= GameFiles.Plain(AppContext.BaseDirectory) ?? GameFiles.Plain(Environment.CurrentDirectory);
             if (path == null)
             {
                 for (var d = new DirectoryInfo(Environment.CurrentDirectory); d != null; d = d.Parent)
@@ -131,7 +133,7 @@ static partial class Game
                     if (GameFiles.Plain(folder) is { } found) { path = found; break; }
                 }
             }
-            if (path == null) throw new FileNotFoundException("data.dat not found. Pass its path: dotnet run -- /path/to/data.dat");
+            if (path == null) throw new FileNotFoundException("data.dat not found. Put data.dat and Voice.dat of Joey the Passion beside YAMI.");
             if (args.Contains("--inspect-visual-dat"))
             {
                 using var inspected = new Archive(path);
@@ -242,7 +244,7 @@ static partial class Game
         // Do not initialize raylib solely to configure logging in headless modes.
         Raylib.SetTraceLogLevel(args.Contains("--raylib-verbose") ? TraceLogLevel.Info : TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-        Raylib.InitWindow(800, 600, "YugiRE");
+        Raylib.InitWindow(800, 600, "YAMI");
         SetWindowIcon();
         duelTheme = new();
         if (Option(args, "--window-scale=") is string windowScale &&

@@ -2,12 +2,11 @@ using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Threading.Channels;
 using Joey.Core;
-using Joey.Online;
 
-namespace Joey.Server;
+namespace Joey.Online;
 
 /// <summary>
-/// The online duel server (O03): WebSocket connections, handshake, lobby and one serial loop per match.
+/// The online duel server (O03), wherever it runs: handshake, lobby and one serial loop per match, over WebSockets that others accept.
 /// The rules run only in <see cref="MatchSession"/>; this class moves messages. See docs/architecture/online-mode.md.
 /// </summary>
 public sealed class OnlineServer
@@ -54,28 +53,11 @@ public sealed class OnlineServer
     /// <summary>The folder of the per-match readable logs, or null.</summary>
     public string? MatchLogDirectory { get; }
 
-    /// <summary>Map the WebSocket endpoint <c>/ws</c> and a status page <c>/</c>.</summary>
-    public void Map(WebApplication app)
-    {
-        app.UseWebSockets(new() { KeepAliveInterval = TimeSpan.FromSeconds(30) });
-        app.MapGet("/", () => Results.Json(new
-        {
-            service = "YugiRE online duel server",
-            protocol = OnlineProtocol.Version,
-            build = OnlineIdentity.Build,
-            catalogHash,
-            matches = matchCount,
-            moveTimeoutSeconds = MoveTimeout.TotalSeconds,
-            running = RunningMatches(),
-        }));
-        app.Map("/ws", async context =>
-        {
-            if (!context.WebSockets.IsWebSocketRequest) { context.Response.StatusCode = 400; return; }
-            using var socket = await context.WebSockets.AcceptWebSocketAsync();
-            await HandleAsync(socket, context.RequestAborted);
-        });
-    }
+    /// <summary>What the status page shows.</summary>
+    public ServerStatus Status() => new("YAMI online duel server", OnlineProtocol.Version, OnlineIdentity.Build, catalogHash, matchCount, MoveTimeout.TotalSeconds, RunningMatches());
 
+    /// <summary>One player's or spectator's connection, until it ends. Whoever accepted the socket disposes of it: Joey.Server (ASP.NET Core), or
+    /// the game of a player who hosts (<see cref="LanHost"/>).</summary>
     public async Task HandleAsync(WebSocket socket, CancellationToken cancellation)
     {
         var connection = new Connection(socket, cancellation);
@@ -96,13 +78,14 @@ public sealed class OnlineServer
                 await WatchAsync(connection, watch);
                 return;
             }
-            if (entry is BrowseMessage)
+            if (entry is BrowseMessage or JoinGameMessage)
             {
-                // A guest: it sees the hosted games until it joins one that is still there.
-                Browse(connection);
-                while (true)
+                // A guest: it sees the hosted games until it joins one that is still there. One who found the game on the local network
+                // (LanBrowser) asks for it at once.
+                if (entry is BrowseMessage) Browse(connection);
+                for (var next = entry as JoinGameMessage; ; next = null)
                 {
-                    var request = await connection.ReceiveAsync();
+                    var request = next ?? await connection.ReceiveAsync();
                     if (request is null) return;
                     if (request is BrowseMessage) { connection.Send(Games()); continue; }
                     if (request is not JoinGameMessage joinGame) { connection.Fail("Expected joinGame."); return; }
@@ -238,12 +221,14 @@ public sealed class OnlineServer
     }
 
     /// <summary>The hosted games waiting for a guest, oldest first.</summary>
-    private GamesMessage Games()
+    public IReadOnlyList<OpenGame> OpenGames()
     {
         lock (lobbyLock)
-            return new([.. waiting.Where(w => w.Value.Listed).OrderBy(w => w.Value.Order)
-                .Select(w => new OpenGame(w.Key, w.Value.Player.Name))]);
+            return [.. waiting.Where(w => w.Value.Listed).OrderBy(w => w.Value.Order)
+                .Select(w => new OpenGame(w.Key, w.Value.Player.Name))];
     }
+
+    private GamesMessage Games() => new(OpenGames());
 
     private void NotifyBrowsers()
     {
@@ -491,3 +476,6 @@ public sealed class OnlineServer
 public sealed record RunningMatch(string MatchId, string? Room, IReadOnlyList<RunningSeat> Seats, long Moves, int Spectators);
 
 public sealed record RunningSeat(int Side, string Name, string? Persona);
+
+/// <summary>The status page of a server.</summary>
+public sealed record ServerStatus(string Service, int Protocol, string Build, string CatalogHash, int Matches, double MoveTimeoutSeconds, IReadOnlyList<RunningMatch> Running);

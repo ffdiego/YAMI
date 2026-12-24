@@ -7,7 +7,7 @@ public static class ToolCli
     private const int MaxResourceBytes = 256 * 1024 * 1024;
 
     private static readonly string Usage = $"""
-        Joey.Tools — offline utilities for YugiRE
+        Joey.Tools — offline utilities
         Usage:
           dat list <archive.dat> [--name NAME] [--folder PATH] [--ext EXT] [--match TEXT]
           dat extract <archive.dat> (--all | filters) [--output DIR]

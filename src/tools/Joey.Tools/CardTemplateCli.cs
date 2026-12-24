@@ -1,3 +1,4 @@
+using Joey.Core;
 using System.Buffers.Binary;
 using System.IO.Compression;
 
@@ -38,14 +39,13 @@ public static class CardTemplateCli
           card-template fetch [--cache DIR]
 
         card-template fetch downloads the printed-card frames, icons and fonts (kooriookami/yugioh-card,
-        pinned commit) and the back of a card (Yugipedia) into the Enhanced look and feel's cache (default <LocalApplicationData>/YugiRE/card-template),
+        pinned commit) and the back of a card (Yugipedia) into the Enhanced look and feel's cache (default <LocalApplicationData>/YAMI/card-template),
         skipping files already present; WOFF fonts are unwrapped to OpenType/TrueType for raylib.
         Without a complete cache the HD card faces keep their procedural frame.
         """;
 
     /// <summary>Same default as Joey.LookAndFeel.Enhanced.CardFaces.CardTemplate.DefaultDirectory.</summary>
-    public static string DefaultCache => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YugiRE", "card-template");
+    public static string DefaultCache => AppFolder.Shared("card-template");
 
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
@@ -60,7 +60,7 @@ public static class CardTemplateCli
     {
         Directory.CreateDirectory(cache);
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("YugiRE-card-template/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("card-template/1.0");
         int fetched = 0, present = 0, failed = 0;
         foreach (string image in Images.Append(Back))
         {

@@ -15,7 +15,7 @@ public static class PackCli
           pack show <FILE.zip | DIR>
 
         pack cards puts what hd-art fetch and card-template fetch downloaded into highrescards.zip, in the shared
-        packs folder (<LocalApplicationData>/YugiRE/packs), where Joey.App finds it. The downloads are left alone.
+        packs folder (<LocalApplicationData>/YAMI/packs), where Joey.App finds it. The downloads are left alone.
         pack create makes any other pack: --sprites is a folder laid out as data.dat, such as the output of tools/upscale.
         """;
 

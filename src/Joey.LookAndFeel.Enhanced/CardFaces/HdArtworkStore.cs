@@ -13,8 +13,7 @@ namespace Joey.LookAndFeel.Enhanced.CardFaces;
 public class HdArtworkStore(ResourcePacks packs)
 {
     /// <summary>Where the artwork is before it is packed. Same default as Joey.Tools HdArtCli.DefaultCache.</summary>
-    public static string DefaultDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YugiRE", "hd-art");
+    public static string DefaultDirectory => AppFolder.Shared("hd-art");
 
     static readonly FrozenDictionary<ushort, int> passcodes = LoadPasscodes();
 

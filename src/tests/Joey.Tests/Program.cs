@@ -61,6 +61,7 @@ ActionTraceProjectionChecks.Run(Check);
 OnlineSnapshotChecks.Run(Check);
 OnlineMatchChecks.Run(Check);
 OnlineServerChecks.Run(Check);
+LanGameChecks.Run(Check);
 TwoPlayerSceneChecks.Run(Check);
 AiDecisionChecks.Run(Check);
 OnlinePersonaChecks.Run(Check);

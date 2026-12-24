@@ -13,8 +13,7 @@ namespace Joey.LookAndFeel.Enhanced.CardFaces;
 public class CardTemplate(ResourcePacks packs)
 {
     /// <summary>Where the template is before it is packed. Same default as Joey.Tools CardTemplateCli.DefaultCache.</summary>
-    public static string DefaultDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YugiRE", "card-template");
+    public static string DefaultDirectory => AppFolder.Shared("card-template");
 
     public const int FrameWidth = 1394, FrameHeight = 2031;
 

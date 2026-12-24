@@ -34,13 +34,12 @@ public static class HdArtCli
         Defaults: --output docs/cards/hd-art-passcodes.json, --overrides docs/cards/hd-art-overrides.json
         (a JSON object "resource id" -> passcode for names that do not match).
         hd-art fetch downloads cards_cropped/<image>.jpg for every variant of every mapped card into the cache
-        (default: the Enhanced look and feel's cache, <LocalApplicationData>/YugiRE/hd-art),
+        (default: the Enhanced look and feel's cache, <LocalApplicationData>/YAMI/hd-art),
         skipping files already present, at most 10 requests per second.
         """;
 
     /// <summary>Same default as Joey.LookAndFeel.Enhanced.HdArtworkStore.DefaultDirectory.</summary>
-    public static string DefaultCache => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YugiRE", "hd-art");
+    public static string DefaultCache => AppFolder.Shared("hd-art");
 
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
@@ -146,7 +145,7 @@ public static class HdArtCli
                 ?? [pair.Value!["passcode"]!.GetValue<int>()]).Distinct().Order().ToList();
         Directory.CreateDirectory(cache);
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("YugiRE-hd-art/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("hd-art/1.0");
         int downloaded = 0, present = 0, failed = 0;
         foreach (int passcode in passcodes)
         {

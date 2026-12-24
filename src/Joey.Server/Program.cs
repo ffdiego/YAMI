@@ -1,4 +1,5 @@
 using Joey.Core;
+using Joey.Online;
 using Joey.Server;
 
 // Usage: dotnet run --project src/Joey.Server -- --dat ../passion/data.dat [--urls http://0.0.0.0:5180]
@@ -27,6 +28,6 @@ var server = new OnlineServer(catalog, message => app.Logger.LogInformation("{Me
     TimeSpan.FromSeconds(timeoutSeconds), matchLogs);
 server.Map(app);
 app.Logger.LogInformation("Catalogue {Count} cards, hash {Hash}; move time limit {Seconds} s; match logs {Logs}", catalog.Count,
-    Joey.Online.OnlineIdentity.CatalogHash(catalog), server.MoveTimeout.TotalSeconds, server.MatchLogDirectory ?? "off");
+    OnlineIdentity.CatalogHash(catalog), server.MoveTimeout.TotalSeconds, server.MatchLogDirectory ?? "off");
 await app.RunAsync();
 return 0;

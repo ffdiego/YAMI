@@ -3,7 +3,7 @@
 Toda dúvida de mecânica que o código ou o DAT não resolvem vira um `.md` aqui, com:
 **pergunta**, **por que importa** (o que trava hoje), **cenários** a jogar, **cartas** e um **deck** pronto
 (`<nome>.deck.txt` = especificação; `<nome>.ydc` = gerado por `Joey.Tools deck build`, ver
-[src/tools/Joey.Tools/README.md](../../../src/tools/Joey.Tools/README.md)).
+[docs/uso/joey-tools.md](../../../docs/uso/joey-tools.md)).
 O mantenedor joga o cenário no jogo original, grava o `.ydr` e o `ydr-replay` (Joey.Lab) confronta o motor.
 
 | Pedido | Bloqueia |

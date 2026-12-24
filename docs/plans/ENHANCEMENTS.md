@@ -405,8 +405,8 @@ Status: `Concluído`. [Relato](history/UI.md#e20)
 <a id="e21"></a>
 
 **Pacotes de melhorias: feito** (23/12/2026; ideia do mantenedor; `ResourcePack.cs`, `ResourcePacks.cs`, `PacksScreen.cs`, `PackCli.cs`). As imagens e fontes do Enhanced vêm de arquivos `.zip`, lidos sem descompactar.
-- **Instalar é copiar, remover é apagar.** O jogo procura em `packs/`, na pasta do usuário, e em `<LocalApplicationData>/YugiRE/packs`, comum a todas as cópias do jogo. Uma pasta com `pack.json` também serve.
-- **O conteúdo é reconhecido pelas pastas** `cards/art/`, `cards/template/` e `sprites/`; um pacote pode ter uma ou várias. O formato está em [Joey.Tools](../../src/tools/Joey.Tools/README.md#pacotes). Só dados, nunca código.
+- **Instalar é copiar, remover é apagar.** O jogo procura em `packs/`, na pasta do usuário, e em `<LocalApplicationData>/YAMI/packs`, comum a todas as cópias do jogo. Uma pasta com `pack.json` também serve.
+- **O conteúdo é reconhecido pelas pastas** `cards/art/`, `cards/template/` e `sprites/`; um pacote pode ter uma ou várias. O formato está em [Joey.Tools](../uso/joey-tools.md#pacotes). Só dados, nunca código.
 - **Options → Packs** liga, desliga e ordena. O primeiro que tem o arquivo é quem o dá. Vale a partir da próxima abertura do jogo. Um pacote novo entra ligado e no topo.
 - **Pacote com defeito** aparece na lista com o motivo e não impede o jogo de abrir.
 - **`Joey.Tools pack cards`** junta os downloads no `highrescards.zip` (1177 ilustrações e o template, 138 MB). Enquanto houver um pacote de cartas instalado, as pastas dos downloads não são lidas; sem isso, desligar o pacote não teria efeito.

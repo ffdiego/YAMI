@@ -13,13 +13,15 @@ using Raylib_cs;
 /// </summary>
 static partial class Game
 {
-    sealed record OnlineOptions(Uri Server, string Name, string? Room, string? Persona, bool LocalCpu, bool ExitAtEnd,
-        string? TracePath);
+    sealed record OnlineOptions(string Name, string? Room, string? Persona, bool LocalCpu, bool ExitAtEnd,
+        string? TracePath, Uri? Server = null);
 
     sealed class OnlineDuel(OnlineConnection connection, OnlineOptions options)
     {
         public OnlineConnection Connection { get; } = connection;
         public OnlineOptions Options { get; } = options;
+        /// <summary>The server of a game this player hosts on the local network (O09); it stops when the player leaves.</summary>
+        public LanHost? Host { get; init; }
         public MatchClient? Client { get; set; }
         public int Side => Client?.Side ?? 0;
         public bool LocalCpu => Options.LocalCpu;
@@ -44,9 +46,9 @@ static partial class Game
         if (Option(args, "--online=") is not string url) return null;
         string? persona = Option(args, "--persona=");
         bool localCpu = args.Contains("--online-cpu");
-        return new(new Uri(url), Option(args, "--name=") ?? Environment.UserName,
+        return new(Option(args, "--name=") ?? Environment.UserName,
             Option(args, "--room="), persona is null or "none" ? (localCpu ? "joey" : null) : persona,
-            localCpu, args.Contains("--online-exit"), Option(args, "--online-trace="));
+            localCpu, args.Contains("--online-exit"), Option(args, "--online-trace="), new Uri(url));
     }
 
     static OnlineDeck OnlineDeckToPlay()
@@ -65,7 +67,7 @@ static partial class Game
         try
         {
             var join = new JoinMessage(options.Name, OnlineDeckToPlay(), options.Room, options.Persona);
-            var connection = OnlineConnection.OpenAsync(options.Server, onlineCatalog, join,
+            var connection = OnlineConnection.OpenAsync(options.Server!, onlineCatalog, join,
                 options.TracePath is { } tracePath ? new StreamWriter(tracePath) : null).WaitAsync(TimeSpan.FromSeconds(10))
                 .GetAwaiter().GetResult();
             online = new(connection, options) { Status = "Joining..." };
@@ -84,6 +86,7 @@ static partial class Game
     {
         if (online is null) return;
         online.Connection.Dispose();
+        online.Host?.Dispose();
         online = null;
         cpuOpponent = null;
         fixedViewPlayer = null;

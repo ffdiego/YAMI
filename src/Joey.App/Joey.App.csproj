@@ -5,9 +5,11 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AssemblyName>YAMI</AssemblyName>
+        <RootNamespace>Joey.App</RootNamespace>
         <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
     </PropertyGroup>
-    <ItemGroup><EmbeddedResource Include="Assets/icon-*.png" LogicalName="%(Filename)%(Extension)" /></ItemGroup>
+    <ItemGroup><EmbeddedResource Include="Assets/icon-*.png" LogicalName="%(Filename)%(Extension)" /><None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" /></ItemGroup>
     <ItemGroup>
         <ProjectReference Include="../Joey.Core/Joey.Core.csproj" /><ProjectReference Include="../Joey.AI/Joey.AI.csproj" />
         <ProjectReference Include="../Joey.LookAndFeel/Joey.LookAndFeel.csproj" />

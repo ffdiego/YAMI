@@ -142,7 +142,7 @@ as conexões aos sockets X11 não estão utilizáveis pela sessão. Diagnóstico
 retornou `Authorization required, but no authorization protocol specified` e foi
 encerrado. Joey.App normal terminou com código2 e mensagem de ausência de sessão
 gráfica. `--check-data` e `--check-graphics` passaram, mas não validam abertura ou
-interação da janela. [Roteiro visual pendente](../../../src/README.md#validação).
+interação da janela. [Roteiro visual pendente](../../../archive/prototipo-2026-11.md#validação).
 O Joey original, hooks e capturas não foram executados.
 
 ## Revisão do escopo do PR

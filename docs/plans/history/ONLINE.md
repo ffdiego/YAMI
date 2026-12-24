@@ -284,3 +284,28 @@ Pendente:
 
 Atualização (17/12/2026): o mantenedor esclareceu que só um dos jogadores pode ter reações. `MatchSession.OnePersona` mantém a persona do primeiro assento tocável e tira a do outro. Os checks O06 e O08, que esperavam duas personas na mesma partida, foram ajustados. Suíte: 51832 checks.
 
+
+## O09 — partidas na rede local (24/12/2026)
+
+<a id="o09"></a>
+
+O mantenedor decidiu o nome do jogo, **YAMI**, e pediu para o primeiro release partidas de cliente para cliente: com um servidor no
+`appsettings.json`, o jogo procura partidas nele; sem, na rede local.
+
+- `OnlineServer` saiu do `Joey.Server` para o `Joey.Online` e não depende mais do ASP.NET. O `Joey.Server` ficou com os endpoints.
+- `LanHost` roda esse servidor dentro do jogo, sobre `TcpListener` com o handshake de WebSocket próprio (RFC 6455): `HttpListener` exigiria
+  permissão de administrador no Windows para escutar fora do próprio computador.
+- **Busca:** o convidado pergunta por UDP uma vez por segundo, em cada interface de rede, e quem hospeda responde. Assim só o firewall de quem
+  hospeda precisa deixar entrar (TCP 5180, UDP 5181). Uma partida some da lista 3,5 s depois da última resposta.
+- `appsettings.json` ao lado do executável: `MasterServer`, `HostPort` e `SearchPort`. O `online.json` do jogador guarda só o nome.
+- O executável passou a `YAMI`, e a pasta de dados do usuário a `YAMI`; quem já tem a pasta `YugiRE` continua com ela.
+- O jogo também acha o `data.dat` ao lado do executável.
+- README enxuto, com o uso em `docs/uso/` e o índice em `docs/README.md`.
+
+Validação:
+- Suíte com o DAT: 52261 checks. Os novos do O09: achar a partida, dois anfitriões, versão diferente, partida inteira, anfitrião que sai no meio e
+  recusa de lixo nas duas portas.
+- Dois jogos em Xvfb, em dois namespaces de rede com IPs próprios, com entrada X falsa: lista vazia, partida achada, entrada e várias jogadas em
+  sincronia. O mesmo com `--server=` e um `Joey.Server`.
+
+Não verificado: duas máquinas físicas, Windows e o aviso do firewall dele.

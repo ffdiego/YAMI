@@ -6,13 +6,12 @@ using Raylib_cs;
 
 /// <summary>
 /// Duel menu (menu_?_d_ani*, the strip that replaces the main one after DUEL) and the 2-Player Duel screen
-/// (<see cref="NativeTwoPlayerScene"/>). The original's host ran the duel over DirectPlay; here the server is the
-/// authority, so HOST opens a listed game on the server and GUEST lists those games and joins one. The duel itself is
-/// the usual online client (<see cref="OnlineDuelScreen"/> / O04).
+/// (<see cref="NativeTwoPlayerScene"/>). With a master server (<see cref="AppSettings"/>), HOST opens a listed game on it and GUEST lists those
+/// games and joins one. Without one, as in the original, the host's own game is the server (<see cref="LanHost"/>, O09) and the guest looks
+/// for games on the local network. The duel itself is the usual online client (<see cref="OnlineDuelScreen"/> / O04).
 /// </summary>
 static partial class Game
 {
-    const string DefaultOnlineServer = "ws://127.0.0.1:5180/ws";
     const int TwoPlayerFallbackUpdatesPerSecond = 30;
 
     static NativeTwoPlayerScene? twoPlayer;
@@ -20,13 +19,17 @@ static partial class Game
     static Task<OnlineConnection>? twoPlayerOpening;
     static OnlineConnection? twoPlayerConnection;
     static IReadOnlyList<OpenGame> twoPlayerGames = [];
+    /// <summary>On the local network: this player's own server, while hosting; and the search, while looking for a game.</summary>
+    static LanHost? twoPlayerHost;
+    static LanBrowser? twoPlayerBrowser;
+    static IReadOnlyList<LanGame> twoPlayerLanGames = [];
     static string twoPlayerNotice = "";
     static string? twoPlayerServerArg;
     static double twoPlayerRemainder;
     static string duelUserDir = "user";
     static TwoPlayerInput twoPlayerLatched;
 
-    sealed record TwoPlayerSettings(string? PlayerName, string? Server);
+    sealed record TwoPlayerSettings(string? PlayerName);
 
     static string TwoPlayerSettingsPath => Path.Combine(duelUserDir, "online.json");
 
@@ -36,13 +39,13 @@ static partial class Game
         {
             if (File.Exists(TwoPlayerSettingsPath))
                 return JsonSerializer.Deserialize<TwoPlayerSettings>(File.ReadAllText(TwoPlayerSettingsPath),
-                    OnlineProtocol.Json) ?? new(null, null);
+                    OnlineProtocol.Json) ?? new((string?)null);
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             Console.Error.WriteLine("[2p] cannot read " + TwoPlayerSettingsPath + ": " + ex.Message);
         }
-        return new(null, null);
+        return new((string?)null);
     }
 
     static void SaveTwoPlayerSettings(TwoPlayerSettings settings)
@@ -58,10 +61,10 @@ static partial class Game
         }
     }
 
-    /// <summary>The server: <c>--server=</c>, else <c>user/online.json</c>, else a local server on the default port.
+    /// <summary>The master server (<c>--server=</c>, else appsettings.json), or null to play on the local network.
     /// The original kept HostName/PortNo in the registry, with no field on screen (0041FF50).</summary>
-    static Uri TwoPlayerServer() =>
-        new(twoPlayerServerArg ?? LoadTwoPlayerSettings().Server ?? DefaultOnlineServer);
+    static Uri? MasterServer => WrittenServer is { } written ? ServerAddress.Parse(written) : null;
+    static string? WrittenServer => (twoPlayerServerArg ?? AppSettings.Current.Online.MasterServer) is { } written && !string.IsNullOrWhiteSpace(written) ? written : null;
 
     static void DrawDuelMenu()
     {
@@ -118,6 +121,26 @@ static partial class Game
             _ = opening.ContinueWith(t => { if (t.IsCompletedSuccessfully) t.Result.Dispose(); }, TaskScheduler.Default);
         twoPlayerOpening = null;
         twoPlayerGames = [];
+        twoPlayerHost?.Dispose();
+        twoPlayerHost = null;
+        StopBrowsing();
+    }
+
+    static void StopBrowsing()
+    {
+        twoPlayerBrowser?.Dispose();
+        twoPlayerBrowser = null;
+        twoPlayerLanGames = [];
+    }
+
+    /// <summary>Opens a game of one's own: the server runs here, and this player enters it as the guest will.</summary>
+    static Task<OnlineConnection> HostOnLocalNetwork(HostMessage request)
+    {
+        var settings = AppSettings.Current.Online;
+        var host = new LanHost(onlineCatalog, settings.HostPort, settings.SearchPort, line => Console.WriteLine("[host] " + line), Path.Combine(duelUserDir, "match-logs"));
+        twoPlayerHost = host;
+        Console.WriteLine($"[2p] hosting on port {host.Port}{(host.CanBeFound ? "" : ", but it cannot be found by a search")}");
+        return OnlineConnection.OpenAsync(host.Local, onlineCatalog, request);
     }
 
     static void DrawTwoPlayer()
@@ -175,16 +198,48 @@ static partial class Game
             {
                 CloseTwoPlayerConnection();
                 twoPlayerNotice = "";
-                OnlineMessage request;
-                if (cue.Kind == TwoPlayerCueKind.Host)
+                OnlineDeck? deck = null;
+                if (cue.Kind == TwoPlayerCueKind.Host && !TryTwoPlayerDeck(out deck)) { scene.ConnectionLost(); return; }
+                try
                 {
-                    if (!TryTwoPlayerDeck(out var deck)) { scene.ConnectionLost(); return; }
-                    request = new HostMessage(scene.PlayerName, deck);
+                    if (MasterServer is not { } server)
+                    {
+                        if (WrittenServer is { } wrong) throw new InvalidDataException($"\"{wrong}\" is not the address of a server (appsettings.json).");
+                        if (deck is not null) twoPlayerOpening = HostOnLocalNetwork(new(scene.PlayerName, deck)).WaitAsync(TimeSpan.FromSeconds(10));
+                        else
+                        {
+                            twoPlayerBrowser = new(onlineCatalog, AppSettings.Current.Online.SearchPort);
+                            Console.WriteLine("[2p] looking for games on the local network");
+                            scene.Opened();
+                        }
+                        break;
+                    }
+                    twoPlayerOpening = OnlineConnection.OpenAsync(server, onlineCatalog, deck is null ? new BrowseMessage() : new HostMessage(scene.PlayerName, deck)).WaitAsync(TimeSpan.FromSeconds(10));
+                    Console.WriteLine($"[2p] {(deck is null ? "browsing" : "hosting")} on {server} as {scene.PlayerName}");
                 }
-                else request = new BrowseMessage();
-                var server = TwoPlayerServer();
-                twoPlayerOpening = OnlineConnection.OpenAsync(server, onlineCatalog, request).WaitAsync(TimeSpan.FromSeconds(10));
-                Console.WriteLine($"[2p] {(cue.Kind == TwoPlayerCueKind.Host ? "hosting" : "browsing")} on {server} as {scene.PlayerName}");
+                catch (Exception ex) when (ex is System.Net.Sockets.SocketException or InvalidOperationException or InvalidDataException)
+                {
+                    twoPlayerNotice = ex.Message;
+                    Console.Error.WriteLine("[2p] " + ex.Message);
+                    CloseTwoPlayerConnection();
+                    scene.ConnectionLost();
+                }
+                break;
+            }
+            case TwoPlayerCueKind.Join when twoPlayerBrowser is not null:
+            {
+                if (cue.Game < 0 || cue.Game >= twoPlayerLanGames.Count) { scene.JoinRefused(); return; }
+                var game = twoPlayerLanGames[cue.Game];
+                if (!game.SameVersion)
+                {
+                    twoPlayerNotice = $"{game.HostName} has another version of the game, or of data.dat.";
+                    scene.JoinRefused();
+                    return;
+                }
+                if (!TryTwoPlayerDeck(out var lanDeck)) { CloseTwoPlayerConnection(); scene.ConnectionLost(); return; }
+                twoPlayerNotice = "";
+                twoPlayerOpening = OnlineConnection.OpenAsync(game.Server, onlineCatalog, new JoinGameMessage(game.Id, scene.PlayerName, lanDeck)).WaitAsync(TimeSpan.FromSeconds(10));
+                Console.WriteLine($"[2p] joining {game.HostName} at {game.Host}");
                 break;
             }
             case TwoPlayerCueKind.Join:
@@ -236,9 +291,19 @@ static partial class Game
             else
             {
                 var error = opening.Exception?.GetBaseException();
-                twoPlayerNotice = $"Could not reach {TwoPlayerServer()}: {error?.Message ?? "cancelled"}";
+                twoPlayerNotice = $"Could not reach {(twoPlayerBrowser is not null ? "that game" : MasterServer?.ToString() ?? "this computer's own game")}: {error?.Message ?? "cancelled"}";
                 Console.Error.WriteLine("[2p] " + twoPlayerNotice);
-                scene.ConnectionLost();
+                if (twoPlayerBrowser is not null) scene.JoinRefused(); // the others may still be there
+                else { CloseTwoPlayerConnection(); scene.ConnectionLost(); }
+            }
+        }
+        if (twoPlayerBrowser is { } browser && scene.State == NativeTwoPlayerScene.Phase.Browse)
+        {
+            var games = browser.Games;
+            if (!games.SequenceEqual(twoPlayerLanGames))
+            {
+                twoPlayerLanGames = games;
+                scene.SetGames(games.Select(game => game.SameVersion ? game.HostName : game.HostName + " (other version)"));
             }
         }
         if (twoPlayerConnection is not { } connection) return;
@@ -253,7 +318,10 @@ static partial class Game
                 case JoinRefusedMessage refused:
                     twoPlayerNotice = refused.Reason;
                     scene.JoinRefused();
-                    break;
+                    if (twoPlayerBrowser is null) break;
+                    twoPlayerConnection = null;
+                    connection.Dispose();
+                    return;
                 case WaitingMessage:
                     break;
                 case ErrorMessage error:
@@ -264,13 +332,15 @@ static partial class Game
                     return;
                 case MatchStartedMessage start:
                 {
-                    // The connection now belongs to the online duel, which reads the rest of the inbox.
+                    // The connection now belongs to the online duel, which reads the rest of the inbox. So does the server of who hosts.
+                    var host = twoPlayerHost;
                     twoPlayerConnection = null;
+                    twoPlayerHost = null;
                     twoPlayerGames = [];
+                    StopBrowsing();
                     twoPlayer = null;
                     LeaveOnline();
-                    var options = new OnlineOptions(TwoPlayerServer(), scene.PlayerName, null, null, false, false, null);
-                    online = new(connection, options) { Status = "Playing." };
+                    online = new(connection, new(scene.PlayerName, null, null, false, false, null)) { Status = "Playing.", Host = host };
                     BeginOnlineMatch(online, start);
                     if (screen == "two-player") screen = "duel";
                     return;
@@ -279,7 +349,7 @@ static partial class Game
         }
         if (connection.Failure is { } failure || connection.Closed)
         {
-            twoPlayerNotice = connection.Failure ?? "The server closed the connection.";
+            twoPlayerNotice = connection.Failure ?? (MasterServer is null ? "The other player closed the game." : "The server closed the connection.");
             CloseTwoPlayerConnection();
             scene.ConnectionLost();
         }
@@ -337,7 +407,12 @@ static partial class Game
             }
         }
         // Not native: why the shutter went back up (the original only has a message box for a missing DirectX 9).
-        if (twoPlayerNotice.Length > 0 && scene.State == NativeTwoPlayerScene.Phase.Select)
-            Wrap(twoPlayerNotice, 270, 560, 520, 14);
+        string line = twoPlayerNotice.Length > 0 && scene.State is NativeTwoPlayerScene.Phase.Select or NativeTwoPlayerScene.Phase.Browse ? twoPlayerNotice
+            : scene.State is not (NativeTwoPlayerScene.Phase.Select or NativeTwoPlayerScene.Phase.Browse or NativeTwoPlayerScene.Phase.Connected) ? ""
+            : MasterServer is { } server ? $"Server: {server.Authority}"
+            : twoPlayerHost is { CanBeFound: false } blind ? $"Another program uses the search port: your game will not be listed."
+            : twoPlayerHost is not null ? "Open to this network. Not in your friend's list? Let YAMI through your firewall."
+            : "Games on this network";
+        if (line.Length > 0) Wrap(line, 12, 524, 232, 14); // the empty foot of the left panel
     }
 }

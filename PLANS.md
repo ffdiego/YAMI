@@ -1,4 +1,4 @@
-# PLANS.md — YugiRE jogável primeiro
+# PLANS.md — YAMI jogável primeiro
 
 > **Meta:** completar a experiência de *Joey the Passion* em C# com regras reutilizáveis e apresentação clássica, usando o original como **oráculo sob demanda**. O código e a evidência já obtidos permanecem úteis.
 >
@@ -193,6 +193,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **O06 — CPU com persona como participante de rede.** Status: `Parcial` (rede feita: `persona` no `join`/assentos, `online-bot --persona`; faltam bustos). Joey, Kaiba e Yugi com a mesma IA; CPU de qualquer lado, CPU × CPU. [Detalhes](docs/plans/ONLINE.md#o06)
 - [x] **O07 — Bustos decididos pelo servidor.** Status: `Concluído`. `PersonaDirector` (Joey.AI) observa a fila do servidor e manda `cues` após cada `applied`; o cliente apresenta a jogada só com eles e toca as reações da persona do assento de lá (`CuedPersona`). Só um jogador da partida tem persona (o primeiro assento). Kaiba e Yugi também ([I08](docs/plans/AI.md#i08)). [Detalhes](docs/plans/ONLINE.md#o07)
 - [ ] **O08 — Assistir partidas.** Status: `Parcial` (servidor e espectador headless `online-watch` feitos; falta a tela, após O04). `watch` com log completo da partida; lado de vista livre. [Detalhes](docs/plans/ONLINE.md#o08)
+- [x] **O09 — Partidas na rede local, sem servidor.** Status: `Concluído` (24/12/2026). HOST abre a partida no próprio computador e GUEST a encontra na rede; com `MasterServer` no `appsettings.json`, os dois usam aquele servidor. Próximo: o mantenedor jogar entre dois computadores. [Detalhes](docs/plans/ONLINE.md#o09)
 
 ## Trilha ENHANCEMENTS
 

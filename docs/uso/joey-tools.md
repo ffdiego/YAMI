@@ -1,6 +1,6 @@
 # Joey.Tools
 
-Utilitários de linha de comando para o YugiRE (.NET 10, Windows/Linux).
+Utilitários de linha de comando do projeto (.NET 10, Windows/Linux).
 Não precisam do jogo em execução, Raylib, Ghidra ou Frida.
 Execute a partir da raiz do repositório.
 
@@ -53,7 +53,7 @@ Para testes HD, comece por `j/title/title_1_e.bmp`,
 `j/duel/detail/detail.bmp`. Não versione recursos originais ou processados;
 `scratch/` é ignorado pelo Git.
 
-Leitura do DAT compartilhada com [Joey.Core/Data/Archive.cs](../../Joey.Core/Data/Archive.cs).
+Leitura do DAT compartilhada com [Joey.Core/Data/Archive.cs](../../src/Joey.Core/Data/Archive.cs).
 Testes sintéticos no runner Joey.Tests, sem precisar de um DAT proprietário.
 
 ## Decks (.ydc)
@@ -117,7 +117,7 @@ O que foi baixado vira um pacote, que o jogo lê sem descompactar:
 
 ```sh
 dotnet run --project src/tools/Joey.Tools -- pack cards          # highrescards.zip na pasta comum de pacotes
-dotnet run --project src/tools/Joey.Tools -- pack show ~/.local/share/YugiRE/packs/highrescards.zip
+dotnet run --project src/tools/Joey.Tools -- pack show ~/.local/share/YAMI/packs/highrescards.zip
 ```
 
 Depois de instalar o pacote, as pastas dos downloads (`hd-art/` e `card-template/`) não são mais lidas e podem ser apagadas.

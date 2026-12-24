@@ -1,0 +1,47 @@
+# Servidor de partidas
+
+O `Joey.Server` fica sempre aberto e guarda a lista de partidas: um jogador clica em HOST, o outro vê a partida em GUEST, e o duelo roda no
+servidor. Para jogar com alguém na mesma rede ele não é necessário; veja [Partidas em rede](partidas-em-rede.md).
+
+## Subir
+
+Com o SDK do .NET 10 e o mesmo `data.dat` dos jogadores, que nunca trafega pela rede:
+
+```sh
+dotnet run -c Release --project src/Joey.Server -- --dat /caminho/do/data.dat
+```
+
+Para levar a outra máquina, publique uma pasta que não precisa do .NET instalado:
+
+```sh
+dotnet publish src/Joey.Server -c Release -r linux-x64 --self-contained -o servidor
+./servidor/Joey.Server --dat /caminho/do/data.dat
+```
+
+O servidor e os jogos precisam sair do **mesmo commit**: outra versão é recusada na entrada. Libere a porta **TCP 5180**.
+
+## Configurar
+
+| Onde | Opção | Efeito |
+| --- | --- | --- |
+| Linha de comando | `--dat ARQ` (ou a variável `YUGIRE_DAT`) | O catálogo de cartas |
+| Linha de comando | `--urls http://0.0.0.0:5180` | Endereço e porta em que escuta |
+| `appsettings.json` | `Online:MoveTimeoutSeconds` | Tempo de cada jogada, em segundos (padrão 300). Quem o estoura perde |
+| `appsettings.json` | `Online:MatchLogDirectory` | Pasta do registro de cada partida (padrão `match-logs`; vazio desliga) |
+
+## Usar
+
+No `appsettings.json` de cada jogador, escreva o endereço em `MasterServer`:
+
+```json
+{ "Online": { "MasterServer": "duelos.exemplo.org:5180" } }
+```
+
+A tela do 2-Player Duel passa a mostrar "Server: …" no lugar de "Games on this network".
+
+Abrir `http://ENDEREÇO:5180/` num navegador mostra o estado do servidor e as partidas em andamento. `/ws` é a entrada dos jogos.
+
+Não há senha nem cifra. Exposto à internet, o recomendado é um proxy com HTTPS na frente, com `wss://…` em `MasterServer`.
+
+Para testar sem outra pessoa, o [Joey.Lab](joey-lab.md) tem uma CPU que entra como jogador (`online-bot`). O funcionamento por dentro está em
+[Modo online](../architecture/online-mode.md).

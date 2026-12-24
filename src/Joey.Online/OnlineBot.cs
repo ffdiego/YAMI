@@ -18,10 +18,10 @@ public static class OnlineBot
     /// <param name="moveDelay">A pause before each own move, so that people can follow the match.</param>
     /// <param name="lobby">How to enter: <see cref="OnlineLobbyEntry.Room"/> (a <see cref="JoinMessage"/> with
     /// <paramref name="room"/>), <see cref="OnlineLobbyEntry.Host"/> (open a 2-Player game) or
-    /// <see cref="OnlineLobbyEntry.Guest"/> (browse and join the oldest hosted game).</param>
+    /// <see cref="OnlineLobbyEntry.Guest"/> (browse and join the oldest hosted game, or ask for <paramref name="game"/> at once).</param>
     public static async Task<Outcome> RunAsync(Uri server, string name, OnlineDeck deck, IEnumerable<Card> catalog,
         string? room = null, CancellationToken cancellation = default, Action<string>? log = null,
-        string? persona = "joey", TimeSpan? moveDelay = null, OnlineLobbyEntry lobby = OnlineLobbyEntry.Room)
+        string? persona = "joey", TimeSpan? moveDelay = null, OnlineLobbyEntry lobby = OnlineLobbyEntry.Room, string? game = null)
     {
         var cards = catalog.ToArray();
         var byId = cards.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
@@ -31,7 +31,7 @@ public static class OnlineBot
         await OnlineSocket.SendAsync(socket, lobby switch
         {
             OnlineLobbyEntry.Host => new HostMessage(name, deck, persona),
-            OnlineLobbyEntry.Guest => new BrowseMessage(),
+            OnlineLobbyEntry.Guest => game is null ? new BrowseMessage() : new JoinGameMessage(game, name, deck, persona),
             _ => new JoinMessage(name, deck, room, persona),
         }, cancellation);
 

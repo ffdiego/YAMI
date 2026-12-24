@@ -96,7 +96,7 @@ Entrada pelo menu (17/12/2026), como no original: DUEL MODE abre o submenu de Du
   - persiana aberta;
   - host à espera ou lista de jogos do guest.
 - HOST abre um jogo listado no servidor. GUEST vê os jogos ao vivo e entra num deles. Depois segue o cliente online acima.
-- O nome fica em `user/online.json`; sem ele, vale o usuário do sistema, senão "Nameless". O servidor vem de `--server=`, senão do mesmo arquivo, senão `ws://127.0.0.1:5180/ws`. O original guardava HostName/PortNo no registro, sem campo na tela.
+- O nome fica em `user/online.json`; sem ele, vale o usuário do sistema, senão "Nameless". O servidor vem de `--server=`, senão do `appsettings.json`; sem nenhum, a partida é na rede local ([O09](#o09)). O original guardava HostName/PortNo no registro, sem campo na tela.
 - O deck é o do Single Duel.
 
 Validado em Xvfb com entrada X falsa:
@@ -196,3 +196,15 @@ Status: `Parcial` (05/12/2026). O servidor e o espectador headless estão feitos
 - `OnlineBot.WatchAsync` e `Joey.Lab online-watch`.
 
 Um espectador que sai não afeta a partida, e uma jogada enviada por espectador é recusada. Falta a tela, que depende de O04. [Relato](history/ONLINE.md#o06-e-o08)
+
+## O09
+
+<a id="o09"></a>
+
+**Partidas na rede local, sem servidor** (pedido do mantenedor em 24/12/2026, para o primeiro release).
+
+- `Online:MasterServer` no `appsettings.json` do jogo diz onde HOST e GUEST abrem e procuram partidas. Vazio, vale a rede local. `--server=` ganha dele.
+- Na rede local, quem clica em HOST roda o mesmo `OnlineServer` dentro do jogo. Quem clica em GUEST vê o nome de quem hospedou e entra.
+- Quem tem outra versão do jogo ou do `data.dat` aparece como "(other version)" e não pode ser escolhido.
+
+Status: `Concluído` (24/12/2026). Uso em [Partidas em rede](../uso/partidas-em-rede.md). Falta o mantenedor jogar entre dois computadores, inclusive Windows com firewall. [Relato](history/ONLINE.md#o09)

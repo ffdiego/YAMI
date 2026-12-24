@@ -6,7 +6,7 @@ set -uo pipefail
 first=${1:-1}; last=${2:-60}
 root=$(cd "$(dirname "$0")/../.." && pwd)
 dotnet build "$root/src/Joey.App" -nologo -v q >/dev/null || { echo "build failed"; exit 2; }
-app="$root/src/Joey.App/bin/Debug/net10.0/Joey.App.dll"
+app="$root/src/Joey.App/bin/Debug/net10.0/YAMI.dll"
 out=$(mktemp -d)
 failed=0; attacks=0
 for seed in $(seq "$first" "$last"); do

@@ -39,8 +39,7 @@ public sealed record InstalledPack(string Id, string Location, ResourcePack? Pac
 public static class PackLibrary
 {
     /// <summary>Shared by every copy of the game, where the downloads of Joey.Tools go too.</summary>
-    public static string SharedDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YugiRE", "packs");
+    public static string SharedDirectory => AppFolder.Shared("packs");
 
     /// <param name="directories">The first wins when two have a pack of the same name.</param>
     public static List<InstalledPack> Discover(params string[] directories)
