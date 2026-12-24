@@ -340,6 +340,40 @@ sealed class DatGraphics : IDisposable
         return texture;
     }
 
+    /// <summary>A light crossing a shape from right to left, to be added to what is behind (kaiba_pc.exe 0040E00E): the light's picture where the
+    /// shape's is not black.</summary>
+    /// <param name="along">0 to 256.</param>
+    public unsafe Texture2D ShapedLight(string light, string shape, int along)
+    {
+        string cacheKey = $"{light}#light{along}";
+        if (cache.TryGet(cacheKey, out var cached)) return cached;
+        var shine = ReadImage(light);
+        var form = ReadImage(shape);
+        Texture2D texture;
+        try
+        {
+            Raylib.ImageFormat(ref shine, PixelFormat.UncompressedR8G8B8A8);
+            Raylib.ImageFormat(ref form, PixelFormat.UncompressedR8G8B8A8);
+            var from = new ReadOnlySpan<byte>(shine.Data, shine.Width * shine.Height * 4);
+            var to = new Span<byte>(form.Data, form.Width * form.Height * 4);
+            int left = form.Width - (shine.Width + form.Width) * along / 256;
+            for (int y = 0; y < form.Height; y++)
+                for (int x = 0; x < form.Width; x++)
+                {
+                    int at = (y * form.Width + x) * 4, u = x - left;
+                    int seen = Math.Max(to[at], Math.Max(to[at + 1], to[at + 2]));
+                    bool lit = u >= 0 && u < shine.Width && y < shine.Height;
+                    for (int c = 0; c < 3; c++) to[at + c] = lit ? (byte)(from[(y * shine.Width + u) * 4 + c] * seen / 255) : (byte)0;
+                    to[at + 3] = 255;
+                }
+            texture = Raylib.LoadTextureFromImage(form);
+        }
+        finally { Raylib.UnloadImage(shine); Raylib.UnloadImage(form); }
+        if (texture.Id == 0) throw new InvalidDataException($"Cannot upload texture {light}");
+        cache.Add(cacheKey, texture);
+        return texture;
+    }
+
     /// <summary>A corner-keyed bitmap whose surface was darkened in place by 004F64E0 (per-pixel 0062EE04 table at
     /// level intensity / 16, RGB565): e.g. the losing hand of the rock-paper-scissors scene (V50).</summary>
     public unsafe Texture2D DimmedCornerKeyedBitmapTexture(string name, int intensity)

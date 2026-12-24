@@ -13,7 +13,7 @@ static partial class Game
 
     static NativeSummonCutIn? redEyesCutIn, secondCutIn;
     // Stream 0x2000000B from the constructor until 0044BA00 requests the duel music again.
-    static bool summonCutInMusic;
+    static string? cutInMusic;
 
     static void ConfigureSummonCutIn(Archive archive)
     {
@@ -45,13 +45,13 @@ static partial class Game
     /// cut-in Update, the voice at 0x60, the duel music again at the end.</summary>
     static void AdvanceSummonCutInSounds(SummonCutIn cutIn, int from, int consumed)
     {
-        if (consumed > 0 && from == 0) { summonCutInMusic = true; StopSideReactions(); }
+        if (consumed > 0 && from == 0) { cutInMusic = DuelSoundAssets.StreamFile(NativeSummonCutIn.MusicStream); StopSideReactions(); }
         for (int i = from; i < from + consumed && i < cutIn.Steps.Count; i++)
         {
             int counter = cutIn.Steps[i].Counter;
             if (counter == 4) duelAudio?.PlayFile(NativeSummonCutIn.StartSound);
             if (counter == NativeSummonCutIn.VoiceCounter) RequestReactionVoice(cutIn.Scene.Voice);
-            if (counter >= NativeSummonCutIn.EndCounter) summonCutInMusic = false;
+            if (counter >= NativeSummonCutIn.EndCounter) cutInMusic = null;
         }
     }
 

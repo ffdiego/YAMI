@@ -102,18 +102,18 @@ replays, 1123 de 1124. Próximo: outra gravação para medir de novo.
 Kaiba e Yugi como adversários, com os arquivos de *Kaiba the Revenge* e *Yugi the Destiny* (o mantenedor os forneceu em 24/12/2026). Deles só interessa
 o personagem: reações, vozes e decks. Mesa, menus e cartas continuam os do Joey.
 
-Status: `Parcial` (24/12/2026).
+Status: `Concluído` (24/12/2026).
 - **Arquivos** (`GameFiles`, `Opponents.cs`): `dataK.dat`/`voiceK.dat` e `dataY.dat`/`voiceY.dat` ao lado do `data.dat`, ou a pasta de cada jogo ao lado, com os nomes originais. Só leitura. Sem eles, o adversário é o Joey. A tela de título mostra "+ Kaiba the Revenge" e "+ Yugi the Destiny".
 - **Escolha:** Options → Opponent (Joey, Kaiba, Yugi ou Any, que sorteia a cada jogo), ou `--opponent=`.
 - **Reações** (`KaibaPersona`, `YugiPersona`): as nove perguntas do Joey, na mesma ordem, na tabela 0059D4AC do Kaiba e nas rotinas 00404210–00404B60 do Yugi. O Kaiba fala a cada carta Setada e não olha o Nível do monstro perdido. O Yugi quase só fala: o rosto aparece quando o oponente age ou quando leva dano, e ele olha a Mágica do oponente **antes** de ela ser revelada (`OpponentActivationBefore`).
 - **Bustos** (`NativeReactionBank`): os manifestos têm as mesmas linhas, mas o Kaiba conta de outro modo os códigos 3 e 8 e usa o 5 (a respiração) e o 6 (uma imagem que entra sobre a outra); o Yugi tem um código 3 próprio.
 - **Abertura e resultado** (`CharacterScenes.cs`): mesma contagem do Joey, composição de cada jogo.
+- **Cenas de uma carta** (`CharacterCutIn`), que param o duelo mesmo com as reações ao lado: o Blue-Eyes White Dragon do Kaiba; Swords of Revealing Light e as Invocações-Normais de Dark Magician, Summoned Skull e Curse of Dragon do Yugi, cada uma com a música dela. Sem as imagens, só a voz.
 - **Decks** (`OpponentDecks`): os 19 do Kaiba e os 8 do Yugi. Os jogos deles não têm estrelas, e escolhem pelo desempenho recente do jogador; quais estrelas encontram quais decks é escolha deste projeto. As estrelas são as mesmas contra os três.
 - **Online:** as duas personas valem no servidor. Quem não tem os arquivos vê o duelo sem os bustos.
 
 Endereços: tabelas e cenas em [relato](history/AI.md#i08).
 
-Falta:
-- As três cenas de tela cheia: Blue-Eyes White Dragon do Kaiba (`activate.txt`), invocação do Dark Magician, do Summoned Skull e do Curse of Dragon pelo Yugi (`summon.txt`) e Swords of Revealing Light (`activate.txt`). Hoje toca só a voz.
+Aberto:
 - As falas ditas sem espera (Kaiba 0x4E e Yugi 0x4B, quando o oponente invoca por efeito) não tocam, como a do Joey.
 - Som e comparação em imagem com os originais: não conferidos.

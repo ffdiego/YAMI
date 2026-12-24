@@ -8,7 +8,7 @@ using Raylib_cs;
 // Only the character comes from them, with his voice and his decks: the table, the menus and the cards stay Joey's. What they answer is in Joey.AI (KaibaPersona, YugiPersona).
 static partial class Game
 {
-    sealed record Opponent(DuelCharacter Character, IReadOnlyDictionary<int, NativeReactionBank?> Reactions, IReadOnlyDictionary<int, CharacterScene> Scenes, JoeyVoiceLengths? Voices, string? VoiceFile);
+    sealed record Opponent(DuelCharacter Character, IReadOnlyDictionary<int, NativeReactionBank?> Reactions, IReadOnlyDictionary<int, CharacterScene> Scenes, IReadOnlyDictionary<int, CharacterCutIn> CutIns, JoeyVoiceLengths? Voices, string? VoiceFile);
 
     /// <summary>The opponents besides Joey that can be played, by id.</summary>
     static readonly Dictionary<string, Opponent> otherOpponents = [];
@@ -57,12 +57,15 @@ static partial class Game
         string Text(string name) => Encoding.Latin1.GetString(archive.Read(name));
         var scenes = new Dictionary<int, CharacterScene>();
         var reactions = new Dictionary<int, NativeReactionBank?>();
+        var cutIns = new Dictionary<int, CharacterCutIn>();
         try
         {
             for (int result = 0; result <= 3; result++)
                 scenes.Add(result, CharacterScene.Parse(character, result, Text(CharacterScene.Manifest(character, result)), names));
             foreach (int reaction in character.Reactions)
                 reactions.Add(reaction, NativeReactionBank.Parse(character, reaction, Text(character.ReactionManifest(reaction)), names));
+            cutIns.Add(CharacterCutIn.Activation, CharacterCutIn.Parse(character, false, Text(CharacterCutIn.Manifest(character, false)), names));
+            if (character == DuelCharacter.Yugi) cutIns.Add(CharacterCutIn.Summon, CharacterCutIn.Parse(character, true, Text(CharacterCutIn.Manifest(character, true)), names));
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException or NotSupportedException)
         {
@@ -71,7 +74,7 @@ static partial class Game
         }
         string? voices = GameFiles.VoiceOf(path);
         graphics.Add(character, archive);
-        otherOpponents[character.Id] = new(character, reactions, scenes, JoeyVoiceLengths.Open(voices, null), voices);
+        otherOpponents[character.Id] = new(character, reactions, scenes, cutIns, JoeyVoiceLengths.Open(voices, null), voices);
         duelDeckChooser?.AddOpponent(character.Id, archive);
         Console.WriteLine($"[opponents] {character.Name}: {path}");
         return true;

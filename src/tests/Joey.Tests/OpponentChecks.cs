@@ -23,7 +23,7 @@ static class OpponentChecks
             "I08 Kaiba on Spells and Traps (00401C80, 00401E40)");
         check(Kaiba(2).Summon(true, 1, 2000, 1) is { Kind: PersonaSummonKind.Reaction, ReactionNumber: 8, PrimarySound: 0x10000026, SecondarySound: 0x10000028 } &&
             Kaiba(0).Summon(true, 0x179, 2100, 2) is { ReactionNumber: 8, SecondarySound: 0x1000002b } && Kaiba(0).Summon(true, 1, 1900, 1) == default &&
-            Kaiba(0).Summon(true, 0, 3000, 2) is { Kind: PersonaSummonKind.SoundOnly, PrimarySound: 0x10000029 } && Kaiba(0).Summon(true, 1, 500, 3) is { PrimarySound: 0x10000049 } &&
+            Kaiba(0).Summon(true, 0, 3000, 2) is { ReactionNumber: PersonaReaction.ActivationScene, PrimarySound: 0x10000029 } && Kaiba(0).Summon(true, 1, 500, 3) is { PrimarySound: 0x10000049 } &&
             Kaiba(0).Summon(false, 1, 2000, 1) is { ReactionNumber: 3, PrimarySound: 0x1000004f } && Kaiba(0).Summon(false, 1, 1000, 2) is { Kind: PersonaSummonKind.SoundOnly, PrimarySound: 0x1000004f },
             "I08 Kaiba on Summons (004021A0)");
         check(new[] { 400, 1200, 1700, 2100 }.Select(damage => Kaiba(0).Damage(true, 8000, damage)).SequenceEqual([R(2, 0x41), R(6, 0x42), R(10, 0x43), R(10, 0x44)]) &&
@@ -41,7 +41,10 @@ static class OpponentChecks
         check(Yugi(0).Damage(true, 8000, 2100) == R(7, 0x41) && Yugi(2).Damage(true, 4000, 100) == R(6, 0x43) && Yugi(2).Damage(true, 100, 100) == R(7, 0x41) &&
             Yugi(0).Damage(true, 8000, 1600) == R(7, 0x3f) && Yugi(1).Damage(true, 8000, 1500) == R(5, 0x3e) && Yugi(0).Damage(true, 8000, 1500) == R(5, 0x40),
             "I08 Yugi on damage (00404B60)");
-        check(Yugi(0).Summon(true, 0x15, 2500, 2) is { PrimarySound: 0x10000027 } && Yugi(0).Summon(true, 1, 2500, 2) == default && Yugi(0).Summon(false, 1, 2000, 1) is { ReactionNumber: 4, PrimarySound: 0x1000004d } &&
+        check(PersonaReaction.ActivationScene == CharacterCutIn.Activation && PersonaReaction.SummonScene == CharacterCutIn.Summon && Yugi(1).OwnActivation(0x15b, 22, 0, false, true) == R(101, 0x2d) &&
+            Yugi(1).Summon(true, 0x22, 2500, 2) is { ReactionNumber: 114, PrimarySound: 0x10000026 } && Yugi(2).Summon(true, 0x15, 2500, 1) is { ReactionNumber: 112, PrimarySound: 0x10000027 } &&
+            Yugi(1).Summon(true, 0x22, 2500, 4) is { Kind: PersonaSummonKind.SoundOnly, PrimarySound: 0x10000026 }, "I08 Yugi's scenes: Swords of Revealing Light and his own monsters, with one Tribute or two");
+        check(Yugi(0).Summon(true, 0x15, 2500, 3) is { Kind: PersonaSummonKind.SoundOnly, PrimarySound: 0x10000027 } && Yugi(0).Summon(true, 1, 2500, 2) == default && Yugi(0).Summon(false, 1, 2000, 1) is { ReactionNumber: 4, PrimarySound: 0x1000004d } &&
             Yugi(0).PositionChange(true, true) == R(0, 0x45) && Yugi(0).Result(1, 3) == new PersonaResult(1, 0, 0x10000056), "I08 Yugi on Summons, positions and the result");
 
         check(DuelCharacter.Joey.Voice(0x10000025) == DuelSoundAssets.InternalPrefix + "joey_01.wav" &&
@@ -102,6 +105,20 @@ static class OpponentChecks
                         drawn &= scene.Sample(counter, variant, (uint)counter / 4, cosine, _ => (320, 200)).All(layer => layer.Resource is null || shown.Contains(layer.Resource));
                 }
                 check(drawn, $"I08 {character.Name}'s scene {result} uses the pictures it loads");
+            }
+            foreach (bool summon in character == DuelCharacter.Yugi ? new[] { false, true } : [false])
+            {
+                var scene = CharacterCutIn.Parse(character, summon, Text(CharacterCutIn.Manifest(character, summon)), names);
+                for (int variant = 0; variant < (summon ? 6 : 2); variant++)
+                {
+                    var steps = scene.Steps(variant, 0x10000026, _ => 60);
+                    var dark = steps.Where(step => step.Counter >= 0).ToArray();
+                    var known = scene.Resources.Concat(scene.Light is { } light ? [light.Shape] : []).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    check(steps.Count < 1000 && steps[0].Draw == DuelDimDraw.Capture && steps[^1].Counter < 0 && dark.Select(step => step.Counter).SequenceEqual(dark.Select(step => step.Counter).Order()) &&
+                        steps.Count(step => step.Sound != 0) == (summon ? 3 : character == DuelCharacter.Yugi ? 3 : 2) &&
+                        dark.All(step => scene.Layers(step.Counter, step.Tick, variant, cosine, _ => (320, 200)).All(layer => known.Contains(layer.Resource))),
+                        $"I08 {character.Name}'s {(summon ? "summon" : "activation")} scene, line {variant}, begins, speaks and ends");
+                }
             }
             foreach (string deck in OpponentDecks.All(character.Id))
             {

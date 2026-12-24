@@ -913,6 +913,7 @@ static partial class Game
         DrawDemonstration(hoverUpdates);
         DrawOnlineNotice();
         DrawSummonCutIn();
+        DrawCharacterCutIn();
         DrawDuelOpening();
         DrawJankenWipe();
         if (WatchingReplay) DrawReplayStatus();

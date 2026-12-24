@@ -97,7 +97,7 @@ static partial class Game
     static void ResetCardEffects()
     {
         deferredFlipGlow = null;
-        summonCutInMusic = false;
+        cutInMusic = null;
         pendingDamageReaction = null;
         pendingDestroyedReaction = null;
         legacyCardEffects.Clear();

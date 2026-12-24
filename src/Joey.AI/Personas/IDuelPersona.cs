@@ -2,7 +2,14 @@ namespace Joey.AI;
 
 /// <summary>A reaction the persona asks the presentation to play: the bust (reactionNN; 0 is voice only) and the voice
 /// descriptor, with an optional second voice (00416A00). Sound 0 means no reaction.</summary>
-public readonly record struct PersonaReaction(int Reaction, uint Sound, uint SecondarySound = 0);
+public readonly record struct PersonaReaction(int Reaction, uint Sound, uint SecondarySound = 0)
+{
+    /// <summary>From here on it is not a bust: a scene that stops the duel for one card, Kaiba's Blue-Eyes or Yugi's Swords of Revealing Light,
+    /// plus which of the lines is said. Without the pictures, the voice alone.</summary>
+    public const int ActivationScene = 100;
+    /// <summary>Yugi's summons: 0 to 2, and 3 more when it was not with one Tribute.</summary>
+    public const int SummonScene = 110;
+}
 
 public enum PersonaSummonKind { None, SoundOnly, Reaction, Signature }
 

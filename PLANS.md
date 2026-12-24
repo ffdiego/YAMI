@@ -179,7 +179,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **I05 — Battle Phase só para atacar.** Status: `Concluído`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1; confirmado no despachante nativo. [Detalhes](docs/plans/AI.md#i05)
 - [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Kaiba e Yugi em [I08](docs/plans/AI.md#i08); O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
 - [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 99,89% das decisões iguais em 289 duelos sem ajuste, escolhas dentro dos efeitos incluídas. Corrigido o que mostraram, os 454 gravados vão até o fim, com duas decisões diferentes em 44601. Próximo: outra gravação para medir de novo. [Detalhes](docs/plans/AI.md#i07)
-- [ ] **I08 — Kaiba e Yugi como adversários.** Status: `Parcial` (24/12/2026). Reações, vozes, abertura, resultado e decks dos jogos deles, escolhidos nas Options. Próximo: as cenas do Blue-Eyes, do Dark Magician e das Swords of Revealing Light. [Detalhes](docs/plans/AI.md#i08)
+- [x] **I08 — Kaiba e Yugi como adversários.** Status: `Concluído` (24/12/2026). Reações, vozes, abertura, resultado, cenas de cartas e decks dos jogos deles, escolhidos nas Options. [Detalhes](docs/plans/AI.md#i08)
 
 ## Trilha ONLINE
 

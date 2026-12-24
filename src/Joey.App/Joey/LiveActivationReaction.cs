@@ -14,6 +14,8 @@ static partial class Game
         public int Updates;
         // The frames of the voice now playing: the second voice of 00416A00 replaces them when it is promoted.
         public int Frames = VoiceFrames;
+        /// <summary>Not a bust: a scene for one card (Kaiba's Blue-Eyes; Yugi's Swords and summons).</summary>
+        public (CharacterCutIn Scene, IReadOnlyList<CutInStep> Steps, int Variant)? CutIn;
     }
 
     static bool playerActivationReaction;
@@ -270,6 +272,7 @@ static partial class Game
     static bool StartLiveReaction(PersonaReaction request)
     {
         uint secondary = request.SecondarySound;
+        if (request.Reaction >= CharacterCutIn.Activation && StartCharacterCutIn(request)) return true;
         NativeReactionBank? bank = null;
         if (request.Reaction != 0 && ReactionBanks.GetValueOrDefault(request.Reaction) is { } known)
         {
@@ -321,6 +324,8 @@ static partial class Game
             foreach (string resource in bank.Resources.Where(r => !r.Equals(bank.BaseResource, StringComparison.OrdinalIgnoreCase)))
                 Load(() => _ = ReactionLayerTexture(resource));
         }
+        if (CurrentOpponent is { } other)
+            foreach (string resource in other.CutIns.Values.SelectMany(scene => scene.Resources).Distinct()) Load(() => _ = SceneTexture(resource));
     }
 
     static bool AdvanceLiveActivationReaction(TimeSpan elapsed)
@@ -337,6 +342,7 @@ static partial class Game
         }
         if (liveActivationVoiceStarted) duelAudio?.SetOpeningVoicePaused(visualReviewPaused);
         if (liveReactionClock.Advance(elapsed, presentation.Style) == 0) return true;
+        if (live.CutIn is { } cutIn) return AdvanceCharacterCutIn(live, cutIn.Scene, cutIn.Steps);
 
         // 005C0490: the voice requested on the first Update has played for its WAV length. The length comes from the
         // header, so the hold is the same with or without an audio device.
@@ -437,6 +443,7 @@ static partial class Game
         destroyedReactionRunning = pendingDestroyedReaction is not null;
         if (liveActivationVoiceStarted) duelAudio?.StopOpeningVoice();
         liveActivationVoiceStarted = false;
+        if (liveReaction?.CutIn is not null) cutInMusic = null;
         liveReaction = null;
         playerActivationReaction = false;
         liveReactionClock.Reset();

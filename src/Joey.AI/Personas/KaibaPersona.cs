@@ -64,7 +64,7 @@ public sealed class KaibaPersona(Func<string, uint> reactionSample, Func<uint> b
     /// <summary>004023A0: a word for every card he Sets.</summary>
     public PersonaReaction? Set(bool own, int turn) => own ? Say(0x3d) : null;
 
-    /// <summary>004021A0. The Blue-Eyes White Dragon has a scene of its own (activate.txt), here only its voice.</summary>
+    /// <summary>004021A0. The Blue-Eyes White Dragon has a scene of its own (activate.txt).</summary>
     public PersonaSummonReaction Summon(bool own, int resourceId, int printedAttack, int eventType)
     {
         bool tribute = eventType is 1 or 2;
@@ -75,7 +75,7 @@ public sealed class KaibaPersona(Func<string, uint> reactionSample, Func<uint> b
                 4 => new(PersonaSummonKind.SoundOnly, 0, 0, 0, 0, 0x1000004e, false),
                 _ => default,
             };
-        if (resourceId is 0 or 0x7d0) return Reaction(0, 0x29);
+        if (resourceId is 0 or 0x7d0) return Reaction(PersonaReaction.ActivationScene, 0x29);
         int voice = resourceId switch
         {
             0x20 => 0x2a,

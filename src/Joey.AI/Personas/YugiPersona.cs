@@ -12,13 +12,13 @@ public sealed class YugiPersona(Func<string, uint> reactionSample, Func<uint> bu
     private static PersonaReaction Say(int voice, int bust = 0) => new(bust, 0x10000000u | (uint)voice);
 
     /// <summary>00404210 on his side, before the card is revealed. Swords of Revealing Light has a scene of its own
-    /// (activate.txt), here only its first voice.</summary>
+    /// (activate.txt).</summary>
     public PersonaReaction? OwnActivation(ushort resourceId, int cardClass, int spellSubtype, bool opponentBattlePhase, bool ownTurn)
     {
         int Random() => (int)(reactionSample("00404210") & 0x7fffffff);
         return resourceId switch
         {
-            0x15b => Say(0x2c),
+            0x15b => Swords(Random() & 1),
             0x3f0 => Say(0x3c + (Random() & 1)), // Monster Reborn
             _ => cardClass switch
             {
@@ -28,6 +28,8 @@ public sealed class YugiPersona(Func<string, uint> reactionSample, Func<uint> bu
             },
         };
     }
+
+    private static PersonaReaction Swords(int line) => Say(0x2c + line, PersonaReaction.ActivationScene + line);
 
     /// <summary>004043D0 on his side: these cards, and any other Trap.</summary>
     public PersonaReaction? OwnActivationAfter(ushort resourceId, int cardClass)
@@ -60,8 +62,8 @@ public sealed class YugiPersona(Func<string, uint> reactionSample, Func<uint> bu
 
     public PersonaReaction? Set(bool own, int turn) => own ? Say(0x3a) : null;
 
-    /// <summary>The Dark Magician and the others with a scene of their own (summon.txt) have only a voice here: the one they have in
-    /// the game when they are summoned otherwise.</summary>
+    /// <summary>Summoned Skull, Dark Magician and Curse of Dragon have a scene of their own (summon.txt) when they are Normal Summoned, and only
+    /// its last voice when they come otherwise.</summary>
     public PersonaSummonReaction Summon(bool own, int resourceId, int printedAttack, int eventType)
     {
         if (!own)
@@ -71,7 +73,8 @@ public sealed class YugiPersona(Func<string, uint> reactionSample, Func<uint> bu
                 4 => new(PersonaSummonKind.SoundOnly, 0, 0, 0, 0, 0x1000004b, false),
                 _ => default,
             };
-        return Reaction(0, resourceId switch
+        bool scene = eventType <= 2 && resourceId is (0x15 or 0x22 or 0x26 or 0x4ba or 0x7f2);
+        return Reaction(!scene ? 0 : PersonaReaction.SummonScene + (int)(reactionSample("Summon") % 3) + (eventType == 1 ? 0 : 3), resourceId switch
         {
             0x15 => 0x27,
             0x22 or 0x4ba or 0x7f2 => 0x26,
