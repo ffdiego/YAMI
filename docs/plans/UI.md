@@ -161,3 +161,21 @@ Status: `Parcial`. [Relato](history/UI.md#u6)
 - **Carregamento de cartas:** as imagens originais não precisam de espera, porque uma página de 50 sai em cerca de 1 ms. O peso está nas faces HD do Enhanced, cerca de 8 ms por JPEG. Eles agora são decodificados em segundo plano, com prioridade para o que está na tela, e a página seguinte é adiantada. Enquanto isso, a carta original aparece com um pequeno indicador girando.
 
 Status: `Concluído`. [Relato](history/UI.md#u5)
+
+## U8 — Teclado e controle
+
+<a id="u8"></a>
+
+Pedido do mantenedor (24/12/2026), antes do primeiro release: jogar pelo teclado como no original, e com um controle simples.
+
+- Como no original, as setas só levam o ponteiro, e confirmar e cancelar são os dois botões do mouse (`ControlsScreen.cs`). Nenhuma tela tem um
+  caminho separado para o teclado.
+- **Duelo:** a tabela de setas do original (`005AA490`, `NativeDuelKeyboard`). [Pesquisa](../../RE/docs/research/native-keyboard-2026-12-24.md)
+- **Fase:** cancelar sem carta sob o ponteiro pergunta para onde vai o turno, como no original. Vale também para o botão direito do mouse.
+- **Outras telas:** cada coisa clicável é anunciada ao ser desenhada (`Focusable`), e a seta vai à mais próxima naquela direção (`DirectionalFocus`).
+  As listas rolam ao passar da última linha. Escolha nossa: estas telas já não são as do original.
+- **Controle:** direcional ou alavanca esquerda, botão de baixo confirma, o da direita cancela, Start pergunta a fase.
+- **Diferenças do original:** Backspace também cancela (pedido do mantenedor); as setas repetem quando seguradas; F1 a F4 não levam às pilhas,
+  porque F2, F3 e F4 têm outro uso aqui.
+
+Status: `Concluído` (24/12/2026). [Relato](history/UI.md#u8)

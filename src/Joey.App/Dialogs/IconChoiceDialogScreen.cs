@@ -89,8 +89,8 @@ static partial class Game
         {
             // Input is latched until a native Update reads it.
             if (active && !debugOverlay.CapturesPointerPress && onIcon) view.Click |= PointerPressed(MouseButton.Left);
-            view.Left |= active && Raylib.IsKeyPressed(KeyboardKey.Left);
-            view.Right |= active && Raylib.IsKeyPressed(KeyboardKey.Right);
+            view.Left |= active && ArrowPressed(PointerDirection.Left);
+            view.Right |= active && ArrowPressed(PointerDirection.Right);
             BeginWindowDrag(view.Drag, active, baseTexture.Width, frameHeight, onIcon);
         }
 

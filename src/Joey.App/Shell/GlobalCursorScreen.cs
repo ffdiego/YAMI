@@ -35,7 +35,7 @@ static partial class Game
     {
         // The table may be drawn to the side of where its own coordinates say: the pointer is read as the table reads it.
         using var table = new CanvasShift(screen == "duel" ? DuelTableShift - canvasShift : 0);
-        bool pressed = Raylib.IsMouseButtonDown(MouseButton.Left);
+        bool pressed = ButtonDown(MouseButton.Left);
         // Response window after "yes": the Activate balloon appears only over a
         // Set card the Core lists as legal for this response (its CanActivate).
         if (screen == "duel" && !ConsoleCapturesInput && CanActivateResponseCardUnderPointer())

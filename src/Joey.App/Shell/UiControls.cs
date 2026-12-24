@@ -29,7 +29,7 @@ static partial class Game
 
     static bool KeyTyped(KeyboardKey key) => Raylib.IsKeyPressed(key) || Raylib.IsKeyPressedRepeat(key);
 
-    /// <summary>Draws a one-line field and applies the keyboard and mouse to it; it always has the focus.</summary>
+    /// <summary>Draws a one-line field and applies the keyboard and mouse to it; it always has the focus, but for the arrows (<see cref="ReadControls"/>).</summary>
     /// <returns>True when the text changed.</returns>
     static bool TextField(TextFieldModel field, Rectangle box, string hint)
     {
@@ -41,8 +41,8 @@ static partial class Game
         if (control && Raylib.IsKeyPressed(KeyboardKey.V)) field.Insert(Raylib.GetClipboardText_() ?? "");
         if (KeyTyped(KeyboardKey.Backspace)) field.Backspace(word: control);
         if (KeyTyped(KeyboardKey.Delete)) field.Delete();
-        if (KeyTyped(KeyboardKey.Left)) field.Move(-1);
-        if (KeyTyped(KeyboardKey.Right)) field.Move(1);
+        if (fieldEditing && KeyTyped(KeyboardKey.Left)) field.Move(-1);
+        if (fieldEditing && KeyTyped(KeyboardKey.Right)) field.Move(1);
         if (Raylib.IsKeyPressed(KeyboardKey.Home)) field.MoveTo(0);
         if (Raylib.IsKeyPressed(KeyboardKey.End)) field.MoveTo(field.Text.Length);
 
@@ -56,6 +56,7 @@ static partial class Game
         if (Raylib.IsMouseButtonPressed(MouseButton.Left) && Raylib.CheckCollisionPointRec(mouse, box))
         {
             float at = mouse.X - left + scroll;
+            fieldEditing = true;
             field.MoveTo(Enumerable.Range(0, field.Text.Length + 1).MinBy(i => Math.Abs(UiTextWidth(field.Text[..i]) - at)));
             caret = UiTextWidth(field.Text[..field.Caret]);
         }
@@ -65,6 +66,8 @@ static partial class Game
         if (Raylib.GetTime() % 1.0 < 0.55)
             Raylib.DrawRectangleRec(new(MathF.Round(left + caret - scroll), y, 1, NativeDialogText.FontSize), Color.White);
         Raylib.EndScissorMode();
+        if (field.Text != before) fieldEditing = true;
+        (fieldShown, fieldFilled) = (true, field.Text.Length > 0);
         return field.Text != before;
     }
 

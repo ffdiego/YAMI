@@ -63,17 +63,16 @@ static partial class Game
             var (firstX, firstY) = NativePositionDialog.CardCenter(0, NativeYesNoDialog.CenterY, frameHeight);
             PointAtFirst(view, firstX, firstY, view.Drag);
             // 00440900: left and right take the pointer to a card; Enter takes the card under it (00440820).
-            if (Raylib.IsKeyPressed(KeyboardKey.Left) || Raylib.IsKeyPressed(KeyboardKey.Right))
+            if (ArrowPressed(PointerDirection.Left) || ArrowPressed(PointerDirection.Right))
             {
-                var (x, y) = NativePositionDialog.CardCenter(Raylib.IsKeyPressed(KeyboardKey.Left) ? 0 : 1, NativeYesNoDialog.CenterY, frameHeight);
+                var (x, y) = NativePositionDialog.CardCenter(ArrowPressed(PointerDirection.Left) ? 0 : 1, NativeYesNoDialog.CenterY, frameHeight);
                 GlidePointer(x, y, view.Drag);
             }
             int? hovered = null;
             for (int i = 0; i < 2; i++)
                 if (Hit(PositionCardBounds(i, NativeYesNoDialog.CenterY, frameHeight))) hovered = i;
             model.SetHover(hovered);
-            int? pick = PointerPressed(MouseButton.Left) ? hovered
-                : Raylib.IsKeyPressed(KeyboardKey.Enter) ? hovered : null;
+            int? pick = PointerPressed(MouseButton.Left) ? hovered : null;
             if (pick is int chosen && model.Select(chosen)) PlayDuelSound(DuelSoundCue.Decide);
             onCard = hovered is not null;
         }

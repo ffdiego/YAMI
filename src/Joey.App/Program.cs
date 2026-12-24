@@ -418,6 +418,7 @@ static partial class Game
             Vector2 origin = new((Raylib.GetScreenWidth() - width * scale) / 2, (Raylib.GetScreenHeight() - height * scale) / 2);
             mouse = (Raylib.GetMousePosition() - origin) / scale;
             AdvancePointerGlide();
+            ReadControls();
             AdvanceClickFeedback();
             debugOverlay.ResetFrame();
             if (enhanced is not null && Raylib.IsKeyPressed(KeyboardKey.F4) && !ConsoleCapturesInput)
@@ -544,7 +545,7 @@ static partial class Game
                 {
                     using var table = new CanvasShift(DuelTableShift);
                     debugOverlay.BeginDuelFrame(Raylib.IsKeyPressed(KeyboardKey.F3),
-                        !ConsoleCapturesInput && Raylib.IsMouseButtonPressed(MouseButton.Left), !ConsoleCapturesInput && Raylib.IsMouseButtonPressed(MouseButton.Right),
+                        !ConsoleCapturesInput && ButtonPressed(MouseButton.Left), !ConsoleCapturesInput && ButtonPressed(MouseButton.Right),
                         mouse.X, mouse.Y, HotSeat);
                     if (Raylib.IsKeyPressed(KeyboardKey.F6))
                     {
@@ -701,14 +702,15 @@ static partial class Game
     static readonly DebugOverlayState debugOverlay = new();
     static bool duelDebug => debugOverlay.Enabled;
     /// <summary>Escape or the right button cuts what Joey says before and after a duel.</summary>
-    static bool SkipsJoey() => Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsMouseButtonPressed(MouseButton.Right);
+    static bool SkipsJoey() => Raylib.IsKeyPressed(KeyboardKey.Escape) || ButtonPressed(MouseButton.Right);
     static bool PointerPressed(MouseButton button) =>
-        !ConsoleCapturesInput && !debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonPressed(button);
+        !ConsoleCapturesInput && !debugOverlay.CapturesPointerPress && ButtonPressed(button);
     static bool Button(string text, int x, int y, int w, int h, bool enabled = true)
     {
         bool hover = Raylib.CheckCollisionPointRec(mouse, new Rectangle(x, y, w, h));
         Raylib.DrawRectangle(x, y, w, h, enabled && hover ? new Color(65, 86, 103, 255) : Panel);
         Raylib.DrawRectangleLines(x, y, w, h, enabled ? Gold : Color.Gray);
+        if (enabled) Focusable(new(x, y, w, h));
         int font = w < 150 ? 14 : 18;
         string caption = text;
         while (caption.Length > 0 && MeasureLabel(caption, font) > w - 16) caption = caption[..^1];
@@ -796,12 +798,14 @@ static partial class Game
     {
         var texture = graphics.Texture(name);
         Raylib.DrawTexture(texture, sprite.X, sprite.Y, Color.White);
+        if (enabled) Focusable(new(sprite.X, sprite.Y, texture.Width, texture.Height));
         return enabled && Hit(new Rectangle(sprite.X, sprite.Y, texture.Width, texture.Height)) && PointerPressed(MouseButton.Left);
     }
     /// <summary>A page arrow of list_bg.bmp: the background has both in green, and the sprite is the lit one.</summary>
     static bool PageArrow(string name, SceneSprite sprite, bool enabled)
     {
         var texture = graphics.Texture(name);
+        if (enabled) Focusable(new(sprite.X, sprite.Y, texture.Width, texture.Height));
         if (!enabled || !Hit(new Rectangle(sprite.X, sprite.Y, texture.Width, texture.Height))) return false;
         Raylib.DrawTexture(texture, sprite.X, sprite.Y, Color.White);
         return PointerPressed(MouseButton.Left);

@@ -738,3 +738,18 @@ O App respeitava o tempo do comando (13 updates na primeira carta, 11 nas seguin
 
 - **Tempo:** nas 37 cartas do replay `esgota-cartas-2` a duração não mudou.
 - **Lido no assembly, não comparado em imagem** com o original.
+
+## V64 — Preto das imagens YGA e a sombra do cursor
+
+<a id="v64"></a>
+
+Status: `Concluído` (24/12/2026), notado pelo mantenedor: faltava a sombra do Joey na abertura e a do cursor.
+
+- **Preto apagado:** o cliente tratava o preto puro das imagens `.yga` como transparente. `start/kage.yga`, a sombra do Joey, é toda preta com alfa 140 e sumia
+  inteira. No original ela aparece, então a chave não é só a cor. Agora todas usam o alfa da própria imagem; a moldura do embaralhamento segue como estava.
+- **Voltaram junto:** a sombra dos andaimes na pedra, papel e tesoura, o fundo escuro das janelas de ajuda, a sombra da moeda e dos dados e o preto das
+  letras de "DUEL WIN/LOSE/DRAW", dos resultados e do Exodia.
+- **Cursor do Enhanced (E19):** a sombra passou a ser a do original, a silhueta deslocada em (4, 3), cinza 89 a 60%, sem desfoque; o contorno escuro
+  tem sempre um pixel inteiro.
+
+[Relato](history/VISUALS.md#v64)

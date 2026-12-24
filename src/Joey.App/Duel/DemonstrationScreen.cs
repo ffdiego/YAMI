@@ -19,7 +19,7 @@ static partial class Game
     /// <summary>The CPU that plays this side, if one does.</summary>
     static CpuDuelController? CpuPlaying(int side) => cpuOpponent?.Player == side ? cpuOpponent : demoPlayer?.Player == side ? demoPlayer : null;
 
-    static bool Touched() => Raylib.GetKeyPressed() != 0 || Raylib.IsMouseButtonPressed(MouseButton.Left) || Raylib.IsMouseButtonPressed(MouseButton.Right);
+    static bool Touched() => Raylib.GetKeyPressed() != 0 || AnyGamepadButton() || ButtonPressed(MouseButton.Left) || ButtonPressed(MouseButton.Right);
 
     static bool DemonstrationDue()
     {

@@ -72,7 +72,7 @@ static partial class Game
         int chosen = DrawTitleMenu(menu, duelStrip: true);
         if (duelStartError.Length > 0) UiMessage(duelStartError, 400, 264);
         if (titleMenu.Now == NativeTitleMenu.Stage.Open && chosen < 0 &&
-            (Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsMouseButtonPressed(MouseButton.Right)))
+            (Raylib.IsKeyPressed(KeyboardKey.Escape) || ButtonPressed(MouseButton.Right)))
         {
             PlayDuelSound(DuelSoundCue.Return);
             titleMenu.Switch(duel: false);
@@ -155,12 +155,12 @@ static partial class Game
         twoPlayerLatched = latched with
         {
             Click = latched.Click || Raylib.IsMouseButtonPressed(MouseButton.Left),
-            Cancel = latched.Cancel || Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsMouseButtonPressed(MouseButton.Right),
-            Up = latched.Up || Raylib.IsKeyPressed(KeyboardKey.Up),
-            Down = latched.Down || Raylib.IsKeyPressed(KeyboardKey.Down),
-            Left = latched.Left || !naming && Raylib.IsKeyPressed(KeyboardKey.Left),
-            Right = latched.Right || !naming && Raylib.IsKeyPressed(KeyboardKey.Right),
-            Confirm = latched.Confirm || Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.KpEnter),
+            Cancel = latched.Cancel || Raylib.IsKeyPressed(KeyboardKey.Escape) || ButtonPressed(MouseButton.Right) || !naming && Raylib.IsKeyPressed(KeyboardKey.Backspace),
+            Up = latched.Up || ArrowPressed(PointerDirection.Up),
+            Down = latched.Down || ArrowPressed(PointerDirection.Down),
+            Left = latched.Left || !naming && ArrowPressed(PointerDirection.Left),
+            Right = latched.Right || !naming && ArrowPressed(PointerDirection.Right),
+            Confirm = latched.Confirm || ConfirmPressed,
             Typed = typed,
             Backspaces = backspaces,
         };
@@ -178,7 +178,7 @@ static partial class Game
             twoPlayerLatched = default;
             bool keyboard = input.Up || input.Down || input.Left || input.Right;
             foreach (var cue in scene.Update(input)) HandleTwoPlayerCue(scene, cue);
-            if (scene.Warp is { } warp && (keyboard || scene.State == NativeTwoPlayerScene.Phase.Select)) WarpLogicalMouse(warp.X, warp.Y);
+            if (scene.Warp is { } warp && (keyboard || PointerByKeys || scene.State == NativeTwoPlayerScene.Phase.Select)) WarpLogicalMouse(warp.X, warp.Y);
         }
         if (screen == "two-player") DrawTwoPlayerScene(scene);
     }

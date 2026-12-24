@@ -62,6 +62,6 @@ static partial class Game
         using (new WindowSpace(drag, draw: false))
             onBody = Raylib.CheckCollisionPointRec(mouse, WindowBody(width, height));
         drag.Grab((int)MathF.Floor(mouse.X), (int)MathF.Floor(mouse.Y),
-            PointerPressed(MouseButton.Left), onBody && !onControl);
+            !debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonPressed(MouseButton.Left), onBody && !onControl);
     }
 }

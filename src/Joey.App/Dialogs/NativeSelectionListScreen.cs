@@ -21,6 +21,7 @@ static partial class Game
         public NativeSelectionWindow Window { get; } = new(count);
         public NativeSelectionBackground Background => Manifest.Background(Window.TotalCards);
         public Vector2? LastPointer { get; set; }
+        public bool PointerOnCard { get; set; }
         /// <summary>The focused card the detail panel last showed.</summary>
         public int ShownFocus { get; set; } = -1;
         /// <summary>V47: the list is a native window too (0043AD50 → 0043E140).</summary>
@@ -77,6 +78,7 @@ static partial class Game
 
     static void DrawNativeSelectionBackground(SelectionListView view, Func<int, Card> candidateAt)
     {
+        listWindowFrames = 2;
         var texture = graphics.Texture(view.Background.Resource);
         var bounds = NativeSelectionManifest.BackgroundBounds(texture.Width, texture.Height);
         bool dragging = ContinueWindowDrag(view.Drag, true, texture.Width, texture.Height);
@@ -115,9 +117,22 @@ static partial class Game
             if (Hit(ToRectangle(NativeSelectionManifest.SlotBounds(slot, backgroundHeight,
                     view.Background.SlotYOffset, art.Width, art.Height)))) onCard = true;
         }
-        if (Raylib.IsKeyPressed(KeyboardKey.Right)) view.Window.MoveNext();
-        else if (Raylib.IsKeyPressed(KeyboardKey.Left)) view.Window.MovePrevious();
-        else if (view.LastPointer != mouse)
+        view.PointerOnCard = onCard;
+        bool next = ArrowPressed(PointerDirection.Right);
+        if (next || ArrowPressed(PointerDirection.Left))
+        {
+            if (next) view.Window.MoveNext(); else view.Window.MovePrevious();
+            // 0043ABF0: the pointer goes along.
+            int slot = view.Window.SelectedSlot;
+            if (slot >= 0)
+            {
+                var art = graphics.Texture(graphics.Artwork.MiniFor(candidateAt(view.Window.CardIndexAtSlot(slot)))!);
+                var bounds = NativeSelectionManifest.SlotBounds(slot, backgroundHeight, view.Background.SlotYOffset, art.Width, art.Height);
+                PlayDuelSound(DuelSoundCue.Cursor);
+                GlidePointer(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2, view.Drag);
+            }
+        }
+        else if (view.LastPointer != mouse && !pointerGlide.Active)
         {
             // Client mouse adapter, not a claim about native input.
             // Focus before drawing all cards, so there is only one frame.
@@ -151,6 +166,7 @@ static partial class Game
         if (!TryDrawCardFace(card, bounds.X, bounds.Y, bounds.Width, bounds.Height, 0, Color.White))
             Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
         bool focused = view.Window.SelectedSlot == slot;
+        Focusable(new(rect.X + view.Drag.OffsetX, rect.Y + view.Drag.OffsetY, rect.Width, rect.Height));
         // Reuse the already integrated original mini focus sprite. The
         // selection-specific variant/disabled marker and selected count
         // are not claimed as recovered; retain existing client feedback.
@@ -164,7 +180,7 @@ static partial class Game
             view.Window.FocusVisibleSlot(slot);
             return true;
         }
-        return focused && Raylib.IsKeyPressed(KeyboardKey.Enter);
+        return focused && ConfirmPressed && !view.PointerOnCard;
     }
 
     /// <summary>004869A0 Updates and 0043BDE0, in window space. True when the bar took the press.</summary>
@@ -174,7 +190,7 @@ static partial class Game
         var (x0, y0) = NativeListScrollBar.Origin(scroll, background.X + background.Width / 2, background.Y,
             view.Manifest.ScrollAuxiliary);
         int along = (int)MathF.Floor(mouse.X) - x0, across = (int)MathF.Floor(mouse.Y) - y0;
-        bool held = !dragging && !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Left);
+        bool held = !dragging && !ConsoleCapturesInput && ButtonDown(MouseButton.Left);
         bool pressed = !dragging && PointerPressed(MouseButton.Left);
         scroll.SetPosition(view.Window.ScrollOffset);
         // A press waits for the next native Update instead of being lost between ticks.

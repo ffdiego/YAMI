@@ -227,7 +227,7 @@ static partial class Game
             floatingSince = Raylib.GetTime();
             floatingDismissed = false;
         }
-        if (Raylib.IsMouseButtonDown(MouseButton.Left) || Raylib.IsMouseButtonDown(MouseButton.Right)) floatingDismissed = true;
+        if (ButtonDown(MouseButton.Left) || ButtonDown(MouseButton.Right)) floatingDismissed = true;
         const double wait = 0.35, fade = 0.12;
         double shown = Raylib.GetTime() - floatingSince - wait;
         if (floatingCard is not { } card || floatingDismissed || shown <= 0) return;

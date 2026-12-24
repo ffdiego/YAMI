@@ -199,3 +199,16 @@ O mantenedor notou o texto baixo demais. Ele ficava 12 pixels do modelo (1394 de
 - **Defeito geral corrigido:** a tela intermediária era misturada, e não copiada, para a janela. Todo desenho translúcido do jogo (avisos sumindo, brilhos, sombras) saía mais escuro. Medido: visto (25, 34, 38), esperado (29, 37, 42); depois da correção (28, 37, 42).
 - **Conferido** sob Xvfb com teclas e cliques simulados: importar, buscar, clique duplo, arrastar para o Side Deck e para a mala, limite de cópias, ordenação, gaveta, salvar, sobrescrever, sair com mudanças, deck inválido recusado no duelo e o Enhanced. `DeckEditorChecks`; suíte com 51809 verificações.
 - **Não conferido:** uso prolongado à mão; deck de 80 cartas na tela; duelo online com o deck escolhido.
+
+<a id="u8"></a>
+
+### 24/12/2026 — U8 teclado e controle
+
+- O mapa de teclas, as setas do duelo e a pergunta de fase foram lidos no executável e vistos no original sob Proton.
+- **Conferido** sob Xvfb só com teclas: menu, Options, Card List, montagem de deck com busca, abertura, pedra, papel e tesoura, invocar, trocar Summon
+  por Set, encerrar o turno. A 800×600 o ponteiro parou no mesmo pixel que no original, nas casas comparadas.
+- **Conferido** com um controle virtual do Linux (Xbox 360): do menu ao duelo, invocar, entrar na Battle Phase, mirar, cancelar,
+  atacar, ver o cemitério e encerrar o turno.
+- `KeyboardNavigationChecks`: a tabela da mesa e a navegação por proximidade. Suíte com 52273 verificações; 60 de 60 duelos de fumaça e os 8 replays
+  do original como antes.
+- **Não conferido:** um controle de verdade, Windows, e as janelas de escolha de cartas pelas setas novas.

@@ -19,8 +19,9 @@ static partial class Game
         DrawCardListBackground(extra);
         Raylib.DrawTexture(graphics.Texture(@"j\list\e_cardlistmoji2.bmp"), 205, 0, Color.White);
         bool back = Raylib.CheckCollisionPointRec(mouse, new Rectangle(692 + extra, 0, 108, 93));
+        Focusable(new(692 + extra, 0, 108, 93));
         Raylib.DrawTexture(graphics.Texture(back ? @"j\list\e_back2.bmp" : @"j\list\e_back1.bmp"), 692 + extra, 0, Color.White);
-        if (back && Raylib.IsMouseButtonPressed(MouseButton.Left) || Raylib.IsMouseButtonPressed(MouseButton.Right)) ReturnToMenu();
+        if (back && ButtonPressed(MouseButton.Left) || ButtonPressed(MouseButton.Right)) ReturnToMenu();
 
         var resources = graphics.CardList;
         var grid = resources.Grid.Widened(extra);
@@ -65,6 +66,7 @@ static partial class Game
         for (int slot = 0; slot < grid.PageSize && first + slot < found.Count; slot++)
         {
             var (x, y) = grid.Cell(slot);
+            Focusable(new(x, y, CardGrid.CardWidth, CardGrid.CardHeight));
             DrawLoadingArtwork(found[first + slot], x, y, CardGrid.CardWidth, CardGrid.CardHeight);
             if (first + slot == selected) Raylib.DrawTexture(graphics.Texture(CardListResources.Frame), x - 4, y - 4, Color.White);
         }

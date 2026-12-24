@@ -53,7 +53,7 @@ static partial class Game
         UpdateDeckDrag(input);
         if (Raylib.GetTime() <= deckNoticeUntil) UiMessage(deckNotice, 414, 276);
         if (deckDialog is not null) DrawDeckDialog(deckDialog);
-        else if (input && Raylib.IsMouseButtonPressed(MouseButton.Right)) LeaveCardSwap();
+        else if (input && ButtonPressed(MouseButton.Right)) LeaveCardSwap();
     }
 
     static void DrawSwapDoor()

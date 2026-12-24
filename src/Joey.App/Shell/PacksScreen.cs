@@ -72,6 +72,7 @@ static partial class Game
             var installed = InstalledPacks.First(pack => pack.Id.Equals(choice.Id, StringComparison.OrdinalIgnoreCase));
             var box = new Rectangle(84, y + 6, 40, 23);
             bool works = installed.Pack is not null, on = choice.On && works, over = works && Raylib.CheckCollisionPointRec(mouse, box);
+            Focusable(box, Scroll);
             Raylib.DrawRectangleRec(box, on ? Gold : over ? new Color(80, 92, 110, 255) : new Color(46, 54, 68, 255));
             UiText(on ? "On" : "Off", box.X + 8, box.Y + 2, on ? new Color(24, 20, 10, 255) : works ? Color.White : dim);
             if (over && click) changed = [.. arranged.Select((pack, i) => i == index ? pack with { On = !pack.On } : pack)];
@@ -92,20 +93,27 @@ static partial class Game
 
         if (arranged.Count > 1) DrawTextAt(SmallFont, "The first pack that has an image gives it.", new(84, 544), SmallTextSize, 0, dim);
         var folder = new Rectangle(84, 563, UiTextWidth("Open the folder") + 12, 23);
+        Focusable(folder);
         bool overFolder = Raylib.CheckCollisionPointRec(mouse, folder);
         Raylib.DrawRectangleRec(folder, overFolder ? new Color(80, 92, 110, 255) : new Color(46, 54, 68, 255));
         UiText("Open the folder", folder.X + 6, folder.Y + 2, Color.White);
         if (overFolder && click) OpenPacksFolder();
         UiText(enhanced is null ? "used with High definition" : PacksWaitForStart || changed is not null ? "from the next start" : "", 330, 565, Gold);
-        UiText("Right click: back", 550, 565, dim);
+        UiText("Right click or Backspace: back", 500, 565, dim);
 
         if (changed is not null)
         {
             PlayDuelSound(DuelSoundCue.Decide);
             ChangePlayerOptions(playerOptions with { Packs = changed });
         }
-        if (Raylib.IsMouseButtonPressed(MouseButton.Right)) { packsOpen = false; PlayDuelSound(DuelSoundCue.Return); }
+        if (ButtonPressed(MouseButton.Right)) { packsOpen = false; PlayDuelSound(DuelSoundCue.Return); }
 
+        bool Scroll(PointerDirection arrow)
+        {
+            int before = packScroll;
+            packScroll = Math.Clamp(before + (arrow == PointerDirection.Down ? 1 : -1), 0, Math.Max(0, arranged.Count - rows));
+            return packScroll != before;
+        }
         List<PackChoice> Swap(int a, int b)
         {
             var moved = arranged.ToList();
@@ -114,6 +122,7 @@ static partial class Game
         }
         bool Arrow(Rectangle box, bool up, bool enabled)
         {
+            if (enabled) Focusable(box, Scroll);
             bool over = enabled && Raylib.CheckCollisionPointRec(mouse, box);
             Raylib.DrawRectangleRec(box, over ? new Color(80, 92, 110, 255) : new Color(46, 54, 68, 255));
             float x = box.X + box.Width / 2, y = box.Y + box.Height / 2;

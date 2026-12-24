@@ -128,6 +128,7 @@ static partial class Game
         Raylib.DrawRectangle(65, 366, 670, 226, new Color(16, 20, 28, 215));
 
         if (packsOpen) { DrawPacks(); return; }
+        focusReach = 600; // the next line, however far aside its choices are
         var options = playerOptions;
         OptionRow(368, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
@@ -158,7 +159,7 @@ static partial class Game
             pick => options = options with { DuelLayout = layouts[pick].Id });
         OptionRow(568, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
-        UiText("Right click: back", 550, 569, new Color(170, 176, 186, 255));
+        UiText("Right click or Backspace: back", 500, 569, new Color(170, 176, 186, 255));
 
         if (options != playerOptions)
         {
@@ -166,7 +167,7 @@ static partial class Game
             ChangePlayerOptions(options);
             ApplyFullscreen();
         }
-        if (Raylib.IsMouseButtonPressed(MouseButton.Right)) ReturnToMenu();
+        if (ButtonPressed(MouseButton.Right)) ReturnToMenu();
     }
 
     /// <param name="left">Where the label is; the choices are 190 further, or right after it in the second half of a row.</param>
@@ -178,6 +179,7 @@ static partial class Game
         {
             int width = (int)UiTextWidth(choices[i]) + 12;
             var box = new Rectangle(x, y, width, 19);
+            Focusable(box);
             bool hover = Raylib.CheckCollisionPointRec(mouse, box);
             if (i == current) Raylib.DrawRectangleRec(box, Gold);
             else if (hover || current < 0) Raylib.DrawRectangleRec(box, hover ? new Color(80, 92, 110, 255) : new Color(46, 54, 68, 255));

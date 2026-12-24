@@ -75,7 +75,7 @@ static partial class Game
 
     static void ReadResponseTrapChoice(ResponseTrapChoice choice)
     {
-        if (Raylib.IsMouseButtonReleased(MouseButton.Right) && !debugOverlay.CapturesPointerPress)
+        if (ButtonReleased(MouseButton.Right) && !debugOverlay.CapturesPointerPress)
         {
             // Back to the question: a fresh window (opening animation again).
             responseTrapChoice = null;

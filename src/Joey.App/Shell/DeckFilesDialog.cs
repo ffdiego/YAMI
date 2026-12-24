@@ -47,12 +47,13 @@ static partial class Game
         else if (dialog.Kind is DeckDialogKind.LoadReplay or DeckDialogKind.SaveReplay) DrawReplayFiles(dialog, click);
         else DrawDeckFiles(dialog, click);
         // The right button closes the window, never the screen under it.
-        if (Raylib.IsMouseButtonPressed(MouseButton.Right) && ReferenceEquals(deckDialog, dialog)) deckDialog = null;
+        if (ButtonPressed(MouseButton.Right) && ReferenceEquals(deckDialog, dialog)) deckDialog = null;
     }
 
     static bool SignButton(string normal, string lit, int x, int y, bool click)
     {
         var texture = graphics.CornerKeyedBitmapTexture(DeckArt + normal);
+        Focusable(new(x, y, texture.Width, texture.Height));
         bool over = Hit(new Rectangle(x, y, texture.Width, texture.Height));
         if (over) Raylib.DrawTexture(graphics.CornerKeyedBitmapTexture(DeckArt + lit), x, y, Color.White);
         return over && click;
@@ -76,19 +77,27 @@ static partial class Game
         dialog.Scroll = Math.Clamp(dialog.Scroll, 0, last);
         if (last > 0) Raylib.DrawRectangle(DeckSignX + 281, DeckSignY + 91 + dialog.Scroll * 48 / last, 8, 12, new Color(70, 84, 130, 255));
 
-        bool accept = Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.KpEnter);
+        // Enter accepts what is picked or typed, unless the arrows left the pointer on something: then it presses that.
+        bool accept = (Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.KpEnter)) && (fieldEditing || !PointerOnTarget);
+        bool Scroll(PointerDirection arrow)
+        {
+            int before = dialog.Scroll;
+            dialog.Scroll = Math.Clamp(before + (arrow == PointerDirection.Down ? 1 : -1), 0, last);
+            return dialog.Scroll != before;
+        }
         BeginLogicalScissor((int)list.X, (int)list.Y, (int)list.Width, (int)list.Height);
         for (int shown = 0; shown < DeckListRows && dialog.Scroll + shown < count; shown++)
         {
             int index = dialog.Scroll + shown;
             var line = new Rectangle(list.X, list.Y + shown * DeckListPitch, list.Width, DeckListPitch);
+            Focusable(line, Scroll);
             bool over = Hit(line), chosen = index == dialog.Selected;
             if (over || chosen) Raylib.DrawRectangleRec(line, chosen ? new Color(70, 84, 130, 255) : new Color(70, 84, 130, 60));
             var (text, ink) = row(index);
             DrawTextAt(SignFont, text, new(line.X + 3, line.Y), SignTextSize, 0, chosen ? Color.White : ink);
             if (!over || !click) continue;
             double now = Raylib.GetTime();
-            if (chosen && now - dialog.LastClick < 0.4) accept = true;
+            if (chosen && (ConfirmPressed || now - dialog.LastClick < 0.4)) accept = true;
             (dialog.Selected, dialog.LastClick) = (index, now);
             picked?.Invoke(index);
         }
@@ -181,6 +190,7 @@ static partial class Game
         for (int i = 0; i < answers.Length; i++)
         {
             var button = new Rectangle(box.X + 14 + i * 120, 290, 110, 30);
+            Focusable(button);
             bool over = Hit(button);
             Raylib.DrawRectangleRec(button, over ? Gold : new Color(60, 70, 88, 255));
             UiText(answers[i].Caption, button.X + (button.Width - UiTextWidth(answers[i].Caption)) / 2, button.Y + 6, over ? new Color(24, 20, 10, 255) : Color.White);

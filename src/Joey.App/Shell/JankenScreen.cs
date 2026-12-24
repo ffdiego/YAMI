@@ -165,11 +165,13 @@ static partial class Game
         // Input groups 005664A0(1..4, 6) and the click are latched until an Update reads them: the scene ticks at
         // the native rate, slower than the host frame.
         jankenClick |= Raylib.IsMouseButtonPressed(MouseButton.Left);
-        jankenUp |= Raylib.IsKeyPressed(KeyboardKey.Up);
-        jankenDown |= Raylib.IsKeyPressed(KeyboardKey.Down);
-        jankenLeft |= Raylib.IsKeyPressed(KeyboardKey.Left);
-        jankenRight |= Raylib.IsKeyPressed(KeyboardKey.Right);
-        jankenConfirm |= Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.KpEnter);
+        jankenUp |= ArrowPressed(PointerDirection.Up);
+        jankenDown |= ArrowPressed(PointerDirection.Down);
+        jankenLeft |= ArrowPressed(PointerDirection.Left);
+        jankenRight |= ArrowPressed(PointerDirection.Right);
+        jankenConfirm |= ConfirmPressed;
+        // The original reads only left and right here; with the pointer off the crates, ours goes to them with any key.
+        if (scene.State == 1 && (mouse.Y < NativeJankenScene.BottomRow || mouse.Y >= NativeJankenScene.BottomRowEnd) && (arrowControl is not null || ConfirmPressed)) jankenRight = true;
         if (SceneTransitionActive || !jankenPrimed) jankenClick = jankenUp = jankenDown = jankenLeft = jankenRight = jankenConfirm = false;
         double rate = presentation.Style.PlayAnimations ? presentation.Style.UpdatesPerSecond : JankenFallbackUpdatesPerSecond;
         double units = liveJankenRemainder + Raylib.GetFrameTime() * rate;
@@ -188,7 +190,7 @@ static partial class Game
                 foreach (var cue in scene.Update(input))
                     duelAudio?.Play(cue == JankenCue.Pick ? DuelSoundCue.Cursor : DuelSoundCue.Decide);
                 // 0047FC80 only moves the pointer when the keyboard was used after the mouse.
-                if (keyboard && scene.Warp is { } warp) GlidePointer(warp.X, warp.Y);
+                if ((keyboard || PointerByKeys) && scene.Warp is { } warp) GlidePointer(warp.X, warp.Y);
             }
             DrawJankenList(scene, resources);
         }

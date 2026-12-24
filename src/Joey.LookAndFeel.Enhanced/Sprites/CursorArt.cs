@@ -62,7 +62,11 @@ public static class CursorArt
         return canvas;
     }
 
-    private static void Shadow(VectorCanvas canvas, float[] shape, float x, float y) => canvas.Paint(canvas.Blur(canvas.Move(shape, x, y), 0.45f), 0x101418, 0.38f);
+    /// <summary>The original's shadow: the shape itself moved, grey 89 at alpha 153, with no blur (cursor00.yga: the hand by (4, 3) gives 183 of its 187 pixels).</summary>
+    private static void Shadow(VectorCanvas canvas, float[] shape, float x, float y) => canvas.Paint(canvas.Move(shape, x, y), 0x595959, 153 / 255f);
+
+    /// <summary>The shape with its dark line, which is a whole pixel even in the smallest window.</summary>
+    private static float[] Edge(VectorCanvas canvas, float[] shape, float line) => canvas.Grow(shape, MathF.Max(line, 1.4f / canvas.Scale));
 
     private static void Hand(VectorCanvas canvas, Vector2 at, bool cold)
     {
@@ -72,7 +76,7 @@ public static class CursorArt
             P(2.7f, 26), P(4.2f, 26), P(5.5f, 27.4f), P(6.3f, 29.6f), P(7.2f, 31.3f), P(8.4f, 31.7f), P(9.4f, 30.6f), P(9.9f, 28.4f), P(10, 25), P(9.8f, 21.8f), P(9, 18.8f));
         var cuff = canvas.Curve(at, P(6.6f, 45.6f), P(8.4f, 43.6f), P(9.6f, 44.4f), P(14, 45.4f), P(18.6f, 44.2f), P(20.2f, 43.4f), P(21.8f, 45.2f), P(22.1f, 48), P(22.1f, 55.4f), P(20.4f, 57.6f),
             P(14.2f, 59), P(8, 57.6f), P(6.2f, 55.4f), P(6.2f, 48));
-        var whole = canvas.Grow(VectorCanvas.Either(skin, cuff), 0.95f);
+        var whole = Edge(canvas, VectorCanvas.Either(skin, cuff), 1);
         Shadow(canvas, whole, 4, 3);
         canvas.Paint(whole, cold ? 0x16382Eu : 0x2C1A14u);
 
@@ -115,7 +119,7 @@ public static class CursorArt
     private static void Burst(VectorCanvas canvas, uint color, uint light)
     {
         var shape = canvas.Polygon(default, burst);
-        var outline = canvas.Grow(shape, 0.8f);
+        var outline = Edge(canvas, shape, 0.8f);
         Shadow(canvas, outline, 4, 4);
         canvas.Paint(outline, 0x0C1410);
         canvas.Paint(shape, color);
@@ -127,7 +131,7 @@ public static class CursorArt
     private static void Thought(VectorCanvas canvas)
     {
         var shape = VectorCanvas.Either(canvas.Ellipse(P(38.5f, 12.6f), 23, 10.8f), VectorCanvas.Either(canvas.Ellipse(P(35.8f, 29.4f), 5.4f, 2.6f), canvas.Ellipse(P(26.6f, 34), 3.4f, 2)));
-        var outline = canvas.Grow(shape, 0.85f);
+        var outline = Edge(canvas, shape, 0.85f);
         Shadow(canvas, outline, 3.4f, 3);
         canvas.Paint(outline, 0x101010);
         canvas.Paint(shape, p => VectorCanvas.Blend(p.Y, (14, 0xFFFFFF), (24, 0xE4EAF2)));

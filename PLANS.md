@@ -169,6 +169,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V61 — Interpolação das animações na taxa do monitor.** Status: `Parcial`. Passo fixo de 60 Hz separado do desenho; viagens de carta, espada do ataque, giros e mão interpolados (opção "Card motion"). Próximo: conferir num monitor acima de 60 Hz; depois avisos de fase. Opção futura: modo mais dramático. [Detalhes](docs/plans/VISUALS.md#v61)
 - [x] **V62 — Carta da mão sob o mouse caía a cada ação da fila.** Status: `Concluído` (22/12/2026). A altura passou a ser da carta (`HandLift`), não da posição, e a fila não a zera mais. [Detalhes](docs/plans/VISUALS.md#v62)
 - [x] **V63 — Cartas do deck para o cemitério (0x62).** Status: `Concluído` (24/12/2026). Cada carta viaja virada para cima, uma por uma, como no Needle Worm. Antes o jogo só esperava o tempo. [Detalhes](docs/plans/VISUALS.md#v63)
+- [x] **V64 — Preto das imagens YGA e a sombra do cursor.** Status: `Concluído` (24/12/2026). Sombras e contornos pretos deixavam de ser desenhados: voltou a do Joey na abertura, entre outras. [Detalhes](docs/plans/VISUALS.md#v64)
 
 ## Trilha AI
 
@@ -234,6 +235,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **U5 — Card List.** Status: `Concluído`. Busca por nome, total de cartas na placa, transparências e carregamento HD em segundo plano. [Detalhes](docs/plans/UI.md#u5)
 - [ ] **U6 — Options.** Status: `Parcial`. Velocidade (0,5×, 1×, 1,5×), Joey, movimento suave e tela cheia (F11), salvos na pasta do usuário. Viradas em 3D, luz, cenas extras e gráficos em alta definição também. Falta E7. [Detalhes](docs/plans/UI.md#u6)
 - [x] **U7 — Componentes comuns.** Status: `Concluído`. Campo de texto e carregamento de cartas com indicador prontos; botão direito volta nos menus e pula as falas do Joey. [Detalhes](docs/plans/UI.md#u7)
+- [x] **U8 — Teclado e controle.** Status: `Concluído` (24/12/2026). As setas do original na mesa, a pergunta de fase, e tudo o que se clica alcançável por teclado ou controle. [Detalhes](docs/plans/UI.md#u8)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 

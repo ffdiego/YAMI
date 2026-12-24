@@ -48,16 +48,16 @@ static partial class Game
             var (firstX, firstY) = NativeCoinCallDialog.CoinOrigin(0, frameHeight, coinWidth, strip.Height);
             PointAtFirst(view, firstX + coinWidth / 2, firstY + strip.Height / 2, view.Drag);
             // 00440FA5..00440FEC: left/right take the pointer to a coin.
-            if (Raylib.IsKeyPressed(KeyboardKey.Left) || Raylib.IsKeyPressed(KeyboardKey.Right))
+            if (ArrowPressed(PointerDirection.Left) || ArrowPressed(PointerDirection.Right))
             {
-                int coin = Raylib.IsKeyPressed(KeyboardKey.Left) ? 0 : 1;
+                int coin = ArrowPressed(PointerDirection.Left) ? 0 : 1;
                 var (x, y) = NativeCoinCallDialog.CoinOrigin(coin, frameHeight, coinWidth, strip.Height);
                 GlidePointer(x + coinWidth / 2, y + strip.Height / 2, view.Drag);
             }
             int? hovered = HoveredCoin(frameHeight, coinWidth, strip.Height);
             model.SetHover(hovered);
             onCoin = hovered is not null;
-            if (PointerPressed(MouseButton.Left) || Raylib.IsKeyPressed(KeyboardKey.Enter)) model.Click();
+            if (PointerPressed(MouseButton.Left)) model.Click();
         }
         if (!dragging) BeginWindowDrag(view.Drag, model.AcceptsInput, baseTexture.Width, frameHeight, onCoin);
 

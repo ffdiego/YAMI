@@ -10,7 +10,9 @@ namespace Joey.LookAndFeel;
 /// <summary>NativeSurface: what the YGA loader does (004AAC8C -> 004AB460, then 004AACDD +64h(0,0) and
 /// surface+78h = 1): the alpha is stored as a nibble (alpha >> 4, NativeSurfaceColorLayout upload 10/11) used as
 /// weight n/15 by the compositors (NativePackedAlphaPixel), and pixels whose RGB565 equals pixel (0,0) are the
-/// surface color key, never drawn. BlackColorKey is an older client policy kept for the other families.</summary>
+/// surface color key, never drawn. BlackColorKey is an older client policy, no longer used by the game: it made
+/// holes of the shadows and outlines drawn in black. Joey's shadow in the opening (start/kage.yga, black at alpha 140 with a black
+/// corner) is there in the original (Proton, 24/12/2026), so the key is not a colour alone. SourceAlpha is what the game uses.</summary>
 public enum YgaTransparencyMode { BlackColorKey, SourceAlpha, NativeSurface }
 
 /// <summary>

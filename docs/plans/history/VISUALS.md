@@ -1985,3 +1985,14 @@ demonstração começa com 450 updates parado, não 1800.
   sem, 0,54 s e 0,81 s. A demonstração começa cerca de 7 s depois do último toque com `-speedy`, cerca de 15 s sem.
 - **App, depois da correção** (Fast): 0,27 s e cerca de 0,4 s. Antes: 1,08 s e 1,6 s.
 - **V62**, replay `exodia2` com o mouse parado sobre a mão por 40 s: a carta caía e voltava em 17,5 s e 27,7 s; depois da mudança, nenhuma vez.
+
+<a id="v64"></a>
+
+## V64 — Preto das imagens YGA e a sombra do cursor
+
+24/12/2026. Varredura das imagens `.yga` do DAT: 60 têm preto visível que o cliente apagava, fora as que já usavam o próprio alfa.
+
+- **Comparado com o original sob Proton** a 800×600: abertura do Joey, com a sombra igual na área comparada; pedra, papel e tesoura, visto antes da
+  correção com a sombra dos andaimes faltando.
+- **Cursor:** a sombra calculada bate em 183 dos 187 pixels da de `cursor00.yga`.
+- **Não comparado em imagem:** janelas de ajuda, moeda, dados, letreiros e Exodia depois da mudança.

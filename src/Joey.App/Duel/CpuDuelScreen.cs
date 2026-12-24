@@ -504,7 +504,7 @@ static partial class Game
             if (hovered)
             {
                 target = new(direct.X, direct.Y);
-                if (Raylib.IsMouseButtonPressed(MouseButton.Left))
+                if (ButtonPressed(MouseButton.Left))
                 {
                     CommitHumanAttack(-1);
                     return;

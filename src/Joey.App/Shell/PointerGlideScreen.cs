@@ -42,6 +42,14 @@ static partial class Game
         if (updates > 0) WarpLogicalMouse(pointerGlide.Position.X, pointerGlide.Position.Y);
     }
 
+    /// <summary>The pointer is put where it was going.</summary>
+    static void FinishPointerGlide()
+    {
+        var (x, y) = pointerGlide.Target;
+        pointerGlide.Cancel();
+        WarpLogicalMouse(x - canvasShift, y);
+    }
+
     static (float Scale, Vector2 Origin) CanvasInWindow()
     {
         float scale = Math.Min(Raylib.GetScreenWidth() / (float)logicalWidth, Raylib.GetScreenHeight() / 600f);
@@ -59,5 +67,6 @@ static partial class Game
         var (scale, origin) = CanvasInWindow();
         Raylib.SetMousePosition((int)MathF.Ceiling(origin.X + (x + canvasShift) * scale), (int)MathF.Ceiling(origin.Y + y * scale));
         mouse = new(x, y);
+        pointerWarped = true;
     }
 }

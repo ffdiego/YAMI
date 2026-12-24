@@ -462,14 +462,8 @@ sealed class DatGraphics : IDisposable
             var sprite = NativeYgaSprite.Decode(
                 ReadBytes(name),
                 static (data, size) => Archive.Decode(data, size),
-                NativeDuelCursor.UsesSourceAlpha(name) || NativePhaseNoticeResources.UsesSourceAlpha(name) || NativeSummonCutIn.UsesSourceAlpha(name) ||
-                    others.Any(other => other.Character.Owns(name)) ||
-                    name.StartsWith(NativeVijaResources.Prefix + "vija_", StringComparison.OrdinalIgnoreCase)
-                    ? YgaTransparencyMode.SourceAlpha
-                    : name.Equals(ShuffleFrameEnglish, StringComparison.OrdinalIgnoreCase)
-                        // The frame's inside is black at alpha 102 (nibble 6): a dark see-through panel, not a hole.
-                        ? YgaTransparencyMode.NativeSurface
-                        : YgaTransparencyMode.BlackColorKey);
+                // The frame's inside is black at alpha 102 (nibble 6): a dark see-through panel, not a hole.
+                name.Equals(ShuffleFrameEnglish, StringComparison.OrdinalIgnoreCase) ? YgaTransparencyMode.NativeSurface : YgaTransparencyMode.SourceAlpha);
             texture = UploadYga(sprite);
         }
         else

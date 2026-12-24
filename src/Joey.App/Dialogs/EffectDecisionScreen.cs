@@ -40,6 +40,9 @@ static partial class Game
         /// <summary>Option windows only: the option the arrows are at (+ECh).</summary>
         public int Row { get; set; }
         public bool Submitted { get; set; }
+        /// <summary>The right button went down while the window was there: the press that opened it does not close it.</summary>
+        public bool CancelHeld { get; set; }
+        public bool Shown { get; set; }
     }
 
     static YesNoDialogView? yesNoDialog;
@@ -265,6 +268,8 @@ static partial class Game
         var layout = MeasureYesNoDialog(view);
 
         // Input is read once per render frame, before the native Updates.
+        if (view.Shown && ButtonPressed(MouseButton.Right)) view.CancelHeld = true;
+        view.Shown = true;
         bool active = model.Settled && !model.AnswerPending && !view.Submitted;
         bool dragging = ContinueWindowDrag(view.Drag, active, layout.BaseWidth, layout.FrameHeight);
         bool onButton = false;
@@ -277,13 +282,13 @@ static partial class Game
             if (view.IsOptions)
             {
                 view.Row = model.Hovered is { } over ? NativeYesNoDialog.OptionIndex(over) ?? view.Row : view.Row;
-                bool up = Raylib.IsKeyPressed(KeyboardKey.Up);
-                if (up || Raylib.IsKeyPressed(KeyboardKey.Down)) PointAt(view.Row = Math.Clamp(view.Row + (up ? -1 : 1), 0, view.Buttons.Length - 1));
+                bool up = ArrowPressed(PointerDirection.Up);
+                if (up || ArrowPressed(PointerDirection.Down)) PointAt(view.Row = Math.Clamp(view.Row + (up ? -1 : 1), 0, view.Buttons.Length - 1));
             }
             else if (!view.IsPrompt)
             {
-                if (Raylib.IsKeyPressed(KeyboardKey.Left)) PointAt(0);
-                else if (Raylib.IsKeyPressed(KeyboardKey.Right)) PointAt(1);
+                if (ArrowPressed(PointerDirection.Left)) PointAt(0);
+                else if (ArrowPressed(PointerDirection.Right)) PointAt(1);
             }
             void PointAt(int button)
             {
@@ -298,15 +303,15 @@ static partial class Game
             // its input entry (vtable 005DACF8 +20h, 0043F4D0) only runs the button, while the yes/no one (0043FAF0)
             // reads the right button (+34h) or key 0x14.
             if (!view.IsPrompt && (!view.IsOptions || view.CancelOption is not null) && !debugOverlay.CapturesPointerPress &&
-                Raylib.IsMouseButtonReleased(MouseButton.Right))
+                view.CancelHeld && ButtonReleased(MouseButton.Right))
                 model.Cancel();
             else
             {
                 if (PointerPressed(MouseButton.Left)) model.PointerDown();
-                if (Raylib.IsMouseButtonReleased(MouseButton.Left)) model.PointerUp();
+                if (ButtonReleased(MouseButton.Left)) model.PointerUp();
                 // Enter with nothing pointed at is "yes" (or OK), but no option (004403EB).
-                if (Raylib.IsKeyPressed(KeyboardKey.Enter) && (model.Hovered ?? (view.IsOptions ? null : view.Buttons[0])) is { } chosen)
-                    model.Click(chosen);
+                // With something pointed at, it is a click like the mouse's.
+                if (ConfirmPressed && model.Hovered is null && !view.IsOptions) model.Click(view.Buttons[0]);
             }
         }
         if (!dragging) BeginWindowDrag(view.Drag, active && !model.AnswerPending, layout.BaseWidth, layout.FrameHeight, onButton);

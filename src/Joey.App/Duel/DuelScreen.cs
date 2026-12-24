@@ -796,6 +796,11 @@ static partial class Game
         DrawPhasePanel(turnInput && queuedEquipChoice is null &&
             banishSummonChoice is null && ritualBoardChoice is null);
 
+        // Backspace drops any choice in progress; the right button, one that has no other use for it (005A1580: 00A54E54 & 0x102).
+        bool choosing = queuedEquipChoice is not null || banishSummonChoice is not null || attacker >= 0;
+        bool dropSelection = actionInput && yesNoDialog is null && (Raylib.IsKeyPressed(KeyboardKey.Backspace) && (choosing || choosingTributes || ritualBoardChoice is not null) ||
+            PointerPressed(MouseButton.Right) && choosing);
+        if (dropSelection) PlayDuelSound(DuelSoundCue.Return);
         if (queuedEquipChoice is { } equipChoice &&
                 (equipChoice.Turn != duel.Turn || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||
@@ -805,7 +810,8 @@ static partial class Game
             ritualBoardChoice is { } ritualChoice &&
                 (ritualChoice.Turn != duel.Turn || duel.GameOver || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||
-            actionInput && Raylib.IsKeyPressed(KeyboardKey.Backspace)) ClearDuelSelection();
+            dropSelection) ClearDuelSelection();
+        ReadTableArrows();
         // Refresh eligibility after any turn-changing input in this frame.
         actionInput &= !PhaseBusy && queuedDuel?.IsBusy != true &&
             CanPlayMainOrBattle && CpuDuelController.PendingOwner(duel) is null;
@@ -820,6 +826,8 @@ static partial class Game
             ritualBoardChoice is null && !choosingTributes && !choosingEquip && duel.PendingEndDiscards == 0)
             TryOpenGraveyardBrowse();
         ReadSurrender();
+        if (!dropSelection) ReadPhaseQuestion();
+        if (listWindowFrames > 0) listWindowFrames--;
         if (GraveyardBrowseOpen) actionInput = choiceInput = false;
         // The direct-attack prompt (0xDF) is modal: the field takes no clicks meanwhile.
         if (yesNoDialog is not null || positionDialog is not null || coinCallDialog is not null) actionInput = false;

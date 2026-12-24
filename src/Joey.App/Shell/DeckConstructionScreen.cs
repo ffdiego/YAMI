@@ -97,7 +97,7 @@ static partial class Game
         DrawDeckNotice();
         if (trunkSortOpen) DrawTrunkSortMenu();
         else if (deckDialog is not null) DrawDeckDialog(deckDialog);
-        else if (input && Raylib.IsMouseButtonPressed(MouseButton.Right)) LeaveDeckConstruction();
+        else if (input && ButtonPressed(MouseButton.Right)) LeaveDeckConstruction();
     }
 
     static void DrawKeyed(string name, int x, int y) => Raylib.DrawTexture(graphics.CornerKeyedBitmapTexture(DeckArt + name), x, y, Color.White);
@@ -114,6 +114,7 @@ static partial class Game
     {
         // The background has the button unlit.
         var lit = graphics.CornerKeyedBitmapTexture($"{DeckArt}kabegami\\{name}_1_e.bmp");
+        if (input) Focusable(new(x, y, lit.Width, lit.Height));
         if (!input || deckDragging || !Hit(new Rectangle(x, y, lit.Width, lit.Height))) return false;
         Raylib.DrawTexture(lit, x, y, Color.White);
         return PointerPressed(MouseButton.Left);
@@ -149,6 +150,17 @@ static partial class Game
         (DeckZone Zone, int Index, Rectangle Bounds)? over = null;
         foreach (var slot in DeckSlots())
             if (input && !deckDragging && Hit(slot.Bounds)) over = slot; // the later card lies on top
+        if (input)
+        {
+            var slots = DeckSlots().ToList();
+            for (int i = 0; i < slots.Count; i++)
+            {
+                // Only the part of a card that the next one leaves in sight.
+                var bounds = slots[i].Bounds;
+                if (i + 1 < slots.Count && slots[i + 1].Bounds is var after && after.Y == bounds.Y && after.X < bounds.X + bounds.Width) bounds.Width = after.X - bounds.X;
+                Focusable(bounds);
+            }
+        }
         bool lifted = false;
         foreach (var (zone, index, bounds) in DeckSlots())
         {
@@ -248,6 +260,7 @@ static partial class Game
         DrawTrunkPanel(x);
         bool ready = input && !deckDragging;
         if (TrunkShown) DrawTrunkBar(x, ready);
+        if (!TrunkBeside && ready) Focusable(new(x + 8, 8, 31, 24));
         if (!TrunkBeside && ready && Hit(new Rectangle(x + 8, 8, 31, 24)))
         {
             Raylib.DrawTexture(graphics.Texture(DeckArt + "kabegami\\yajirusi_2.bmp"), x + 8, 8, Color.White);
@@ -274,13 +287,21 @@ static partial class Game
         {
             var card = found[trunkScroll * columns + cell];
             int left = x + cell % columns * (pitch + 4), y = TrunkRowTop + (cell / columns + first) * TrunkRowPitch;
-            bool over = ready && Hit(new Rectangle(left + 6, y - 2, pitch - 6, TrunkRowPitch - 2));
+            var line = new Rectangle(left + 6, y - 2, pitch - 6, TrunkRowPitch - 2);
+            if (input) Focusable(line, Scroll);
+            bool over = ready && Hit(line);
             BeginLogicalScissor(left, 0, pitch, 600);
             DrawTrunkRow(card, left, y, pitch, over);
             Raylib.EndScissorMode();
             if (!over) continue;
             hovered = card;
             if (PointerPressed(MouseButton.Left)) GripDeckCard(card, null);
+        }
+        bool Scroll(PointerDirection arrow)
+        {
+            int before = trunkScroll;
+            trunkScroll = Math.Clamp(before + (arrow == PointerDirection.Down ? 1 : -1), 0, last);
+            return trunkScroll != before;
         }
         if (TrunkShown && found.Count == 0) UiText("No card found.", x + 14, TrunkRowTop + TrunkRowPitch + 14, Color.White);
         return hovered;
@@ -308,6 +329,7 @@ static partial class Game
         foreach (var (kind, art, dx, dy) in trunkKinds)
         {
             var button = graphics.Texture($"{DeckArt}kabegami\\f_{art}_1.bmp");
+            if (ready) Focusable(new(left + dx, top + dy, button.Width, button.Height));
             bool over = ready && Hit(new Rectangle(left + dx, top + dy, button.Width, button.Height));
             Raylib.DrawTexture(over || kind == trunkKind ? graphics.Texture($"{DeckArt}kabegami\\f_{art}_2.bmp") : button, left + dx, top + dy, Color.White);
             if (kind == trunkKind) Raylib.DrawRectangleLines(left + dx - 1, top + dy - 1, button.Width + 2, button.Height + 2, Color.White);
@@ -318,6 +340,7 @@ static partial class Game
         { TrunkSort.Attack => 1, TrunkSort.Defense => 2, TrunkSort.Type => 3, TrunkSort.Attribute => 4, TrunkSort.Level => 5, _ => 0 };
         var sort = graphics.Texture(DeckArt + "icon\\icon_sort.bmp");
         Raylib.DrawTextureRec(sort, new Rectangle(icon * 22, 0, 22, 21), new(left + 113, top + 8), Color.White);
+        if (ready) Focusable(new(left + 113, top + 8, 22, 21));
         if (ready && Hit(new Rectangle(left + 113, top + 8, 22, 21)) && PointerPressed(MouseButton.Left)) trunkSortOpen = true;
     }
 
@@ -384,7 +407,7 @@ static partial class Game
     {
         DrawKeyed("kabegami\\right.bmp", TrunkRightX, 0);
         const int track = 66, travel = 533 - 60 - 66;
-        if (!Raylib.IsMouseButtonDown(MouseButton.Left)) trunkBarHeld = false;
+        if (!ButtonDown(MouseButton.Left)) trunkBarHeld = false;
         if (input && !deckDragging && PointerPressed(MouseButton.Left) && mouse.X >= TrunkRightX + 6)
         {
             if (mouse.Y is >= 44 and < track) trunkScroll--;
@@ -408,6 +431,7 @@ static partial class Game
         foreach (var (sort, art, dx, dy) in buttons)
         {
             var button = graphics.Texture($"{DeckArt}filter_small_e\\{art}_1.bmp");
+            Focusable(new(x + dx, y + dy, button.Width, button.Height));
             bool over = Hit(new Rectangle(x + dx, y + dy, button.Width, button.Height));
             if (over || sort == trunkSort) Raylib.DrawTexture(graphics.Texture($"{DeckArt}filter_small_e\\{art}_2.bmp"), x + dx, y + dy, Color.White);
             if (!over || !PointerPressed(MouseButton.Left)) continue;
@@ -415,7 +439,7 @@ static partial class Game
             (trunkSort, trunkSortOpen) = (sort, false);
             RefreshTrunk();
         }
-        if (Raylib.IsMouseButtonPressed(MouseButton.Right)) trunkSortOpen = false;
+        if (ButtonPressed(MouseButton.Right)) trunkSortOpen = false;
     }
 
     // ------------------------------------------------------------------ moving cards
@@ -423,9 +447,9 @@ static partial class Game
     static void GripDeckCard(Card card, DeckZone? from)
     {
         double now = Raylib.GetTime();
-        if (deckLastClick is { } last && last.Card.Id == card.Id && last.From == from && now - last.At < 0.4)
+        if (ConfirmPressed || deckLastClick is { } last && last.Card.Id == card.Id && last.From == from && now - last.At < 0.4)
         {
-            // A double click puts the card in or takes it out, without dragging.
+            // A double click, or one press of the key that confirms, puts the card in or takes it out, without dragging.
             deckLastClick = null;
             deckGrip = null;
             if (CardSwapOpen && from is { } place) MoveDeckCard(card, place, place == DeckZone.Side ? DeckEditor.HomeOf(card) : DeckZone.Side);
@@ -465,7 +489,7 @@ static partial class Game
             DrawArtwork(grip.Card, x, y, DeckCardWidth, DeckCardHeight);
             Raylib.DrawRectangleLinesEx(new(x - 3, y - 3, DeckCardWidth + 6, DeckCardHeight + 6), 3, new Color(0, 220, 40, 255));
         }
-        if (Raylib.IsMouseButtonDown(MouseButton.Left)) return;
+        if (ButtonDown(MouseButton.Left)) return;
         bool dropped = deckDragging;
         (deckGrip, deckDragging) = (null, false);
         if (!dropped) return;

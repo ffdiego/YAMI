@@ -7,6 +7,8 @@ Kaiba e Yugi (opcional): copie tambem os arquivos dos jogos deles, com estes nom
    Kaiba the Revenge   data.dat -> dataK.dat   voice.dat -> voiceK.dat
    Yugi the Destiny    data.dat -> dataY.dat   voice.dat -> voiceY.dat
 
+Mouse, teclado (setas, Enter, Backspace, Esc) ou controle: os tres funcionam.
+
 Jogar em dois na mesma rede: Duel Mode -> 2-Player Duel.
 Um clica em HOST; o outro clica em GUEST e escolhe a partida.
 Se ela nao aparecer, quem hospeda precisa liberar o YAMI no firewall (TCP 5180 e UDP 5181).

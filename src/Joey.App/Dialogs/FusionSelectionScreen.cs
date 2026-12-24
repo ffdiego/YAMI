@@ -127,7 +127,7 @@ static partial class Game
     {
         var visible = VisibleHand(ViewPlayer);
         // The picks carry the attached fusion mark (DrawPickMarks).
-        if (Raylib.IsMouseButtonReleased(MouseButton.Right))
+        if (ButtonReleased(MouseButton.Right))
         {
             selectedFusionMaterials.Clear();
             fusionMaterialRound++;

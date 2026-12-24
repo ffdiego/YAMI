@@ -38,11 +38,18 @@ Parado no menu, o jogo joga uma demonstração sozinho, como o original.
 
 ## Durante o duelo
 
-| Entrada | O que faz |
+Dá para jogar com o mouse, o teclado ou um controle, e misturar os três. As setas levam o ponteiro de uma coisa à outra.
+
+| Mouse | Teclado | Controle | O que faz |
+| --- | --- | --- | --- |
+| Mover | Setas | Direcional ou alavanca esquerda | Vai à próxima carta, botão ou opção |
+| Clique | Enter | Botão de baixo (A, ✕) | Joga a carta, escolhe, confirma |
+| Botão direito | Backspace | Botão da direita (B, ○) | Troca o que a carta vai fazer (Summon, Set, Activate); cancela; volta |
+| Botão direito na mesa vazia | Esc | Start | Pergunta para onde vai o turno: batalha, fim ou continuar |
+
+| Outras teclas | O que faz |
 | --- | --- |
-| Clique | Joga a carta ou escolhe o alvo |
-| Botão direito | Troca o que a carta sob o ponteiro vai fazer (Summon, Set, Activate) ou cancela |
-| Esc | Pula a cena do adversário; nas outras telas, volta |
+| Esc | Fora do duelo, volta; na cena do adversário, pula |
 | F2 | Troca a disposição da tela (só em alta definição) |
 | F4 | Mostra o visual original e volta |
 | F11 | Tela cheia |

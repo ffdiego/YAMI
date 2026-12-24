@@ -17,7 +17,7 @@ static partial class Game
     static int DrawTitleMenu(MenuResources menu, bool duelStrip)
     {
         if (titleMenu.Duel != duelStrip) titleMenu.Open(duelStrip); // back from another screen
-        bool click = Raylib.IsMouseButtonPressed(MouseButton.Left);
+        bool click = ButtonPressed(MouseButton.Left);
         int chosen = titleMenu.Advance(titleMenuClock.Advance(TimeSpan.FromSeconds(Math.Min(Raylib.GetFrameTime(), 0.25)), presentation.Style));
         // Not in the original: a second click, or a style without animations, does not wait for the blinking.
         if (chosen < 0 && titleMenu.Now == NativeTitleMenu.Stage.Chosen && (click || !presentation.Style.PlayAnimations)) (chosen, click) = (titleMenu.Finish(), false);
@@ -26,6 +26,9 @@ static partial class Game
         Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
         DrawOtherGames();
         if (!duelStrip && chosen < 0 && !click && DemonstrationDue()) { StartDemonstration(); return -1; }
+        if (titleMenu.Now == NativeTitleMenu.Stage.Open)
+            for (int row = 0; row < 5; row++)
+                if (!duelStrip || row != DuelistLevelRow) Focusable(new(menu.Buttons.X, menu.Buttons.Y + row * MenuResources.ButtonHeight, MenuResources.ButtonWidth, MenuResources.ButtonHeight));
         int hover = menu.Hit(mouse.X, mouse.Y);
         if (duelStrip && hover == DuelistLevelRow) hover = -1;
         if (titleMenu.Now == NativeTitleMenu.Stage.Switching)

@@ -14,6 +14,8 @@ public sealed class NativePointerGlide
     /// <summary>Where the pointer was last put.</summary>
     public (int X, int Y) Position { get; private set; }
 
+    public (int X, int Y) Target => (from.X + distance.X, from.Y + distance.Y);
+
     public void Start((int X, int Y) pointer, (int X, int Y) target)
     {
         (from, distance, step, Active, Position) = (pointer, (target.X - pointer.X, target.Y - pointer.Y), 0, true, pointer);

@@ -48,8 +48,7 @@ static partial class Game
             }
         DrawDuelDim(duelResultDim.Dark ? 0x100 : duelResultDim.DrawLevel);
 
-        bool acknowledged = !ConsoleCapturesInput && !visualReviewPaused && (Raylib.IsKeyPressed(KeyboardKey.Enter) ||
-            Raylib.IsKeyPressed(KeyboardKey.Escape) || PointerPressed(MouseButton.Left));
+        bool acknowledged = !ConsoleCapturesInput && !visualReviewPaused && (Raylib.IsKeyPressed(KeyboardKey.Escape) || PointerPressed(MouseButton.Left));
         bool boarding = matchBoard is not null;
         if (boarding)
         {
