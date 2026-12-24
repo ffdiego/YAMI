@@ -73,7 +73,9 @@ public static class CardTextCli
     private static string Clean(string? text)
     {
         if (text is null) return "";
-        text = archetypeNote.Replace(text.Replace("\r", ""), "");
+        text = text.Replace("\r", "");
+        // A card that is nothing but such a note keeps it: Cyber Harpie's name counts as Harpie Lady here too.
+        if (archetypeNote.Replace(text, "") is var plain && !string.IsNullOrWhiteSpace(plain)) text = plain;
         var clean = new StringBuilder(text.Length);
         foreach (char c in text)
             clean.Append(c switch { '●' or '・' => "•", '★' or '☆' => "*", '＜' => "<", '＞' => ">", '／' => "/", ' ' => " ", _ => c.ToString() });
