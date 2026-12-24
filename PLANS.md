@@ -168,6 +168,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V60 — Ground Collapse no tabuleiro (chinka).** Status: `Parcial`. O objeto do campo (`00449330`, Draw `00449850`) desenha o desabamento nas Zonas de Monstro bloqueadas (chinka1→4, contador de 3 bits até 7, máscara de `00569FC0`/`00569E10`) e o apontador do `0x08` com 0x10000 (chinka_mark2/1 girando −4/−8 por `005F2FB4`, nos updates com `c & 2`). Conferido no `chainlink-replay` sob Xvfb. As marcas surgem depois do apontador, como no original. Falta só a comparação de pixels. [Detalhes](docs/plans/VISUALS.md#v60)
 - [ ] **V61 — Interpolação das animações na taxa do monitor.** Status: `Parcial`. Passo fixo de 60 Hz separado do desenho; viagens de carta, espada do ataque, giros e mão interpolados (opção "Card motion"). Próximo: conferir num monitor acima de 60 Hz; depois avisos de fase. Opção futura: modo mais dramático. [Detalhes](docs/plans/VISUALS.md#v61)
 - [x] **V62 — Carta da mão sob o mouse caía a cada ação da fila.** Status: `Concluído` (22/12/2026). A altura passou a ser da carta (`HandLift`), não da posição, e a fila não a zera mais. [Detalhes](docs/plans/VISUALS.md#v62)
+- [x] **V63 — Cartas do deck para o cemitério (0x62).** Status: `Concluído` (24/12/2026). Cada carta viaja virada para cima, uma por uma, como no Needle Worm. Antes o jogo só esperava o tempo. [Detalhes](docs/plans/VISUALS.md#v63)
 
 ## Trilha AI
 

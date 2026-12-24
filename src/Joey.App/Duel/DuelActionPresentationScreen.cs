@@ -105,6 +105,12 @@ static partial class Game
                 return;
             }
             BeginCommandPacing(command, resolvedSpellDeparture: false);
+            if (command.Command is SendToGraveyardCommand { Target.Zone: DuelZone.Deck } milled && presentation.Style.PlayAnimations &&
+                DeckTopDeparture(milled.Target) is { } fromDeck)
+            {
+                active.Capture(command.Sequence, fromDeck);
+                return;
+            }
             var description = duel.DescribeActionPresentation(command.Command);
             Rectangle? origin = null;
             if (description is { Source.Zone: DuelZone.Hand } hand)
@@ -145,6 +151,18 @@ static partial class Game
             return new(target, card, new(DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(ToCardBounds(bounds))),
                 target.Side == ViewPlayer ? 0 : 256, FaceDown: duel.SpellFaceDown[target.Side, zone]));
         }
+        return null;
+    }
+
+    /// <summary>Native 0x62 (00571FC0): each card asks 0040CDB0 for its own travel from the Deck (0x801A: face-up from the start, unlike the
+    /// 0x1A of a draw) to the Graveyard.</summary>
+    static SpellDeparture? DeckTopDeparture(CardTarget target)
+    {
+        int count = duel.DeckCount(target.Side);
+        for (int index = 0; index < count; index++)
+            if (duel.TryCaptureCardTarget(target.Side, DuelZone.Deck, index, out var at) && at == target)
+                return new(target, duel.DeckSnapshot(target.Side)[index],
+                    new(PileTravelBounds(NativeDuelLayout.DeckBounds(target.Side == ViewPlayer), VisibleDeckCount(target.Side)), target.Side == ViewPlayer ? 0 : 256, FaceDown: false));
         return null;
     }
 

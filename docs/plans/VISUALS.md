@@ -727,3 +727,14 @@ Falta:
 Status: `Concluído` (22/12/2026). `ClearDuelSelection`, chamada a cada ação da fila, também zerava a altura das cartas das duas mãos:
 a que estava sob o mouse descia e subia de novo. A altura agora pertence à carta (`HandLift`), acompanha a carta quando outra entra
 ou sai, e só zera em duelo novo.
+
+## V63 — Cartas do deck para o cemitério (0x62)
+
+<a id="v63"></a>
+
+Status: `Concluído` (24/12/2026), notado pelo mantenedor com o Needle Worm. O comando `0x62` (`00571FC0`) pede a `0040CDB0` uma viagem por carta, do deck ao
+cemitério. A origem é `0x801A`, com o bit de face ligado: a carta vai virada para cima desde o topo do deck (na compra, a origem é `0x1A`, sem ele).
+O App respeitava o tempo do comando (13 updates na primeira carta, 11 nas seguintes), mas não desenhava a viagem.
+
+- **Tempo:** nas 37 cartas do replay `esgota-cartas-2` a duração não mudou.
+- **Lido no assembly, não comparado em imagem** com o original.
