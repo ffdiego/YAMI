@@ -308,4 +308,8 @@ Validação:
 - Dois jogos em Xvfb, em dois namespaces de rede com IPs próprios, com entrada X falsa: lista vazia, partida achada, entrada e várias jogadas em
   sincronia. O mesmo com `--server=` e um `Joey.Server`.
 
-Não verificado: duas máquinas físicas, Windows e o aviso do firewall dele.
+- Pacotes de `tools/release.sh`, em pastas novas: o de Linux e o de Windows, este sob o Wine do Proton 9 e com
+  `DOTNET_SYSTEM_GLOBALIZATION_USENLS=1` (a ICU do Wine é incompleta). Windows hospedando com Linux entrando, e o contrário: 33 jogadas em cada
+  partida, sem divergência, até o roteiro fechar o jogo.
+
+Não verificado: Windows de verdade, o aviso do firewall dele, duas máquinas físicas e uma partida em rede até o fim nesses pacotes.
