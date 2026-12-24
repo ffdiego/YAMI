@@ -5,7 +5,9 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
     </PropertyGroup>
+    <ItemGroup><EmbeddedResource Include="Assets/icon-*.png" LogicalName="%(Filename)%(Extension)" /></ItemGroup>
     <ItemGroup>
         <ProjectReference Include="../Joey.Core/Joey.Core.csproj" /><ProjectReference Include="../Joey.AI/Joey.AI.csproj" />
         <ProjectReference Include="../Joey.LookAndFeel/Joey.LookAndFeel.csproj" />

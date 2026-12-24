@@ -152,6 +152,7 @@ Status: `Parcial`. [Relato](history/UI.md#u6)
 
 <a id="u7"></a>
 
+- **Ícone** (mantenedor, 24/12/2026): três cartas, uma para cada jogo, com um pentagrama invertido. Desenho próprio, em `src/Joey.App/Assets` (`icon.svg`; `icon-small.svg` até 32 pixels). Vai na janela (`WindowIcon.cs`) e no `.exe`. O Wayland só mostra o ícone de aplicativos instalados.
 - **Sair do duelo** (mantenedor, 21/12/2026): só no próprio turno e pelo próprio deck. O primeiro clique troca o cursor por "Surrender"; o segundo abre "Do you surrender ?" (dlg 7); tirar o mouse do deck recomeça. Desistir volta ao submenu e não custa estrela; num Match, perde aquele duelo e a partida segue. Online, o servidor dá a partida ao oponente.
   - Esc não sai mais do duelo nem do jokenpô. Continua valendo no duelo de desenvolvimento, depois de uma falha e com a conexão perdida.
 - **Esc ou o botão direito pulam a fala do Joey** antes do duelo (segue para o jokenpô) e depois dele (volta ao submenu).

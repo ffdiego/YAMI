@@ -243,6 +243,7 @@ static partial class Game
         Raylib.SetTraceLogLevel(args.Contains("--raylib-verbose") ? TraceLogLevel.Info : TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
         Raylib.InitWindow(800, 600, "YugiRE");
+        SetWindowIcon();
         duelTheme = new();
         if (Option(args, "--window-scale=") is string windowScale &&
             float.TryParse(windowScale, System.Globalization.CultureInfo.InvariantCulture, out float factor) && factor > 0)
