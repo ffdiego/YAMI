@@ -22,3 +22,5 @@ No Visual Studio, abra `YugiRE.sln` e escolha **Joey.App** como projeto de inici
 em `passion/`, nos diretórios acima da pasta atual.
 
 O texto do primeiro protótipo está em [archive/prototipo-2026-11.md](../archive/prototipo-2026-11.md).
+
+`tools/release.sh` gera os arquivos de um release, para Windows e Linux, em `scratch/release`. A versão está em `src/Directory.Build.props`.

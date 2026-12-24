@@ -1,0 +1,19 @@
+YAMI - Yu-Gi-Oh! Power of Chaos refeito
+
+1. Copie para esta pasta o data.dat e o Voice.dat da sua copia de Joey the Passion.
+2. Abra o YAMI.
+
+Kaiba e Yugi (opcional): copie tambem os arquivos dos jogos deles, com estes nomes.
+   Kaiba the Revenge   data.dat -> dataK.dat   voice.dat -> voiceK.dat
+   Yugi the Destiny    data.dat -> dataY.dat   voice.dat -> voiceY.dat
+
+Jogar em dois na mesma rede: Duel Mode -> 2-Player Duel.
+Um clica em HOST; o outro clica em GUEST e escolhe a partida.
+Se ela nao aparecer, quem hospeda precisa liberar o YAMI no firewall (TCP 5180 e UDP 5181).
+Os dois precisam da mesma versao do YAMI e do mesmo data.dat.
+
+Algo deu errado? As mensagens do jogo ficam em user/yami.log.
+
+Guia completo: https://github.com/ffdiego/YugiRE/blob/main/docs/uso/jogar.md
+
+Projeto de fas, sem vinculo com a Konami. Nenhum arquivo do jogo original acompanha o YAMI.

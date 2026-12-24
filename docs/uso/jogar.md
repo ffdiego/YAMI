@@ -7,7 +7,8 @@
 3. Abra o `YAMI` (`YAMI.exe` no Windows).
 
 Os arquivos do jogo original são só lidos. O que o YAMI grava (opções, decks, estrelas, replays) fica na pasta `user/`, ao lado dele, ou na pasta
-de dados do seu usuário (`%appdata%/YAMI` no Windows) se ali não der para gravar.
+de dados do seu usuário (`%appdata%/YAMI` no Windows) se ali não der para gravar. As mensagens da última execução ficam em `user/yami.log`: é o que
+mandar quando algo der errado.
 
 ## Kaiba e Yugi
 

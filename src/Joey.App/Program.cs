@@ -102,6 +102,7 @@ static partial class Game
         useLegacySelection = args.Contains("--legacy-selection");
         aiReactionsDisabled = args.Contains("--disable-ai-reactions");
         duelUserDir = Option(args, "--user-dir=") ?? UserDirectory.Default();
+        if (!IgnoresPlayerOptions(args)) AppLog.Start(duelUserDir);
         // The Options may ask for the Enhanced resources, which are loaded with the rest of the game.
         if (!IgnoresPlayerOptions(args) && (ReadPlayerOptions(args) ?? new()).Enhanced && !args.Any(arg => arg is "--enhanced" or "--classic" or "--instant")) args = [.. args, "--enhanced"];
         presentation.SetStyle(SelectPresentationStyle(args));

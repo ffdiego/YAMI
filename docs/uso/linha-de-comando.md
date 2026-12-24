@@ -31,3 +31,5 @@ caminho do `data.dat`, o jogo o procura ao lado do executável, na pasta atual e
 | `--inspect-visual-dat`, `--inspect-voice-dat` | Inventário dos recursos visuais e de voz. |
 | `--review-*=…` | Telas isoladas de revisão visual (cadeias, fusões, dados, moeda, reações etc.). |
 | `--native-cosine=ARQ`, `--legacy-selection`, `--raylib-verbose` | Diagnóstico. |
+
+A versão pronta para Windows não abre um terminal: o que ela escreveria nele está em `user/yami.log`.
