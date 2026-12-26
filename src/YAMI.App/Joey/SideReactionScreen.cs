@@ -4,7 +4,7 @@ using YAMI.LookAndFeel;
 using YAMI.LookAndFeel.Enhanced.Motion;
 using Raylib_cs;
 
-// E7: the opponent's reactions beside the duel, in a small panel somewhere on the table where it hides no card (E22). Nothing waits for them. The persona chooses them as always
+// E7: the opponent's reactions beside the duel, in a small panel somewhere on their side of the table where it hides no card (E22). Nothing waits for them. The persona chooses them as always
 // (LiveActivationReaction.cs); only where and when they are seen changes. Kaiba's and Yugi's scenes for one card (CharacterCutInScreen.cs) come here
 // too; Joey's two summon cut-ins stay as they are.
 static partial class Game
@@ -154,8 +154,8 @@ static partial class Game
     /// <summary>Since when it is there, and until when nobody looks for a better place.</summary>
     static int sidePlaceUpdate, sidePlaceSettled;
 
-    /// <summary>A place drawn by lot among those that hide no card. If one lands under the picture later, it jumps somewhere else.</summary>
-    static ReactionPlace SideReactionPlace()
+    /// <summary>A place drawn by lot among those that hide no card, on the side of who reacts. If one lands under the picture later, it jumps somewhere else.</summary>
+    static ReactionPlace SideReactionPlace(int side)
     {
         const int settle = 15; // no jumping about faster than this
         const float touched = 0.08f; // of the picture: a card's edge under it is no reason to jump
@@ -165,7 +165,7 @@ static partial class Game
         // The bricks on the right of a wide screen are as good a place as the table.
         var table = new System.Drawing.RectangleF(DuelLayout.NativeTableLeft, 0, Math.Max(DuelLayout.TableWidth, logicalWidth - canvasShift - DuelLayout.NativeTableLeft), DuelLayout.Height);
         var better = Enumerable.Range(0, DatGraphics.PhaseButtons.Length).Select(i => DuelSurfaceLayout.PhaseButton(i)).Select(at => new System.Drawing.RectangleF(at.X, at.Y, at.Width, at.Height)).ToArray();
-        var next = ReactionPlace.Choose(table, covered, (sidePlace ?? lastSidePlace)?.Middle, Random.Shared, better);
+        var next = ReactionPlace.Choose(ReactionPlace.Half(table, near: side == ViewPlayer), covered, (sidePlace ?? lastSidePlace)?.Middle, Random.Shared, better);
         sidePlaceSettled = sideReactionUpdates + settle;
         if (sidePlace is { } here && next.Cost(covered) > 0 && here.Cost(covered) <= next.Cost(covered) * 1.5f) return here;
         (sidePlace, sidePlaceUpdate) = (next, sideReactionUpdates);
@@ -177,7 +177,7 @@ static partial class Game
     static void DrawSideReaction()
     {
         if (sideReactions.Current is not { HasPicture: true } current || current.Bank is not null && current.Playback.Counter == 0 || sidePanel is not { } panel) return;
-        var place = SideReactionPlace();
+        var place = SideReactionPlace(current.Side);
         float fraction = (float)UpdateFraction(sideReactionClock), since = sideReactionUpdates - sidePlaceUpdate + fraction;
         float size = place.Size * ReactionFrame.Growth(since, sideReactionLeaving is { } gone ? ReactionFrame.Out - gone - fraction : null);
         if (size <= 0.02f) return;

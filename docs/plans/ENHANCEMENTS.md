@@ -425,9 +425,10 @@ Status: `Concluído`. [Relato](history/UI.md#e21)
 
 <a id="e22"></a>
 
-**Lugar sorteado das reações: feito** (24/12/2026; ideia do mantenedor; `ReactionPlace` em `SideReactions.cs`). O quadro do [E7](#e7) aparece em qualquer ponto da mesa, um pouco torto, como nos quadros de humor do anime.
+**Lugar sorteado das reações: feito** (24/12/2026; ideia do mantenedor; `ReactionPlace` em `SideReactions.cs`). O quadro do [E7](#e7) aparece num ponto sorteado da mesa, um pouco torto, como nos quadros de humor do anime.
+- **Sempre no lado de quem reage** (25/12/2026; pedido do mantenedor): metade de cima para o adversário, de baixo para o jogador. Fica claro quem fala, também quando houver persona dos dois lados. Cada reação guarda o seu dono (`LiveReaction.Side`).
 - **Nunca sobre uma carta enquanto houver lugar:** campo, mãos, decks, Cemitérios e cartas fora do jogo contam. As cartas mostradas grandes (ativação, batalha) contam também. Os botões das fases são poupados, mas valem menos que uma carta. Numa tela larga, os tijolos à direita também servem.
-- **Mesa cheia:** o quadro diminui (85% e 70%) antes de cobrir algo; sem saída, vai para onde esconde menos.
+- **Lado cheio:** o quadro diminui (85% e 70%) antes de cobrir algo; sem saída, vai para onde esconde menos, sem passar para o outro lado.
 - **Dois seguidos** aparecem em lugares diferentes. Se uma carta chega embaixo do quadro, ele pula para outro lugar.
 - O quadro surge crescendo e some encolhendo, em vez de vir da borda.
 

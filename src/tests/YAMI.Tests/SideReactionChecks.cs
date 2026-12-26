@@ -49,6 +49,10 @@ static class SideReactionChecks
         // The same gap, over the phase buttons: they give way to a card, not to an empty table.
         check(ReactionPlace.Choose(table, narrow, null, random, [new(405, 240, 195, 120)]).Cost(narrow) == 0 &&
             Enumerable.Range(0, 20).All(_ => ReactionPlace.Choose(table, some, null, random, [new(205, 0, 60, 600)]) is { Middle.X: > 340 }), "E22 the buttons are covered only to spare a card");
+        // Each side keeps to its half, with its picture whole, even when every zone of it is taken.
+        RectangleF[] rows = [.. from y in new[] { 104, 212, 316, 424 } from x in Enumerable.Range(0, 5) select new RectangleF(344 + x * 78, y, 50, 72)];
+        check(new[] { true, false }.All(near => Enumerable.Range(0, 30).All(_ => ReactionPlace.Choose(ReactionPlace.Half(table, near), rows, new(500, near ? 450 : 150), random) is var place &&
+            ReactionFrame.Corners(place.Middle, place.Size, 0).All(c => near ? c.Y >= 300 : c.Y <= 300))), "E22 a reaction stays on the side of who reacts, even on a full table");
         RectangleF[] full = [new(205, 0, 595, 400), new(205, 400, 300, 200), new(505, 400, 295, 180)];
         var least = ReactionPlace.Choose(table, full, null, random);
         check(least.Cost(full) > 0 && least.Middle.X > 500 && least.Middle.Y > 500, "E22 on a full table, where it hides the least");

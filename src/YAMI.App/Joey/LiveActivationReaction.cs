@@ -16,6 +16,8 @@ static partial class Game
         public int Frames = VoiceFrames;
         /// <summary>Not a bust: a scene for one card (Kaiba's Blue-Eyes; Yugi's Swords and summons).</summary>
         public (CharacterCutIn Scene, IReadOnlyList<CutInStep> Steps, int Variant)? CutIn;
+        /// <summary>Who reacts. Only the opponent has a persona for now.</summary>
+        public int Side { get; init; } = 1 - ViewPlayer;
         public bool HasPicture => Bank is not null || CutIn is not null;
     }
 

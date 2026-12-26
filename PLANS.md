@@ -221,7 +221,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E19 — Cursor vetorial.** Status: `Concluído` (23/12/2026). A mão e os balões do original em formas, em qualquer resolução; ações corretas com a mesa deslocada. [Detalhes](docs/plans/ENHANCEMENTS.md#e19)
 - [x] **E20 — Tudo carregado antes do duelo.** Status: `Concluído` (23/12/2026). Fim da travada de meio segundo na distribuição das cartas: modelo HD, faces dos decks e sprites prontos antes. [Detalhes](docs/plans/ENHANCEMENTS.md#e20)
 - [x] **E21 — Pacotes de melhorias em `.zip`.** Status: `Concluído` (23/12/2026). Imagens e fontes do Enhanced lidas de pacotes, com lista em Options e `YAMI.Tools pack`. Próximos: sprites ampliados e sons. [Detalhes](docs/plans/ENHANCEMENTS.md#e21)
-- [x] **E22 — Lugar sorteado das reações.** Status: `Concluído` (24/12/2026). O quadro aparece em qualquer ponto livre da mesa e muda de lugar se uma carta chega ali. [Detalhes](docs/plans/ENHANCEMENTS.md#e22)
+- [x] **E22 — Lugar sorteado das reações.** Status: `Concluído` (24/12/2026). O quadro aparece num ponto livre do lado de quem reage e muda de lugar se uma carta chega ali. [Detalhes](docs/plans/ENHANCEMENTS.md#e22)
 - [x] **E23 — Alta definição também em movimento e no verso.** Status: `Concluído` (24/12/2026). Invocações, viradas, quebra, exclusão e fusão com a carta HD; verso HD no pacote. [Detalhes](docs/plans/ENHANCEMENTS.md#e23)
 - [x] **E24 — Textos das cartas em outro idioma, num pacote.** Status: `Concluído` (24/12/2026). Nome e descrição em português (705 de 771 cartas) pela API do YGOPRODeck; o jogo por dentro segue igual. [Detalhes](docs/plans/ENHANCEMENTS.md#e24)
 

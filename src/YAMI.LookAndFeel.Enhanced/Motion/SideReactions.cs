@@ -110,7 +110,7 @@ public static class ReactionFrame
     }
 }
 
-/// <summary>Where on the table a reaction shows: anywhere, but not over a card while there is room.</summary>
+/// <summary>Where on the table a reaction shows: anywhere on the side of who reacts, but not over a card while there is room.</summary>
 public readonly record struct ReactionPlace(Vector2 Middle, float Size, float Tilt)
 {
     /// <summary>Tried in this order: a smaller picture is better than a covered card.</summary>
@@ -119,7 +119,10 @@ public readonly record struct ReactionPlace(Vector2 Middle, float Size, float Ti
     /// <summary>The picture is slanted and may be tilted: room for its corners.</summary>
     private const float Room = 4;
 
-    /// <param name="table">Left, top, width and height.</param>
+    /// <summary>The half of the table of one side: the lower one is the player's. A picture never leaves it, so that it is plain whose it is.</summary>
+    public static RectangleF Half(RectangleF table, bool near) => new(table.X, near ? table.Y + table.Height / 2 : table.Y, table.Width, table.Height / 2);
+
+    /// <param name="table">Left, top, width and height of where it may be.</param>
     /// <param name="covered">The cards.</param>
     /// <param name="last">Where the one before was; the next is somewhere else if it can.</param>
     /// <param name="better">What is better left in sight as well, but matters less than a card.</param>
@@ -134,7 +137,7 @@ public readonly record struct ReactionPlace(Vector2 Middle, float Size, float Ti
             var elsewhere = free.Where(spot => last is not { } before || Vector2.Distance(before, spot.Middle) > ReactionFrame.Width).ToArray();
             return At(random.GetItems(elsewhere.Length > 0 ? elsewhere : free, 1)[0], size);
         }
-        // A full table: the places that hide the least.
+        // A full side: the places that hide the least.
         var all = Spots(table, covered, Sizes[^1]).OrderBy(spot => spot.Cost).ToArray();
         return At(random.GetItems(all[..Math.Max(1, all.Length / 50)], 1)[0], Sizes[^1]);
     }

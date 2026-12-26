@@ -223,3 +223,7 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
 - Pedido do mantenedor: trocar nome e descrição por um `.zip`. Nada de raspar páginas: a API pública do site responde todas as cartas de um idioma de uma vez.
 - Todas as letras dos 978 textos existem nas fontes da carta. Testes E24 em `ResourcePackChecks`.
 - **Não conferido:** os textos carta a carta contra as regras daqui; francês, alemão e italiano, que só passam pelo mesmo caminho.
+
+### 25/12/2026 — E22 reações no lado de quem reage
+
+- O sorteio passou a valer só na metade da mesa de quem reage; antes era a mesa toda. Por ora só o adversário tem persona, então sempre a de cima.
