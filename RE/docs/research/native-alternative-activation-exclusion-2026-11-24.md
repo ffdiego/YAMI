@@ -136,9 +136,9 @@ com identidade não mascarada. Sem novo gate ou fila.
 
 Revisões diagnósticas em 800x600:
 ```bash
-dotnet run --project src/Joey.App -- ../passion/data.dat --review-alternative=250,0 --native-cosine=scratch/visual-review/native-cosine.json
-dotnet run --project src/Joey.App -- ../passion/data.dat --review-exclusion=250,8080 --native-cosine=scratch/visual-review/native-cosine.json
-dotnet run --project src/Joey.App -- ../passion/data.dat --review-exclusion=0,0080 --native-cosine=scratch/visual-review/native-cosine.json
+dotnet run --project src/YAMI.App -- ../passion/data.dat --review-alternative=250,0 --native-cosine=scratch/visual-review/native-cosine.json
+dotnet run --project src/YAMI.App -- ../passion/data.dat --review-exclusion=250,8080 --native-cosine=scratch/visual-review/native-cosine.json
+dotnet run --project src/YAMI.App -- ../passion/data.dat --review-exclusion=0,0080 --native-cosine=scratch/visual-review/native-cosine.json
 ```
 250 é exemplo de resource ID; usar carta existente no DAT.
 F7 = Update em alternativa, Draw em exclusão; F9 = Draw

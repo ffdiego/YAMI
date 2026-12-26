@@ -1,7 +1,7 @@
 > Laboratório Python legado preservado durante a migração. O backend agora
 > fica em `native_hooks/`; o módulo do launcher continua `native_rules.py`.
 > Para analisar JSONL sem Frida, use o novo
-> [Joey.Lab em .NET](../docs/research/joey-lab-migration.md).
+> [YAMI.Lab em .NET](../docs/research/joey-lab-migration.md).
 
 # YugiLab — laboratório de duelos do Joey
 
@@ -244,7 +244,7 @@ com diferenças no alto dos argumentos brutos. Isso resolve a
 identifica a origem de seus bits altos. Outros opcodes
 podem transformar parâmetros antes de armazená-los.
 
-O módulo `Joey.Core/Queue/NativeDefaultQueuePacket.cs` implementa
+O módulo `YAMI.Core/Queue/NativeDefaultQueuePacket.cs` implementa
 somente esses três casos para os testes de regressão C#,
 sem substituir o protocolo completo.
 
@@ -270,7 +270,7 @@ converta os eventos elegíveis em fixtures locais:
   --output-dir ".\scratch\differential-parallel-XXXXX"
 
 $env:YUGIRE_DIFFERENTIAL_FIXTURES = (Resolve-Path ".\scratch\differential-parallel-XXXXX").Path
-try { dotnet run --project ".\src\tests\Joey.Tests\Joey.Tests.csproj" }
+try { dotnet run --project ".\src\tests\YAMI.Tests\YAMI.Tests.csproj" }
 finally { Remove-Item Env:YUGIRE_DIFFERENTIAL_FIXTURES -ErrorAction SilentlyContinue }
 ```
 

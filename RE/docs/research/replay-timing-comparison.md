@@ -12,7 +12,7 @@ scripts/app_replay_timing.sh scratch/replays/X.ydr scratch/timing-app-X.json   #
 python3 scripts/replay_timing_compare.py scratch/proton-capture.RUN/probe.jsonl scratch/timing-app-X.json
 ```
 
-O App toca o replay pelo mesmo `YdrReplayRunner` do Joey.Lab (decisões do replay → comandos), com `AppActionPresentationGate`
+O App toca o replay pelo mesmo `YdrReplayRunner` do YAMI.Lab (decisões do replay → comandos), com `AppActionPresentationGate`
 e a metade de atualização de `DrawDuel` (`AdvanceDuelFrame`) mais o desenho, em quadros fixos de 1/60 s numa thread de
 renderização; uma thread de trabalho alterna com ela (ping-pong), então nada roda ao mesmo tempo. Um bombeamento sem janela
 travou em estados que só avançam no desenho (voos, poses). O tempo é contado em quadros, não em ms de parede.

@@ -49,7 +49,7 @@ já compradas precisa ser conferida no Joey antes de promover a
 
 ## Testes sintéticos
 
-`src/tests/Joey.Tests/FlipDeckFlowChecks.cs` verifica:
+`src/tests/YAMI.Tests/FlipDeckFlowChecks.cs` verifica:
 - despacho pelos IDs corretos versus índices DAT;
 - FLIP voluntário, revelação por efeito e revelação em combate;
 - ordem do deck para o cemitério, incluindo deck com menos de 5 cartas;

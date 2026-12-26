@@ -1,4 +1,4 @@
-# A02 — Fila tipada no Joey.Core (parcial)
+# A02 — Fila tipada no YAMI.Core (parcial)
 
 Implementa infraestrutura descrita em [A01](action-queue.md), sem substituir ainda os caminhos legados. Os caminhos de jogador/App/CPU continuam legados, mas o ingresso agora diferencia ocorrências e a fila opt-in bloqueia as entradas legadas que consultam ActionsBlocked enquanto ocupada.
 
@@ -10,11 +10,11 @@ Implementa infraestrutura descrita em [A01](action-queue.md), sem substituir ain
 
 ## Validação
 
-ActionQueueChecks está registrado no runner Joey.Tests. Inclui admissão atômica, gates, FIFO, três destruições (executor de teste), ocorrência obsoleta, continuação/decisão, falha sem retry, e igualdade de trace lógico/estado/eventos Draw/LP no Duel real com gate imediato e retardado. O executor de teste não demonstra paridade de regras de destruição. Executar:
+ActionQueueChecks está registrado no runner YAMI.Tests. Inclui admissão atômica, gates, FIFO, três destruições (executor de teste), ocorrência obsoleta, continuação/decisão, falha sem retry, e igualdade de trace lógico/estado/eventos Draw/LP no Duel real com gate imediato e retardado. O executor de teste não demonstra paridade de regras de destruição. Executar:
 
 ```sh
-dotnet build YugiRE.sln
-dotnet run --project src/tests/Joey.Tests
+dotnet build YAMI.sln
+dotnet run --project src/tests/YAMI.Tests
 python RE/scripts/publish_actions_progress.py --check
 ```
 
@@ -30,7 +30,7 @@ Destroy reaproveita RemoveMonster com deferimento dos gatilhos. Envio comum da m
 
 Evidência: SQLite privado joey-knowledge-visual-decoded, consulta somente leitura, 00576960 percorre posições 0..10 em ordem crescente por lado; 00576B30 emite 79 no ramo de destruição comum. Callback P039 00584CB0 e candidato 0057A8A0 não constam decompilados no snapshot. A ordem numérica usada aqui é a do sandbox, consistente com o helper compartilhado; não é prova de ordem visual nativa específica de Raigeki. Ver [destruição](../cards/monster-destruction.md).
 
-ActionQueueRemovalChecks: duas cópias idênticas da magia e de monstros, ambos os lados, três destruições reais com gates, fonte gasta uma vez, rosto oculto, gatilho Sangan após o lote, trace imediato/retardado, mudança de zona, alvo obsoleto com slot reaproveitado, alias de fixture, descarte versus envio e rejeição de LP vinculado. Executar Joey.Tests no CI; não promove Verified.
+ActionQueueRemovalChecks: duas cópias idênticas da magia e de monstros, ambos os lados, três destruições reais com gates, fonte gasta uma vez, rosto oculto, gatilho Sangan após o lote, trace imediato/retardado, mudança de zona, alvo obsoleto com slot reaproveitado, alias de fixture, descarte versus envio e rejeição de LP vinculado. Executar YAMI.Tests no CI; não promove Verified.
 
 ## Próxima fatia
 

@@ -1,8 +1,8 @@
-#:project ../../src/Joey.LookAndFeel/Joey.LookAndFeel.csproj
+#:project ../../src/YAMI.LookAndFeel/YAMI.LookAndFeel.csproj
 #:property PublishAot=false
 using System.Buffers.Binary;
 using System.Text.Json;
-using Joey.LookAndFeel;
+using YAMI.LookAndFeel;
 
 const string Prefix = "attack-packed-pixels ";
 const string BasePrefix = "attack-packed-base-pixels ";

@@ -6,10 +6,10 @@
 | --- | --- |
 | [Guia do jogo](uso/jogar.md) | Instalação, adversários, controles, opções, decks, replays e alta definição |
 | [Partidas em rede](uso/partidas-em-rede.md) | Dois jogadores na rede local ou pela internet; `appsettings.json` |
-| [Servidor de partidas](uso/servidor.md) | O `Joey.Server`: subir, configurar e acompanhar |
+| [Servidor de partidas](uso/servidor.md) | O `YAMI.Server`: subir, configurar e acompanhar |
 | [Linha de comando](uso/linha-de-comando.md) | Todos os parâmetros do jogo |
-| [Joey.Tools](uso/joey-tools.md) | Ler o `data.dat`, montar decks e pacotes de imagens |
-| [Joey.Lab](uso/joey-lab.md) | Laboratório sem janela: roteiros, simulações, replays e bots; e as ferramentas menores |
+| [YAMI.Tools](uso/yami-tools.md) | Ler o `data.dat`, montar decks e pacotes de imagens |
+| [YAMI.Lab](uso/yami-lab.md) | Laboratório sem janela: roteiros, simulações, replays e bots; e as ferramentas menores |
 
 ## Desenvolver
 

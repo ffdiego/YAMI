@@ -1,6 +1,6 @@
 # Contrato DAT das listas nativas do Joey — 22/11/2026
 
-Fonte: selection-manifests.json produzido no data.dat do usuário por Joey.App --inspect-visual-dat e scripts/summarize_native_selection_dat.py. Foram recuperados 15 manifests e 50 imagens, sem erros de decodificação nem recursos de seleção esperados ausentes. Não versionar o DAT, as imagens ou o texto completo dos manifests.
+Fonte: selection-manifests.json produzido no data.dat do usuário por YAMI.App --inspect-visual-dat e scripts/summarize_native_selection_dat.py. Foram recuperados 15 manifests e 50 imagens, sem erros de decodificação nem recursos de seleção esperados ausentes. Não versionar o DAT, as imagens ou o texto completo dos manifests.
 
 ## Manifest pai: fundo e scroll
 

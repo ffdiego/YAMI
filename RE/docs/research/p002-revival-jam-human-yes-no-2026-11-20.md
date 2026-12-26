@@ -1,6 +1,6 @@
 # P002 Revival Jam — experimento humano Sim/Não no Joey original (20/11/2026)
 
-**Classificação:** observação dinâmica nativa + relato direto do operador. Evidência específica para o perfil P002; ainda **não** é prova de paridade entre Joey original e Joey.Core.
+**Classificação:** observação dinâmica nativa + relato direto do operador. Evidência específica para o perfil P002; ainda **não** é prova de paridade entre Joey original e YAMI.Core.
 
 ## Proveniência e integridade
 

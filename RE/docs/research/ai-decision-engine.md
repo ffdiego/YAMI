@@ -571,11 +571,11 @@ Proposta de projeto, não descrição de classes nativas:
 - `DecisionComparison`: confronta um caso capturado com todas as métricas;
   resultadosmatch/mismatch/incomplete e primeira divergência causal.
 
-Implementado agora apenas [NativeAiRanking](../../../src/Joey.Core/Cpu/NativeAiRanking.cs),
+Implementado agora apenas [NativeAiRanking](../../../src/YAMI.AI/Native/NativeAiRanking.cs),
 função pura do gate 005B154B..15AF, recebendo métricas **já calculadas**.
 Não seleciona cartas, não calcula legalidade/efeitos nem se liga ao demo/IA.
 25344 combinações são confrontadas com um oráculo independente de branches
-do assembly em[AiRankingChecks](../../../src/tests/Joey.Tests/AiRankingChecks.cs).
+do assembly em[AiRankingChecks](../../../src/tests/YAMI.Tests/AiRankingChecks.cs).
 Essa concordância estática não substitui capturar as entradas desse comparator
 no evento 26. O restante acima permanece proposta até haver dados completos.
 
@@ -614,9 +614,9 @@ python3 scripts/ai_decision_trace_audit.py \
   --expected-sha256 dd2029e8397d22401b7790ce3f007c9353cef94d5e6a9c14dbe1690d20206a90
 python3 -m unittest discover -s tests -p 'test_ai*py' -v
 DOTNET_CLI_HOME=/tmp/joey-dotnet NUGET_PACKAGES=/home/diego/.nuget/packages \
-  dotnet build YugiRE.sln --no-restore -m:1
+  dotnet build YAMI.sln --no-restore -m:1
 DOTNET_CLI_HOME=/tmp/joey-dotnet NUGET_PACKAGES=/home/diego/.nuget/packages \
-  dotnet run --project src/tests/Joey.Tests --no-build -- ../passion/data.dat ../passion/deck.ydc
+  dotnet run --project src/tests/YAMI.Tests --no-build -- ../passion/data.dat ../passion/deck.ydc
 ```
 
 O auditor é somente leitor de JSONL: valida sequência/metadata, emparelha
@@ -626,7 +626,7 @@ Uma seleção antiga pode permanecer a última válida; proximidade sem ID
 causal de execução não fecha todos oscenários de cancelamento/reordenação.
 Erros de leitura ficam explícitos no relatório e não são entradas inventadas.
 
-[Fixture reduzido](../../../src/tests/Joey.Tests/Fixtures/ai-live-combat-events.json)
+[Fixture reduzido](../../../src/tests/YAMI.Tests/Fixtures/ai-live-combat-events.json)
 preserva22 propostas de combate e2 stats do evento 25 com SHA do JSONL original.
 [Testes](../../tests/test_ai_live_combat_math.py) confirmam signedscore,
 utilidade,slots e1900−1700=200; quando o JSONL existe, conferem igualdade das

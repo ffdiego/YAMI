@@ -1,15 +1,15 @@
-# Migração gradual para Joey.Lab
+# Migração gradual para YAMI.Lab
 
 ## Dependências antes da reorganização
 
 | Componente | Dependência atual | Destino |
 | --- | --- | --- |
-| Joey.Core | Sem Python/Frida; tipos e algoritmos independentes. | Permanece engine. |
-| Joey.App | Referência direta a Core e raylib-cs. | Permanece interface. |
-| Joey.Lab | Nova console net10.0 com referência direta a Core. | Importação e análise offline primeiro. |
+| YAMI.Core | Sem Python/Frida; tipos e algoritmos independentes. | Permanece engine. |
+| YAMI.App | Referência direta a Core e raylib-cs. | Permanece interface. |
+| YAMI.Lab | Nova console net10.0 com referência direta a Core. | Importação e análise offline primeiro. |
 | yugilab | Acrescenta o diretório do backend ao sys.path e importa native_rules.py; orquestra subprocessos, comparação, RNG e fixtures. | Preservar durante migração. |
 | native_rules | Launcher Python, agente Frida, preflight, captura e DLL C++ x86. Caminhos internos partem de __file__. | Renomear diretório para native_hooks sem mudar módulos, ABI ou hooks. |
-| Joey.Tests | Copia decks JSON do backend para fixtures. | Atualizar caminho após renomeação. |
+| YAMI.Tests | Copia decks JSON do backend para fixtures. | Atualizar caminho após renomeação. |
 
 O nome do diretório e o nome do módulo Python não precisam coincidir:
 `native_hooks/native_rules.py` continuará sendo o launcher legado.
@@ -31,8 +31,8 @@ Joey foi iniciado e nenhuma DLL carregada para executar os testes.
 ## CLI inicial e formatos
 
 ```bash
-dotnet run --project src/Joey.Lab -- summarize capture.jsonl
-dotnet run --project src/Joey.Lab -- summarize capture.jsonl --json \
+dotnet run --project src/YAMI.Lab -- summarize capture.jsonl
+dotnet run --project src/YAMI.Lab -- summarize capture.jsonl --json \
   --expected-sha256 HASH
 ```
 
@@ -122,10 +122,10 @@ Resultado:84 testes native_hooks e49 yugilab passaram no Fedora.
 | native_hooks/pe_preflight.py / deck_config.py | PE/hash e validação de planos de deck. | Compartilhar tipos apenas quando contratos forem equivalentes. |
 
 Meta: `native_hooks` conter somente transporte/agentes, DLL, preflight e
-serviços necessários para instrumentar o EXE; `Joey.Lab` concentrar análise,
+serviços necessários para instrumentar o EXE; `YAMI.Lab` concentrar análise,
 políticas e experimentos. Nesta primeira etapa não movemos lógica Python
 entre diretórios além da renomeação, para evitar quebrar imports e fluxos.
-Não há referência de Core a Lab, à DLL ou aos scripts. Joey.Tests referencia
+Não há referência de Core a Lab, à DLL ou aos scripts. YAMI.Tests referencia
 Lab para testar seu importador; App continua referenciando somente Core.
 
 ## Windows e artefatos locais
@@ -160,8 +160,8 @@ antigos automaticamente: verificar primeiro o ambiente local.
 ```bash
 export DOTNET_CLI_HOME=/tmp/joey-dotnet
 export NUGET_PACKAGES=/home/diego/.nuget/packages
-dotnet build YugiRE.sln --no-restore -m:1
-dotnet run --project src/tests/Joey.Tests --no-build -- ../passion/data.dat ../passion/deck.ydc
+dotnet build YAMI.sln --no-restore -m:1
+dotnet run --project src/tests/YAMI.Tests --no-build -- ../passion/data.dat ../passion/deck.ydc
 python3 -m unittest discover -s native_hooks/tests
 python3 -m unittest discover -s yugilab/tests
 node native_hooks/tests/test_loader.cjs
@@ -171,7 +171,7 @@ python3 native_hooks/native_rules.py --help
 python3 -m yugilab --help
 ```
 
-Para checkout novo, executar `dotnet restore YugiRE.sln` antes do build.
+Para checkout novo, executar `dotnet restore YAMI.sln` antes do build.
 O teste .NET do prefixo é portátil; a comparação da captura completa é
 executada adicionalmente quando o arquivo original existe em scratch/traces.
 A ausência desse arquivo não impede usar o CLI com uma captura fornecida.
@@ -193,7 +193,7 @@ Isso verifica importação e correlação; não prova o algoritmo da IA.
 Para repetir a comparação com a captura completa:
 
 ```bash
-dotnet run --project src/Joey.Lab -- summarize \
+dotnet run --project src/YAMI.Lab -- summarize \
   scratch/traces/commands-20261111-022940-355228-pid36348.jsonl --json \
   --expected-sha256 dd2029e8397d22401b7790ce3f007c9353cef94d5e6a9c14dbe1690d20206a90
 python3 scripts/ai_decision_trace_audit.py \

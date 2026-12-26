@@ -15,7 +15,7 @@ if (-not $VoiceDat -or -not (Test-Path -LiteralPath $VoiceDat -PathType Leaf)) {
     throw 'Voice.dat not found. Pass -VoiceDat "C:\path\Voice.dat".'
 }
 $VoiceDat = (Resolve-Path -LiteralPath $VoiceDat).Path
-$project = Join-Path $repo 'src/Joey.App/Joey.App.csproj'
+$project = Join-Path $repo 'src/YAMI.App/YAMI.App.csproj'
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $out = Join-Path $repo "scratch/voice-smoke-$stamp"
 New-Item -ItemType Directory -Path $out | Out-Null

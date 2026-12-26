@@ -115,7 +115,7 @@ Sem promoção de cobertura, validação CI/cliente pendente.
 
 ## V18.7 — descritor e término de reaction04
 
-A coleta 76 confirma `005F02B8 → 005F0540 → Joey_51.wav`. O Joey.Tools
+A coleta 76 confirma `005F02B8 → 005F0540 → Joey_51.wav`. O YAMI.Tools
 encontrou o recurso inglês em `Voice.dat`. A tabela de saltos em
 `00417A10` resolve o header 12 para `00417681`. O resto de
 `(contador / 24) % (quantidade_do_grupo + 1)` seleciona a camada.

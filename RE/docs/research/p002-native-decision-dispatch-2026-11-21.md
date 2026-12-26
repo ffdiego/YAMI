@@ -2,7 +2,7 @@
 
 **Alvo:** `joey_pc.exe`, SHA256 `db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de`. **Método:** decompilação/disassembly read-only no Ghidra 12.2 a partir de `QueryArchive.java` no Fedora; algumas funções exigiram `tempfunc:`. Não houve execução nativa nesta etapa.
 
-**Escopo:** comportamento estático demonstrado do perfil P002, resource ID 1405, índice DAT observado 1060. Não equivale a paridade de `Joey.Core`. Complementa [experimento humano](p002-revival-jam-human-yes-no-2026-11-20.md) e [issue #24](https://github.com/ffdiego/YugiRE/issues/24).
+**Escopo:** comportamento estático demonstrado do perfil P002, resource ID 1405, índice DAT observado 1060. Não equivale a paridade de `YAMI.Core`. Complementa [experimento humano](p002-revival-jam-human-yes-no-2026-11-20.md) e [issue #24](https://github.com/ffdiego/YugiRE/issues/24).
 
 ## Callbacks da carta e fronteira de LP
 

@@ -91,7 +91,7 @@ def main():
     a = p.parse_args()
     if not a.dat.is_file():
         p.error('Local DAT unavailable')
-    project = str(ROOT.parent / 'src/Joey.Coverage')
+    project = str(ROOT.parent / 'src/YAMI.Coverage')
     subprocess.run(['dotnet', 'build', project, '-c', 'Release'], cwd=ROOT, check=True)
     # Raw descriptions travel only via a private in-memory pipe; never log stdout.
     proc = subprocess.run(['dotnet', 'run', '--project', project, '-c', 'Release', '--no-build', '--',

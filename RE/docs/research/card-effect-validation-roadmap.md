@@ -1,6 +1,6 @@
 # Estratégia de validação de cartas — decisão de novembro/2026
 
-Desenvolver primeiro famílias reutilizáveis de efeitos em Joey.Core, com testes C#
+Desenvolver primeiro famílias reutilizáveis de efeitos em YAMI.Core, com testes C#
 determinísticos e CI de regressão por carta, sem exigir captura nativa para cada
 efeito isolado. `Done (sandbox)` não significa paridade com Joey original.
 
@@ -18,7 +18,7 @@ Converter trechos úteis em fixtures diferenciais com:
 - estado de entrada observado;
 - ação ou evento observado;
 - saída nativa com campos conhecidos e provenance;
-- comparação contra Joey.Core: `Match`, `Mismatch` ou `Inconclusive`.
+- comparação contra YAMI.Core: `Match`, `Mismatch` ou `Inconclusive`.
 
 Replays YDR contêm comandos pós-resolução e não bastam para atestar causalidade,
 efeitos ou decisões da IA. Polling de RAM não é atômico. Não classificar

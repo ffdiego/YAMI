@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Online protocol and match logic without sockets: the server host and the App client use it. -->
+    <ProjectReference Include="../YAMI.Core/YAMI.Core.csproj" /><ProjectReference Include="../YAMI.AI/YAMI.AI.csproj" />
+  </ItemGroup>
+  <ItemGroup><Using Include="YAMI.AI" /></ItemGroup>
+</Project>

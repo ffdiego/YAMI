@@ -45,7 +45,7 @@ and deferred battle continuations are reused.
 
 ## Regressions
 
-`src/tests/Joey.Tests/FlipBanishBurnChecks.cs` covers resource-ID
+`src/tests/YAMI.Tests/FlipBanishBurnChecks.cs` covers resource-ID
 vs DAT-index confusion, deck order, hand-only RNG, insufficient
 costs, duplicate hand occurrences, player ownership, no Graveyard
 movement, reveal once, no face-up position trigger, Royal Command

@@ -45,4 +45,4 @@ Summon, Spell, Equip e Response mostram a carta conhecida jogada. O painel
 agora distingue a última entidade sob hover do detalhe atual, impedindo que
 um mouse estacionário sobre outra carta desfaça o foco da jogada no frame
 seguinte. Um *novo* hover volta a comandar o detalhe, e ao sair de todas as
-cartas ele permanece visível. A lógica não altera Joey.Core.
+cartas ele permanece visível. A lógica não altera YAMI.Core.

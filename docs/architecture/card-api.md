@@ -8,11 +8,11 @@ passos que a carta devolve.
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `src/Joey.Cards/Api/` | O que a carta pode usar: `CardBehavior` e bases (`MonsterCard`, `EffectMonster`), `EffectContext`, `EffectStep`, `CardInfo`, `CardRegistry`/`[CardId]`. |
-| `src/Joey.Cards/Cards/<Tipo>/` | Uma classe por carta com efeito (`Monsters/Sangan.cs`). |
-| `src/Joey.Cards/Data/` | Tabelas de propriedades antigas, migradas para classes aos poucos. |
-| `src/Joey.Core/Effects/` | O lado da engine: traduz passos em comandos da fila. |
-| `src/Joey.Core/Duel/CardModifiers.cs` | Modifiers por instância (`CannotAttack`, `StatModifier`, trava de posição, retorno de controle). |
+| `src/YAMI.Cards/Api/` | O que a carta pode usar: `CardBehavior` e bases (`MonsterCard`, `EffectMonster`), `EffectContext`, `EffectStep`, `CardInfo`, `CardRegistry`/`[CardId]`. |
+| `src/YAMI.Cards/Cards/<Tipo>/` | Uma classe por carta com efeito (`Monsters/Sangan.cs`). |
+| `src/YAMI.Cards/Data/` | Tabelas de propriedades antigas, migradas para classes aos poucos. |
+| `src/YAMI.Core/Effects/` | O lado da engine: traduz passos em comandos da fila. |
+| `src/YAMI.Core/Duel/CardModifiers.cs` | Modifiers por instância (`CannotAttack`, `StatModifier`, trava de posição, retorno de controle). |
 
 ## Criar uma carta
 
@@ -69,7 +69,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 - **Repetiu em três cartas, vira base com parâmetro** (ex.: buscadores que só
   mudam o filtro). Classe específica só para o que é realmente único.
 - **Passo que ainda não existe** precisa ser adicionado em `EffectStep` e
-  executado em `Joey.Core/Effects/`. Até lá, a engine falha explicitamente em
+  executado em `YAMI.Core/Effects/`. Até lá, a engine falha explicitamente em
   vez de ignorar o efeito.
 
 ## Estado atual (piloto)
@@ -215,7 +215,7 @@ Próximos ganchos e passos entram junto com as famílias que os usarem
 
 ## Validar
 
-`dotnet build YugiRE.sln`, `RE/scripts/duel_smoke.sh` (duelos CPU contra CPU,
+`dotnet build YAMI.sln`, `RE/scripts/duel_smoke.sh` (duelos CPU contra CPU,
 DAT local) e, quando houver, o teste de infraestrutura do passo novo. Não é
 necessário teste por carta.
 

@@ -148,7 +148,7 @@ estado 0/3/4 (não é uma declaração sobre efeitos do monstro).
 Exemplo com um ID do catálogo local,
 slot 2, face-up, A=12, B=3, estado 3:
 
-    dotnet run --project src/Joey.App -- ../passion/data.dat --review-card-status=ID,8080,00F0,2,3,3
+    dotnet run --project src/YAMI.App -- ../passion/data.dat --review-card-status=ID,8080,00F0,2,3,3
 
 Substituir ID pelo resource ID numérico. F7 avança um update e
 contador global sintético, F8 reinicia, F12 exporta PNG e JSON

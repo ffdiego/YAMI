@@ -9,7 +9,7 @@ Relatos movidos sem alteração de [ACTIONS.md](../ACTIONS.md) em 04/12/2026. O 
 Transformar `native-action-scheduler.md` em `docs/architecture/action-queue.md`: máquina de estados do comando (estágios 0/1/2), gates, formato do registro, tabela opcode → comando C# (começar por `CE`, `CF`, `72/1E`, `43`, `57`, `8E`, `B1`), lista de invariantes com grau de certeza (`assembly confirmado`/`observado`/`hipótese`). Fechar ou registrar como aberta cada hipótese acima. Sem implementar ainda.
   *Entregue:* [contrato da fila](../../../docs/architecture/action-queue.md), evidência anterior conferida com o SQLite de 22/11, casos de aceitação para A02, mapa inicial de opcodes e lacunas explícitas. Sem implementação; fases seguem em A07 (roteiro 11).
 
-## A02 — `ActionQueue` e comandos tipados no `Joey.Core`
+## A02 — `ActionQueue` e comandos tipados no `YAMI.Core`
 
 <a id="a02"></a>
 
@@ -21,11 +21,11 @@ Fila FIFO, comando ativo único, subestados, continuações e gate de conclusão
 
 <a id="a03"></a>
 
-O comando ativo expõe a apresentação que precisa terminar; `Joey.LookAndFeel` consome o comando (não uma lista paralela) e sinaliza o gate. Substituir `PresentationSequence` paralela pela leitura dos comandos. Perfis Classic/Fast/Silent/Instant mantêm ordem e contagem.
+O comando ativo expõe a apresentação que precisa terminar; `YAMI.LookAndFeel` consome o comando (não uma lista paralela) e sinaliza o gate. Substituir `PresentationSequence` paralela pela leitura dos comandos. Perfis Classic/Fast/Silent/Instant mantêm ordem e contagem.
   *Pronto quando:* a prévia de ativação e uma invocação normal rodam guiadas pela fila, sem tempo no Core.
   *Entregue:* PR #77, gate por comando, prévia de ativação, invocação e efeitos vinculados. Smoke Windows A04 (eceef63, CI 45328386043) executou 29/29 Applied, compras de ambos lados 265–267 ms, summon 1362 ms, Sparks/Raigeki 832/830 ms, dano 2117 ms, destruições 864/867 ms, fila vazia; operador confirmou animações de compra do Joey. Correção de abertura lab permanece em A04. Fecha piloto, não migração de toda apresentação/CPU nem fidelidade de timing nativo. [Contrato](../../../docs/architecture/action-presentation.md).
 
-## A04 — Console de duelo no `Joey.App`
+## A04 — Console de duelo no `YAMI.App`
 
 <a id="a04"></a>
 
@@ -309,7 +309,7 @@ ataque. Correções:
 
 - CPU pula candidato recusado e encerra a Battle Phase quando nenhum é
   admitido (sem execução de compatibilidade nem consumo do ataque).
-- `Joey.Cards.BattleNeutralEffects` pelo texto do DAT local: Fusão com
+- `YAMI.Cards.BattleNeutralEffects` pelo texto do DAT local: Fusão com
   texto só de materiais (30/34) e FLIP de efeito único sem redação
   persistente (28/39) são neutros face-up como atacante, defensor ou
   espectador; os 6 de ataque direto (`DirectAttackRules`) também.
@@ -320,7 +320,7 @@ ataque. Correções:
 - Recusa nomeia o primeiro elemento fora do piloto (`UnsupportedBattleBlocker`).
 
 Validação local: suíte ativa 51587 checks, 0 falhas. Headless Alpha
-(`YUGIRE_DUEL_SEED=1..60 Joey.App --duel-headless`, DAT local): antes,
+(`YUGIRE_DUEL_SEED=1..60 YAMI.App --duel-headless`, DAT local): antes,
 seed 1979 parava no turno 3; recusas de ataque da CPU 20889 → 106 e
 ataques admitidos → 1464, 60/60 duelos concluídos. Restante: 4-Starred
 Ladybug of Doom face-down como defensor (FLIP de batalha sem piloto).
@@ -364,24 +364,24 @@ A05 enfileira entrada e saída de batalha no sandbox. O roteiro 11 já foi receb
 
   *A07.3 — fechamento (22/12):* as tabelas `005B9AEC` e `005B9838`, lidas do executável, ligam `50`..`55` a seis stubs que passam 0 a 5 para `00404920`, e `61` à compra. O ciclo do C# confere com os oito replays e os 208 duelos da demonstração. Não medidos em execução: os bits de supressão de A07.2 em `A56430`. [Evidência](../../../RE/docs/20-turn-scheduling.md).
 
-## A08 — Extrair `Joey.Cards` e definir `EffectContext`
+## A08 — Extrair `YAMI.Cards` e definir `EffectContext`
 
 <a id="a08"></a>
 
-Novo assembly com as definições de cartas por resource ID e as famílias de efeito. Dependências: `Joey.Cards` → `Joey.Core`, nunca o contrário; `Joey.App` monta Core + Cards + LookAndFeel. O Core fica com o que vale para qualquer duelo (fases, batalha, invocação, a fila e `EffectContext`); o catálogo e o console (`A04`) criam cartas por resource ID a partir de `Joey.Cards`.
+Novo assembly com as definições de cartas por resource ID e as famílias de efeito. Dependências: `YAMI.Cards` → `YAMI.Core`, nunca o contrário; `YAMI.App` monta Core + Cards + LookAndFeel. O Core fica com o que vale para qualquer duelo (fases, batalha, invocação, a fila e `EffectContext`); o catálogo e o console (`A04`) criam cartas por resource ID a partir de `YAMI.Cards`.
   **`EffectContext`** expõe primitivos pequenos e combináveis (`Destroy(filtro)`, `Draw`, `Damage`, `Heal`, `Choose`, `Move`...), cada um **enfileirando comandos**; não muta o estado diretamente (invariante 1).
   **Açúcar para cartas triviais:** helpers como `DestroyMonsters(Side)` são só açúcar sobre `Destroy(filtro)`. Eles tiram uma foto dos alvos na resolução e enfileiram **um comando `Destroy` por monstro**; um comando cujo alvo já saiu do campo quando chega a vez é descartado. Ex.: Raigeki = `DestroyMonsters(Opponent)`; Dark Hole = `DestroyMonsters(Opponent)` + `DestroyMonsters(Own)`. A **ordem** entre lados e zonas é observável e deve ser conferida no original antes de ser fixada (hipótese até medir).
   **Efeitos com continuação** (escolha de alvo, gatilhos após a destruição, janelas de resposta) se expressam como passos esperados (`IEnumerable<Step>`; **sem snapshots por ora** — o replay vem de `seed + log de entradas`) e retomam em nova passagem da fila, sem recursão.
-  Migrar para `Joey.Cards` as regras declarativas existentes (`DirectDamageRules`, equipamentos, campo etc.) junto com `C12`.
+  Migrar para `YAMI.Cards` as regras declarativas existentes (`DirectDamageRules`, equipamentos, campo etc.) junto com `C12`.
   *A08.1–A08.2:* `EffectContext` compõe compra, LP, envio do custo ao cemitério e destruições de ocorrências verificadas. A limpeza vinculada segue imediatamente após a destruição que a dispara. O executor continua dono da admissão, das reservas e dos gatilhos. A extração do assembly e as decisões pendentes seguem abertas no [PR #101](https://github.com/ffdiego/YugiRE/pull/101).
   *A08.3:* a continuação de compra opcional admite primeiro a resposta. O executor revalida supressão, turno e disponibilidade antes de emitir a compra dependente.
-  *Pronto quando:* Raigeki, Dark Hole e uma carta com continuação (ex.: escolha + destruição) vivem em `Joey.Cards`, passam pelo console (`A04`) e produzem a mesma lista de comandos com e sem gate visual.
+  *Pronto quando:* Raigeki, Dark Hole e uma carta com continuação (ex.: escolha + destruição) vivem em `YAMI.Cards`, passam pelo console (`A04`) e produzem a mesma lista de comandos com e sem gate visual.
 
-  *Reconciliação:* PR #101 preserva A06/A07; CI anterior 45392730663 verde, extração de Joey.Cards ainda pendente.
+  *Reconciliação:* PR #101 preserva A06/A07; CI anterior 45392730663 verde, extração de YAMI.Cards ainda pendente.
 
 ### A08 — Definições puras de efeitos de fase (28/11)
 
-`Joey.Cards/TurnPhaseEffects.cs` concentra a tabela ordenada de
+`YAMI.Cards/TurnPhaseEffects.cs` concentra a tabela ordenada de
 curas de Standby, cura de Marie no GY, classificação dos monstros
 com cura de Standby, IDs de Dark Zebra/Wicked Worm Beast/Goblin
 Attack Force e deslocamento de turnos do bloqueio de posição de
@@ -415,7 +415,7 @@ de supressão A07 separadas. Nenhuma remoção nesta fatia.
 
 Diretriz do mantenedor: a engine não compara ID de carta; consulta
 propriedades genéricas. O ID aparece só nas tabelas de dados de
-`Joey.Cards`. Primeira fatia: `TargetModifierEffects` (gatilho, tipo,
+`YAMI.Cards`. Primeira fatia: `TargetModifierEffects` (gatilho, tipo,
 duração, só-oponente) e `CardModifier(Kind, Source, Lifetime)` no Core,
 armazenado por instância. `ClearModifiers` no ponto único de saída de
 campo remove o que a carta carrega e o que ela aplicou; uma nova
@@ -540,7 +540,7 @@ comparador de atributos com pareamento explícito e primeiro cenário real.
 
 Decisão do mantenedor (28/11/2026): deve ser simples criar uma carta nova,
 inclusive pelo próprio mantenedor, sem acrescentar casos em `if` por toda a
-engine. Cada carta com efeito é uma classe em `Joey.Cards/Cards/<Tipo>/`
+engine. Cada carta com efeito é uma classe em `YAMI.Cards/Cards/<Tipo>/`
 marcada com `[CardId]`; ganchos virtuais devolvem `EffectStep`s genéricos
 (sequência lida como o texto do DAT) que o Core executa como comandos da
 fila. Carta sem efeito usa a classe base. Escolhas do jogador pausam no
@@ -549,7 +549,7 @@ base com parâmetro. Guia: [card-api.md](../../architecture/card-api.md).
 
 ### A10.1 — Piloto: buscadores ao ir para o cemitério (28/11/2026)
 
-`Joey.Cards` organizado em `Api/`, `Cards/Monsters/` e `Data/`. API mínima:
+`YAMI.Cards` organizado em `Api/`, `Cards/Monsters/` e `Data/`. API mínima:
 `CardBehavior`/`MonsterCard`/`EffectMonster`, `EffectContext`, `EffectStep`
 (`SearchDeckToHand`), `CardInfo` e `CardRegistry` por `[CardId]`. Sangan e
 Witch of the Black Forest viraram classes; `CardSelectionRules.OnFieldToGraveyardFilter`
@@ -978,8 +978,8 @@ onde entrar. Status: `Planejado`, depois da unificação das janelas.
 
 ### Primeira fatia: `ydr-replay` (02/12/2026)
 
-`Joey.Lab` ganhou `YdrFile` (leitor C#; cabeçalho, 2 decks de 3 grupos, registros de 8 bytes, tamanho fechando
-exato) e `YdrReplayRunner`. Comando: `dotnet run --project src/Joey.Lab -- ydr-replay replay.ydr --dat ../passion/data.dat [--json out] [--max-records N]`;
+`YAMI.Lab` ganhou `YdrFile` (leitor C#; cabeçalho, 2 decks de 3 grupos, registros de 8 bytes, tamanho fechando
+exato) e `YdrReplayRunner`. Comando: `dotnet run --project src/YAMI.Lab -- ydr-replay replay.ydr --dat ../passion/data.dat [--json out] [--max-records N]`;
 saída 0 coincide, 1 diverge, 2 entrada inválida, 3 inconclusivo.
 
 - **Abertura:** a ordem dos decks vem da reconstrução estática (seed do cabeçalho, `NativeRng.ShuffleHighMode`, lado inicial primeiro), igual
@@ -1195,13 +1195,13 @@ busto (máscara do código 13). Ver
 - A diferença entre os presets vem das falas do Joey: a reação espera `005C0490`, ou seja, a fala em tempo real. O App
   passou a converter a fala pela taxa do perfil (`VoiceFrameCount`) e agora cresce como o original em cada intervalo.
   Chainlink `-speedy` × Fast: +744, dos quais +403 são o seq 6 (sorteio nativo diferente); sem ele, +341 (+1 a +8 por
-  intervalo). `Joey.Tests` falha em `V31.11 Spell subtype`, tanto antes quanto depois da mudança.
+  intervalo). `YAMI.Tests` falha em `V31.11 Spell subtype`, tanto antes quanto depois da mudança.
 - Probe 92: grava os sorteios do RNG `0055C140` por chamador (os seletores de reação são excluídos do total) e restaura
   `005EB558` = −8 no início do duelo, porque a demo deixava 0 e suprimia a reação ao Set no turno 0 (o seq 6).
   Chainlink +340 (108 intervalos); jam +472 (234 intervalos, nenhum acima de 20). Resíduo de +1 a +9 por intervalo só em Fast.
 - Duas passadas do scheduler por atualização em qualquer perfil (`AdvanceDuelFrame`). Antes, Fast tinha uma passada
   por quadro, e cada passagem de 2 passadas custava uma atualização a mais. Chainlink +340 → +25; jam +472 → −17.
-  Regressão 8/8. `Joey.Tests` (`V31.11`) e `--check-console-startup` (combate) falham, como antes da mudança.
+  Regressão 8/8. `YAMI.Tests` (`V31.11`) e `--check-console-startup` (combate) falham, como antes da mudança.
 - Ataque direto com o bloco `0x31` antes do `0x43` (Core: `PlannedDamage` no ataque direto; App: `BattleResultHolding`
   também sem defensor). Chainlink +65 sem nenhum intervalo acima de 15; jam −17. Regressão 8/8; as duas falhas antigas continuam.
 - Ativação da mão (`0xCF` C=1) virou âncora (Core: `Placement` na `ActivateCardCommand` da mão; Lab: comparada quando
@@ -1215,23 +1215,23 @@ busto (máscara do código 13). Ver
   Gravekeeper's Servant depois da declaração, como no original (`0x33`, uso `0x1E` 19, moinho `0x62` 13): esgota-cartas-2
   −746 → −326 (18 → 8 intervalos acima de 15), esgota-cartas −1142 → −862 (16 → 10). O FLIP em batalha do Spear Cretin
   já segue o original (`0x3C`, `0xAD`, `0x72`, `0x7C`); o +106 restante é carta diferente no defensor (C20).
-  Regressão 8/8, `Joey.Tests` e `--check-console-startup` passam.
+  Regressão 8/8, `YAMI.Tests` e `--check-console-startup` passam.
 - Morphing Jar #2 mostra cada carta escavada antes de invocar ou descartar (`RevealDeckTopCommand`, como o original:
   `0x75`/`0x20`/`0xF1`, depois `0x62` ou `0x70`; esgota-cartas 681-712). esgota-cartas −862 → −542 (9 intervalos acima de 15),
-  esgota-cartas-2 −326 → −246 (7); chainlink e jam iguais. Regressão 8/8 e `Joey.Tests` passam.
+  esgota-cartas-2 −326 → −246 (7); chainlink e jam iguais. Regressão 8/8 e `YAMI.Tests` passam.
 - Sinister Serpent na Standby: o uso (`0x72`) aparece depois da confirmação opcional, e a volta do Cemitério à mão
   (`0x1F`, `0040AD90`) segura 34 atualizações (esgota-cartas 587-591). esgota-cartas −542 → −310 (7 intervalos acima de 15),
-  esgota-cartas-2 −246 → −87 (5); chainlink e jam iguais. Regressão 8/8, `Joey.Tests` e `--check-console-startup` passam.
+  esgota-cartas-2 −246 → −87 (5); chainlink e jam iguais. Regressão 8/8, `YAMI.Tests` e `--check-console-startup` passam.
 - Busca do Deck para a mão segura 50 atualizações (`0x75` + `0x1F`, esgota-cartas 519-521). Régua nos 8 replays
   (15/12/2026): chainlink +56, jam −31, esgota-cartas-2 −37 (4 intervalos acima de 15), esgota-cartas −160 (6),
   exodia −1001 (9), exodia2 −398 (9), perdi −349 (11), replaycomrelinquishe −619 (45, pareamento Inconclusive).
-  Regressão 8/8 e `Joey.Tests` passam.
+  Regressão 8/8 e `YAMI.Tests` passam.
 - Reação do Joey ao monstro destruído por efeito (`0x79` estágio 3 → `00403CB0` → `00403800`; o estágio 4 espera):
   lado do Joey com ATK impresso ≥ 2000 e Nível ≥ 5 → reaction04/voz 0x58; outro lado ATK ≥ 0x960 → voz 0x36 (este ramo
   sem amostra). Captura do exodia sob Proton (xuWoBW, 16/12/2026, probe 92 com o ID em `00A558B0` e breakpoint em
   `00403800`): 1515, 81 e 1242 seguram 91 atualizações, 1347/1401/1351 seguram 7; o tabuleiro do App é o mesmo. Régua:
   exodia −1001 → −611, exodia2 −384 → −320, esgota-cartas −160 → −82, replaycomrelinquishe −619 → −547; chainlink +56
-  e jam −31 iguais. Regressão 8/8, `Joey.Tests` e `--check-console-startup` passam.
+  e jam −31 iguais. Regressão 8/8, `YAMI.Tests` e `--check-console-startup` passam.
 
 
 ## A12 — 17/12/2026
@@ -1465,7 +1465,7 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `NativeCommandPacing.NormalSummonUpdates = 46` segura `SummonCommand` (fora a invocação em Defesa da Light of Intervention), como o Set de monstro (32). Na régua, a Invocação Normal passou a medir 48 em todas as amostras.
 - Régua `scratch/t-a48-*` (8 replays em Match no App): chainlink +51 → +63, jam −91 → −73, esgota-cartas +2 → +14, esgota-cartas-2 +7 → +19, exodia −169 → −145, exodia2 −103 → −75, perdi −59 → −43, relinquished +59 → +83 (soma dos módulos 541 → 515). Os positivos crescem porque a falta da invocação compensava sobras em outros pontos.
 - Aberto: ativação de Magia da mão com uso imediato (`0xCF` 57/134 + `0x72` 20, às vezes `0x0D` 1) fica 2–4 abaixo em 22 amostras; a parte antes do brilho depende da reação e da voz, e não há decomposição nativa ainda.
-- Validação: build da solução; Joey.Tests 51739 checks; 8 replays do App em Match. Mudança só do App (pacing), sem efeito no Lab nem no smoke (não executados de novo).
+- Validação: build da solução; YAMI.Tests 51739 checks; 8 replays do App em Match. Mudança só do App (pacing), sem efeito no Lab nem no smoke (não executados de novo).
 
 ### A11 — 21/12/2026: ativação de Magia da mão com o início de efeito da invocação
 
@@ -1473,14 +1473,14 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `BeginActivation` dá ao voo da mão `NativePlacementTravel.ObservedEffectStartOffset(set: false)` (comprometimento + 2, o atraso observado no início do efeito da Invocação Normal). A carta fica parada no destino nesses 2 updates; a imagem não muda.
 - Régua `scratch/t-a49-*` (8 replays em Match no App): só os 69 intervalos `0xCF` mudaram, soma −135 → +3. Totais: chainlink +63 → +85, jam −73 → −57, esgota-cartas +14 → +24, esgota-cartas-2 +19 → +27, exodia −145 → −119, exodia2 −75 → −57, perdi −43 → −17, relinquished +83 → +95 (soma dos módulos 515 → 481). Alguns intervalos que já sobravam (+4 a +11, com outros opcodes) sobem 2.
 - Inferido: o atraso de 2 pertence ao voo; o probe não decompõe o `0xCF`. A passada `0x0D` não é modelada.
-- Validação: build da solução; Joey.Tests 51739 checks; 8 replays do App em Match. Mudança só do App.
+- Validação: build da solução; YAMI.Tests 51739 checks; 8 replays do App em Match. Mudança só do App.
 
 ### A11 — 21/12/2026: várias cartas do Deck ao Cemitério numa chamada
 
 - O `0x62` (00571FC0) recebe a quantidade em A: 1 carta 13 (27 amostras), 3 cartas 35 (1), 5 cartas 57 (4, efeito FLIP 561 em esgota-cartas-2 RbGchg) = 13 + 11 por carta seguinte. O motor manda uma `SendToGraveyardCommand` por carta, e o App segurava 13 em cada (5 cartas: 65).
 - `NativeCommandMinimum` segura 11 (`NativeCommandPacing.DeckToGraveyardNextUpdates`) quando o comando anterior também mandou uma carta do Deck do mesmo lado ao Cemitério. O pacing guarda o comando anterior (`previousPacedCommand`), e o reset do duelo o limpa.
 - Régua `scratch/t-a50-*`: esgota-cartas-2 +27 → −1 (seq 76 +10 → +2 e os outros quatro casos de 5 cartas); esgota-cartas +24 e relinquished +95, sem mudança (só cartas isoladas). Os outros replays não têm `0x62`.
-- Validação: build da solução; Joey.Tests 51739 checks; esgota-cartas, esgota-cartas-2 e replaycomrelinquishe do App em Match. Mudança só do App.
+- Validação: build da solução; YAMI.Tests 51739 checks; esgota-cartas, esgota-cartas-2 e replaycomrelinquishe do App em Match. Mudança só do App.
 
 ### A11 — 21/12/2026: prelúdio da Invocação Normal
 
@@ -1488,7 +1488,7 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - O App segura o `PrepareNormalPlacementCommand` por `NativeCommandPacing.NormalSummonPreludeUpdates = 3`, reconhecido por `Duel.TryDescribeTributeSummon` com 0 Tributos. Na compra seguida de invocação (esgota-cartas-2 seq 261), a lacuna foi de −2 para +1, o mesmo +1 de toda compra do turno.
 - Régua `scratch/t-a51-*` (8 replays em Match no App): chainlink +85 → +100, jam −57 → −33, esgota-cartas +24 → +45, esgota-cartas-2 −1 → +11, exodia −119 → −89, exodia2 −57 → −24, perdi −17 → +7, relinquished +95 → +113 (soma dos módulos 455 → 422).
 - Aberto: a compra do turno fica +1 em todas as trocas. `BeginStandbyPhaseCommand` vem de uma continuação, e isso custa uma passada a mais do scheduler. Set (32) e invocação (46) já descontam esse quadro na calibração, então mexer no scheduler exige recalibrar os dois.
-- Validação: build da solução; 8 replays do App em Match. Joey.Tests: a primeira execução logo depois do build lançou exceção em `Program.cs:63` (o mesmo caso intermitente de antes); as 3 execuções seguintes passaram os 51739 checks. Mudança só do App.
+- Validação: build da solução; 8 replays do App em Match. YAMI.Tests: a primeira execução logo depois do build lançou exceção em `Program.cs:63` (o mesmo caso intermitente de antes); as 3 execuções seguintes passaram os 51739 checks. Mudança só do App.
 
 ### A11 — 21/12/2026: saída da Fase de Batalha com 20
 
@@ -1496,7 +1496,7 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - `ChangeBattlePhaseCommand { EnterBattle: false }` segura 19 (`NativeCommandPacing.LeaveBattleUpdates`). Se ao completar ainda não for a Main Phase 2 (`Duel.IsMainPhase2`), segura só 2 (`BattleEndPassUpdates`).
 - Tentado e desfeito: entrada na Batalha com 26 (`0x32` + `0x53` 25 + `0x56` = 27). A média por replay já ficava entre −0,6 e +0,6, e o piso a levava a +0,4..+1,6.
 - Régua `scratch/t-a54-*` (8 replays em Match no App): lacunas limpas de saída da Batalha com média −0,6..−3 por replay passaram para −1..+1,4. Totais: chainlink +100 → +106, jam −33 → −9, esgota-cartas +45 → +65, esgota-cartas-2 +11 → +23, exodia −89 → −65, exodia2 −24 → 0, perdi +7 → +39, relinquished +113 → +131. A soma dos totais piora porque os positivos escondiam sobras; a soma de |delta| por intervalo (abaixo de 15) foi de 1509 para 1463 (1708 em `t-a47`, 1578 em `t-a49`).
-- Validação: build da solução; Joey.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App.
+- Validação: build da solução; YAMI.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App.
 
 ### A11 — 21/12/2026: quadros de agendamento sem visual (aberto)
 
@@ -1509,7 +1509,7 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - O original faz os descartes da End Phase com um `0x8E` (11) logo depois do outro (chainlink bsooYP 611-620: 10 descartes, 11 de cabeça a cabeça). No App cada `EndTurnDiscardCommand` durava 11, mas o próximo vem de continuação e começava 12 depois. O `DiscardCommand` comum já ia de 11 em 11.
 - `CommandPacingHolding` segura 10 num descarte da End Phase que não é o último (`Duel.PendingEndDiscards > 0` ao completar); o último segura 11.
 - Régua `scratch/t-a55-*` (8 replays em Match no App): chainlink seq 385 +11 → +2, total +106 → +96; perdi +39 → +37; os outros não têm descarte múltiplo. Soma de |delta| por intervalo (abaixo de 15) 1463 → 1451.
-- Validação: build da solução; 8 replays do App em Match. Joey.Tests: 51739 checks em 7 de 8 execuções; uma lançou exceção em `Program.cs:63` (`OnlineServerChecks`, servidor online, sem relação com o pacing). É o mesmo caso intermitente das entradas anteriores, agora localizado. Mudança só do App.
+- Validação: build da solução; 8 replays do App em Match. YAMI.Tests: 51739 checks em 7 de 8 execuções; uma lançou exceção em `Program.cs:63` (`OnlineServerChecks`, servidor online, sem relação com o pacing). É o mesmo caso intermitente das entradas anteriores, agora localizado. Mudança só do App.
 
 ### A11 — 21/12/2026: uso do Kuriboh antes do descarte
 
@@ -1518,7 +1518,7 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Amostra única; o ataque direto não tem amostra.
 - Régua `scratch/t-a56-exodia2`: seq 338 −18 → +2, total 0 → +20. Os outros replays não têm Kuriboh.
 - Investigado sem mudança: `0xAD` do lado do Joey (virada em batalha) mede 84 a 86 nos probes, porque espera a fala em tempo real; o App dá 84, dentro da faixa.
-- Validação: build da solução; Joey.Tests 51739 checks; `replay_regression.sh` 8/8 Match; `duel_smoke.sh 1 60` 60/60 e 0 logs diferentes da base; exodia2 no App em Match.
+- Validação: build da solução; YAMI.Tests 51739 checks; `replay_regression.sh` 8/8 Match; `duel_smoke.sh 1 60` 60/60 e 0 logs diferentes da base; exodia2 no App em Match.
 
 ### A11 — 21/12/2026: experimento de várias passadas por quadro (desfeito)
 
@@ -1533,12 +1533,12 @@ Esgota-cartas, seq 298 da régua (`0xCF` −102). Depois do Raigeki, o original 
 - Régua `scratch/t-a59-*` (8 replays em Match no App): 279 intervalos sobem 1. A soma de |delta| por intervalo (abaixo de 15) vai de 1453 para 1460, ou seja, **não melhora**. O Set de monstro seguido de fim de turno melhora (soma 71 → 34 em 73 lacunas); a compra seguida de fim de turno piora (15 → 30 em 15), porque ali o App já sobrava 1. Mantido porque a duração do comando agora é a nativa e o excesso restante fica visível no lugar certo.
 - Totais: chainlink +110, jam +44, esgota-cartas +93, esgota-cartas-2 +40, exodia −19, exodia2 +67, perdi +77, relinquished +167.
 - Limitação: em 33 fins de turno há um efeito entre o aviso e a troca (`AddCounterCommand`, `ContinueEndPhaseCommand`). Neles, a atualização extra cai antes do efeito, e no original vem depois; a soma do intervalo é a mesma.
-- Validação: build da solução; Joey.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App; regressão do Lab e smoke não repetidos.
+- Validação: build da solução; YAMI.Tests 51739 checks (2 execuções); 8 replays do App em Match. Mudança só do App; regressão do Lab e smoke não repetidos.
 
 ### 21/12/2026 — CI de volta ao verde
 
 - O CI da `main` estava vermelho desde meados de dezembro. O `playability-manifest.json` citava `AttributeDialogScreen.cs`, renomeado no `16f25ed`; como a execução para no primeiro erro, outras falhas ficavam escondidas.
-- Corrigido: a referência; `test_online_intent_guard`, que lia `CpuDuelController.cs` na pasta antiga e não protegia mais nada (agora lê `src/Joey.AI/Controller/`, sem achados); `test_card_playability` e `test_publish_playability`, que dependiam de cartas ainda não implementadas na época (os estados do cenário agora são fixados no teste, com as mesmas asserções); a badge de ACTIONS.
+- Corrigido: a referência; `test_online_intent_guard`, que lia `CpuDuelController.cs` na pasta antiga e não protegia mais nada (agora lê `src/YAMI.AI/Controller/`, sem achados); `test_card_playability` e `test_publish_playability`, que dependiam de cartas ainda não implementadas na época (os estados do cenário agora são fixados no teste, com as mesmas asserções); a badge de ACTIONS.
 - **Regressão minha no `c1a10ef`:** `--check-console-startup` passou a falhar. O laço do teste não avançava o relógio que segura os comandos (`AdvanceLifePresentation`), e o piso de 18 do fim de turno depende dele. O jogo avança esse relógio a cada quadro; corrigido o laço. Os relatos da A11 de hoje não rodaram essa verificação.
-- **Falha intermitente do `Joey.Tests` (`OnlineServerChecks`), resolvida:** o servidor sorteava a semente da partida, e em algumas o Joey não reage nenhuma vez, mas a verificação O07 exige ao menos uma reação. `OnlineServer` aceita uma semente opcional (em produção segue aleatória) e o teste usa uma em que há reação nos dois assentos. 8 de 8 execuções passaram.
+- **Falha intermitente do `YAMI.Tests` (`OnlineServerChecks`), resolvida:** o servidor sorteava a semente da partida, e em algumas o Joey não reage nenhuma vez, mas a verificação O07 exige ao menos uma reação. `OnlineServer` aceita uma semente opcional (em produção segue aleatória) e o teste usa uma em que há reação nos dois assentos. 8 de 8 execuções passaram.
 - O mesmo arquivo tinha três outras corridas, uma delas vista no CI logo depois ("the first player waits in the lobby"): a ordem de entrada na sala, uma pausa fixa de 100 ms para decidir os lados e uma partida que podia acabar antes de o espectador entrar. Agora o teste espera o aviso de sala antes da segunda entrada e usa uma partida de ao menos 200 jogadas. 5 de 5 execuções passaram presas a um núcleo disputado, e 3 de 3 normais.

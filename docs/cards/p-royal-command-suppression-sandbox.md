@@ -1,4 +1,4 @@
-# Royal Command — supressão FLIP em Joey.Core (sandbox)
+# Royal Command — supressão FLIP em YAMI.Core (sandbox)
 
 **Escopo inicial:** Partial. Diferenciar presença de efetividade, impedir
 o efeito FLIP e revalidar escolhas pendentes sem impedir a revelação.
@@ -46,14 +46,14 @@ ativação reativa no turno adversário ou cadeia completa.
 ## Resultado dos testes sintéticos
 
 No CI inicial do PR #56, a solução .NET 10 compilou e a suíte
-\`Joey.Tests\` aprovou **3.254 checks**, incluindo 22 novos checks
+\`YAMI.Tests\` aprovou **3.254 checks**, incluindo 22 novos checks
 de Royal Command. O job Python legado falhou porque espera
 322 IDs, embora o manifesto desse commit tenha 391.
 O teste sintético de não-FLIP e cópias múltiplas foi acrescentado
 em commit posterior e exige nova verificação pelo CI.
 
 ## Testes
-`src/tests/Joey.Tests/RoyalCommandSuppressionChecks.cs`:
+`src/tests/YAMI.Tests/RoyalCommandSuppressionChecks.cs`:
 - armadilha setada vs ativa; turno de Set;
 - Royal Command própria/adversária e múltiplas fontes;
 - Jinzo face-up/oculto; Royal Decree face-up/oculto;

@@ -4,7 +4,7 @@ Estado atual de cada item, com mais detalhe que o [PLANS.md](../../PLANS.md). Os
 
 > **Política vigente (26/11/2026):** A08 imediatamente; C12 elimina toda execução legada (flags, fallback, resolvedores). A05/A09 evoluem para equivalência de duelos com mesmas decisões e estado/RNG inicial. Comparar argumentos e estado além da ordem; gaps são inconclusivos. Critérios históricos de C12/A08 abaixo não bloqueiam a nova política.
 
-Primeira fatia A08/C12 (26/11): definições fixas de LP/compra extraídas em Joey.Cards, adaptadores no Core. App gráfico e Alpha headless sempre criam a fila tipada; opção --legacy-actions rejeitada. Fallbacks por operação e chamadas diretas ainda existem, portanto C12 permanece aberto. CI necessário. Decisão adicional: perda temporária de cobertura é aceitável; retirar fallback sem exigir migração de cada carta. Ataques em duelo com fila agora rejeitam configuração não suportada, sem execução direta. O modo sem fila da CPU ainda precisa ser retirado.
+Primeira fatia A08/C12 (26/11): definições fixas de LP/compra extraídas em YAMI.Cards, adaptadores no Core. App gráfico e Alpha headless sempre criam a fila tipada; opção --legacy-actions rejeitada. Fallbacks por operação e chamadas diretas ainda existem, portanto C12 permanece aberto. CI necessário. Decisão adicional: perda temporária de cobertura é aceitável; retirar fallback sem exigir migração de cada carta. Ataques em duelo com fila agora rejeitam configuração não suportada, sem execução direta. O modo sem fila da CPU ainda precisa ser retirado.
 
 ## Contexto: espinha dorsal da fila
 
@@ -15,7 +15,7 @@ No Joey original, **os comandos examinados de mudanças visíveis do duelo passa
 O estado atual do C# **não segue esse modelo**:
 
 - `Duel` (`Demo.cs`, mais de 2.000 linhas) resolve as regras diretamente e bloqueia ações com vários campos de estado pendente (`ActionsBlocked` combina nove condições: sete campos `Pending*`, `GameOver` e um flag de remoção adiada). Existe uma fila apenas para decisões de efeito (`queuedEffectDecisions`), não para ações.
-- A apresentação vive em outra fila independente (`PresentationSequence` no `Joey.LookAndFeel`), que "o Core nunca espera".
+- A apresentação vive em outra fila independente (`PresentationSequence` no `YAMI.LookAndFeel`), que "o Core nunca espera".
 - Consequência: a ordem e a granularidade das ações podem divergir do original, e cada carta nova implementada fora da fila aumenta a **dívida de migração** (ver `C12`).
 
 ### O que a evidência já mostra
@@ -37,9 +37,9 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 1. Toda mudança de estado **observável** (comprar, invocar, setar, destruir, mão/campo → cemitério, dano/cura, virar, mudar posição) é um **comando tipado** na fila. Regras não movem cartas entre zonas fora da execução de um comando.
 2. **Um comando ativo por vez.** O próximo só é retirado depois que o ativo termina (incluindo o gate visual).
 3. **Efeito com vários eventos enfileira um comando por evento**, cada um executado isoladamente (ex.: destruir 3 monstros = 3 comandos de destruição em sequência, cada um visível).
-4. **Nenhuma ação é invisível.** Não existe "teletransporte" de estado só para economizar animação; perfis Fast/Instant (`Joey.LookAndFeel`) encurtam a duração, mas **não** mudam a ordem nem a quantidade de comandos.
+4. **Nenhuma ação é invisível.** Não existe "teletransporte" de estado só para economizar animação; perfis Fast/Instant (`YAMI.LookAndFeel`) encurtam a duração, mas **não** mudam a ordem nem a quantidade de comandos.
 5. **Continuações:** efeitos que dependem do resultado de um comando, ou de uma escolha do jogador, retomam depois, via nova passagem — sem recursão e sem resolver tudo em um passo.
-6. **O gate de apresentação é injetável.** O `Joey.Core` define comandos e espera uma liberação; o `Joey.App` libera quando a animação termina; modo headless/IA vs IA libera na hora. **A mesma sequência de comandos nos dois casos.**
+6. **O gate de apresentação é injetável.** O `YAMI.Core` define comandos e espera uma liberação; o `YAMI.App` libera quando a animação termina; modo headless/IA vs IA libera na hora. **A mesma sequência de comandos nos dois casos.**
 7. **Log de comandos comparável com o trace nativo** (opcode, lado, argumentos), para comparar duelos entre C# e Joey.
 8. O estado de jogo muda **na execução** do comando, não no enfileiramento (confirmado para CE/CF/8E; LP pode mudar durante o Update nativo, com comando ainda ativo). A generalização é contrato C#, não prova de todos os handlers; granularidade maior exige justificar que nenhum intermediário observável desaparece. Ver [A01](../../docs/architecture/action-queue.md).
 
@@ -51,7 +51,7 @@ Status: `Concluído`. Contrato publicado em [action-queue.md](../../docs/archite
 
 [Histórico](history/ACTIONS.md#a01--consolidar-o-contrato-do-scheduler)
 
-## A02 — `ActionQueue` e comandos tipados no `Joey.Core`
+## A02 — `ActionQueue` e comandos tipados no `YAMI.Core`
 
 <a id="a02"></a>
 
@@ -67,7 +67,7 @@ Status: `Concluído`. Gate por comando e prévia de ativação/invocação; [con
 
 [Histórico](history/ACTIONS.md#a03--eventos-de-apresentação-tipados-ligados-à-fila)
 
-## A04 — Console de duelo no `Joey.App`
+## A04 — Console de duelo no `YAMI.App`
 
 <a id="a04"></a>
 
@@ -99,11 +99,11 @@ Status: `Concluído` (22/12/2026). Compra, Standby, batalha, fim, descarte e tro
 
 [Histórico](history/ACTIONS.md#a07--turno-e-fases-como-comandosestágios-da-fila)
 
-## A08 — Extrair `Joey.Cards` e definir `EffectContext`
+## A08 — Extrair `YAMI.Cards` e definir `EffectContext`
 
 <a id="a08"></a>
 
-Status: `Concluído` (22/12/2026). `Joey.Cards` guarda as cartas e o `EffectContext`; modificadores por instância no Core. As famílias por ID viraram classes no A10 (A10.24 a A10.26).
+Status: `Concluído` (22/12/2026). `YAMI.Cards` guarda as cartas e o `EffectContext`; modificadores por instância no Core. As famílias por ID viraram classes no A10 (A10.24 a A10.26).
 
 [Histórico](history/ACTIONS.md#a08--extrair-joeycards-e-definir-effectcontext)
 
@@ -118,7 +118,7 @@ Status: `Concluído` (22/12/2026). O cenário equivalente veio dos replays: o `y
 ### Fronteira VISUALS / ACTIONS A03 (decisão do mantenedor)
 
 ACTIONS é responsável por conectar ActionQueue / IPresentationGate à apresentação.
-VISUALS preserva Joey.LookAndFeel independente do Core/raylib, entrega
+VISUALS preserva YAMI.LookAndFeel independente do Core/raylib, entrega
 componentes reutilizáveis de um efeito e Draws; não cria novo FIFO de ações
 ou efeitos nem implementa uma ponte paralela. A03 deve migrar os adaptadores
 legados PresentationSequence no App, sem duplicar mutações ou enfileiramento.
@@ -137,7 +137,7 @@ comando por objeto que ainda não tem Draw/contrato de conclusão.
 
 ## A10 — API de cartas por classes e passos genéricos
 
-Status: `Concluído` (22/12/2026). Toda carta com efeito é uma classe em `Joey.Cards/Cards`; o Core fica com as tabelas do original (receitas de Fusão, pares de Ritual, Exodia, Destiny Board). Guia em [card-api.md](../architecture/card-api.md).
+Status: `Concluído` (22/12/2026). Toda carta com efeito é uma classe em `YAMI.Cards/Cards`; o Core fica com as tabelas do original (receitas de Fusão, pares de Ritual, Exodia, Destiny Board). Guia em [card-api.md](../architecture/card-api.md).
 
 [Histórico](history/ACTIONS.md#a10--api-de-cartas-por-classes-e-passos-genéricos)
 
@@ -147,7 +147,7 @@ Status: `Concluído` (22/12/2026). Toda carta com efeito é uma classe em `Joey.
 - o App dá uma passada do scheduler por passo lógico, e cada continuação ou janela recusada custa uma que o original não gasta; mudar isso exige recalibrar os pisos de `NativeCommandPacing`;
 - perdi 352 (−80), exodia 125 (−17) e exodia2 338 (0xEA de 1 atualização), amostras únicas.
 
-Status: `Em andamento`. `ydr-replay` (Joey.Lab) alimenta só as decisões e compara os resultados; responde as perguntas do motor pelo replay e relata a primeira divergência. 8 replays em `scratch/replays/` (jam (1358/1358), chainlink (694/694), perdi-por-cartas (1179/1179), exodia (1062/1062), exodia2 (1065/1065), esgota-cartas-2 (601/601) e esgota-cartas (951/951) fecham em Match); os replays corrigiram ordem de batalha, janelas de resposta, Set sob Jam Breeding Machine e vários efeitos de carta. Tempo App × original no mesmo replay: [RE/docs/research/replay-timing-comparison.md](../../RE/docs/research/replay-timing-comparison.md) (régua `-speedy` × Fast desde 14/12/2026; Fast é o padrão do App); fases ao vivo no harness, retenção nativa do aviso de fase (`004812B0`), comando de LP (`00408470`) e resultado de batalha (`00414110` estado 7) deixam turno, fases, ataque e LP a ~3 atualizações do original no chainlink; a explosão de batalha passou ao `0x7C` como no original (decisão do mantenedor); validado fora da amostra no jam; uso de efeito (`0x72`) em gatilhos de cartas viradas e na Standby e a Standby como comando (`0x51`) depois dos gatilhos da compra (chainlink −1192 → −936, jam −2917 → −2575 atualizações); restam os efeitos. Pedidos de evidência (jogar no original e gravar .ydr): [RE/docs/evidence-requests](../../RE/docs/evidence-requests/README.md). `0x91` = virada (10) + reação do Joey, que segura a fila por max(32, duração do WAV) (probe 93); a reação depende dos bustos reaction02/04/10 (V18/V31). Compra/descarte/destruição/resolvida → GY com as passagens nativas (12/11/7/11; chainlink −1490, jam −3481). Reações do Joey no App (seletores 00402BE0/004030F0 com seis escolhas no Battle Phase do oponente, reação ao baixar carta 00403700, Draw 00416BC0, voz pelo WAV; chainlink −806, jam −1511 no trecho da probe 93). `0xE6` da Invocação-Virada do Joey (fala `0x4D` por `00403310` modo 3); depois da virada, efeito de invocação `0x6F` e reação `0xAD` (`00403770`, reaction05/04) antes do brilho do efeito FLIP (jam −878, chainlink −540); revelação das cartas pegas pelo Cyber Jar (`0x75`/`0x20`/`0xF1`, `RevealDeckTopCommand`; chainlink −433; a virada sobre a pilha do Deck ainda não é desenhada); Paracide no topo pelo Drill Bug (vira/espera/desvira, jam −774); reação do Joey ao sofrer dano (`00403900`, bustos 10/6/12, jam −544); fala ao mudar a posição (`00403E10`, chainlink −373); Spear Cretin como carta FLIP (chainlink −308). Invocação-Tributo forte do Joey (reaction13 com duas falas, jam −540); cena do Red-Eyes em V54. Reações a cartas especiais (`00402BE0`/`004030F0`/`00403310`, conferidas na probe 93 do jam). Próximo: `0xE6` tipos 1/2 (invocação forte, carta 1440 segura 177); busto da reaction10 (código 13, precisa de quadros nativos); IDs especiais; animação de revelar no App (embaralhar: composição e som nativos em V36.5, tempo igual); tempo segue o playback original.
+Status: `Em andamento`. `ydr-replay` (YAMI.Lab) alimenta só as decisões e compara os resultados; responde as perguntas do motor pelo replay e relata a primeira divergência. 8 replays em `scratch/replays/` (jam (1358/1358), chainlink (694/694), perdi-por-cartas (1179/1179), exodia (1062/1062), exodia2 (1065/1065), esgota-cartas-2 (601/601) e esgota-cartas (951/951) fecham em Match); os replays corrigiram ordem de batalha, janelas de resposta, Set sob Jam Breeding Machine e vários efeitos de carta. Tempo App × original no mesmo replay: [RE/docs/research/replay-timing-comparison.md](../../RE/docs/research/replay-timing-comparison.md) (régua `-speedy` × Fast desde 14/12/2026; Fast é o padrão do App); fases ao vivo no harness, retenção nativa do aviso de fase (`004812B0`), comando de LP (`00408470`) e resultado de batalha (`00414110` estado 7) deixam turno, fases, ataque e LP a ~3 atualizações do original no chainlink; a explosão de batalha passou ao `0x7C` como no original (decisão do mantenedor); validado fora da amostra no jam; uso de efeito (`0x72`) em gatilhos de cartas viradas e na Standby e a Standby como comando (`0x51`) depois dos gatilhos da compra (chainlink −1192 → −936, jam −2917 → −2575 atualizações); restam os efeitos. Pedidos de evidência (jogar no original e gravar .ydr): [RE/docs/evidence-requests](../../RE/docs/evidence-requests/README.md). `0x91` = virada (10) + reação do Joey, que segura a fila por max(32, duração do WAV) (probe 93); a reação depende dos bustos reaction02/04/10 (V18/V31). Compra/descarte/destruição/resolvida → GY com as passagens nativas (12/11/7/11; chainlink −1490, jam −3481). Reações do Joey no App (seletores 00402BE0/004030F0 com seis escolhas no Battle Phase do oponente, reação ao baixar carta 00403700, Draw 00416BC0, voz pelo WAV; chainlink −806, jam −1511 no trecho da probe 93). `0xE6` da Invocação-Virada do Joey (fala `0x4D` por `00403310` modo 3); depois da virada, efeito de invocação `0x6F` e reação `0xAD` (`00403770`, reaction05/04) antes do brilho do efeito FLIP (jam −878, chainlink −540); revelação das cartas pegas pelo Cyber Jar (`0x75`/`0x20`/`0xF1`, `RevealDeckTopCommand`; chainlink −433; a virada sobre a pilha do Deck ainda não é desenhada); Paracide no topo pelo Drill Bug (vira/espera/desvira, jam −774); reação do Joey ao sofrer dano (`00403900`, bustos 10/6/12, jam −544); fala ao mudar a posição (`00403E10`, chainlink −373); Spear Cretin como carta FLIP (chainlink −308). Invocação-Tributo forte do Joey (reaction13 com duas falas, jam −540); cena do Red-Eyes em V54. Reações a cartas especiais (`00402BE0`/`004030F0`/`00403310`, conferidas na probe 93 do jam). Próximo: `0xE6` tipos 1/2 (invocação forte, carta 1440 segura 177); busto da reaction10 (código 13, precisa de quadros nativos); IDs especiais; animação de revelar no App (embaralhar: composição e som nativos em V36.5, tempo igual); tempo segue o playback original.
 
 Compras por efeito vigiadas pela Crush Card (Pot of Greed) seguem o original desde 21/12/2026: `WatchedDrawNoticeCommand` antes da primeira compra e, depois de cada carta, olhada e destruição na mão antes da próxima (`scratch/t-a38-*`).
 

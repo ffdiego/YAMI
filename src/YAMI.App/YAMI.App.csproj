@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <!-- The released Windows copy opens no terminal; its messages are in user/yami.log. -->
+        <OutputType Condition="$(RuntimeIdentifier.StartsWith('win'))">WinExe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AssemblyName>YAMI</AssemblyName>
+        <RootNamespace>YAMI.App</RootNamespace>
+        <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
+    </PropertyGroup>
+    <ItemGroup><EmbeddedResource Include="Assets/icon-*.png" LogicalName="%(Filename)%(Extension)" /><None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" /></ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../YAMI.Core/YAMI.Core.csproj" /><ProjectReference Include="../YAMI.AI/YAMI.AI.csproj" />
+        <ProjectReference Include="../YAMI.LookAndFeel/YAMI.LookAndFeel.csproj" />
+        <ProjectReference Include="../YAMI.LookAndFeel.Enhanced/YAMI.LookAndFeel.Enhanced.csproj" />
+        <ProjectReference Include="../YAMI.Lab/YAMI.Lab.csproj" />
+        <ProjectReference Include="../YAMI.Online/YAMI.Online.csproj" />
+        <PackageReference Include="Raylib-cs" Version="7.0.2" />
+    </ItemGroup>
+  <ItemGroup><Using Include="YAMI.AI" /></ItemGroup>
+</Project>

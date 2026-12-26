@@ -70,7 +70,7 @@ construir um objeto gráfico inexistente.
 
 `0041A070` também chama `00480690`; `0041A3B0` chama
 `004803C0`. O propósito exato dos algarismos e a ligação dos
-campos ao `Joey.Core` permanecem em estudo. Não declarar que os
+campos ao `YAMI.Core` permanecem em estudo. Não declarar que os
 bits representam equipamento, contadores ou nível sem provar.
 
 ## Origem dos valores e da animação — nova evidência
@@ -113,7 +113,7 @@ Para os indicadores A/B isso significa:
   O Draw já não usa o ramo de transição.
 
 `NativeCardStatusTransition` reproduz os passos **sem modificar**
-`Joey.Core`. O modelo respeita a condição de carta estabilizada;
+`YAMI.Core`. O modelo respeita a condição de carta estabilizada;
 ele ainda não é agendado para desenhar no cliente sem recursos reais.
 
 ## Geometria parcial com coordenadas sustentadas
@@ -154,7 +154,7 @@ Os dois status usam `00417F40(8)` → `j/duel/font/duel_fontm_y.bmp` (fonte de *
 
 ## Incremento no projeto (sem fingir uma Draw implementada)
 
-`NativeCardStatusOverlay.cs`, em `Joey.LookAndFeel`, contém índices
+`NativeCardStatusOverlay.cs`, em `YAMI.LookAndFeel`, contém índices
 e seleção dos quadros; `NativeCardStatusCounters` modela os comandos
 0x5F/0x60/0x69, `NativeCardStatusTransition` a contagem regressiva
 512→0, e `NativeCardStatusGeometry` as âncoras verticais e os recortes
@@ -171,7 +171,7 @@ não aparece nos metadados, registra a lacuna.
 No Windows com `data.dat` original:
 
 ```powershell
-dotnet run --project src/Joey.App -- .\passion\data.dat --inspect-visual-dat
+dotnet run --project src/YAMI.App -- .\passion\data.dat --inspect-visual-dat
 python scripts/summarize_native_card_status_dat.py
 ```
 

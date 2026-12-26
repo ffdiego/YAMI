@@ -1,6 +1,6 @@
 # Progresso de jogabilidade — 771 cartas dos três Power of Chaos
 
-O objetivo é medir **quantas cartas funcionam no Joey.Core**, sem confundir isso com o inventário de engenharia reversa `RE/docs/coverage/`.
+O objetivo é medir **quantas cartas funcionam no YAMI.Core**, sem confundir isso com o inventário de engenharia reversa `RE/docs/coverage/`.
 
 ## Denominador
 
@@ -16,7 +16,7 @@ Na raiz do repositório, com `../passion/data.dat` disponível localmente:
 python RE/scripts/card_playability.py --dat ../passion/data.dat
 ```
 
-O script executa **somente** o extrator read-only de `src/Joey.Coverage`: não inicia o jogo, não exige Frida, não precisa do EXE, não copia descrições ou assets e escreve os resultados em `scratch/card-playability/` (ignorados pelo Git).
+O script executa **somente** o extrator read-only de `src/YAMI.Coverage`: não inicia o jogo, não exige Frida, não precisa do EXE, não copia descrições ou assets e escreve os resultados em `scratch/card-playability/` (ignorados pelo Git).
 
 Arquivos:
 - `cards.csv` — todas as identidades com jogo(s), classe nativa, categoria, subtipo, mecânica, perfil de callback e estado de implementação.
@@ -24,13 +24,13 @@ Arquivos:
 - `summary.json` — porcentagens gerais por pack e por tipo de carta.
 - `PROGRESS.md` — painel Markdown com **Done+Verified / total** e fila a classificar.
 
-Pode-se usar extração existente do `Joey.Coverage` diretamente (objeto bruto com campos `cards` e `pack`):
+Pode-se usar extração existente do `YAMI.Coverage` diretamente (objeto bruto com campos `cards` e `pack`):
 
 ```powershell
 python RE/scripts/card_playability.py --extracted scratch/coverage-current/extracted.json
 ```
 
-Não usar `attributes.json` no lugar de `extracted.json`: o primeiro não contém nomes no formato de entrada. Para gerar o bruto sem rodar o programa inteiro, o bridge `Joey.Coverage` produz JSON e também pode ser redirecionado para um arquivo local.
+Não usar `attributes.json` no lugar de `extracted.json`: o primeiro não contém nomes no formato de entrada. Para gerar o bruto sem rodar o programa inteiro, o bridge `YAMI.Coverage` produz JSON e também pode ser redirecionado para um arquivo local.
 
 ## Badges visíveis no GitHub
 
@@ -74,7 +74,7 @@ Fontes de classificação:
 - https://ftp.yugipedia.com/wiki/
 
 Para conferir a classificação com o formato histórico, execute no Windows a
-suíte `Joey.Tests` apontando para `../passion/data.dat`. O teste
+suíte `YAMI.Tests` apontando para `../passion/data.dat`. O teste
 `NormalMonsterPlayabilityChecks.RunWithCatalog` compara os 264 registros Normal
 com sua categoria nativa, nível e regras de invocação usando as propriedades
 reais. Essa etapa é opcional para o desenvolvimento rápido do sandbox e ainda

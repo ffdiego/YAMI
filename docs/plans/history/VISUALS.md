@@ -143,7 +143,7 @@ Bundle 04 recebido: 17/17 funções e 12/12 janelas; `NativeStatusDrawLayout` im
 
 <a id="v09"></a>
 
-A nuvem de ataque aparece no hover quando `Joey.Core.CanAttack(zone)` autoriza (testes negativos, sem segundo cursor). **Resta validar no dispatcher original** a precedência, o hotspot e os casos de seleção de alvo. Não confundir o cursor com a espada no campo.
+A nuvem de ataque aparece no hover quando `YAMI.Core.CanAttack(zone)` autoriza (testes negativos, sem segundo cursor). **Resta validar no dispatcher original** a precedência, o hotspot e os casos de seleção de alvo. Não confundir o cursor com a espada no campo.
 
 V09/V10 (27/11/2026). Smoke Linux com DAT original, debug desligado e Alpha no compositor isolado. Na Battle Phase, a captura F12 registrou `Attack` ao passar pelo monstro próprio em ataque e o ponteiro padrão sobre o monstro próprio em defesa e sobre o adversário. O smoke valida a seleção do recurso do cliente. O PNG do canvas F12 exclui o cursor desenhado na janela. Capturas privadas `yugire-20261127-052637` a `yugire-20261127-052639`.
 
@@ -1104,7 +1104,7 @@ acima do fundo da base (00441119..0044113B); só depois de assentada (00441012).
 (00440D70); moeda sob o ponteiro em +4Ch (cheia), a outra em +48h (0x80), e a escolhida pisca no bit 1 de
 +178h (004410B6..004411DE). Clique ou tecla de confirmação grava a chamada em +10h (00440F2F); 16 Updates
 depois a janela termina (00440F70) e sobe pelo fecho comum. Setas esquerda/direita põem o ponteiro na moeda
-(00440FA5..00440FEC); sem som (0044EF40 ignora os códigos 0/1). Validação: 11 checks V44 em Joey.Tests;
+(00440FA5..00440FEC); sem som (0044EF40 ignora os códigos 0/1). Validação: 11 checks V44 em YAMI.Tests;
 App sob Xvfb com roteiro `spawn 15 0 monster 0 / spawn 81 1 monster 0 / activate monster 0` mostrou a janela
 e o hover na moeda esquerda. Pendente: captura Proton.
 
@@ -1508,7 +1508,7 @@ V38.1 (29/11/2026): linha do tempo nativa e correção.
 
 Pendente:
 - A reação do Joey durante `043`: decisão de mantenedor (29/11/2026).
-  Ela fica com o Joey.AI. A IA escolhe a reação pelas condições de
+  Ela fica com o YAMI.AI. A IA escolhe a reação pelas condições de
   disparo do assembly e a enfileira como passo de apresentação que
   trava a fila. `IsJoeySpeaking` vira um `IsAISpeaking` comum. A
   duração de `043` só deve ser comparada depois disso.
@@ -1531,7 +1531,7 @@ V38.2 (29/11/2026): FLIP em batalha no original.
   faz isso: dano, `RunBattleFlipCommand` (brilho), passos do efeito e
   então o registro da remoção.
 - `0AD` (`00407440` → `00403C80` → `00403770`) é uma reação do Joey
-  (`bust_up_reaction04/05.txt`). Fica com o Joey.AI, como a de `043`.
+  (`bust_up_reaction04/05.txt`). Fica com o YAMI.AI, como a de `043`.
 
 V38.3 (30/11/2026): efeito de dano em batalha.
 - Sonda 91 (`RE/scripts/regression/91-wine-battle-damage-effect-order.gdb`):
@@ -1712,7 +1712,7 @@ candidatos (`0059DCA0`), `00592BB0` troca o resource ID (CARD_ID.bin, `004022E0`
 sem tipo, então a janela de OK mostra o texto; no passo 1 a escolha é no campo. Quatro textos montam `%s` por
 `005BDF40` (só o primeiro `%s`): Dragon Seeker 0x6C + 0x1F5, Makiu 0x97 + nome do card 0x15 + 0x207, Jam Defender 0x99 +
 nome do card 0x57D, 0x4E7 0x98 + 0x1FB. Seis cartas caem no padrão 0x6F. Portado: `NativeTargetPrompt` e
-`NativeDialogTable` (lê `bin#\dlg_indxeng.bin`/`dlg_texteng.bin` do DAT) em Joey.LookAndFeel; o App abre o OK antes da
+`NativeDialogTable` (lê `bin#\dlg_indxeng.bin`/`dlg_texteng.bin` do DAT) em YAMI.LookAndFeel; o App abre o OK antes da
 escolha de efeito (`PendingCardChoice`), do alvo de magia em monstro e do alvo de Magia/Armadilha, e tira a legenda do
 rodapé dessas cartas. Validação: 51490 checks C#, testes RE verdes, Xvfb no laboratório (Stop Defense: dlg 0x66, OK,
 clique no monstro em defesa vira ataque; MST: dlg 0x8D, OK, clique destrói a armadilha). Pendente: captura nativa de

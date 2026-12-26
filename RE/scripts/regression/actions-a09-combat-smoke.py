@@ -95,12 +95,12 @@ def main():
         base.mkdir(parents=True, exist_ok=True)
         directory = Path(tempfile.mkdtemp(prefix="smoke-", dir=base))
         print(f"Private logs: {directory}", flush=True)
-        run_logged(["dotnet", "run", "--project", "src/Joey.Lab", "--",
+        run_logged(["dotnet", "run", "--project", "src/YAMI.Lab", "--",
                     "duel-console", "--dat", str(dat), str(SCENARIO)], directory / "headless.txt")
         inspect_log(directory / "headless.txt", False)
         for mode in ("classic", "instant"):
             print(f"{mode}: close the window only after 'Script completed.'", flush=True)
-            command = ["dotnet", "run", "--project", "src/Joey.App", "--",
+            command = ["dotnet", "run", "--project", "src/YAMI.App", "--",
                        str(dat), f"--duel-script={SCENARIO}"]
             if mode == "instant":
                 command.append("--instant")

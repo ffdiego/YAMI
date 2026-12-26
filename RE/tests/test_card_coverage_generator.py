@@ -101,7 +101,7 @@ class GeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'synthetic.dat'
             path.write_bytes(b'KCEJYUGI' + struct.pack('<I', len(resources)) + index + payload)
-            result = json.loads(subprocess.check_output(['dotnet', 'run', '--no-build', '--project', 'src/Joey.Coverage', '--', str(path)], cwd=ROOT.parent))
+            result = json.loads(subprocess.check_output(['dotnet', 'run', '--no-build', '--project', 'src/YAMI.Coverage', '--', str(path)], cwd=ROOT.parent))
             self.assertEqual([c['internalIndex'] for c in result['cards']], [0, 2, 3])
             self.assertEqual([c['resourceId'] for c in result['cards']], [0, 77, 77])
             self.assertTrue(all(c['name'] == '' for c in result['cards']))

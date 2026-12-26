@@ -18,7 +18,7 @@ from decode_ai_combat_stats import decode_hex as decode_stats_hex
 class LiveCombatMathTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.fixture = json.loads((ROOT.parent / "src/tests/Joey.Tests/Fixtures/ai-live-combat-events.json").read_text())
+        cls.fixture = json.loads((ROOT.parent / "src/tests/YAMI.Tests/Fixtures/ai-live-combat-events.json").read_text())
 
     def test_all_observed_utility_bits_match_known_native_predicate(self):
         self.assertEqual(len(self.fixture["events"]), 22)

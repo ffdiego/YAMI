@@ -3,7 +3,7 @@
 In an online match the App plays on a mirror duel. Duel.Submit raises IntentAdmitted, which is how the
 move reaches the server; a producer called directly would change the mirror without telling the server,
 and the client would desync at the next settled check. The CPU and the App therefore never call a public
-producer themselves. The laboratory console (DuelConsoleScreen, Joey.Core/Console) is exempt: it has no
+producer themselves. The laboratory console (DuelConsoleScreen, YAMI.Core/Console) is exempt: it has no
 online mode and drives lab edits.
 """
 from pathlib import Path
@@ -30,10 +30,10 @@ def direct_calls(paths):
 
 class OnlineIntentGuardTests(unittest.TestCase):
     def test_app_moves_go_through_submit(self):
-        self.assertEqual(direct_calls(sorted((p for p in (ROOT / "src/Joey.App").rglob("*.cs") if not {"bin", "obj"} & set(p.parts)))), [])
+        self.assertEqual(direct_calls(sorted((p for p in (ROOT / "src/YAMI.App").rglob("*.cs") if not {"bin", "obj"} & set(p.parts)))), [])
 
     def test_cpu_moves_go_through_submit(self):
-        controller = sorted((ROOT / "src/Joey.AI/Controller").glob("CpuDuelController*.cs"))
+        controller = sorted((ROOT / "src/YAMI.AI/Controller").glob("CpuDuelController*.cs"))
         self.assertTrue(controller, "the CPU controller moved: point the guard at it")
         self.assertEqual(direct_calls(controller), [])
 

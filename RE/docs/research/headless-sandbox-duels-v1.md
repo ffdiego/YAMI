@@ -1,6 +1,6 @@
 # YugiRE — runner de duelos headless (protótipo C#)
 
-Este é um **laboratório de jogabilidade C#** (`Joey.Lab duel-sim`), não uma reexecução de Joey/Frida, um replay de comandos nativos ou um certificador de paridade. Seu objetivo é rodar `Duel` muitas vezes com entradas explícitas, produzir transições determinísticas e revelar erros na engine do protótipo.
+Este é um **laboratório de jogabilidade C#** (`YAMI.Lab duel-sim`), não uma reexecução de Joey/Frida, um replay de comandos nativos ou um certificador de paridade. Seu objetivo é rodar `Duel` muitas vezes com entradas explícitas, produzir transições determinísticas e revelar erros na engine do protótipo.
 
 O alvo futuro é um pool auditado de 100 identidades e duelos automáticos. **A primeira entrega não afirma que 100 cartas já foram auditadas ou que seus efeitos estão implementados.**
 
@@ -19,10 +19,10 @@ Não usa tributos, invocações especiais, seleção de alvos de equipamentos, a
 No PowerShell, na raiz do repositório:
 
 ```powershell
-dotnet restore .\YugiRE.sln
-dotnet build .\YugiRE.sln --no-restore -m:1
-dotnet run --project .\src\tests\Joey.Tests --no-build
-dotnet run --project .\src\Joey.Lab --no-build -- duel-sim --fixture --duels 10 --seed 12345 --output .\scratch\sandbox-fixture-10.jsonl
+dotnet restore .\YAMI.sln
+dotnet build .\YAMI.sln --no-restore -m:1
+dotnet run --project .\src\tests\YAMI.Tests --no-build
+dotnet run --project .\src\YAMI.Lab --no-build -- duel-sim --fixture --duels 10 --seed 12345 --output .\scratch\sandbox-fixture-10.jsonl
 ```
 
 O fixture cria dois decks de 40 cartas com 38 monstros de atributos inventados e duas magias de dano suportadas em cada. Essas identidades sintéticas **não** contam como cartas reais implementadas. O limite padrão é 160 turnos por duelo; máximo de 500 duelos por execução. O runner nunca sobrescreve um JSONL existente: para repetir, use outro destino e compare os arquivos.
@@ -30,7 +30,7 @@ O fixture cria dois decks de 40 cartas com 38 monstros de atributos inventados e
 ## 2. Propor um pool de até 100 cartas reais para revisão
 
 ```powershell
-dotnet run --project .\src\Joey.Lab --no-build -- pool-candidates --dat ..\passion\data.dat --game all --count 100 --output .\scratch\pool-candidates-100.json
+dotnet run --project .\src\YAMI.Lab --no-build -- pool-candidates --dat ..\passion\data.dat --game all --count 100 --output .\scratch\pool-candidates-100.json
 ```
 
 `--game joey` restringe ao pack do Joey (sem reproduzir unlocks); `all` é a união dos três jogos. O filtro estrutural seleciona nome não vazio, classe monstro, nível 1–4, ATK positivo, **categoria nativa 0 (normal)** e ausência de invocação especial conhecida.
@@ -53,7 +53,7 @@ O arquivo possui `schemaVersion: 1`, `cards`, `deck0`, `deck1`. Para transformá
 Depois de revisar e salvar, por exemplo, como `scratch/pool-reviewed.json`:
 
 ```powershell
-dotnet run --project .\src\Joey.Lab --no-build -- duel-sim --dat ..\passion\data.dat --manifest .\scratch\pool-reviewed.json --duels 100 --seed 12345 --output .\scratch\duels-csharp-100.jsonl
+dotnet run --project .\src\YAMI.Lab --no-build -- duel-sim --dat ..\passion\data.dat --manifest .\scratch\pool-reviewed.json --duels 100 --seed 12345 --output .\scratch\duels-csharp-100.jsonl
 ```
 
 O runner valida índice interno, ID, política, notas, tamanho do deck e multiplicidades. A revisão humana é uma **declaração de política**, não prova de compatibilidade nativa.
@@ -69,7 +69,7 @@ Sem datas ou tempos de relógio na saída: a mesma entrada e mesmo runtime produ
 
 ## 5. Critérios de aceite e continuidade
 
-- Build `YugiRE.sln` e checks `Joey.Tests` no Windows; duas execuções do fixture com o mesmo seed devem gerar JSONL idêntico.
+- Build `YAMI.sln` e checks `YAMI.Tests` no Windows; duas execuções do fixture com o mesmo seed devem gerar JSONL idêntico.
 - Gerar candidatos reais, auditar um subconjunto pequeno, montar dois decks legais para este sandbox e verificar duelos terminando.
 - **Não modificar a validação nativa** do registry; testes sintéticos não comprovam paridade.
 - Na próxima etapa: ampliar o pool revisado, apoiar equipamentos com escolha de alvo, gerar estatísticas de ações por carta e construir adaptador de comparações com capturas nativas cujo contexto seja suficiente.

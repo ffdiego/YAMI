@@ -81,8 +81,8 @@ Interface parecida com a original (recursos em `j/deck_c` do DAT), adaptada para
 Não portado: a posição exata das cartas mágicas dentro da ordem do Main Deck original.
 
 **Já pronto (21/12/2026):**
-- Leitura e gravação do formato (`DeckSpec`), usadas pelo duelo e pelo `Joey.Tools`.
-- **Decks prontos:** os 58 decks do Joey saem do `data.dat` como texto em `user/decks/Preset/`, na primeira vez que o jogo abre, cada um com um nome temático nosso (`JoeyDecks`). Conferidos carta por carta com os originais. Editar ou apagar é livre: a pasta só é criada se não existir. `Joey.Tools deck export-joey` gera em outro lugar. No futuro podem ir para dentro do jogo.
+- Leitura e gravação do formato (`DeckSpec`), usadas pelo duelo e pelo `YAMI.Tools`.
+- **Decks prontos:** os 58 decks do Joey saem do `data.dat` como texto em `user/decks/Preset/`, na primeira vez que o jogo abre, cada um com um nome temático nosso (`JoeyDecks`). Conferidos carta por carta com os originais. Editar ou apagar é livre: a pasta só é criada se não existir. `YAMI.Tools deck export-joey` gera em outro lugar. No futuro podem ir para dentro do jogo.
 - Sem deck escolhido, o jogador usa um dos seus, sorteado; sem nenhum, um dos prontos.
 
 Formato:
@@ -152,7 +152,7 @@ Status: `Parcial`. [Relato](history/UI.md#u6)
 
 <a id="u7"></a>
 
-- **Ícone** (mantenedor, 24/12/2026): três cartas, uma para cada jogo, com um pentagrama invertido. Desenho próprio, em `src/Joey.App/Assets` (`icon.svg`; `icon-small.svg` até 32 pixels). Vai na janela (`WindowIcon.cs`) e no `.exe`. O Wayland só mostra o ícone de aplicativos instalados.
+- **Ícone** (mantenedor, 24/12/2026): três cartas, uma para cada jogo, com um pentagrama invertido. Desenho próprio, em `src/YAMI.App/Assets` (`icon.svg`; `icon-small.svg` até 32 pixels). Vai na janela (`WindowIcon.cs`) e no `.exe`. O Wayland só mostra o ícone de aplicativos instalados.
 - **Sair do duelo** (mantenedor, 21/12/2026): só no próprio turno e pelo próprio deck. O primeiro clique troca o cursor por "Surrender"; o segundo abre "Do you surrender ?" (dlg 7); tirar o mouse do deck recomeça. Desistir volta ao submenu e não custa estrela; num Match, perde aquele duelo e a partida segue. Online, o servidor dá a partida ao oponente.
   - Esc não sai mais do duelo nem do jokenpô. Continua valendo no duelo de desenvolvimento, depois de uma falha e com a conexão perdida.
 - **Esc ou o botão direito pulam a fala do Joey** antes do duelo (segue para o jokenpô) e depois dele (volta ao submenu).

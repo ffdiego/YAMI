@@ -11,4 +11,4 @@ perspective="${3:-0}"
 cd "$(dirname "$0")/../../.."
 mkdir -p scratch/visual-review
 log="$(mktemp scratch/visual-review/break-review.XXXXXX.log)"
-dotnet run --project src/Joey.App -- "$data" "--review-break=$review" "--review-perspective=$perspective" --no-audio 2>&1 | tee "$log"
+dotnet run --project src/YAMI.App -- "$data" "--review-break=$review" "--review-perspective=$perspective" --no-audio 2>&1 | tee "$log"

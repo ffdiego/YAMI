@@ -1,6 +1,6 @@
 # Evidências do piloto mass96: 36 duelos, 96 cartas
 
-**Proveniência:** ZIP `mass96-pilot-36.zip`, capturado pelo usuário no Joey original e analisado offline em 19/11/2026 (data local); SHA256 do ZIP `12f518fac309b76bacc998e69c5d122bd79fc5ce95434c64ed0bdb6ae51e64b1`. Não houve execução adicional do `joey_pc.exe` nem comparação determinística com `Joey.Core` neste relatório.
+**Proveniência:** ZIP `mass96-pilot-36.zip`, capturado pelo usuário no Joey original e analisado offline em 19/11/2026 (data local); SHA256 do ZIP `12f518fac309b76bacc998e69c5d122bd79fc5ce95434c64ed0bdb6ae51e64b1`. Não houve execução adicional do `joey_pc.exe` nem comparação determinística com `YAMI.Core` neste relatório.
 
 ## Gates de captura
 

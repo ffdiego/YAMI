@@ -43,6 +43,6 @@ guarde o replay em que o Jar aparece cedo, ou use o Set + virar via ataque do op
 
 ## Como usar o replay
 
-`dotnet run --project src/Joey.Lab -- ydr-replay X.ydr --dat ../passion/data.dat` e, se parar de novo em
+`dotnet run --project src/YAMI.Lab -- ydr-replay X.ydr --dat ../passion/data.dat` e, se parar de novo em
 "Hand differs after the engine reshuffled…", as sementes dos registros 0x60 do efeito dizem como alimentar o
 embaralhamento (como já feito para 0x60/0xC6 em A11).

@@ -22,7 +22,7 @@ Nada foi implementado.
 
 <a id="o01"></a>
 
-Entregue em `src/Joey.Core/Snapshot/`:
+Entregue em `src/YAMI.Core/Snapshot/`:
 - `DuelSnapshot.Capture(duel)`: turno, fase, vencedor, LP; mão, deck em ordem, cemitério, banidas e Fusion Deck por ocorrência + ID de recurso; monstros com face, posição, ATK/DEF efetivos e turno de invocação; magias/armadilhas e campo; equipamentos; perguntas pendentes com dono (`PromptsOf`). JSON com enums por nome; `ProjectFor(side)` devolve tudo, por decisão do mantenedor.
 - `DuelStateHash.Compute(duel)`: SHA-256 do JSON do snapshot seguido de um dump canônico de todos os campos privados do `Duel` (reflexão). `Canonical(duel)` devolve o texto para diff.
   - Carta = `#ocorrência:ID`; conjuntos e dicionários ordenados pelo texto; listas, filas e arrays em ordem.
@@ -41,10 +41,10 @@ Limites: o snapshot não reidrata um `Duel` (O05). O texto canônico depende dos
 <a id="o02"></a>
 
 Entregue:
-- `Joey.Core/Intents/`: `DuelIntent` com 36 tipos, um por sobrecarga de produtor público (os cinco produtores de magia por zona e índice viraram `ZoneSpellIntent` com família). Intents levam só valores (índices, slots, `CardTarget`, IDs de pergunta); fusão referencia materiais por zona e índice. `Duel.Submit(intent)` despacha ao produtor e dispara `IntentAdmitted` uma vez. `Duel.ExpectedActor` decide quem pode agir.
+- `YAMI.Core/Intents/`: `DuelIntent` com 36 tipos, um por sobrecarga de produtor público (os cinco produtores de magia por zona e índice viraram `ZoneSpellIntent` com família). Intents levam só valores (índices, slots, `CardTarget`, IDs de pergunta); fusão referencia materiais por zona e índice. `Duel.Submit(intent)` despacha ao produtor e dispara `IntentAdmitted` uma vez. `Duel.ExpectedActor` decide quem pode agir.
 - `CpuDuelController` joga por `Duel.Submit` em todos os 25 pontos (antes chamava os produtores direto).
-- Projeto `Joey.Online` (no `YugiRE.sln`): mensagens JSON (`OnlineProtocol`), `MatchSession` (servidor: valida remetente, admite, assenta a fila com gate imediato, envia `applied` + `settled` com hash, comandos executados e próximo ator, `matchEnded`), `MatchClient` (espelho com `HoldingGate`), `CpuParticipant` e `LocalMatch` (partida inteira em processo, toda mensagem por JSON).
-- `Joey.Lab online-local --dat data.dat [--seeds 1-60]`: valida com o DAT local.
+- Projeto `YAMI.Online` (no `YAMI.sln`): mensagens JSON (`OnlineProtocol`), `MatchSession` (servidor: valida remetente, admite, assenta a fila com gate imediato, envia `applied` + `settled` com hash, comandos executados e próximo ator, `matchEnded`), `MatchClient` (espelho com `HoldingGate`), `CpuParticipant` e `LocalMatch` (partida inteira em processo, toda mensagem por JSON).
+- `YAMI.Lab online-local --dat data.dat [--seeds 1-60]`: valida com o DAT local.
 
 Validação:
 - Linhas de base antes da troca da CPU, comparadas depois byte a byte: `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques, logs idênticos) e hashes por passo das seeds 1–30 (idênticos).
@@ -56,18 +56,18 @@ Inventário dos passos automáticos do App: só a compra de turno (`DuelPhaseScr
 
 Limites: sem rede (O03). A comparação de comandos ignora a origem (o servidor admite como `Player`, a CPU direta como `Cpu`). Recusa da jogada local já admitida no espelho leva à dessincronização até existir resync (O05).
 
-## O03 — `Joey.Server` com WebSocket e lobby (05/12/2026)
+## O03 — `YAMI.Server` com WebSocket e lobby (05/12/2026)
 
 <a id="o03"></a>
 
 Entregue:
-- `src/Joey.Server` (ASP.NET Core, no `YugiRE.sln`): `OnlineServer.Map(app)` expõe `/ws` e `/` (status JSON com protocolo, build, hash do catálogo, partidas). Handshake `hello` (protocolo, build = versão informacional do Core com o commit, hash do catálogo), `join` (nome limpo até 24 caracteres; deck validado), lobby por sala, `MatchHost` com laço serial (`Channel`) por partida e um escritor por conexão. Erro na regra encerra a partida para os dois com `error`.
-- `Joey.Online`: mensagens `hello`, `join`, `waiting`, `error`; `OnlineIdentity` (build, hash do catálogo, validação de deck, nome); `OnlineSocket` (uma mensagem por texto WebSocket, limite 1 MiB); `OnlineBot` (cliente CPU headless).
-- `Joey.Lab online-bot --dat … [--url] [--name] [--room] [--matches N]`.
+- `src/YAMI.Server` (ASP.NET Core, no `YAMI.sln`): `OnlineServer.Map(app)` expõe `/ws` e `/` (status JSON com protocolo, build, hash do catálogo, partidas). Handshake `hello` (protocolo, build = versão informacional do Core com o commit, hash do catálogo), `join` (nome limpo até 24 caracteres; deck validado), lobby por sala, `MatchHost` com laço serial (`Channel`) por partida e um escritor por conexão. Erro na regra encerra a partida para os dois com `error`.
+- `YAMI.Online`: mensagens `hello`, `join`, `waiting`, `error`; `OnlineIdentity` (build, hash do catálogo, validação de deck, nome); `OnlineSocket` (uma mensagem por texto WebSocket, limite 1 MiB); `OnlineBot` (cliente CPU headless).
+- `YAMI.Lab online-bot --dat … [--url] [--name] [--room] [--matches N]`.
 
 Validação:
 - `OnlineServerChecks` (9 checks, loopback, sem DAT): recusa de catálogo diferente, de deck fora de 40–80 e de primeira mensagem que não é `hello`; dois bots na mesma sala terminam a partida; o primeiro espera no lobby; assentos na ordem de entrada e nome limpo; o duelo pela rede é igual ao duelo direto do seed sorteado; conexões recusadas não criam partida; desconexão no meio dá a vitória ao adversário (`Disconnect`). Mais um check em `OnlineMatchChecks` para o ritmo do cliente. Suíte: 51431 checks; Python verde; `online-local` 60/60 de novo.
-- Ponta a ponta com o DAT: `Joey.Server` real em `127.0.0.1:5199` e dois processos `online-bot` (Joey e Mai, sala `e2e`, deck inicial) jogaram 10 partidas seguidas. Todas terminaram por duelo, sem dessincronização (hash conferido em todo `settled`), com o mesmo hash final nos dois lados.
+- Ponta a ponta com o DAT: `YAMI.Server` real em `127.0.0.1:5199` e dois processos `online-bot` (Joey e Mai, sala `e2e`, deck inicial) jogaram 10 partidas seguidas. Todas terminaram por duelo, sem dessincronização (hash conferido em todo `settled`), com o mesmo hash final nos dois lados.
 - Achado: a primeira versão travava pela rede. O cliente podia jogar depois do `applied` e antes do `settled`, e a jogada nova ficava atrás da conferência. `MatchClient.CanAct` agora espera o `settled` da última jogada. Em processo não aparecia, porque as duas mensagens chegavam juntas.
 
 Limites: sem TLS nem autenticação; quem cai perde (política provisória até O05); sem tempo limite de jogada; o servidor confia que os dois lados usam o mesmo build e DAT, conferidos no handshake.
@@ -77,7 +77,7 @@ Limites: sem TLS nem autenticação; quem cai perde (política provisória até 
 <a id="o05"></a>
 
 O mantenedor pediu um padrão generoso de 60 s no `appsettings`. Entregue:
-- `src/Joey.Server/appsettings.json` com `Online:MoveTimeoutSeconds: 60`. A raiz de conteúdo é a pasta do binário, então o arquivo é lido de qualquer diretório de trabalho.
+- `src/YAMI.Server/appsettings.json` com `Online:MoveTimeoutSeconds: 60`. A raiz de conteúdo é a pasta do binário, então o arquivo é lido de qualquer diretório de trabalho.
 - O status `/` mostra `moveTimeoutSeconds`.
 - `MatchHost` arma um relógio para o `ExpectedActor` a cada jogada aceita. Quando estoura na mesma posição, a partida termina com `MatchEndReason.Timeout` e vitória do outro lado.
 
@@ -124,7 +124,7 @@ Registrados em [online-mode.md](../../architecture/online-mode.md#participantes-
   - o histórico das mensagens enviadas aos dois lados;
   - a entrada e a saída de espectadores pelo laço da partida;
   - a conexão de espectador (`Watching`) separada da de jogador (`Match`), para que sair não dê W.O.
-- `OnlineBot.WatchAsync` e `Joey.Lab online-watch`.
+- `OnlineBot.WatchAsync` e `YAMI.Lab online-watch`.
 
 **Validação:**
 - Suíte C#: 51445 checks, rodada 4 vezes seguidas. Checks novos:
@@ -166,8 +166,8 @@ Falta para fechar O04 (precisa de tela para validar):
 O mantenedor aprovou a entrada por argumentos ("pode fazer, não tem problema ser tudo por argumentos agora").
 
 Entregue:
-- `Joey.Online/OnlineConnection.cs`: socket com recepção em segundo plano para uma fila thread-safe, drenada pelo laço do App; envios serializados; trace opcional de cada mensagem.
-- `Joey.App/Duel/OnlineDuelScreen.cs`: opções, tela de espera, início da partida a partir de `matchStarted`, laço por quadro (mensagens → `Pump(maxTicks: 1)` → envios) e aviso de fim.
+- `YAMI.Online/OnlineConnection.cs`: socket com recepção em segundo plano para uma fila thread-safe, drenada pelo laço do App; envios serializados; trace opcional de cada mensagem.
+- `YAMI.App/Duel/OnlineDuelScreen.cs`: opções, tela de espera, início da partida a partir de `matchStarted`, laço por quadro (mensagens → `Pump(maxTicks: 1)` → envios) e aviso de fim.
 - O espelho do `MatchClient` é o `duel` da tela. `StartDuelPresentation` recebe a fila já configurada pelo cliente, com o `AppActionPresentationGate` dentro do `HoldingGate` e sem `allowLabEdits`.
 - Lados sem suposição de "humano = 0": `HotSeat`, `HumanSide` e `ViewPlayer`. A mão de cima, o hover, a distribuição inicial e o ataque já mirado usam `1 - ViewPlayer`. Os diálogos de descarte e de ritual e a escolha na mão do oponente seguem o lado humano.
 - Toda jogada local espera `CanAct`: cliques, compra de turno, respostas automáticas (botão direito, avisos desligados) e a CPU local. Uma jogada fora disso enfileiraria atrás de um `settled` pendente e travaria o cliente.
@@ -220,9 +220,9 @@ Evidência nativa (SQLite `joey-knowledge.sqlite` mais decompilação Ghidra hea
 - **Navegação por teclado:** a warp do mouse é 00420590.
 
 Entregue:
-- Protocolo 2 (`host`, `browse`/`games`, `joinGame`/`joinRefused`) e lobby listado no `Joey.Server`; `online-bot --host/--guest`.
-- `Joey.LookAndFeel/Lobby/NativeTwoPlayerScene.cs`: a cena pura, com layout, estados, cues e draws.
-- `Joey.App/Shell/TwoPlayerScreen.cs`: o submenu de Duelo e a tela, com a conexão assíncrona.
+- Protocolo 2 (`host`, `browse`/`games`, `joinGame`/`joinRefused`) e lobby listado no `YAMI.Server`; `online-bot --host/--guest`.
+- `YAMI.LookAndFeel/Lobby/NativeTwoPlayerScene.cs`: a cena pura, com layout, estados, cues e draws.
+- `YAMI.App/Shell/TwoPlayerScreen.cs`: o submenu de Duelo e a tela, com a conexão assíncrona.
 - Entrada no `OnlineDuelScreen` ao receber `matchStarted`.
 - `DuelSoundCue.Return`.
 
@@ -255,7 +255,7 @@ Limitações:
 <a id="o07"></a>
 
 O mantenedor pediu, depois de I06, a persona instanciada no online.
-- **Joey.AI:**
+- **YAMI.AI:**
   - `PersonaCatalog`: só `joey` tem tabelas.
   - `PersonaTriggers`: condições compartilhadas com o App, sem mudar a ordem offline.
   - `PersonaDirector`: portão observador do servidor, um por assento, com RNG da semente da partida.
@@ -292,7 +292,7 @@ Atualização (17/12/2026): o mantenedor esclareceu que só um dos jogadores pod
 O mantenedor decidiu o nome do jogo, **YAMI**, e pediu para o primeiro release partidas de cliente para cliente: com um servidor no
 `appsettings.json`, o jogo procura partidas nele; sem, na rede local.
 
-- `OnlineServer` saiu do `Joey.Server` para o `Joey.Online` e não depende mais do ASP.NET. O `Joey.Server` ficou com os endpoints.
+- `OnlineServer` saiu do `YAMI.Server` para o `YAMI.Online` e não depende mais do ASP.NET. O `YAMI.Server` ficou com os endpoints.
 - `LanHost` roda esse servidor dentro do jogo, sobre `TcpListener` com o handshake de WebSocket próprio (RFC 6455): `HttpListener` exigiria
   permissão de administrador no Windows para escutar fora do próprio computador.
 - **Busca:** o convidado pergunta por UDP uma vez por segundo, em cada interface de rede, e quem hospeda responde. Assim só o firewall de quem
@@ -306,7 +306,7 @@ Validação:
 - Suíte com o DAT: 52261 checks. Os novos do O09: achar a partida, dois anfitriões, versão diferente, partida inteira, anfitrião que sai no meio e
   recusa de lixo nas duas portas.
 - Dois jogos em Xvfb, em dois namespaces de rede com IPs próprios, com entrada X falsa: lista vazia, partida achada, entrada e várias jogadas em
-  sincronia. O mesmo com `--server=` e um `Joey.Server`.
+  sincronia. O mesmo com `--server=` e um `YAMI.Server`.
 
 - Pacotes de `tools/release.sh`, em pastas novas: o de Linux e o de Windows, este sob o Wine do Proton 9 e com
   `DOTNET_SYSTEM_GLOBALIZATION_USENLS=1` (a ICU do Wine é incompleta). Windows hospedando com Linux entrando, e o contrário: 33 jogadas em cada

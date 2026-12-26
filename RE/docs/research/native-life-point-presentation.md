@@ -34,13 +34,13 @@ solicitar nova análise.
 
 ## Integração do YugiRE
 
-`Joey.Core.Duel.Life` permanece como **estado lógico único**.
+`YAMI.Core.Duel.Life` permanece como **estado lógico único**.
 Dano, cura, morte e condições de vitória não aguardam
 animações, efeitos nem passos da HUD.
 
-`Joey.LookAndFeel.NativeLifePointPresentation` mantém
+`YAMI.LookAndFeel.NativeLifePointPresentation` mantém
 `Displayed`, `PendingDelta`, `RampCounter`, `FlashCounter`
-e `PulseCounter` por jogador. `Joey.App` observa o valor
+e `PulseCounter` por jogador. `YAMI.App` observa o valor
 lógico a cada frame e executa o relógio de apresentação,
 sem acrescentar o LP a `MotionBusy`.
 
@@ -89,12 +89,12 @@ O índice do `data.dat` contém os seguintes recursos originais:
   `j\duel\life\bomb_*.bmp` e `lp_explos.bmp` estão catalogados,
   mas **não** foram integrados nesta fatia.
 
-O `Joey.App` agora renderiza as imagens 1/2 de cada lado como
+O `YAMI.App` agora renderiza as imagens 1/2 de cada lado como
 base/preenchimento, **composição provisória**. A barra tem 137 × 14 px,
 ancorada à coluna de detalhes já existente (não se trata de coordenadas
 nativas confirmadas). A segunda imagem é recortada ao comprimento
 derivado de `NativeLifeHud`; o LP e a animação continuaram isolados no
-`Joey.LookAndFeel`.
+`YAMI.LookAndFeel`.
 
 O helper numérico `004803C0` seleciona os algarismos por
 `(valor % 10) * (larguraAtlas / numeroDeColunas)`, desenhando da direita

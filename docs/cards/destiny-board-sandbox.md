@@ -54,7 +54,7 @@ as peças estão no **campo**, não na mão.
 O efeito é calculado **depois** de descartes obrigatórios
 do limite de mão, no próprio ponto em que o sandbox
 encerraria o turno. Não reorganiza as fases ou a
-estrutura de filas do `Joey.Core`.
+estrutura de filas do `YAMI.Core`.
 
 ## Cobertura e limites
 

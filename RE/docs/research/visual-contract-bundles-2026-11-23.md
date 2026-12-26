@@ -98,7 +98,7 @@ Python/Node e badges passaram nessa revisão.
 **Retomar pelo repositório, não pelos ZIPs desde o início.**
 Para o próximo chat, ler este documento e os quatro links
 de pesquisa; usar `PLANS.md` como fila de implementação.
-Manter `Joey.LookAndFeel` separado de `Joey.Core`, usar
+Manter `YAMI.LookAndFeel` separado de `YAMI.Core`, usar
 assembly como autoridade para geometria, distinguir
 pseudocódigo de assembly e validação em jogo. Não versionar
 os bundles privados, EXE, DAT ou dumps. Os quatro roteiros

@@ -80,7 +80,7 @@ das cartas. O arquivo `cursor01.yga` permanece catalogado,
 mas sua ativação nativa ainda é desconhecida.
 
 A nuvem só aparece quando a carta sob o mouse permite
-uma ação de acordo com o `Joey.Core`. Não basta
+uma ação de acordo com o `YAMI.Core`. Não basta
 que uma carta seja monstro ou magia: é preciso respeitar
 fase, espaço de campo, invocação já usada e restrições
 de ativação. Ao trocar de carta, o modo padrão é:
@@ -133,7 +133,7 @@ mas o PNG do canvas não contém o cursor.
    é desenhado na janela); registrar comparações do
    ponteiro com captura da janela inteira.
 
-**Esta PR não altera regras no `Joey.Core` nem a badge
+**Esta PR não altera regras no `YAMI.Core` nem a badge
 visual de 19/31**, que inventaria outras funções Draw.
 O cursor é uma família adicional ainda fora das
 31 funções do denominador. Só promover fidelidade

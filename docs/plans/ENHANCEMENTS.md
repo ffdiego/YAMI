@@ -2,7 +2,7 @@
 
 **Objetivo:** melhorias de apresentação do modo `--enhanced`. Por definição ficam **fora da fidelidade nativa**, e o Classic não muda. Desde 24/12/2026 é o padrão do jogo (mantenedor); Options → Graphics volta ao original. Medições, verificações e roteiros continuam no original. A ordem dos comandos e o resultado lógico são os mesmos; só mudam os recursos, a resolução e a velocidade de apresentação.
 
-O assembly `Joey.LookAndFeel.Enhanced` sobrescreve, por herança, os recursos do look and feel original. A trilha foi criada em 11/12/2026, a pedido do mantenedor, a partir do V49 da trilha VISUALS, que agora só aponta para cá. O histórico das fatias fica em [history/ENHANCEMENTS.md](history/ENHANCEMENTS.md).
+O assembly `YAMI.LookAndFeel.Enhanced` sobrescreve, por herança, os recursos do look and feel original. A trilha foi criada em 11/12/2026, a pedido do mantenedor, a partir do V49 da trilha VISUALS, que agora só aponta para cá. O histórico das fatias fica em [history/ENHANCEMENTS.md](history/ENHANCEMENTS.md).
 
 Decisões do mantenedor (11/12/2026):
 - canvas escalado, não overlay;
@@ -60,7 +60,7 @@ Cada face é composta uma vez:
 
 A face HD aparece na mão, no campo, no painel de detalhe, na lista de cartas e na viagem de invocação. Sem arte HD, a carta mostra a imagem DAT. Fontes só do sistema: Liberation, Times ou Arial; o kanji do atributo usa uma fonte japonesa do sistema ou, na falta dela, o nome em inglês.
 
-Arte, pela ferramenta `Joey.Tools hd-art`:
+Arte, pela ferramenta `YAMI.Tools hd-art`:
 - `hd-art map` casa os nomes do DAT com o `cardinfo.php` e grava `docs/cards/hd-art-passcodes.json`;
   - o `?misc=yes` só fornece os nomes beta;
   - 1109 de 1110 cartas mapeadas, com 21 correções manuais em `hd-art-overrides.json`.
@@ -85,7 +85,7 @@ Status: `Concluído` (11/12/2026). [Relato](history/ENHANCEMENTS.md#e2)
 
 `ResourceOverlay` (Core) está ligado ao `Archive.Read`. Com `--enhanced`, o diretório `data/` vale sobre as entradas `.bmp`/`.yga` do data.dat que tenham o mesmo caminho, sem diferenciar caixa:
 - `data/` fica no diretório de trabalho; `--data-overlay=DIR` troca o diretório;
-- o arquivo é a entrada decodificada, como `Joey.Tools dat extract` grava, então as chaves de cor, as intensidades e o decodificador YGA nativos continuam valendo;
+- o arquivo é a entrada decodificada, como `YAMI.Tools dat extract` grava, então as chaves de cor, as intensidades e o decodificador YGA nativos continuam valendo;
 - manifestos e caminhos que não existem no DAT não são trocados.
 
 Na partida, o App lista os sprites trocados e avisa quando um BMP tem tamanho diferente do original; ele é desenhado no próprio tamanho. `/data/` está no `.gitignore`.
@@ -129,7 +129,7 @@ Status: `Concluído` (11/12/2026). [Relato](history/ENHANCEMENTS.md#e4)
 Pedido do mantenedor (16/12/2026): as faces HD devem parecer cartas reais montadas num card maker como o do ygoprodeck, com os mesmos fundos, ícones e fontes.
 
 - Fonte dos recursos: `kooriookami/yugioh-card` (código MIT), commit fixado `085245a3` (12/07/2025), o último com fontes WOFF 1.0, já com a correção da `ygo-en-race`.
-- `Joey.Tools card-template fetch` baixa 24 imagens e 5 fontes para um cache local nunca versionado (`<LocalApplicationData>/YugiRE/card-template`, ou `--cache DIR`), como o `hd-art fetch`. As imagens incluem os 7 frames, a máscara da arte, a estrela, os 6 ícones de subtipo, os 8 atributos `-en` e a régua `atk-def.svg`. `WoffToSfnt` converte WOFF em OTF/TTF para o raylib (zlib por tabela e diretório refeito).
+- `YAMI.Tools card-template fetch` baixa 24 imagens e 5 fontes para um cache local nunca versionado (`<LocalApplicationData>/YugiRE/card-template`, ou `--cache DIR`), como o `hd-art fetch`. As imagens incluem os 7 frames, a máscara da arte, a estrela, os 6 ícones de subtipo, os 8 atributos `-en` e a régua `atk-def.svg`. `WoffToSfnt` converte WOFF em OTF/TTF para o raylib (zlib por tabela e diretório refeito).
 - `CardTemplate` e `TemplateAssets` carregam o cache na primeira composição. `DrawTemplateFace` segue o layout inglês do card maker (`yugioh-card/index.ts` e `en-style`, em coordenadas 1394×2031 escaladas para 472×688): frame, nome, atributo, estrelas ou `[Spell Card]`/`[Trap Card]` com o ícone, arte sob a máscara, linha de tipo, texto justificado (itálico na carta Normal) e ATK/DEF.
 - Texto: uma linha longa é comprimida na horizontal (como o `CompressText`); o corpo cai de 42 para 36 e depois é comprimido. `TemplateFont` lê `head`/`hhea` e converte o tamanho em em do canvas para o tamanho por ascent−descent do raylib (sem isso, os dígitos de ATK/DEF saíam 1,17× maiores e o corpo 1,34× menor). `lineHeight` de 1,15 no nome e no rótulo (padrão do `CompressText`), 1,02 no tipo e no corpo e 1,4 em ATK/DEF (o `Text` do Leafer usa 1,5; 1,4 alinha os números à base de "ATK/").
 - `SvgPathRaster` rasteriza a régua de ATK/DEF na CPU (M/L/C/Z, par-ímpar, 4×4 amostras).
@@ -159,7 +159,7 @@ Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e6)
 - **O que aparece:** o rosto, recortado do busto original, com os olhos, a boca e os fundos animados de sempre. A voz é a mesma.
 - **Onde:** num lugar sorteado da mesa, sem carta embaixo ([E22](#e22)). Com o mouse em cima, o quadro fica transparente.
 - **Uma de cada vez:** se outra reação chega, espera a atual terminar. Só a mais recente espera, e desiste depois de 2 s, para não comentar algo que já passou. Uma reação só de voz dá lugar a uma com imagem.
-- **Quem decide** continua sendo a persona (Joey.AI) ou os cues do servidor; mudou só a apresentação.
+- **Quem decide** continua sendo a persona (YAMI.AI) ou os cues do servidor; mudou só a apresentação.
 - **Continuam parando o duelo:** a fala de abertura, a do resultado e as cenas de tela cheia de duas invocações do Joey (V54), a do Red-Eyes entre elas. As do Kaiba e do Yugi vêm para o quadro ([I08](AI.md#i08)), na frente do que ele estiver dizendo.
 - **Options → Reactions** ("Stop the duel" ou "Beside the duel"). Sem escolha, ao lado no Enhanced e parando no perfil original; F4 volta ao original.
 - As imagens dos bustos são carregadas no menu, com o resto do que todo duelo usa ([E20](#e20)).
@@ -269,7 +269,7 @@ Status: `Concluído`. [Relato](history/UI.md#e12)
 
 - "Full card" e "Large text" são 16:9; em janela 4:3 sobram faixas pretas. "Floating card" se ajusta de 4:3 a 16:9, e "Tall card" de 16:10 a 16:9.
 - As cartas desses layouts são compostas ao dobro do tamanho (`CreateLargeCardFaces`), para o texto continuar nítido em tela cheia.
-- **Para criar outro:** uma classe que deriva de `DuelLayout` (`Joey.LookAndFeel/Board`) e devolve posições, listada em `DuelLookAndFeel.Layouts`; `DefaultLayout` diz qual vale sem escolha. O Enhanced sobrescreve essa lista (`EnhancedDuelLayouts.cs`). O App só desenha (`DuelLayoutScreen.cs`), com a arte do painel original.
+- **Para criar outro:** uma classe que deriva de `DuelLayout` (`YAMI.LookAndFeel/Board`) e devolve posições, listada em `DuelLookAndFeel.Layouts`; `DefaultLayout` diz qual vale sem escolha. O Enhanced sobrescreve essa lista (`EnhancedDuelLayouts.cs`). O App só desenha (`DuelLayoutScreen.cs`), com a arte do painel original.
 - O harness de tempo (A11) usa sempre o Classic.
 
 Ideias, se fizerem falta: histórico das jogadas no espaço livre do "Large text" e do "Floating card" em 16:9.
@@ -411,10 +411,10 @@ Status: `Concluído`. [Relato](history/UI.md#e20)
 
 **Pacotes de melhorias: feito** (23/12/2026; ideia do mantenedor; `ResourcePack.cs`, `ResourcePacks.cs`, `PacksScreen.cs`, `PackCli.cs`). As imagens e fontes do Enhanced vêm de arquivos `.zip`, lidos sem descompactar.
 - **Instalar é copiar, remover é apagar.** O jogo procura em `packs/`, na pasta do usuário, e em `<LocalApplicationData>/YAMI/packs`, comum a todas as cópias do jogo. Uma pasta com `pack.json` também serve.
-- **O conteúdo é reconhecido pelas pastas** `cards/art/`, `cards/template/` e `sprites/`; um pacote pode ter uma ou várias. O formato está em [Joey.Tools](../uso/joey-tools.md#pacotes). Só dados, nunca código.
+- **O conteúdo é reconhecido pelas pastas** `cards/art/`, `cards/template/` e `sprites/`; um pacote pode ter uma ou várias. O formato está em [YAMI.Tools](../uso/yami-tools.md#pacotes). Só dados, nunca código.
 - **Options → Packs** liga, desliga e ordena. O primeiro que tem o arquivo é quem o dá. Vale a partir da próxima abertura do jogo. Um pacote novo entra ligado e no topo.
 - **Pacote com defeito** aparece na lista com o motivo e não impede o jogo de abrir.
-- **`Joey.Tools pack cards`** junta os downloads no `highrescards.zip` (1177 ilustrações e o template, 138 MB). Enquanto houver um pacote de cartas instalado, as pastas dos downloads não são lidas; sem isso, desligar o pacote não teria efeito.
+- **`YAMI.Tools pack cards`** junta os downloads no `highrescards.zip` (1177 ilustrações e o template, 138 MB). Enquanto houver um pacote de cartas instalado, as pastas dos downloads não são lidas; sem isso, desligar o pacote não teria efeito.
 - As leituras de um zip são feitas uma de cada vez, sob uma trava; a decodificação das imagens continua paralela.
 
 Próximos: o pacote de sprites ampliados (E4 cobre só os BMP; as animações YGA ficam de fora) e uma pasta de sons.
@@ -451,7 +451,7 @@ Status: `Concluído`. [Relato](history/UI.md#e23)
 - `text/cards.json` num pacote troca o nome e a descrição das cartas. Tipo, atributo e o resto da tela continuam em inglês, como pedido.
 - **Só o que aparece muda:** faces em alta definição, painéis, listas, janelas e a busca, que aceita os dois nomes e ignora acentos. Decks, replays, regras e
   partidas em rede seguem com o nome do `data.dat`: quem joga em rede não precisa do mesmo pacote.
-- `Joey.Tools pack text` faz o pacote com um único download da API pública do YGOPRODeck, pelos códigos já mapeados em `hd-art-passcodes.json`. Em português:
+- `YAMI.Tools pack text` faz o pacote com um único download da API pública do YGOPRODeck, pelos códigos já mapeados em `hd-art-passcodes.json`. Em português:
   705 das 771 cartas; as outras ficam em inglês. Também há francês, alemão e italiano.
 - As notas modernas de arquétipo são retiradas. O pacote não é versionado nem distribuído: os textos têm dono.
 - F4 mostra os textos do original.

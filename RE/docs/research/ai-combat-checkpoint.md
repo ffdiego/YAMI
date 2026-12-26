@@ -33,13 +33,13 @@ salvar mudanças no banco Ghidra. Consultas read-only/noanalysis. Não usar
 - `NativeAiCandidateSearch`: mão inteira ordenada, inserção comum de nível4,
   baseline e scores C# seguidos de NativeAiRanking. Sem tributos/priority.
   Candidato não suportado invalida a busca, não vira candidato rejeitado0.
-- CLI `src/tools/Joey.Combat` calcula do DAT sem engine original. Exemplo:
-  `dotnet run --project src/tools/Joey.Combat -- ../passion/data.dat 550 24 attack --declared-neutral`.
+- CLI `src/tools/YAMI.Combat` calcula do DAT sem engine original. Exemplo:
+  `dotnet run --project src/tools/YAMI.Combat -- ../passion/data.dat 550 24 attack --declared-neutral`.
   Gera0808C800 e sequência0C08C800, score200/mask1. Não é replay de captura.
 
 ## Evidência dinâmica disponível e hipóteses
 
-Corpus `src/tests/Joey.Tests/Fixtures/ai-combat-differential.json`:
+Corpus `src/tests/YAMI.Tests/Fixtures/ai-combat-differential.json`:
 22 buffers F40,14 com dois stats pareados, oito sem stats suficientes,
 **zero contextos completos**. Sob um único cenário neutro de ataque
 explicitamente declarado,12/14 concordam.304/319 divergem: C# prevê
@@ -102,8 +102,8 @@ Comandos da raiz do repositório:
 ```bash
 export DOTNET_CLI_HOME=/tmp/joey-dotnet
 export NUGET_PACKAGES=/home/diego/.nuget/packages
-dotnet build YugiRE.sln --no-restore -m:1
-dotnet run --project src/tests/Joey.Tests --no-build -- ../passion/data.dat ../passion/deck.ydc
+dotnet build YAMI.sln --no-restore -m:1
+dotnet run --project src/tests/YAMI.Tests --no-build -- ../passion/data.dat ../passion/deck.ydc
 python3 -m unittest discover -s tests -p 'test_ai*py'
 python3 -m unittest discover -s tests -p 'test_decode_ai*py'
 python3 -m unittest discover -s tests -p test_build_ai_combat_corpus.py

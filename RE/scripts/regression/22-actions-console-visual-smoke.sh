@@ -7,8 +7,8 @@ dat="$(realpath "$1")"
 cd "$root"
 mkdir -p scratch/actions-console
 scenario=RE/scripts/fixtures/duel-console-visual-smoke.txt
-dotnet run --project src/Joey.Lab -- duel-console --dat "$dat" "$scenario" | tee scratch/actions-console/headless.txt
-dotnet run --project src/Joey.App -- "$dat" "--duel-script=$scenario" | tee scratch/actions-console/visual.txt
+dotnet run --project src/YAMI.Lab -- duel-console --dat "$dat" "$scenario" | tee scratch/actions-console/headless.txt
+dotnet run --project src/YAMI.App -- "$dat" "--duel-script=$scenario" | tee scratch/actions-console/visual.txt
 # Compare the execution trace and fixed-layout snapshot lines, excluding UI diagnostics.
 python - <<'PY'
 import pathlib, re

@@ -2,7 +2,7 @@
 
 > **Meta:** completar a experiência de *Joey the Passion* em C# com regras reutilizáveis e apresentação clássica, usando o original como **oráculo sob demanda**. O código e a evidência já obtidos permanecem úteis.
 >
-> **Decisão 26/11/2026:** CARDS implementa rapidamente pelo DAT em Joey.Cards; ACTIONS/VISUALS mantêm rigor nativo; AI reproduz decisões em Joey.AI. Validação principal por duelos diferenciais e snapshots de decisões, sem exigir testes por carta.
+> **Decisão 26/11/2026:** CARDS implementa rapidamente pelo DAT em YAMI.Cards; ACTIONS/VISUALS mantêm rigor nativo; AI reproduz decisões em YAMI.AI. Validação principal por duelos diferenciais e snapshots de decisões, sem exigir testes por carta.
 
 ## Foco atual
 
@@ -31,7 +31,7 @@ AI: decisões equivalentes / comparáveis, com cobertura e inconclusivos separad
 ## Regras de priorização
 
 1. Priorizar o que o jogador consegue fazer de verdade; fatias verticais pequenas, não número de callbacks. Na ausência de prioridade explícita, maximizar ganho funcional provável por esforço e franquia, privilegiando desbloqueios reutilizáveis e trabalho validável; não alternar frentes só por equilíbrio de badges.
-2. CARDS: descrição do DAT local e regras da edição Joey; efeitos por família em Joey.Cards. Sem teste, callback, pesquisa ou documento individual obrigatório. Ghidra sob demanda para divergências. Atualizar manifesto com cobertura e limitações.
+2. CARDS: descrição do DAT local e regras da edição Joey; efeitos por família em YAMI.Cards. Sem teste, callback, pesquisa ou documento individual obrigatório. Ghidra sob demanda para divergências. Atualizar manifesto com cobertura e limitações.
 3. Done significa implementada e integrada no escopo jogável anunciado, não verificada; Verified exige comparação nativa. Testes por carta e comparadores legados são históricos, fora da execução padrão; não manter por obrigação. CI mantém build, infraestrutura, scheduler, visual e duelos diferenciais. Não apagar evidência.
 4. Core independente de Frida e tempo de animação, mas ordem e granularidade seguem a fila nativa. Preservar laboratório de RE.
 5. Visual: pixels, dimensões, orientação, recursos, composição, contadores e duração originais ([meta](docs/architecture/visual-fidelity-goal.md)); assets DAT em runtime, caches permitidos, sem placeholders finais, preservar quadros intermediários.
@@ -50,9 +50,9 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 1. Toda mudança de estado **observável** (comprar, invocar, setar, destruir, mão/campo → cemitério, dano/cura, virar, mudar posição) é um **comando tipado** na fila. Regras não movem cartas entre zonas fora da execução de um comando.
 2. **Um comando ativo por vez.** O próximo só é retirado depois que o ativo termina (incluindo o gate visual).
 3. **Efeito com vários eventos enfileira um comando por evento**, cada um executado isoladamente (ex.: destruir 3 monstros = 3 comandos de destruição em sequência, cada um visível).
-4. **Nenhuma ação é invisível.** Não existe "teletransporte" de estado só para economizar animação; perfis Fast/Instant (`Joey.LookAndFeel`) encurtam a duração, mas **não** mudam a ordem nem a quantidade de comandos.
+4. **Nenhuma ação é invisível.** Não existe "teletransporte" de estado só para economizar animação; perfis Fast/Instant (`YAMI.LookAndFeel`) encurtam a duração, mas **não** mudam a ordem nem a quantidade de comandos.
 5. **Continuações:** efeitos que dependem do resultado de um comando, ou de uma escolha do jogador, retomam depois, via nova passagem — sem recursão e sem resolver tudo em um passo.
-6. **O gate de apresentação é injetável.** O `Joey.Core` define comandos e espera uma liberação; o `Joey.App` libera quando a animação termina; modo headless/IA vs IA libera na hora. **A mesma sequência de comandos nos dois casos.**
+6. **O gate de apresentação é injetável.** O `YAMI.Core` define comandos e espera uma liberação; o `YAMI.App` libera quando a animação termina; modo headless/IA vs IA libera na hora. **A mesma sequência de comandos nos dois casos.**
 7. **Log de comandos comparável com o trace nativo** (opcode, lado, argumentos), para comparar duelos entre C# e Joey.
 8. O estado de jogo muda **na execução** do comando, não no enfileiramento (confirmado para CE/CF/8E; LP pode mudar durante o Update nativo, com comando ainda ativo). A generalização é contrato C#, não prova de todos os handlers; granularidade maior exige justificar que nenhum intermediário observável desaparece. Ver [A01](docs/architecture/action-queue.md).
 
@@ -63,13 +63,13 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 ### Itens da trilha ACTIONS
 
 - [x] **A01 — Consolidar o contrato do scheduler.** Status: `Concluído`. Contrato publicado em [action-queue.md](docs/architecture/action-queue.md). [Detalhes](docs/plans/ACTIONS.md#a01)
-- [x] **A02 — `ActionQueue` e comandos tipados no `Joey.Core`.** Status: `Concluído`. ActionQueue, dez comandos tipados e identidade por ocorrência; migração restante A06/C12. [Detalhes](docs/plans/ACTIONS.md#a02)
+- [x] **A02 — `ActionQueue` e comandos tipados no `YAMI.Core`.** Status: `Concluído`. ActionQueue, dez comandos tipados e identidade por ocorrência; migração restante A06/C12. [Detalhes](docs/plans/ACTIONS.md#a02)
 - [x] **A03 — Eventos de apresentação tipados ligados à fila.** Status: `Concluído`. Gate por comando e prévia de ativação/invocação; [contrato](docs/architecture/action-presentation.md). [Detalhes](docs/plans/ACTIONS.md#a03)
-- [x] **A04 — Console de duelo no `Joey.App`.** Status: `Concluído`. Console App/Lab compartilhado; [contrato](docs/architecture/duel-console.md). [Detalhes](docs/plans/ACTIONS.md#a04)
+- [x] **A04 — Console de duelo no `YAMI.App`.** Status: `Concluído`. Console App/Lab compartilhado; [contrato](docs/architecture/duel-console.md). [Detalhes](docs/plans/ACTIONS.md#a04)
 - [x] **A05 — Trace de comandos comparável.** Status: `Concluído`. Trace comparável compra → invocação → ataque → dano; [contrato](docs/architecture/native-replay-scenarios.md). [Detalhes](docs/plans/ACTIONS.md#a05)
 - [x] **A06 — Quebrar `Duel` em motor + fila.** Status: `Concluído` (22/12/2026). Toda mudança de estado de um duelo passa pela fila; uma pausa é só a escolha de uma carta ou de uma Fusão em aberto (`Duel.Halted`). [Detalhes](docs/plans/ACTIONS.md#a06)
 - [x] **A07 — Turno e fases como comandos/estágios da fila.** Status: `Concluído` (22/12/2026). Todas as fases passam pela fila; opcodes `50`..`55` ligados às fases pelos bytes do executável, e o ciclo confere em 8 replays e 454 duelos. [Detalhes](docs/plans/ACTIONS.md#a07)
-- [x] **A08 — Extrair `Joey.Cards` e definir `EffectContext`.** Status: `Concluído` (22/12/2026). `Joey.Cards` guarda as cartas e o `EffectContext`; as famílias por ID viraram classes no A10. [Detalhes](docs/plans/ACTIONS.md#a08)
+- [x] **A08 — Extrair `YAMI.Cards` e definir `EffectContext`.** Status: `Concluído` (22/12/2026). `YAMI.Cards` guarda as cartas e o `EffectContext`; as famílias por ID viraram classes no A10. [Detalhes](docs/plans/ACTIONS.md#a08)
 - [x] **A10 — API de cartas por classes e passos genéricos.** Status: `Concluído` (22/12/2026). Toda carta com efeito é uma classe; guia em card-api.md. No Core ficam as tabelas do original: receitas de Fusão, pares de Ritual, Exodia, Destiny Board. [Detalhes](docs/plans/ACTIONS.md#a10)
 - [x] **A11 — Replays `.ydr` do original como gabarito.** Status: `Concluído` (21/12/2026, encerrado pelo mantenedor). Os 8 replays fecham em Match no Lab e no App; a diferença de tempo média por intervalo fica em torno de 1 atualização (1/60 s). Fica registrado, sem trabalho previsto: a passada única do scheduler por quadro e três lacunas de amostra única. [Detalhes](docs/plans/ACTIONS.md#a11)
 - [x] **A12 — `ydr-replay` cego dentro dos blocos de batalha/efeito.** Status: `Concluído`. Em cada segmento, o `ydr-replay` compara a carta que o ataque revela (`0x35 0x80 0x75`) e o FLIP ativado na batalha (`0xAD`) com o trace do motor (`RevealBattleDefenderCommand` + defensor do cálculo, `RunBattleFlipCommand`). Divergência do tipo `battle-block`. Os 8 replays estão como na baseline. Sem a correção da Magician of Faith, o perdi diverge (`expected (none), got flip 427`). [Detalhes](docs/plans/ACTIONS.md#a12)
@@ -77,7 +77,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 ## Trilha CARDS
 
-> Novos efeitos somente pela fila em Joey.Cards; C12.1 não bloqueia expansão. DAT primeiro, validação diferencial posterior. [Histórico](docs/plans/CARDS.md#histórico-concluído-sem-id)
+> Novos efeitos somente pela fila em YAMI.Cards; C12.1 não bloqueia expansão. DAT primeiro, validação diferencial posterior. [Histórico](docs/plans/CARDS.md#histórico-concluído-sem-id)
 
 - [x] **C01 — Taxonomia de efeitos por texto local.** Status: `Concluído`. Taxonomia local concluída: 264 sem efeito, 433 fila/resposta, 72 revisão, duas candidatas triviais. [Detalhes](docs/plans/CARDS.md#c01)
 - [x] **C02 — Lotes triviais por família.** Status: `Concluído` (22/12/2026). Todas as cartas do catálogo têm classe (771/771). [Detalhes](docs/plans/CARDS.md#c02)
@@ -174,11 +174,11 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 ## Trilha AI
 
 - [x] **I01 — Corpus de decisões nativas IA vs IA.** Status: `Concluído` (22/12/2026). Os 454 duelos da demonstração são o corpus: a IA do original dos dois lados, com o estado antes de cada decisão ([I07](docs/plans/AI.md#i07)). [Detalhes](docs/plans/AI.md#i01)
-- [x] **I02 — Extrair Joey.AI.** Status: `Concluído`. Projeto `src/Joey.AI` (Controller/, Native/); `Decide` só lê e devolve intents, `Step` submete pela API comum. [Detalhes](docs/plans/AI.md#i02)
+- [x] **I02 — Extrair YAMI.AI.** Status: `Concluído`. Projeto `src/YAMI.AI` (Controller/, Native/); `Decide` só lê e devolve intents, `Step` submete pela API comum. [Detalhes](docs/plans/AI.md#i02)
 - [x] **I03 — Comparador de decisões.** Status: `Concluído` (22/12/2026). `ydr-decisions` compara jogadas, respostas, escolhas, sim ou não e posições; 1123/1124 nos oito replays. [Detalhes](docs/plans/AI.md#i03)
 - [x] **I04 — Validação IA vs IA ponta a ponta.** Status: `Concluído` (22/12/2026). Cada rodada de [I07](docs/plans/AI.md#i07) mede a CPU em duelos novos antes de usar as diferenças. [Detalhes](docs/plans/AI.md#i04)
 - [x] **I05 — Battle Phase só para atacar.** Status: `Concluído`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1; confirmado no despachante nativo. [Detalhes](docs/plans/AI.md#i05)
-- [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `Joey.AI/Personas` decidem reação, abertura e resultado; o App só toca. Kaiba e Yugi em [I08](docs/plans/AI.md#i08); O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
+- [x] **I06 — Personas e reações pedidas pela IA.** Status: `Concluído`. `IDuelPersona`/`JoeyPersona` em `YAMI.AI/Personas` decidem reação, abertura e resultado; o App só toca. Kaiba e Yugi em [I08](docs/plans/AI.md#i08); O07 usa a mesma persona no servidor. [Detalhes](docs/plans/AI.md#i06)
 - [ ] **I07 — Duelos da demonstração como oráculo.** Status: `Em andamento`. O original joga sozinho com a IA dos dois lados e cada duelo vira um `.ydr`: 99,89% das decisões iguais em 289 duelos sem ajuste, escolhas dentro dos efeitos incluídas. Corrigido o que mostraram, os 454 gravados vão até o fim, com duas decisões diferentes em 44601. Próximo: outra gravação para medir de novo. [Detalhes](docs/plans/AI.md#i07)
 - [x] **I08 — Kaiba e Yugi como adversários.** Status: `Concluído` (24/12/2026). Reações, vozes, abertura, resultado, cenas de cartas e decks dos jogos deles, escolhidos nas Options. [Detalhes](docs/plans/AI.md#i08)
 
@@ -187,12 +187,12 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 > Duelo online com servidor autoritativo (pedido de 04/12/2026), sem informação oculta por ora. WebSocket + JSON, intents tipados e espelho verificado por hash. [Arquitetura](docs/architecture/online-mode.md)
 
 - [x] **O01 — `DuelSnapshot` + `StateHash`.** Status: `Concluído`. Snapshot observável + digest dos campos privados; hash igual entre processos em 30 duelos reais. [Detalhes](docs/plans/ONLINE.md#o01)
-- [x] **O02 — Protocolo + `MatchSession` em processo.** Status: `Concluído`. `Joey.Online`; CPU joga por intents; 60/60 partidas reais pelo protocolo iguais ao duelo direto. [Detalhes](docs/plans/ONLINE.md#o02)
-- [x] **O03 — `Joey.Server` WebSocket + lobby.** Status: `Concluído`. Handshake, salas, W.O. por desconexão; 10 partidas reais entre processos sem divergência. [Detalhes](docs/plans/ONLINE.md#o03)
+- [x] **O02 — Protocolo + `MatchSession` em processo.** Status: `Concluído`. `YAMI.Online`; CPU joga por intents; 60/60 partidas reais pelo protocolo iguais ao duelo direto. [Detalhes](docs/plans/ONLINE.md#o02)
+- [x] **O03 — `YAMI.Server` WebSocket + lobby.** Status: `Concluído`. Handshake, salas, W.O. por desconexão; 10 partidas reais entre processos sem divergência. [Detalhes](docs/plans/ONLINE.md#o03)
 - [ ] **O04 — Cliente online no App.** Status: `Parcial` (17/12/2026). Menu como no original: DUEL MODE → submenu de Duelo → 2-PLAYER DUEL (tela `j\lan_duel` pelo assembly; HOST abre jogo listado no servidor, GUEST lista e entra). Validado em Xvfb nos dois papéis contra o `online-bot`. Próximo: o mantenedor jogar com cliques humanos, App × App. [Detalhes](docs/plans/ONLINE.md#o04)
 - [ ] **O05 — Resync, reconexão e desconexão.** Status: `Parcial`. Tempo de jogada de 5 min no `appsettings.json` (quem estoura perde). Log legível por partida em `match-logs/`. Falta resync e retomada. [Detalhes](docs/plans/ONLINE.md#o05)
 - [ ] **O06 — CPU com persona como participante de rede.** Status: `Parcial` (rede feita: `persona` no `join`/assentos, `online-bot --persona`; faltam bustos). Joey, Kaiba e Yugi com a mesma IA; CPU de qualquer lado, CPU × CPU. [Detalhes](docs/plans/ONLINE.md#o06)
-- [x] **O07 — Bustos decididos pelo servidor.** Status: `Concluído`. `PersonaDirector` (Joey.AI) observa a fila do servidor e manda `cues` após cada `applied`; o cliente apresenta a jogada só com eles e toca as reações da persona do assento de lá (`CuedPersona`). Só um jogador da partida tem persona (o primeiro assento). Kaiba e Yugi também ([I08](docs/plans/AI.md#i08)). [Detalhes](docs/plans/ONLINE.md#o07)
+- [x] **O07 — Bustos decididos pelo servidor.** Status: `Concluído`. `PersonaDirector` (YAMI.AI) observa a fila do servidor e manda `cues` após cada `applied`; o cliente apresenta a jogada só com eles e toca as reações da persona do assento de lá (`CuedPersona`). Só um jogador da partida tem persona (o primeiro assento). Kaiba e Yugi também ([I08](docs/plans/AI.md#i08)). [Detalhes](docs/plans/ONLINE.md#o07)
 - [ ] **O08 — Assistir partidas.** Status: `Parcial` (servidor e espectador headless `online-watch` feitos; falta a tela, após O04). `watch` com log completo da partida; lado de vista livre. [Detalhes](docs/plans/ONLINE.md#o08)
 - [x] **O09 — Partidas na rede local, sem servidor.** Status: `Concluído` (24/12/2026). HOST abre a partida no próprio computador e GUEST a encontra na rede; com `MasterServer` no `appsettings.json`, os dois usam aquele servidor. Próximo: o mantenedor jogar entre dois computadores. [Detalhes](docs/plans/ONLINE.md#o09)
 
@@ -200,7 +200,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 > Melhorias do modo `--enhanced`, o padrão desde 24/12/2026, fora da fidelidade nativa por definição; o Classic não muda. Criada em 11/12/2026 a partir do V49. [Detalhes](docs/plans/ENHANCEMENTS.md)
 
-- [x] **E1 — Assembly Enhanced e canvas escalado.** Status: `Concluído`. `Joey.LookAndFeel.Enhanced` por herança; canvas 800k×600k com `Camera2D`; Fast por padrão; `--window-scale`. [Detalhes](docs/plans/ENHANCEMENTS.md#e1)
+- [x] **E1 — Assembly Enhanced e canvas escalado.** Status: `Concluído`. `YAMI.LookAndFeel.Enhanced` por herança; canvas 800k×600k com `Camera2D`; Fast por padrão; `--window-scale`. [Detalhes](docs/plans/ENHANCEMENTS.md#e1)
 - [x] **E2 — Cartas em alta definição.** Status: `Concluído`. Frame em código com dados do DAT e arte quadrada do ygoprodeck (`hd-art map/fetch`, 1109/1110, arte mais antiga); os efeitos da mesa em [E23](docs/plans/ENHANCEMENTS.md#e23). [Detalhes](docs/plans/ENHANCEMENTS.md#e2)
 - [x] **E3 — Sprites de `data/` com precedência sobre o data.dat.** Status: `Concluído`. `ResourceOverlay` no `Archive.Read`, `--data-overlay`. [Detalhes](docs/plans/ENHANCEMENTS.md#e3)
 - [x] **E4 — Sprites ampliados e pipeline reproduzível.** Status: `Concluído`. PNG 2×–4× na geometria nativa; `tools/upscale/` (sh/ps1, Real-ESRGAN fixado); YGA e `AffectTexture` fora; ps1 não executado. [Detalhes](docs/plans/ENHANCEMENTS.md#e4)
@@ -220,7 +220,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E18 — Texto nítido no Enhanced.** Status: `Concluído` (23/12/2026). Texto no tamanho exato da janela, com a fonte das cartas nos diálogos e nas descrições; números da mesa redesenhados. [Detalhes](docs/plans/ENHANCEMENTS.md#e18)
 - [x] **E19 — Cursor vetorial.** Status: `Concluído` (23/12/2026). A mão e os balões do original em formas, em qualquer resolução; ações corretas com a mesa deslocada. [Detalhes](docs/plans/ENHANCEMENTS.md#e19)
 - [x] **E20 — Tudo carregado antes do duelo.** Status: `Concluído` (23/12/2026). Fim da travada de meio segundo na distribuição das cartas: modelo HD, faces dos decks e sprites prontos antes. [Detalhes](docs/plans/ENHANCEMENTS.md#e20)
-- [x] **E21 — Pacotes de melhorias em `.zip`.** Status: `Concluído` (23/12/2026). Imagens e fontes do Enhanced lidas de pacotes, com lista em Options e `Joey.Tools pack`. Próximos: sprites ampliados e sons. [Detalhes](docs/plans/ENHANCEMENTS.md#e21)
+- [x] **E21 — Pacotes de melhorias em `.zip`.** Status: `Concluído` (23/12/2026). Imagens e fontes do Enhanced lidas de pacotes, com lista em Options e `YAMI.Tools pack`. Próximos: sprites ampliados e sons. [Detalhes](docs/plans/ENHANCEMENTS.md#e21)
 - [x] **E22 — Lugar sorteado das reações.** Status: `Concluído` (24/12/2026). O quadro aparece em qualquer ponto livre da mesa e muda de lugar se uma carta chega ali. [Detalhes](docs/plans/ENHANCEMENTS.md#e22)
 - [x] **E23 — Alta definição também em movimento e no verso.** Status: `Concluído` (24/12/2026). Invocações, viradas, quebra, exclusão e fusão com a carta HD; verso HD no pacote. [Detalhes](docs/plans/ENHANCEMENTS.md#e23)
 - [x] **E24 — Textos das cartas em outro idioma, num pacote.** Status: `Concluído` (24/12/2026). Nome e descrição em português (705 de 771 cartas) pela API do YGOPRODeck; o jogo por dentro segue igual. [Detalhes](docs/plans/ENHANCEMENTS.md#e24)
@@ -240,11 +240,11 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 
-- **Fila de ações** no `Joey.Core` (ACTIONS `A02`): comandos tipados, um ativo por vez, gate de apresentação injetável.
+- **Fila de ações** no `YAMI.Core` (ACTIONS `A02`): comandos tipados, um ativo por vez, gate de apresentação injetável.
 - **Cálculo de atributos efetivos** a partir do estado: bases, magia de campo, equipamento, efeitos contínuos e temporários. Evitar aplicar bônus permanentes ao valor base.
 - **Efeitos declarativos simples** para dano/cura, compra/descarte, busca, destruição, retorno e mudanças de posição — emitindo comandos.
 - **Eventos de duelo/janelas de resposta** (futuros): summon, flip, ataque, dano, destruição, cemitério e transição de fase. Separar gatilho, condição, custo, alvo e resolução.
-- **Eventos de apresentação** (A03): `Joey.Core` emite consequências de estado como comandos; `Joey.App` anima sem alterar a regra.
+- **Eventos de apresentação** (A03): `YAMI.Core` emite consequências de estado como comandos; `YAMI.App` anima sem alterar a regra.
 - **Console de duelo** (A04): ponto único para spawnar/mover cartas e testar efeitos, usando as mesmas interfaces das cartas.
 - **Testes diferenciais por duelo**: decisões legais, decks/ordem inicial, RNG, trace e checkpoints; fixtures sintéticas para infraestrutura.
 - **Horizonte de extensão** (pedido do mantenedor em 04/12; refatoração futura, nada implementado):
@@ -258,14 +258,14 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 ### Teste local rápido de desenvolvimento
 
 ```powershell
-dotnet build YugiRE.sln
-dotnet run --project src/tests/Joey.Tests
+dotnet build YAMI.sln
+dotnet run --project src/tests/YAMI.Tests
 ```
 
 ### Tocar um replay `.ydr` do original no App
 
 ```bash
-dotnet run --project src/Joey.App -- ../passion/data.dat --replay-timing=scratch/replays/jam.ydr --timing-out=scratch/replay-timing.json
+dotnet run --project src/YAMI.App -- ../passion/data.dat --replay-timing=scratch/replays/jam.ydr --timing-out=scratch/replay-timing.json
 ```
 
 Visto do lado 1, como o Replay Mode do original; grava o tempo por comando no JSON. Sem janela (Xvfb): `RE/scripts/app_replay_timing.sh X.ydr out.json`; comparação: `RE/scripts/replay_timing_compare.py`.
@@ -278,7 +278,7 @@ RE/scripts/duel_smoke.sh 1 60   # CPU vs CPU sem janela; falha se algum duelo ab
 
 A captura nativa usa padrão `deck0_deck1_HHMMSSffffff-YYYYMMDD_v2.jsonl` (horário local, microssegundos para unicidade). `v2` se refere ao `metadata.formatVersion` do envelope JSONL, **não** às versões internas dos schemas de observação. O PID continua em `metadata.processId`. Capturas antigas mantêm seus nomes válidos.
 
-Use `Joey.Lab summarize` ou ferramentas `yugilab` somente quando houver uma pergunta; não exigir uma campanha de captura antes de implementar uma carta simples.
+Use `YAMI.Lab summarize` ou ferramentas `yugilab` somente quando houver uma pergunta; não exigir uma campanha de captura antes de implementar uma carta simples.
 
 ## Evidência nativa e colaboração
 

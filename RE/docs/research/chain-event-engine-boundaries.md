@@ -30,7 +30,7 @@ final do elo é insuficiente.
 ## Interfaces sugeridas
 
 ```csharp
-// Esboço intencional, NÃO API já presente no Joey.Core.
+// Esboço intencional, NÃO API já presente no YAMI.Core.
 record DuelEvent(EventKind Kind, long Sequence, object Payload);
 record ChainLink(Card Source, int Controller, EffectContext Context,
                  IReadOnlyList<CardOccurrence> LockedTargets);

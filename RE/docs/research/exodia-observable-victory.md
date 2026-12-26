@@ -71,7 +71,7 @@ efeito Exodia permanecem sem reimplementação.
 
 ## Cobertura de regressão
 
-`src/tests/Joey.Tests/ExodiaChecks.cs` valida:
+`src/tests/YAMI.Tests/ExodiaChecks.cs` valida:
 - cinco nomes distintos, ordem independente, maiúsculas,
   extras na mão; sem falsos positivos por peças duplicadas,
   monstros não relacionados e magias falsificadas;
@@ -122,7 +122,7 @@ subtrai metade das dimensões), num círculo de raio
 com atraso de 16 unidades no contador nativo, desaparecida
 64 pixels abaixo do ponto final, e chega ao ponto de
 destino com opacidade 255. A Alpha usa a tabela de
-cosseno aproximada do `Joey.LookAndFeel`, miniaturas
+cosseno aproximada do `YAMI.LookAndFeel`, miniaturas
 originais do DAT e uma sequência de 79 Updates.
 
 A ordem dos arquivos de miniatura é a das cinco cartas

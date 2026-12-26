@@ -46,7 +46,7 @@ e a base Konami TCG, que não garantem o mesmo timing do EXE histórico:
 
 ## Validação e piloto nativo
 
-`src/tests/Joey.Tests/AttackNegationTrapChecks.cs`: resposta adversária
+`src/tests/YAMI.Tests/AttackNegationTrapChecks.cs`: resposta adversária
 por tipo DAT, combate vs ataque direto, defensor FLIP não revelado,
 ATK de equipamento/campo (Sogen), dano refletido, morte por LP,
 continuação por outro monstro, fim da Battle Phase, reset no próximo

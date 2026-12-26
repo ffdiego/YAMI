@@ -3,7 +3,7 @@
 
 Usage: demo_replays.py PROBE.jsonl OUT_DIR
 PROBE is the output of scripts/regression/96-wine-demo-replays.gdb. In the demo both players are the original's own AI, so
-these files are decisions of Joey that nobody chose or adjusted: a validation set for `Joey.Lab ydr-decisions`.
+these files are decisions of Joey that nobody chose or adjusted: a validation set for `YAMI.Lab ydr-decisions`.
 The layout is the one 0044AD50 reads (docs/29-replay-ydr.md); the 8-byte save id is left at zero. The last duel of a
 session is written up to its last finished turn; run the script again on the grown capture to complete it.
 Card ids: the decks in memory hold internal indexes; scratch/allcards.txt maps them to resource ids.

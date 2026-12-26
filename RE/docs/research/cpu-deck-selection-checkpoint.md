@@ -44,7 +44,7 @@ O [protocolo](cpu-deck-selection-windows-validation.md) contém comandos exatos.
   falha de instalação desfaz hooks; falha de detach mantém handle para retry.
 - JSONL usa buffer limitado existente. Overwrite/drain/truncamento, erro de
   leitura, associação ambígua ou etapas ausentes impedem resultado positivo.
-- `CpuDeckTraceVerifier` + CLI `src/tools/Joey.DeckTrace`: compara seletor C#,
+- `CpuDeckTraceVerifier` + CLI `src/tools/YAMI.DeckTrace`: compara seletor C#,
   MT opcional e todas as listas do DAT (IDs físicos→índices internos/ordem).
   Exit0=concordância capturada;1=divergência;2=incompleto/incompatível.
 - [ABI e bytes obtidos no Ghidra Headless](../evidence/cpu-deck-observer-abi.txt).

@@ -619,7 +619,7 @@ aguardam comparação dinâmica com Joey.
 ### C04.7 — Riders de equipamento ao ir do campo ao cemitério (04/12/2026)
 
 Seis equipamentos Partial viraram Done com classes em
-`Joey.Cards/Cards/Spells/EquipmentRiders.cs` (base `EquipGraveyardRider`
+`YAMI.Cards/Cards/Spells/EquipmentRiders.cs` (base `EquipGraveyardRider`
 sobre `OnLeftField`, que só age se a carta chegou ao cemitério do dono):
 Black Pendant (310) causa 500 ao oponente; Horn of the Unicorn (313) e
 Sword of Deep-Seated (1042) voltam ao topo do Deck; Horn of Light (312) e
@@ -1160,7 +1160,7 @@ Validação: console no Lab (Thousand Dragon por Baby Dragon na mão + Time Wiza
 
 Base `SetCardBreakerFlip` para o FLIP que destrói 1 carta de um tipo no campo, revelando uma carta Set: Reaper of the Cards (83) e Trap Master (223) dividem o perfil nativo P017 (primária 00584160), Armed Ninja (468) é P067 (005859E0, o mesmo do De-Spell). Oferece cartas Set (menos Field Spell) e cartas face-up do tipo do texto; uma Set do outro tipo é só mostrada e fica Set, como no Reaper observado (exodia 251-263, exodia2 509-516). Mudança no Reaper: agora também aceita Armadilha face-up, como diz o texto.
 
-Validação: build, `RE/scripts/duel_smoke.sh 1 30` (30/30, 495 ataques), `RE/scripts/replay_regression.sh` (7 Match e o replay com Relinquished Inconclusive, como antes). Joey.Tests para em V31.11 (seletor de reação), falha que já existe na main sem esta mudança. Sem comparação nativa de Trap Master e Armed Ninja. Cobertura 733/771.
+Validação: build, `RE/scripts/duel_smoke.sh 1 30` (30/30, 495 ataques), `RE/scripts/replay_regression.sh` (7 Match e o replay com Relinquished Inconclusive, como antes). YAMI.Tests para em V31.11 (seletor de reação), falha que já existe na main sem esta mudança. Sem comparação nativa de Trap Master e Armed Ninja. Cobertura 733/771.
 
 ### C06 — The Eye of Truth, Respect Play e Ceremonial Bell (14/12/2026)
 
@@ -1252,7 +1252,7 @@ Movido do PLANS.md em 04/12/2026 (objetivo original do C12, concluído em 29/11)
 
 1. Inventariar App, CPU, Lab/console; retirar modo legado e fallback por operação.
 2. Migrar famílias restantes para comandos/continuações, apagar resolvedores antigos e Pending legados; operação não suportada falha explicitamente sem mutação.
-3. Extrair regras em Joey.Cards junto às migrações; Core mantém executor, legalidade, estado e scheduler. Não duplicar regra para preservar teste histórico.
+3. Extrair regras em YAMI.Cards junto às migrações; Core mantém executor, legalidade, estado e scheduler. Não duplicar regra para preservar teste histórico.
 4. Aceitar perda temporária de cobertura em vez de manter ou migrar o legado por obrigação. Retirar operações sem produtor, registrar lacunas e reclassificar o manifesto conforme suporte real; CARDS recupera a cobertura depois. Build e CI ativos verdes; sem testes novos por carta.
 
 **C12 fecha quando:** nenhuma entrada de duelo usa resolução legada, nenhuma flag/fallback seleciona esse caminho, não há resolvedor duplicado nem segunda fila de regras; build e CI ativos aprovados. Relatar caminhos restantes.
@@ -1270,7 +1270,7 @@ O histórico abaixo registra os gates e estados vigentes em cada entrega, inclus
 
 As filas auxiliares `queuedDeckSearches` e `queuedEffectDecisions` foram apagadas
 (ACTIONS A10.13–A10.15): gatilhos de cemitério, recrutadores, Spear Cretin,
-buscadores de ritual e Revival Jam são classes em `Joey.Cards` executadas pela
+buscadores de ritual e Revival Jam são classes em `YAMI.Cards` executadas pela
 fila de ações. Critério de fechamento atendido; build, suíte ativa (51659) e
 fumaça 60/60 verdes. Caminhos restantes (não paralelos, mas por catálogo de ID):
 famílias FLIP, magias de busca, resposta à invocação (Trap Hole), rituais e
@@ -1341,7 +1341,7 @@ drain limitado, sem limpar trace) ou checkpoints explícitos para
 turnos posteriores. Configurar gate antes da preparação, liberar
 essa preparação e delimitar o trecho observado. As extensões de
 compatibilidade para fontes históricos ficam exclusivamente em
-Joey.Tests, rejeitam uso na suíte padrão e não reintroduzem
+YAMI.Tests, rejeitam uso na suíte padrão e não reintroduzem
 mutação direta ou outra fila. Não há promessa de paridade da
 suíte histórica, a retirar da compilação por fatias.
 
@@ -1602,7 +1602,7 @@ Reexpressar FLIP, seleções, P037/P039/P092, armadilhas e fusões como comandos
 
 <a id="c13"></a>
 
-`dotnet run --project src/tests/Joey.Tests -- ../passion/data.dat` validou em Fedora/.NET 10 os 264 IDs e seus cenários de invocação, tributo, Set e ataque no sandbox. A execução usou o fingerprint do índice de packs versionado.
+`dotnet run --project src/tests/YAMI.Tests -- ../passion/data.dat` validou em Fedora/.NET 10 os 264 IDs e seus cenários de invocação, tributo, Set e ataque no sandbox. A execução usou o fingerprint do índice de packs versionado.
 
 ## C14 — Confirmar Sea Serpent `classCode=5` e testar P036 em duelo real
 
@@ -1694,11 +1694,11 @@ Greenkappa (585) e Tornado Bird (1521) já têm executor de par tipado, incluind
 ### C12.1 — Auditoria de gate sobre PR #150
 
 Inspeção do head `bae311a` do draft #150, sem editar a branch reservada. CI do head passou; GitHub recusou merge enquanto draft. O título não significa gate fechado. Evidências de código:
-- `src/Joey.App/Program.cs:41`: fila ainda opt-in (`args.Contains("--queued-actions")`).
-- `src/Joey.App/DuelScreen.cs:199–216, 418–425, 553–559`: ativação fixa e seletiva já têm produtores específicos, mas fallback `Play`/`ActivateSetSpell` e `BeginFusionGate` continuam legados. Não remover fallback sem paridade das famílias jogáveis.
-- `src/Joey.Core/Cpu/CpuDuelController.cs:203–232, 317–330`: caminho de Fusion Gate ativo/fusão e ataques ainda chamam métodos legados nesta branch; coordenar #137/#140/A09 antes de alterar.
-- `src/Joey.Core/Duel/DuelActionQueue.cs:92–139`: dispatcher da fila cobre compra, LP, busca, wipes, persistentes e Fissure com mínimo único; empate de Fissure exige escolha explícita. Conferir integração UI/CPU dos seletores e outras ativações existentes, não assumir que executor implica produtor.
-- `src/Joey.Core/Duel/Duel.cs`: 2616 linhas no head #150; `ActionsBlocked` ainda inclui `LegacyActionsBlocked`. Nenhuma linha removida nesta auditoria/triagem, nem mudança de comportamento.
+- `src/YAMI.App/Program.cs:41`: fila ainda opt-in (`args.Contains("--queued-actions")`).
+- `src/YAMI.App/DuelScreen.cs:199–216, 418–425, 553–559`: ativação fixa e seletiva já têm produtores específicos, mas fallback `Play`/`ActivateSetSpell` e `BeginFusionGate` continuam legados. Não remover fallback sem paridade das famílias jogáveis.
+- `src/YAMI.Core/Cpu/CpuDuelController.cs:203–232, 317–330`: caminho de Fusion Gate ativo/fusão e ataques ainda chamam métodos legados nesta branch; coordenar #137/#140/A09 antes de alterar.
+- `src/YAMI.Core/Duel/DuelActionQueue.cs:92–139`: dispatcher da fila cobre compra, LP, busca, wipes, persistentes e Fissure com mínimo único; empate de Fissure exige escolha explícita. Conferir integração UI/CPU dos seletores e outras ativações existentes, não assumir que executor implica produtor.
+- `src/YAMI.Core/Duel/Duel.cs`: 2616 linhas no head #150; `ActionsBlocked` ainda inclui `LegacyActionsBlocked`. Nenhuma linha removida nesta auditoria/triagem, nem mudança de comportamento.
 
 Próximo passo C12: responsável do #150 deve concluir/revisar a fatia, reconciliar com a main e PRs ACTIONS; validar defaults, disponibilidade e escolhas, ordens de comandos e rejeições sem fallback mutante em regressões UI/CPU. Não marcar item 1 fechado nem iniciar novas cartas nesta rodada.
 
@@ -1831,7 +1831,7 @@ SandboxDuelRunner agora admite compra, dano, invocação, combate e fim de turno
 
 ### C12 — Fechar a fronteira dos mutadores diretos
 
-Mutadores antigos de Duel deixam de ser API pública; apenas Joey.Tests tem acesso interno transitório para preparação e consultas históricas. App e Lab não usam esses métodos. Checkpoints de observação hidratam turno/fase/Set anteriores explicitamente, sem reproduzir a velha execução para preparar testes; EffectPilotComparison usa ativação/equip/destruição tipadas. Isto fecha acesso externo, não apaga o código interno ainda: a próxima fatia deve tornar ActionQueue intrínseca ao duelo, retirar friend access após arquivar testes restantes, apagar resolvedores/estados antigos e reclassificar o manifesto. A fila continua com gate configurável e os checkpoints não são prova de save/load nativo.
+Mutadores antigos de Duel deixam de ser API pública; apenas YAMI.Tests tem acesso interno transitório para preparação e consultas históricas. App e Lab não usam esses métodos. Checkpoints de observação hidratam turno/fase/Set anteriores explicitamente, sem reproduzir a velha execução para preparar testes; EffectPilotComparison usa ativação/equip/destruição tipadas. Isto fecha acesso externo, não apaga o código interno ainda: a próxima fatia deve tornar ActionQueue intrínseca ao duelo, retirar friend access após arquivar testes restantes, apagar resolvedores/estados antigos e reclassificar o manifesto. A fila continua com gate configurável e os checkpoints não são prova de save/load nativo.
 
 ### C12 — Reclassificação inicial da cobertura
 
@@ -1839,23 +1839,23 @@ A auditoria dos gates de combate (IsOrdinaryBattlePilot/IsBattleFlipPilot) demon
 
 ### Lote CARDS — efeitos contados e contínuos
 
-Joey.Cards recebe definições puras de Gift of The Mystical Elf, Jar of Greed, Gravity Bind, Royal Command, Destiny Board e auras elementais. Reutilizados produtores LP/Draw/Persistent/EndPhase e comandos existentes; nenhum executor paralelo ou novo opcode. IDs conferidos em card_identities do SQLite cumulativo v3 e pack-index; textos completos do DAT não disponíveis neste ambiente. Seis auras restauradas Done, oito IDs inéditos Partial por janela limitada de Trap (incluindo Spirit Messages); Royal Command permanece Partial. ACTIONS: generalizar admissão/resolução de Normal/Continuous Trap em janelas apropriadas, negated chains e apresentação; não duplicar comandos para cartas individuais. AI: heurística apenas provisória; validar em duelos diferenciais. Sem novos testes individuais, CI estrutural requerido. Cobertura prevista 467/771 Done+Verified, 26 Partial.
+YAMI.Cards recebe definições puras de Gift of The Mystical Elf, Jar of Greed, Gravity Bind, Royal Command, Destiny Board e auras elementais. Reutilizados produtores LP/Draw/Persistent/EndPhase e comandos existentes; nenhum executor paralelo ou novo opcode. IDs conferidos em card_identities do SQLite cumulativo v3 e pack-index; textos completos do DAT não disponíveis neste ambiente. Seis auras restauradas Done, oito IDs inéditos Partial por janela limitada de Trap (incluindo Spirit Messages); Royal Command permanece Partial. ACTIONS: generalizar admissão/resolução de Normal/Continuous Trap em janelas apropriadas, negated chains e apresentação; não duplicar comandos para cartas individuais. AI: heurística apenas provisória; validar em duelos diferenciais. Sem novos testes individuais, CI estrutural requerido. Cobertura prevista 467/771 Done+Verified, 26 Partial.
 
 ### Lote CARDS — equipamentos aditivos (27/11/2026 UTC)
 
-Dez IDs pela fila EquipCommand existente, com definições puras em Joey.Cards. Lightning Blade (1422) Done: +800 ATK em Warrior, -500 ATK global por vínculo válido em WATER revelados. Nove Partial: 303, 310, 312, 313, 320, 1042, 1058, 1182, 1420. Bônus inicial, elegibilidade e limpeza de vínculo; CPU não ativa efeitos Partial. Riders pendentes: gatilho S/T→GY com dano/retorno ao topo e custo opcional de LP/tributo, manutenção Standby, redirecionamento de ataques, destruição pós-batalha. ACTIONS deve fornecer pontos genéricos de chegada ao cemitério e decisões, não um executor por carta. Identidades do SQLite v3/pack-index; sem DAT integral, comparação nativa ou novos testes individuais. Cobertura proposta 468/771 Done+Verified, 35 Partial.
+Dez IDs pela fila EquipCommand existente, com definições puras em YAMI.Cards. Lightning Blade (1422) Done: +800 ATK em Warrior, -500 ATK global por vínculo válido em WATER revelados. Nove Partial: 303, 310, 312, 313, 320, 1042, 1058, 1182, 1420. Bônus inicial, elegibilidade e limpeza de vínculo; CPU não ativa efeitos Partial. Riders pendentes: gatilho S/T→GY com dano/retorno ao topo e custo opcional de LP/tributo, manutenção Standby, redirecionamento de ataques, destruição pós-batalha. ACTIONS deve fornecer pontos genéricos de chegada ao cemitério e decisões, não um executor por carta. Identidades do SQLite v3/pack-index; sem DAT integral, comparação nativa ou novos testes individuais. Cobertura proposta 468/771 Done+Verified, 35 Partial.
 
 ### Lote CARDS — posição e remoção seletiva
 
-Definições puras em Joey.Cards/PositionAndRemovalEffects.cs. Stop Defense (319) Partial, Block Attack (1043) Done, De-Spell (1009) Partial. Produtores de posição/remoção existentes; posição forçada não consome mudança manual e abre gatilho Dream Clown. Sem FLIP genérico por efeito, Stop Defense só admite revelados; De-Spell somente revelada. Não filtrar Set pela identidade secreta. Sem novos testes por carta; CI estrutural, sem paridade nativa. Cobertura prevista 469/771, 37 Partial.
+Definições puras em YAMI.Cards/PositionAndRemovalEffects.cs. Stop Defense (319) Partial, Block Attack (1043) Done, De-Spell (1009) Partial. Produtores de posição/remoção existentes; posição forçada não consome mudança manual e abre gatilho Dream Clown. Sem FLIP genérico por efeito, Stop Defense só admite revelados; De-Spell somente revelada. Não filtrar Set pela identidade secreta. Sem novos testes por carta; CI estrutural, sem paridade nativa. Cobertura prevista 469/771, 37 Partial.
 
 ### Lote CARDS — revival por magia
 
-Monster Reborn (1008) Partial. Definição em Joey.Cards, produtor ativação→gasto→abertura do seletor existente→SpecialSummonCommand. App/CPU/console usam a mesma seleção; somente Normal do próprio cemitério e ataque revelado, sem inferir dono/controlador ou histórico de invocação adequada. Sem novos testes por carta; CI estrutural, sem paridade nativa. ACTIONS precisa de ownership/control, posição de invocação e seleção de alvo pré-ativação/correntes. Premature Burial depende de vínculo, custo e remoção consequente. Cobertura prevista 469/771, 38 Partial.
+Monster Reborn (1008) Partial. Definição em YAMI.Cards, produtor ativação→gasto→abertura do seletor existente→SpecialSummonCommand. App/CPU/console usam a mesma seleção; somente Normal do próprio cemitério e ataque revelado, sem inferir dono/controlador ou histórico de invocação adequada. Sem novos testes por carta; CI estrutural, sem paridade nativa. ACTIONS precisa de ownership/control, posição de invocação e seleção de alvo pré-ativação/correntes. Premature Burial depende de vínculo, custo e remoção consequente. Cobertura prevista 469/771, 38 Partial.
 
 ### Lote CARDS — manipulação da mão
 
-Graceful Charity (968), Delinquent Duo (1071), Confiscation (1070), The Forceful Sentry (1077) Done no escopo sem correntes. Definições puras em Joey.Cards e produtor genérico de seleção Hand→GY/Deck. Owner é quem escolhe, SourceSide é quem possui a mão; escolha obrigatória sequencial, ocorrência revalidada, RNG somente no executor. Reutilizados Draw/Discard/ReturnToDeck/Shuffle e lista genérica; CPU usa valores somente na janela de escolha. Graceful adia Exodia ao fim do efeito. Custo de LP usa primitiva existente, não significa dano de efeito nativo; ACTIONS distinguir semântica, RNG nativo e correntes. VISUALS deve reproduzir janela original da mão. Sem teste individual novo, CI estrutural e validação diferencial pendente. Cobertura proposta 473/771, 38 Partial.
+Graceful Charity (968), Delinquent Duo (1071), Confiscation (1070), The Forceful Sentry (1077) Done no escopo sem correntes. Definições puras em YAMI.Cards e produtor genérico de seleção Hand→GY/Deck. Owner é quem escolhe, SourceSide é quem possui a mão; escolha obrigatória sequencial, ocorrência revalidada, RNG somente no executor. Reutilizados Draw/Discard/ReturnToDeck/Shuffle e lista genérica; CPU usa valores somente na janela de escolha. Graceful adia Exodia ao fim do efeito. Custo de LP usa primitiva existente, não significa dano de efeito nativo; ACTIONS distinguir semântica, RNG nativo e correntes. VISUALS deve reproduzir janela original da mão. Sem teste individual novo, CI estrutural e validação diferencial pendente. Cobertura proposta 473/771, 38 Partial.
 
 ### 11/12/2026 — Lote CARDS: Jam Defender, Tailor of the Fickle, Collected Power, Painful Choice
 
@@ -2466,7 +2466,7 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
 
 ## C06 — 21/12/2026 — Magical Hats completa
 
-- **Classe** `Joey.Cards/Cards/Traps/MagicalHats.cs` (`AttackResponseTrap`). Ela é oferecida na declaração de ataque do oponente, na Battle Phase, quando o dono tem: um monstro, 2 zonas de Monstro livres, 2 não-monstros no Deck e Invocação-Especial permitida (`00581130`; `BoardView.DeckMatches`).
+- **Classe** `YAMI.Cards/Cards/Traps/MagicalHats.cs` (`AttackResponseTrap`). Ela é oferecida na declaração de ataque do oponente, na Battle Phase, quando o dono tem: um monstro, 2 zonas de Monstro livres, 2 não-monstros no Deck e Invocação-Especial permitida (`00581130`; `BoardView.DeckMatches`).
 - **Ordem nativa (`00587A90`):**
   1. O dono designa um dos seus monstros (dlg 0x7C).
   2. Escolhe 2 Magias/Armadilhas do Deck (dlg 0x20).

@@ -29,8 +29,8 @@ python -m unittest discover -s native_hooks/tests
 node native_hooks/tests/test_loader.cjs
 ```
 
-Os testes de cobertura dependem do `Joey.Coverage` compilado
-(`dotnet build ../src/Joey.Coverage/Joey.Coverage.csproj`). Alguns deles leem commits antigos do histórico,
+Os testes de cobertura dependem do `YAMI.Coverage` compilado
+(`dotnet build ../src/YAMI.Coverage/YAMI.Coverage.csproj`). Alguns deles leem commits antigos do histórico,
 então o clone precisa do histórico completo. O CI roda tudo isso em `.github/workflows/lab-ci.yml`.
 
 ## Onde consultar primeiro
@@ -54,7 +54,7 @@ O seletor, o RNG compartilhado e a progressão têm transcrições isoladas em C
 de um duelo normal ainda está pendente.
 
 Há também uma implementação isolada do `rand`/shuffle nativo em
-[NativeRng.cs](../src/Joey.Core/Random/NativeRng.cs), testada contra hashes de decks capturados. O `Duel`
+[NativeRng.cs](../src/YAMI.Core/Random/NativeRng.cs), testada contra hashes de decks capturados. O `Duel`
 continua usando o seu próprio shuffle.
 
 ### Registro de cobertura de cartas (snapshot antigo)
@@ -125,22 +125,22 @@ bits superiores de argumentos são preservadas e reportadas
 ### Fixtures diferenciais
 
 O YugiLab registra de forma passiva as invocações normais observadas. O `python -m yugilab.export_summons`
-converte capturas novas e completas em JSON de regressão para o `Joey.Tests`, com confirmação cruzada dos
+converte capturas novas e completas em JSON de regressão para o `YAMI.Tests`, com confirmação cruzada dos
 eventos do executor e do comando `0xCE`. A entrada no C# é opcional, via `YUGIRE_DIFFERENTIAL_FIXTURES`
 ([procedimento](docs/evidence/yugilab-automatic-summon-fixtures-2026-11-08.md)).
 
-O `Joey.Tests` também traz dois fixtures parciais de invocação normal observados no original. Eles comparam
+O `YAMI.Tests` também traz dois fixtures parciais de invocação normal observados no original. Eles comparam
 a mão, o índice interno, o slot e, quando medidos, os LP. O executor não reexecuta um duelo completo
 ([limites](docs/evidence/joey-first-differential-normal-summon-2026-11-08.md)).
 
 ### Análise offline no .NET
 
-O `Joey.Lab` importa as capturas JSONL sem Frida, Windows ou DAT:
+O `YAMI.Lab` importa as capturas JSONL sem Frida, Windows ou DAT:
 - `summarize`, `compare` e `combat-contexts` analisam e comparam capturas;
 - `experiment` delega a execução ao YugiLab.
 
 ```sh
-dotnet run --project ../src/Joey.Lab -- summarize caminho/captura.jsonl --json --expected-sha256 HASH
+dotnet run --project ../src/YAMI.Lab -- summarize caminho/captura.jsonl --json --expected-sha256 HASH
 ```
 
 [Arquitetura e formatos](docs/research/joey-lab-migration.md).

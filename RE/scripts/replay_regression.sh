@@ -6,12 +6,12 @@
 set -u
 cd "$(dirname "$0")/../.."
 dir="${1:-scratch/replays}"; dat="${2:-../passion/data.dat}"
-dotnet build src/Joey.Lab -c Release -v q 2>&1 | grep -E " error " && exit 2
+dotnet build src/YAMI.Lab -c Release -v q 2>&1 | grep -E " error " && exit 2
 fail=0
 while read -r name status records _; do
     [[ -z "$name" || "$name" == \#* ]] && continue
     f="$dir/$name.ydr"; [[ -f "$f" ]] || { echo "SKIP $name (no file)"; continue; }
-    out=$(dotnet run --no-build --project src/Joey.Lab -c Release -- ydr-replay "$f" --dat "$dat" 2>&1 | tail -1)
+    out=$(dotnet run --no-build --project src/YAMI.Lab -c Release -- ydr-replay "$f" --dat "$dat" 2>&1 | tail -1)
     got=$(sed -E 's/^([A-Za-z]+): records ([0-9]+)\/.*/\1 \2/' <<<"$out")
     gs=${got%% *}; gr=${got##* }
     if [[ "$status" == Match && "$gs" == Match ]] || [[ "$status" == Inconclusive && "$gs" == Match ]] \

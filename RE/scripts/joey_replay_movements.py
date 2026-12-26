@@ -83,7 +83,7 @@ class MovementContext:
     """Mutable key ledger for a contiguous supported projection.
 
     Each side supplies all seven zone arrays, fixed slots use null.
-    Keys are the original native main-deck ordinals, not Joey.Core IDs.
+    Keys are the original native main-deck ordinals, not YAMI.Core IDs.
     Missing cards outside these zones are not invented; all references
     must resolve. A full native snapshot and dynamic validation are pending.
     """

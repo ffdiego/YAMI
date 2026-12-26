@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- A Web SDK project runs from its own folder; keep the caller's folder so ../passion/data.dat resolves
+         like the other tools (dotnet run from the repository root). -->
+    <RunWorkingDirectory>$(MSBuildStartupDirectory)</RunWorkingDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../YAMI.Online/YAMI.Online.csproj" />
+  </ItemGroup>
+</Project>

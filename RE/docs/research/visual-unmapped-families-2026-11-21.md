@@ -52,7 +52,7 @@ Consultar os manifests pelo leitor `Archive` usando o DAT local, sem versionar
 conteúdo proprietário. Registrar sprite, escolha de variante, coordenadas,
 contadores/updates e ordem de composição; comparar no canvas nativo 800×600.
 Promover `Verified` apenas após comparar com o original, preservando
-`Joey.Core` e as regras existentes.
+`YAMI.Core` e as regras existentes.
 
 ### SQL de reprodução
 

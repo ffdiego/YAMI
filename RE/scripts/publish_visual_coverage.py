@@ -46,7 +46,7 @@ def load() -> list[dict]:
         seen.add(address)
         client = row.get("client")
         if status in IMPLEMENTED:
-            if (not isinstance(client, str) or not client.startswith("src/Joey.App/")
+            if (not isinstance(client, str) or not client.startswith("src/YAMI.App/")
                     or not client.endswith(".cs") or not (ROOT.parent / client).is_file()):
                 raise ValueError(f"Missing C# implementation reference: {address}")
         elif client is not None:

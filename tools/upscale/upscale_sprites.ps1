@@ -93,8 +93,8 @@ $models = Join-Path $exe.DirectoryName 'models'
 if (Test-Path -LiteralPath $Work) { Remove-Item -LiteralPath $Work -Recurse -Force }
 $native = Join-Path $Work 'native'
 New-Item -ItemType Directory -Force $native | Out-Null
-Invoke-Native 'dotnet' @('build', (Join-Path $root 'src\Joey.App'), '-c', 'Release', '-nologo', '-v', 'q')
-$app = Join-Path $root 'src\Joey.App\bin\Release\net10.0\YAMI.dll'
+Invoke-Native 'dotnet' @('build', (Join-Path $root 'src\YAMI.App'), '-c', 'Release', '-nologo', '-v', 'q')
+$app = Join-Path $root 'src\YAMI.App\bin\Release\net10.0\YAMI.dll'
 foreach ($p in $Prefix) {
     $output = & dotnet $app $Dat "--export-upscale-input=$native" "--sprite-prefix=$p"
     if ($LASTEXITCODE -ne 0) { $output | Write-Host; throw "sprite export failed for $p" }

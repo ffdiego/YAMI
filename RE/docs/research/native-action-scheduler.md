@@ -264,7 +264,7 @@ não muda as regras nem o resultado headless.
   conclusão e 12 despachos de opcode. Os validadores de turno e combate
   também conferem as tabelas no PE.
 - A sequência C# tem testes determinísticos para a transição Travel → Glow,
-  o avanço com sobra de ticks e o encerramento. `Joey.Tests` passou 2.838
+  o avanço com sobra de ticks e o encerramento. `YAMI.Tests` passou 2.838
   verificações offline e 4.194 com DAT e deck locais. A execução
   `--duel-headless` terminou no turno 21. A inspeção das animações em
   janela permanece pendente.

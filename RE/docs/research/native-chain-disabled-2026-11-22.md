@@ -17,17 +17,17 @@
 
 ## Implementação nesta etapa
 
-- `src/Joey.LookAndFeel/Chain/NativeDisabledChainFrame.cs`: contador, amostragem de índice e flag `0x4000`, sem acesso a raylib, DAT, Core ou FPS. Valida intervalos e interrompe amostragem depois do update 24.
+- `src/YAMI.LookAndFeel/Chain/NativeDisabledChainFrame.cs`: contador, amostragem de índice e flag `0x4000`, sem acesso a raylib, DAT, Core ou FPS. Valida intervalos e interrompe amostragem depois do update 24.
 - `NativePresentationChecks.cs`: testes sintéticos de dois ciclos completos, flag separada do índice, limites, desativação e reset.
 - `scripts/summarize_native_chain_dat.py`: extrai do relatório de `--inspect-visual-dat` somente manifests e metadados de imagens sob `j\duel\chain\`, apontando manifests esperados ausentes. Não recupera imagens.
-- O inventário **continua com `004531C0` como `Pending`**: nenhum Draw novo está integrado ao `Joey.App`; o total permanece 19/34 (0 Verified).
+- O inventário **continua com `004531C0` como `Pending`**: nenhum Draw novo está integrado ao `YAMI.App`; o total permanece 19/34 (0 Verified).
 
 ## Coleta independente pendente
 
 Na máquina com o DAT original:
 
 ```bash
-dotnet run --project src/Joey.App -- /caminho/para/data.dat --inspect-visual-dat
+dotnet run --project src/YAMI.App -- /caminho/para/data.dat --inspect-visual-dat
 python3 scripts/summarize_native_chain_dat.py
 ```
 
@@ -114,7 +114,7 @@ de duelo, placeholder ou duração inventada nesse modo.
 
 Exemplo: lado 0, região 0, slot 2, bit 0x4000:
 ```powershell
-dotnet run --project src/Joey.App -- ..\passion\data.dat --review-disabled-chain=4080 --review-perspective=0
+dotnet run --project src/YAMI.App -- ..\passion\data.dat --review-disabled-chain=4080 --review-perspective=0
 ```
 F7 avança exatamente um Update (até 24); F8 reinicia; F12
 grava PNG e JSON em scratch/visual-review; Escape encerra.

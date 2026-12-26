@@ -164,7 +164,7 @@ A primeira avaliação é por **coorte e por recurso**:
 `DeckVerified` sozinho não comprova que a CPU comprou,
 colocou, ativou ou resolveu a carta. **Nenhuma contagem de 96
 deve ser mostrada como número de efeitos reproduzidos**.
-O `Joey.Lab` e ferramentas `yugilab.discovery`,
+O `YAMI.Lab` e ferramentas `yugilab.discovery`,
 `yugilab.state_interactions` e
 `yugilab.inspect_effect_windows` podem analisar as capturas
 por coorte depois de verificados os dados nativos

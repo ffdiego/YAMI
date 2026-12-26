@@ -1,13 +1,13 @@
-# Joey.LookAndFeel — política de apresentação
+# YAMI.LookAndFeel — política de apresentação
 
-Assembly .NET 10 **sem referência a Joey.Core ou raylib**: controla somente a duração
+Assembly .NET 10 **sem referência a YAMI.Core ou raylib**: controla somente a duração
 e a política de reprodução de cues visuais ou falas. O Core resolve as regras de
 cartas/batalha imediatamente em um estado determinístico; a apresentação não deve
 alterar resultados, disparar compras ou introduzir delays em testes automatizados.
 
 ## Resultado visual como contrato
 
-O objetivo do `Joey.LookAndFeel` é a **fidelidade de pixels e de tempo** do `joey_pc.exe` em seu canvas lógico de **800×600** — não equivalência de código, funções ou algoritmo de rasterização. Implementações em C#/raylib podem divergir internamente, desde que obtenham as **mesmas posições, dimensões, pivôs, orientações, escalas, recortes, ordem de composição, sprites e valores por update/frame** observáveis. Para a alpha, começar por cartas, ATK/DEF e ações visíveis; **a meta continua abrangendo todos os elementos visuais**.
+O objetivo do `YAMI.LookAndFeel` é a **fidelidade de pixels e de tempo** do `joey_pc.exe` em seu canvas lógico de **800×600** — não equivalência de código, funções ou algoritmo de rasterização. Implementações em C#/raylib podem divergir internamente, desde que obtenham as **mesmas posições, dimensões, pivôs, orientações, escalas, recortes, ordem de composição, sprites e valores por update/frame** observáveis. Para a alpha, começar por cartas, ATK/DEF e ações visíveis; **a meta continua abrangendo todos os elementos visuais**.
 
 Contadores nativos, cadência nominal (Classic/Speedy), tempos efetivos e espera por decisões são medidas diferentes. Manter velocidade Classic como alvo do executável quando conhecida, sem converter contadores em milissegundos arbitrários; `Fast` (`--fast`) e `Instant` são perfis deliberadamente não idênticos; **Fast (60 updates/s) é o padrão do App desde 14/12/2026**, pareado com o original sob `-speedy` (padrão de `RE/scripts/proton_capture.sh`; `YUGIRE_CLASSIC=1` desliga); comparações seguem update a update, e `--classic` seleciona 30 Hz. Registrar os dados como confirmado por Ghidra, observado no vídeo/original, derivado ou provisório. Testar estados e quadros equivalentes e comparar resultados em pixels/updates. [Contrato completo de fidelidade](visual-fidelity-goal.md).
 
@@ -21,7 +21,7 @@ Fallbacks geométricos genéricos ficam restritos a testes, ferramentas e modo d
 
 ## Diagnóstico opcional sem contaminar a cena fiel
 
-O `Joey.App` pode desenhar overlays de desenvolvimento sobre o canvas 800×600 para depuração, mas **a camada de diagnóstico deve ser desligável** por um botão `Ocultar debug` quando estiver visível, além de `F3` e uma opção de reativação no menu. O modo de comparação fiel começa sem overlay; se o toggle permanecer na tela quando desligado, ele também precisa ser ocultável para obter um frame limpo. A preferência pertence à UI e **não deve afetar** `Joey.Core`, posição dos sprites, hitboxes de jogo, cadência de updates ou fila de animação.
+O `YAMI.App` pode desenhar overlays de desenvolvimento sobre o canvas 800×600 para depuração, mas **a camada de diagnóstico deve ser desligável** por um botão `Ocultar debug` quando estiver visível, além de `F3` e uma opção de reativação no menu. O modo de comparação fiel começa sem overlay; se o toggle permanecer na tela quando desligado, ele também precisa ser ocultável para obter um frame limpo. A preferência pertence à UI e **não deve afetar** `YAMI.Core`, posição dos sprites, hitboxes de jogo, cadência de updates ou fila de animação.
 
 Diferenciar explicitamente: (1) interface nativa ou essencial para o usuário jogar, que deve ser posicionada com fidelidade e permanecer operável; (2) HUD de desenvolvimento, FPS, coordenadas, logs, contadores, rastros e controles temporários, que aparecem só no modo debug. Um botão de gameplay não vira "debug" apenas por ter aparência provisória. Debug ativo pode sobrepor o jogo se isso for intencional e testado; com debug OFF, nenhuma área opaca de diagnóstico deve permanecer encobrindo a arte original.
 
@@ -32,7 +32,7 @@ Para validação, capturar a mesma cena com debug ON/OFF em 800×600, confirmar 
 A consolidação da análise estática da branch `analise-visual` foi organizada
 em [**contrato visual nativo**](native-visual-contract.md). As fórmulas de mão,
 centros do campo, contadores de ativação/explosão e despacho de objetos
-agora residem em `Joey.LookAndFeel` e não em `Joey.Core`.
+agora residem em `YAMI.LookAndFeel` e não em `YAMI.Core`.
 O port modela **updates e parâmetros** com base nos dados existentes, distinguindo
 cadência nominal recuperada, comportamento observado e timings ainda não medidos.
 
@@ -54,9 +54,9 @@ cadência nominal recuperada, comportamento observado e timings ainda não medid
 - `NativeVisualDispatch`: máscaras e ordenação dos objetos nativos.
 - `DuelPresentationClock`: relógio de frame não bloqueante com `Show`,
   `Advance`, `SetStyle` e `Clear`. Não chama `Sleep`, `Task.Delay` ou
-  qualquer método de `Joey.Core`.
+  qualquer método de `YAMI.Core`.
 
-No `Joey.App`, `PresentationTickClock` converte o tempo entre renders em
+No `YAMI.App`, `PresentationTickClock` converte o tempo entre renders em
 passos inteiros e guarda a fração para o próximo quadro. Classic aplica 30
 passos/s e Fast aplica 60 no hover da mão, no deslocamento da carta e no
 brilho de ativação. Os três usam os mesmos contadores nos dois presets.
@@ -90,19 +90,19 @@ tabela de cosseno e temporização com o original **não foi demonstrada**.
 ## Separação pretendida
 
 ```text
-Joey.Core (estado e regras)
+YAMI.Core (estado e regras)
         |
         |  futuros eventos tipados de domínio
         v
-Joey.LookAndFeel (política e agenda de apresentação)
+YAMI.LookAndFeel (política e agenda de apresentação)
         |
         |  cues de animação / fala, sem alterar o Core
         v
-Joey.App / raylib (desenha, anima, reproduz áudio, recebe input)
+YAMI.App / raylib (desenha, anima, reproduz áudio, recebe input)
 ```
 
 A ligação por **eventos tipados** ainda é planejada; no primeiro incremento o
-`Joey.App` infere o cue de mensagens de texto para realçar o feedback. Não usar
+`YAMI.App` infere o cue de mensagens de texto para realçar o feedback. Não usar
 esse mecanismo provisório como fonte de verdade em automação ou testes de
 regras. Eventos futuros devem trazer contexto (`cardId`, origem, destino,
 proprietário, fase) e ser gerados após uma transação do Core.
@@ -113,7 +113,7 @@ Em batalha, dano e determinação da destruição acontecem **antes** de resolve
 FLIP. Um monstro marcado para destruição permanece na zona até o fim dessa
 etapa, mas não pode voltar à mão por Penguin Soldier. Se ele sobreviver ou
 for Flip Summoned, pode devolver a si mesmo. Esta é uma regra do **Core**,
-não uma opção ou atraso de `Joey.LookAndFeel`.
+não uma opção ou atraso de `YAMI.LookAndFeel`.
 
 Referências:
 - https://www.yugioh-card.com/ygo_cms/ygo/all/uploads/Rulebook_v9_en.pdf

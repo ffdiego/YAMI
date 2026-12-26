@@ -2,7 +2,7 @@
 
 Este diretório se chamava `native_rules/`. O launcher continua se chamando
 `native_rules.py`, e a DLL continua `yugire_rules.dll`, com a mesma ABI.
-O novo [Joey.Lab](../docs/research/joey-lab-migration.md) analisa JSONL offline;
+O novo [YAMI.Lab](../docs/research/joey-lab-migration.md) analisa JSONL offline;
 Frida, attach, console e experimentos Windows continuam neste backend.
 Se já existia uma venv ou cache CMake no diretório antigo, siga as
 [instruções de migração local](../docs/research/joey-lab-migration.md#windows-e-artefatos-locais).

@@ -45,7 +45,7 @@ Segunda sessão `scratch/proton-capture.HCCmGy` (humano = lado 1; cartas forçad
   callbacks `target_preparation` de 63 cartas (`card_callback_slots`).
 - Passo 0: com candidatos (`0059DCA0`), `00592BB0(card)` lê o resource ID (`004022E0`, CARD_ID.bin) e chama
   `005BF800(dlg)` sem tipo → janela de OK. Passo 1: escolha no campo (`005929D0`, `005BEED0`, `0059DC50`, `00592B00`).
-- Tabela em `src/Joey.LookAndFeel/Dialogs/NativeTargetPrompt.cs`; `%s` por `005BDF40` (só o primeiro). Padrão 0x6F
+- Tabela em `src/YAMI.LookAndFeel/Dialogs/NativeTargetPrompt.cs`; `%s` por `005BDF40` (só o primeiro). Padrão 0x6F
   ("Designate 1 monster.") para Chain Destruction (969), Shadow of Eyes (1325), Bite Shoes (1330) e Collected
   Power (1527).
 - Não capturado sob Proton; conferido no App sob Xvfb (Stop Defense, MST).

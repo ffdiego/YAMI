@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarize original duel/card/card.txt sprite-bank indices from DAT metadata.
 
-Input: Joey.App --inspect-visual-dat JSON (private, user-owned). This script
+Input: YAMI.App --inspect-visual-dat JSON (private, user-owned). This script
 never reads, exports, or renders any original image pixels. The produced
 report contains only manifest resource names, indices and image dimensions.
 """

@@ -111,13 +111,13 @@ O mapeamento dos gates e sequência está na seção de progressão abaixo.
 
 ## RNG da seleção e implementação C#
 
-`src/Joey.Core/Cpu/CpuDeckSelection.cs` transcreve o seletor, separado do duelo
+`src/YAMI.Core/Cpu/CpuDeckSelection.cs` transcreve o seletor, separado do duelo
 de demonstração. `Select(base,pool,uint)` reproduz a seleção a partir de um
 valor já observado; `SelectNext` consome exatamente uma saída do gerador
 fornecido pelo chamador. Isso permite testar o lookup sem fingir que possuímos
 o histórico inteiro de um processo original.
 
-`src/Joey.Core/Random/NativeDeckRng.cs` transcreve `0x0055C140`, objeto global em
+`src/YAMI.Core/Random/NativeDeckRng.cs` transcreve `0x0055C140`, objeto global em
 `0x005F25E8`: 624 palavras de estado, índice em `+0x9C4`, twist com deslocamento
 397 e máscara `0x9908B0DF`, tempering shifts 11/7/15/18. Os masks anteriores
 aos shifts observados equivalem, em uint32, aos masks MT `9D2C5680/EFC60000`.
@@ -169,7 +169,7 @@ perfil base1/pool0. Não foram executados dois Joeys nem usado `--spawn`.
 
 - Sem MT: `RawRoll=1762370162` (resto 2 por 5), escolha
   `data/J/file/CPU_002.ydc`, 20 eventos íntegros;
-  `Joey.DeckTrace` retornou `ExitCode=0`, `Issues=[]`.
+  `YAMI.DeckTrace` retornou `ExitCode=0`, `Issues=[]`.
 - Com MT: estado capturado de 624 uint32, índice624; o
   `NativeDeckRng.FromSnapshot(...).Next32()` em C# previu a saída
   `538871612` do RNG nativo (resto2 por5). A escolha foi novamente

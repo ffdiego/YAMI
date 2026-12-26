@@ -62,14 +62,14 @@ Os decks ficam em `user/decks`, em texto (`.txt`, uma carta por linha) ou no for
 deles e EXPORT salva uma cópia em texto. Em `user/decks/Preset` ficam decks prontos do Joey. Você joga com
 o último deck salvo ou aberto ali; sem escolha, um dos seus é sorteado.
 
-Para montar ou conferir decks sem abrir o jogo, veja o [Joey.Tools](joey-tools.md).
+Para montar ou conferir decks sem abrir o jogo, veja o [YAMI.Tools](yami-tools.md).
 
 ## Alta definição
 
 Options → Graphics alterna entre o visual original, em 800×600, e o de alta definição, que ocupa a tela larga e é o padrão.
 
 Pacotes de imagens (`.zip`) melhoram as artes das cartas e os botões. Ponha-os em `packs/`, dentro da pasta `user/`, e ligue ou desligue cada um
-em Options → Packs. Você pode [criar os seus](joey-tools.md).
+em Options → Packs. Você pode [criar os seus](yami-tools.md).
 
 ### Cartas em português
 
@@ -77,7 +77,7 @@ Um pacote pode trocar o nome e a descrição das cartas. Com o código-fonte e o
 pacote no lugar certo, já ligado:
 
 ```sh
-dotnet run --project src/tools/Joey.Tools -- pack text
+dotnet run --project src/tools/YAMI.Tools -- pack text
 ```
 
 - A busca aceita os dois nomes, e os decks continuam os mesmos. Em rede, só você precisa do pacote.

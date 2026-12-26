@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit a compact duel-selection subset from Joey.App --inspect-visual-dat JSON."""
+"""Emit a compact duel-selection subset from YAMI.App --inspect-visual-dat JSON."""
 from __future__ import annotations
 import argparse
 import json

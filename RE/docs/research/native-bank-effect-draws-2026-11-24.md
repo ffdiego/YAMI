@@ -188,7 +188,7 @@ YGA pelo decoder existente e tint linear são diagnóstico,
 não garantia de fidelidade. Nenhum gate, RNG de regras, áudio
 automático ou integração do duelo.
 
-    dotnet run --project src/Joey.App -- /path/to/data.dat --review-coin=3,5,400,100,1
+    dotnet run --project src/YAMI.App -- /path/to/data.dat --review-coin=3,5,400,100,1
 
 COUNT 1/3; BITS decimal fornecido pelo operador (não sortear,
 não nomear cara/coroa); X/Y origem lógica; HIGHLIGHT raw 0/1.

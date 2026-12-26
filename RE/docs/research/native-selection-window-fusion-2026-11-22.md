@@ -75,7 +75,7 @@ Os sufixos `1/2` são condicionados pela perspectiva no construtor (com um caso 
 
 ## 3. Trabalho desta rodada e o que ainda falta
 
-- Introduzido `NativeSelectionWindow` no `Joey.LookAndFeel`, **sem integração visual prematura**. O modelo codifica contagem de cinco slots, indexação com scroll, transição de oito updates, geometria parametrizada, fórmula nativa de lookup trigonométrico e mapeamento de manifests.
+- Introduzido `NativeSelectionWindow` no `YAMI.LookAndFeel`, **sem integração visual prematura**. O modelo codifica contagem de cinco slots, indexação com scroll, transição de oito updates, geometria parametrizada, fórmula nativa de lookup trigonométrico e mapeamento de manifests.
 - Testes sintéticos cobrem listas de 0, 3 e 7 cartas, retorno do scroll, entrada de oito updates, posições simétricas e cálculo com tabela sintética declaradamente não nativa.
 - Os **passos restantes** são obter disassembly e decompilações para as quatro rotinas `004524E0`, `004524F0`, `004877B0`, `004877F0`; mapear a interpolação de `0043B280` sem os `unaff_*` ambíguos; e integrar a janela no lugar dos overlays provisórios mantendo `PendingCardSelection` e `PendingFusionSummon`.
 
@@ -444,7 +444,7 @@ O ângulo inicial é fornecido pelo chamador; Update e Draw são separados.
 Não modelamos órbitas, centro, seletor do manifesto, epílogo, compositor
 ou origem da flag de liberação como se fossem conhecidos.
 
-V01: a captura privada da tabela pode ser carregada em Joey.App com
+V01: a captura privada da tabela pode ser carregada em YAMI.App com
 `--native-cosine=...` (ver scripts/pending/README.md). Os efeitos que
 já usam effectCosine passam a consumir os 512 valores sem regeneração;
 sem opção, o fallback permanece explicitamente aproximado. Um arquivo
@@ -698,7 +698,7 @@ NativeFusionCardTimeline porta estes recortes com evidência
 separada, sem reconstruir +AC ou scratch.
 
 Review opt-in:
-    dotnet run --project src/Joey.App -- /path/to/data.dat --review-general-fusion --review-general-fusion-cards=MAT1,MAT2,RESULT
+    dotnet run --project src/YAMI.App -- /path/to/data.dat --review-general-fusion --review-general-fusion-cards=MAT1,MAT2,RESULT
 Substituir pelos IDs decimais reais; quatro argumentos
 permitem três materiais e resultado. Não valida legalidade
 de uma fusão, usa snapshots informados. Miniaturas DAT

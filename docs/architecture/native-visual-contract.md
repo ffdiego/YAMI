@@ -1,4 +1,4 @@
-# Contrato visual estático de Joey — consolidação em Joey.LookAndFeel
+# Contrato visual estático de Joey — consolidação em YAMI.LookAndFeel
 
 **Alvo de engenharia reversa:** `joey_pc.exe`, SHA-256
 `db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de`,
@@ -19,19 +19,19 @@ importa automaticamente toda a branch de pesquisa nem dados do jogo.
 ## Separação de responsabilidades
 
 ```text
-Joey.Core
+YAMI.Core
   | alterações de estado, regras, dano, efeitos FLIP
   v
-Joey.LookAndFeel
+YAMI.LookAndFeel
   | coordenadas, movimento, parâmetros dos passes, contadores,
   | máscaras de despacho, timing selecionado pelo usuário
   v
-Joey.App (raylib)
+YAMI.App (raylib)
     entrada, renderização, recursos DAT locais, relógio de quadros
 ```
 
 Os três arquivos `HandPresentation.cs`, `NativeAnimation.cs` e
-`DuelLookAndFeel.cs` ficam em `src/Joey.LookAndFeel`. O Core **não** depende
+`DuelLookAndFeel.cs` ficam em `src/YAMI.LookAndFeel`. O Core **não** depende
 do assembly de apresentação. O método `MoveCardAxis` aplica um passo nativo. O relógio
 de apresentação o agenda a 30 passos/s em Classic e 60 em Fast. Instant
 salta à posição final. Isso altera **só a apresentação**, não o número de turnos,
@@ -50,11 +50,11 @@ compras ou respostas lógicas. O FPS do programa original ainda não foi medido.
 A função de aproximação implementada é
 `target + trunc((current - target) * 3 / 4)` **por update**.
 `HandPresentation.CenterX` mantém as fórmulas anteriores, agora fora do
-`Joey.Core`. As dimensões atuais da mão estão descritas na seção de mãos.
+`YAMI.Core`. As dimensões atuais da mão estão descritas na seção de mãos.
 Os `66×88` são retângulos de clique do cliente. Os centros e a ordem
 espelhada das zonas são recuperados das tabelas nativas.
 
-O `Joey.App` usa `NativeDuelLayout.MonsterBounds` para zonas de monstros,
+O `YAMI.App` usa `NativeDuelLayout.MonsterBounds` para zonas de monstros,
 `HandPresentation.CenterX` para a mão e
 `presentation.Style.MoveCardAxis` para o movimento de hover.
 
@@ -102,7 +102,7 @@ Funções `0x00450260` (construtor), `0x00450590` (update),
 do rasterizador.** A mistura de canais, a color key e o tamanho real do scratch
 dependem de recursos, superfícies e captura ainda não integrados à raylib.
 A branch `analise-visual` já contém um visualizador isolado para investigar
-esses passes; não foi copiado para o `Joey.App` como se fosse validado.
+esses passes; não foi copiado para o `YAMI.App` como se fosse validado.
 
 ## Explosão e relógios
 

@@ -58,7 +58,7 @@ nativo como formato já decodificado.
 - **Automatic:** exige política injetável; sem política configurada,
   a resposta conservadora é Decline. Não é IA nativa.
 
-No `Joey.App`, o botão `Prompts: ON/OFF` expõe Ask/Off. No
+No `YAMI.App`, o botão `Prompts: ON/OFF` expõe Ask/Off. No
 `SandboxDuelRunner`, decisões dessa categoria são explicitamente
 respondidas com `DeclineOptionalCosts` e registradas em eventos
 `sandbox_effect_decision`. Isso impede travas do modo headless;
@@ -84,7 +84,7 @@ não se deve interpretar os resultados como política nativa.
 
 ## Testes
 
-`src/tests/Joey.Tests/RevivalJamDecisionChecks.cs` exercita:
+`src/tests/YAMI.Tests/RevivalJamDecisionChecks.cs` exercita:
 solicitação do dono, aceite e recusa, pagamento único, ID obsoleto,
 LP insuficiente, campo lotado, retorno exato e dois gatilhos na mesma
 batalha. A captura humana Sim/Não já está documentada; continuam pendentes

@@ -2,7 +2,7 @@
 
 Esta é a direção pedida pelo mantenedor para quando o port estiver completo: adicionar recursos novos com segurança, sem mexer no comportamento fiel. **Nada disto está implementado.** Por ora vale só a organização em pastas. A refatoração em si fica para depois.
 
-## 1. Apresentação sobrescrevível por herança (`Joey.LookAndFeel`)
+## 1. Apresentação sobrescrevível por herança (`YAMI.LookAndFeel`)
 
 **Hoje:**
 - `DuelLookAndFeel` já é uma classe com membros `virtual`: `Name`, `Speed`, `Duration`, `BaseDuration`…
@@ -17,7 +17,7 @@ Esta é a direção pedida pelo mantenedor para quando o port estiver completo: 
 
 **Passo seguro:** começar por uma pasta de cada vez, quando ela for tocada por outro motivo. O teste de aceitação é o duelo diferencial e o harness de tempo: a saída não muda.
 
-## 2. Core funcional: `novo estado = Next(estado, ação)` (`Joey.Core`)
+## 2. Core funcional: `novo estado = Next(estado, ação)` (`YAMI.Core`)
 
 **Hoje:**
 - `Duel` é um agregado mutável.
@@ -45,12 +45,12 @@ Esta é a direção pedida pelo mantenedor para quando o port estiver completo: 
 - Uma base de participante (por exemplo `DuelParticipant`) responde às perguntas e escolhe as ações do seu lado.
 - Implementações:
   - local, pela UI;
-  - CPU (`Joey.AI`);
-  - replay (`Joey.Lab` já faz isso com `.ydr`);
+  - CPU (`YAMI.AI`);
+  - replay (`YAMI.Lab` já faz isso com `.ydr`);
   - remoto, que envia e recebe os mesmos comandos pela rede.
 - Como a regra só aceita comandos tipados, a rede precisa apenas serializar comandos e conferir o estado. O replay `.ydr` é o primeiro exemplo desse caminho.
 - Plano detalhado (04/12/2026): [online-mode.md](online-mode.md), trilha [ONLINE](../plans/ONLINE.md). O cliente envia intents (um por produtor público), não `DuelCommand`.
 
 ## Relação com a organização atual
 
-As pastas criadas em 04/12 (`Core`: `Duel/`, `Queue/`, `Commands/`, `Rules/`, `Cpu/`…; `LookAndFeel`: uma pasta por recurso visual) já delimitam as fronteiras dessas bases futuras. Os namespaces continuam únicos por projeto, como em `Joey.Cards`.
+As pastas criadas em 04/12 (`Core`: `Duel/`, `Queue/`, `Commands/`, `Rules/`, `Cpu/`…; `LookAndFeel`: uma pasta por recurso visual) já delimitam as fronteiras dessas bases futuras. Os namespaces continuam únicos por projeto, como em `YAMI.Cards`.

@@ -28,7 +28,7 @@ executável só admite essa resolução. Não houve observação dinâmica nesta
 
 ## Implementação e limites
 
-`Joey.Core/Data/Graphics.cs` valida cabeçalhos BMP e interpreta apenas coordenadas
+`YAMI.Core/Data/Graphics.cs` valida cabeçalhos BMP e interpreta apenas coordenadas
 explícitas de seis dígitos. Raylib decodifica os bytes em memória. Texturas são
 carregadas sob demanda e liberadas antes de fechar o contexto gráfico.
 Nenhum BMP é extraído permanentemente.
@@ -47,7 +47,7 @@ No duelo, fundo e ilustrações são
 originais; controles, posições e apresentação de ataque/defesa continuam de
 demonstração. Não há reprodução das animações YGA ou de todo o renderizador.
 
-Teste sem janela: `dotnet run --project src/Joey.App -- --check-graphics`.
+Teste sem janela: `dotnet run --project src/YAMI.App -- --check-graphics`.
 Esse modo também exercita o decodificador BMP nativo do Raylib, sem criar GPU
 ou janela. O teste de interação e apresentação no Windows segue pendente.
 

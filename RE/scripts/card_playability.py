@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Track *playable* Joey.Core cards without conflating them with native RE coverage.
+"""Track *playable* YAMI.Core cards without conflating them with native RE coverage.
 
-The real catalog is read locally using the existing Joey.Coverage bridge. The
+The real catalog is read locally using the existing YAMI.Coverage bridge. The
 bridge does not export card descriptions or binary assets. No EXE is executed.
 
 Examples:
@@ -87,7 +87,7 @@ def read_callbacks(path: Path) -> dict[int, str]:
 def extract_with_dotnet(dat: Path) -> dict:
     if not dat.is_file():
         raise FileNotFoundError(f"Local data.dat not found: {dat}")
-    project = str(ROOT.parent / "src/Joey.Coverage")
+    project = str(ROOT.parent / "src/YAMI.Coverage")
     subprocess.run(["dotnet", "build", project, "--configuration", "Release"],
                    cwd=ROOT, text=True, capture_output=True, check=True)
     cmd = ["dotnet", "run", "--project", project,
@@ -96,7 +96,7 @@ def extract_with_dotnet(dat: Path) -> dict:
     try:
         return json.loads(result.stdout)
     except json.JSONDecodeError as exc:
-        raise ValueError("Joey.Coverage produced no valid JSON; check .NET build output") from exc
+        raise ValueError("YAMI.Coverage produced no valid JSON; check .NET build output") from exc
 
 
 def read_subtypes(path: Path = SUBTYPES) -> dict[int, str]:
@@ -115,7 +115,7 @@ def build(extracted: dict, manifest: dict[int, dict],
     monster_subtypes = read_subtypes() if monster_subtypes is None else monster_subtypes
     raw = extracted.get("cards")
     if not isinstance(raw, list):
-        raise ValueError("Expected cards list from Joey.Coverage")
+        raise ValueError("Expected cards list from YAMI.Coverage")
     entries = []
     seen_indices: set[int] = set()
     raw_resource_ids: set[int] = set()
@@ -268,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--dat", type=Path, help="Local legitimate data.dat; .NET read-only bridge is run")
-    source.add_argument("--extracted", type=Path, help="Existing Joey.Coverage raw extraction JSON (or fixture)")
+    source.add_argument("--extracted", type=Path, help="Existing YAMI.Coverage raw extraction JSON (or fixture)")
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--callbacks", type=Path, default=CATALOG)
     parser.add_argument("--subtypes", type=Path, default=SUBTYPES)

@@ -188,7 +188,7 @@ bash scripts/pending/55-reaction07-review.sh /path/to/data.dat --reaction-wait-a
 ```
 
 Em Windows, o comando equivalente é
-`dotnet run --project src/Joey.App -- C:\\passion\\data.dat --review-reaction=07 --no-audio`.
+`dotnet run --project src/YAMI.App -- C:\\passion\\data.dat --review-reaction=07 --no-audio`.
 
 F12 captura PNG/JSON em `scratch/visual-review/` no estado inicial;
 F7 avança um Update/Draw. Capture os estados 8, 16, 24 e 32 (variantes
@@ -218,7 +218,7 @@ bash scripts/pending/56-break-field-review.sh /path/to/data.dat 250,8080 0
 bash scripts/pending/56-break-field-review.sh /path/to/data.dat 0,4080 0
 ```
 
-Em Windows: `dotnet run --project src/Joey.App -- C:\\passion\\data.dat --review-break=250,8080 --review-perspective=0 --no-audio`.
+Em Windows: `dotnet run --project src/YAMI.App -- C:\\passion\\data.dat --review-break=250,8080 --review-perspective=0 --no-audio`.
 ID 250 é exemplo, use um resource ID válido; para ocultas usar ID 0.
 F12 nos contadores 0/16/48/64/128/240/256; F7 avança, F8 reinicia.
 Repetir nos dois lados, ataque e defesa, e com slot FF de snapshot.

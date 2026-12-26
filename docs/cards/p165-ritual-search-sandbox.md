@@ -1,6 +1,6 @@
 # P165 — Sonic Bird / Senju of the Thousand Hands (sandbox)
 
-Status: **implementado no Joey.Core com testes sintéticos; paridade nativa ainda
+Status: **implementado no YAMI.Core com testes sintéticos; paridade nativa ainda
 não demonstrada**. PR empilhado sobre P082/P088 (PR #15); `main` intacta.
 
 ## Evidência / identificação
@@ -57,7 +57,7 @@ monstro genérica ou semelhança do card text.
 
 ## Validação
 
-`src/tests/Joey.Tests/RitualSearcherChecks.cs` cobre identidade de
+`src/tests/YAMI.Tests/RitualSearcherChecks.cs` cobre identidade de
 recurso vs índice DAT, todos os 16 pares, tipo classCode correto,
 Normal Summon nos dois lados, Flip Summon, ausência de alvos, Skip,
 seleção inválida, conservação de cartas, e ausência de ativação quando

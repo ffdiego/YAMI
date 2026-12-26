@@ -37,7 +37,7 @@ Fontes reabertas para esta mudança:
 
 ## Implementado agora
 
-`Joey.LookAndFeel.NativeCinematicCue` é o contrato tipado
+`YAMI.LookAndFeel.NativeCinematicCue` é o contrato tipado
 de `Reaction`, `SignatureSummon`, `ExodiaOpening`,
 `DestinyBoard` e `DuelOutcome`. Sua função de roteamento
 `NativeCinematicRouting` resolve *candidatos* 81/744
@@ -45,14 +45,14 @@ aos manifests corretos. `ImplementedUpdates` retorna
 **79 somente para ExodiaOpening com dados válidos** e
 `null` para todas as outras cenas.
 
-`Joey.Core.Duel` emite `MonsterNormalSummoned`
+`YAMI.Core.Duel` emite `MonsterNormalSummoned`
 somente depois de uma invocação normal válida ou de um
 Set feito pela operação `Summon`; preserva jogador,
 zona, carta e `FaceDown`. Ele **não** dispara em FLIP
 Summon ou invocações especiais: há um evento próprio
 `MonsterSpecialSummoned` para estas últimas.
 
-`Joey.App` consome o evento normal no ponto
+`YAMI.App` consome o evento normal no ponto
 `ResetCardEffects`, registra o **último candidato**
 signature e não o toca ainda. F12 inclui no JSON
 `lastSignatureCandidateResourceId`,

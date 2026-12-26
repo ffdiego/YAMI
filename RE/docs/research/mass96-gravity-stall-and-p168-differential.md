@@ -78,7 +78,7 @@ comandos. O resultado **não foi executado neste PR**.
 
 ## 2. P168 — Giant Germ e Nimble Momonga
 
-`src/tests/Joey.Tests/Fixtures/p168-mass96-native-episodes.json`
+`src/tests/YAMI.Tests/Fixtures/p168-mass96-native-episodes.json`
 preserva **quatro ocorrências nativas**, duas por efeito, com ambos
 os lados representados.
 

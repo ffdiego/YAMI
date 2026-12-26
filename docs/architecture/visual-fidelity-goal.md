@@ -59,7 +59,7 @@ A experiência possui dois contextos de apresentação, com a **mesma cena de jo
 
 **Não esconder gameplay junto com debug.** Barra de fase, comandos necessários, detalhe de cartas, escolha de alvo, respostas e estado do duelo pertencem à UI funcional quando necessários. Se seus botões/desenhos atuais são provisórios, a tarefa é recuperar sua geometria/aparência nativa ou dar-lhes apresentação transitória que não oculte acidentalmente sprites originais; simplesmente esconder tudo com debug OFF não resolve a fidelidade nem a jogabilidade.
 
-**Auditoria de sobreposição em 800×600:** quando a UI de jogo cobre fundo, zonas, cartas, textos nativos, espada ou efeitos, classificar cada interseção como (a) intencional e sustentada por evidência de layer/oclusão do Joey, (b) interface temporária documentada ou (c) regressão a corrigir. Avaliar layout e clipping em hand hover, carta ativa, seleção e troca de fase. Comparar mesma cena/câmera em debug ON/OFF para provar que só pixels do overlay mudam. Não alterar `Joey.LookAndFeel` nem `Joey.Core` para acomodar um painel de desenvolvimento.
+**Auditoria de sobreposição em 800×600:** quando a UI de jogo cobre fundo, zonas, cartas, textos nativos, espada ou efeitos, classificar cada interseção como (a) intencional e sustentada por evidência de layer/oclusão do Joey, (b) interface temporária documentada ou (c) regressão a corrigir. Avaliar layout e clipping em hand hover, carta ativa, seleção e troca de fase. Comparar mesma cena/câmera em debug ON/OFF para provar que só pixels do overlay mudam. Não alterar `YAMI.LookAndFeel` nem `YAMI.Core` para acomodar um painel de desenvolvimento.
 
 **Caso de referência (captura da Alpha de 21/11/2026):** há textos/controles sobre a região do tabuleiro e próximos às cartas. A imagem sozinha não permite distinguir cada controle essencial de cada diagnóstico; revisar o `DrawDuel` e os draw helpers por origem, registrar a classificação e testar o modo limpo.
 
@@ -69,7 +69,7 @@ A experiência possui dois contextos de apresentação, com a **mesma cena de jo
 - A documentação `native-visual-contract.md` registra a cadência **nominal** do executável: **30 updates/s** no modo normal e **60** sob `-speedy`. Essa informação é uma referência para equivalência temporal, **não garante** que cada animação atualize uma vez por ciclo nem que vídeo capturado reproduza cada quadro.
 - Para o perfil **Classic**, preferir a cadência, duração e sequência nativas quando sustentadas por evidência. `Fast` e `Instant` são variações opcionais e podem intencionalmente se afastar do original.
 - Duração total sozinha não basta: comparar *quadros-chave*, ordem relativa, intervalos de espera, easing/interpolação, posição/ângulo/alpha por update e quando a ação seguinte pode começar.
-- Um evento de jogo pode produzir vários comandos de apresentação. `Joey.Core` decide as regras; `Joey.LookAndFeel` agenda apresentação sem multiplicar efeitos lógicos nem bloquear permanentemente o jogo.
+- Um evento de jogo pode produzir vários comandos de apresentação. `YAMI.Core` decide as regras; `YAMI.LookAndFeel` agenda apresentação sem multiplicar efeitos lógicos nem bloquear permanentemente o jogo.
 
 ## Método de engenharia reversa e validação
 
@@ -77,7 +77,7 @@ A experiência possui dois contextos de apresentação, com a **mesma cena de jo
 2. **Localizar no Ghidra** a rotina que atualiza/desenha o elemento, mas sobretudo os **escritores dos campos** que alimentam posição, dimensão, ângulo, escala, timers e parâmetros de composição. Inspecionar tabelas, constantes, vtables, callers e dependência do side/slot.
 3. **Identificar os assets** reais no `data.dat` local (BMP/YGA/manifests); consumir sem publicar DAT ou reproduções integrais no Git. Não substituir sprites disponíveis por retângulos genéricos como aparência final.
 4. **Extrair um contrato de resultado** reproduzível: `x,y,w,h`, centro/pivô, ângulo, escala, clipping, camada, tipo de sprite, temporização (updates, taxa, início/fim), cenário e endereço de origem. Deixar explícito o espaço de coordenadas e arredondamentos.
-5. **Implementar** a fórmula ou um método alternativo que dê os mesmos pixels/updates em `Joey.LookAndFeel`; o `Joey.App` converte isso em desenho raylib. Evitar cálculos duplicados e números mágicos espalhados pela UI.
+5. **Implementar** a fórmula ou um método alternativo que dê os mesmos pixels/updates em `YAMI.LookAndFeel`; o `YAMI.App` converte isso em desenho raylib. Evitar cálculos duplicados e números mágicos espalhados pela UI.
 6. **Comparar** capturas e quadros-chave do original e do cliente no mesmo cenário. Quando houver referência em pixels, calcular diferenças de coordenadas/dimensões; quando houver timing nativo, comparar índices de update e eventos. Regressões devem virar teste determinístico, além de revisão visual quando necessária.
 
 ### Níveis de evidência
@@ -110,7 +110,7 @@ O aceite final de cada componente deve apontar para evidência + teste/captura +
 - [Notas de fluxo de comandos](../../RE/docs/research/ai-decision-engine.md) e `RE/docs/research/native-action-scheduler.md`: distinguir agenda lógica da apresentação.
 - `RE/scripts/run-archive-query.sh` e `RE/scripts/QueryArchive.java`: consultas read-only ao Ghidra.
 
-Não versionar `joey_pc.exe`, `data.dat`, saves, dump integral proprietário ou capturas privadas. Documentar endereços VA junto ao fingerprint do executável relevante. Refatorações de visual não podem modificar regras do `Joey.Core`; validar com testes existentes e revisão de captura onde possível.
+Não versionar `joey_pc.exe`, `data.dat`, saves, dump integral proprietário ou capturas privadas. Documentar endereços VA junto ao fingerprint do executável relevante. Refatorações de visual não podem modificar regras do `YAMI.Core`; validar com testes existentes e revisão de captura onde possível.
 
 ### V13 — propriedade dos cliques do overlay
 

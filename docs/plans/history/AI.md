@@ -6,16 +6,16 @@ Relatos de fatia da trilha [AI](../AI.md). O estado atual de cada item fica lá.
 
 <a id="i02"></a>
 
-**17/12/2026 — Joey.AI extraído.**
-- `CpuDuelController` e a IA nativa (`NativeAiCandidateSearch`, `NativeAiRanking`, `NativeAiSequence`) saíram de `Joey.Core/Cpu` para o novo projeto `src/Joey.AI` (`git mv`, histórico preservado), em `Controller/` e `Native/`.
+**17/12/2026 — YAMI.AI extraído.**
+- `CpuDuelController` e a IA nativa (`NativeAiCandidateSearch`, `NativeAiRanking`, `NativeAiSequence`) saíram de `YAMI.Core/Cpu` para o novo projeto `src/YAMI.AI` (`git mv`, histórico preservado), em `Controller/` e `Native/`.
 - O controlador virou parciais por responsabilidade. A decisão (`Decide`) é separada da execução (`Step`): devolve uma lista ordenada de `CpuChoice` (intent + metadados para a mensagem); `Step` tenta cada uma em ordem, como antes (ataques e depois encerrar a Battle Phase).
-- Ficaram no Core os módulos usados pela própria regra (`NativeAiAttributes`, `NativeAiCombat`) e a seleção/verificação de decks da CPU. O Core abre as consultas internas com `InternalsVisibleTo Joey.AI`; a IA só move cartas por `Duel.Submit`.
-- App, Lab, Online, Combat e Tests referenciam Joey.AI.
+- Ficaram no Core os módulos usados pela própria regra (`NativeAiAttributes`, `NativeAiCombat`) e a seleção/verificação de decks da CPU. O Core abre as consultas internas com `InternalsVisibleTo YAMI.AI`; a IA só move cartas por `Duel.Submit`.
+- App, Lab, Online, Combat e Tests referenciam YAMI.AI.
 
 Validação:
 - `RE/scripts/duel_smoke.sh 1 60`: logs dos 60 duelos idênticos byte a byte aos de antes da extração (`diff -rq`).
 - Novo `AiDecisionChecks`: num duelo CPU × CPU, um segundo controlador chama `Decide` antes de cada passo; o hash do duelo não muda e sempre há intent proposto.
-- `dotnet run --project src/tests/Joey.Tests -- ../passion/data.dat`: 51820 checks passaram.
+- `dotnet run --project src/tests/YAMI.Tests -- ../passion/data.dat`: 51820 checks passaram.
 
 Limite: equivalência com o original continua fora de escopo (I01/I03).
 
@@ -39,8 +39,8 @@ Limite: equivalência com o original continua fora de escopo (I01/I03).
 
 <a id="i06"></a>
 
-**17/12/2026 — Reações pedidas pela persona.** O mantenedor pediu que as reações do Joey sejam um pedido do Joey.AI, porque Kaiba e Yugi (em outro .dat, ainda indisponível) funcionam de forma muito parecida.
-- Novo `Joey.AI/Personas/` com `IDuelPersona` e `JoeyPersona`. Saíram do App e do LookAndFeel todas as decisões: seletores de ativação (`NativeReactionSelector`), roteamento de invocação/dano/resultado/abertura (`NativeJoeyCinematicRouting`), e os valores fixos do App (Set a cada 8 turnos, efeito de virar, monstro destruído, troca de posição).
+**17/12/2026 — Reações pedidas pela persona.** O mantenedor pediu que as reações do Joey sejam um pedido do YAMI.AI, porque Kaiba e Yugi (em outro .dat, ainda indisponível) funcionam de forma muito parecida.
+- Novo `YAMI.AI/Personas/` com `IDuelPersona` e `JoeyPersona`. Saíram do App e do LookAndFeel todas as decisões: seletores de ativação (`NativeReactionSelector`), roteamento de invocação/dano/resultado/abertura (`NativeJoeyCinematicRouting`), e os valores fixos do App (Set a cada 8 turnos, efeito de virar, monstro destruído, troca de posição).
 - O App guarda só os portões de playback (animações ligadas, LP assentando, flags de espera) e toca o pedido. O LookAndFeel mantém bancos, playback e caminhos (`NativeJoeyBustAssets`).
 - Movimento puro: nenhum valor mudou, por isso a regra de assembly primeiro de VISUALS segue atendida.
 
@@ -48,7 +48,7 @@ Validação:
 - Paridade antes de apagar o código antigo (teste temporário, descartado): 98.304 casos de ativação, mais invocação, dano, abertura e resultado, com 0 divergências e o mesmo número e ordem de sorteios.
 - `JoeyPersonaChecks` (ex-`NativeJoeyCinematicRoutingChecks`) e `NativeReactionBankChecks` com os mesmos valores, mais checks I06 (sorteio único da invocação forte, Set por turno, `BeginDuel`, lados).
 - Harness A11 (`RE/scripts/app_replay_timing.sh`) em `chainlink-replay` e `exodia2`, antes (af7b5d1) e depois: JSON idêntico, inclusive os 5 `reactionDraws` de cada.
-- `dotnet run --project src/tests/Joey.Tests -- ../passion/data.dat`: 51825 checks passaram.
+- `dotnet run --project src/tests/YAMI.Tests -- ../passion/data.dat`: 51825 checks passaram.
 
 Correção no mesmo dia: a primeira versão zerava a reação de dano do Joey ainda à espera dos LP quando o jogador também tomava dano (o App antigo saía antes). Agora o dano que a persona ignora não apaga o pedido pendente.
 

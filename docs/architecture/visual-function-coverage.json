@@ -6,247 +6,247 @@
       "address": "00449850",
       "family": "Campo e troca de cenário",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelScreen.cs"
     },
     {
       "address": "0046F7A0",
       "family": "Painel de detalhes",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelDetailScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelDetailScreen.cs"
     },
     {
       "address": "00418EF0",
       "family": "Cartas e mão",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelScreen.cs"
     },
     {
       "address": "0043C980",
       "family": "Deck, cemitério e pilhas",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "004194D0",
       "family": "Atributos ATK/DEF",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelScreen.cs"
     },
     {
       "address": "0047C660",
       "family": "LP, dano e placar",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelDetailScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelDetailScreen.cs"
     },
     {
       "address": "00481420",
       "family": "Fases, botões e troca de cor",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelPhaseScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelPhaseScreen.cs"
     },
     {
       "address": "00480C60",
       "family": "Avisos de fase e novo jogador",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelPhaseScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelPhaseScreen.cs"
     },
     {
       "address": "0043B280",
       "family": "Seleção nativa de cartas",
       "status": "Partial",
-      "client": "src/Joey.App/Dialogs/NativeSelectionListScreen.cs"
+      "client": "src/YAMI.App/Dialogs/NativeSelectionListScreen.cs"
     },
     {
       "address": "0045E4A0",
       "family": "Ajuda",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelHelpPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelHelpPresentation.cs"
     },
     {
       "address": "0040E260",
       "family": "Efeito de estado persistente",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelAffectPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelAffectPresentation.cs"
     },
     {
       "address": "004142C0",
       "family": "Combate declarado e espada",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/CpuDuelScreen.cs"
+      "client": "src/YAMI.App/Duel/CpuDuelScreen.cs"
     },
     {
       "address": "004514B0",
       "family": "Explosão de destruição",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "00450FD0",
       "family": "Quebra / remoção alternativa",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelBreakPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelBreakPresentation.cs"
     },
     {
       "address": "0044F390",
       "family": "Set",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "0044FA10",
       "family": "Invocação normal",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "00450100",
       "family": "Invocação especial",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "004505D0",
       "family": "Ativação no campo",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelActivationScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelActivationScreen.cs"
     },
     {
       "address": "00450AD0",
       "family": "Ativação alternativa",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelNoticeScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelNoticeScreen.cs"
     },
     {
       "address": "00451980",
       "family": "Abertura",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "00451E60",
       "family": "Resultado do duelo",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelResultScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelResultScreen.cs"
     },
     {
       "address": "004524F0",
       "family": "Fusão",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelFusionPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelFusionPresentation.cs"
     },
     {
       "address": "004877F0",
       "family": "Fusão",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelPickMarkPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelPickMarkPresentation.cs"
     },
     {
       "address": "00453560",
       "family": "Embaralhamento",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "0041F870",
       "family": "Corrente",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelChainPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelChainPresentation.cs"
     },
     {
       "address": "004531C0",
       "family": "Indicador de corrente desativada",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelDisabledChainPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelDisabledChainPresentation.cs"
     },
     {
       "address": "0043DBE0",
       "family": "Remoção / exclusão",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelExclusionPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelExclusionPresentation.cs"
     },
     {
       "address": "004870B0",
       "family": "Sacrifício",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "00457520",
       "family": "Moeda",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelRandomBankPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelRandomBankPresentation.cs"
     },
     {
       "address": "00456B90",
       "family": "Dado",
       "status": "Partial",
-      "client": "src/Joey.App/Presentation/DuelRandomBankPresentation.cs"
+      "client": "src/YAMI.App/Presentation/DuelRandomBankPresentation.cs"
     },
     {
       "address": "00454010",
       "family": "Exodia",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelCardEffectsScreen.cs"
     },
     {
       "address": "004584C0",
       "family": "Vija",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelSpiritMessageScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelSpiritMessageScreen.cs"
     },
     {
       "address": "00455FF0",
       "family": "Layerfont A",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DemonstrationScreen.cs"
+      "client": "src/YAMI.App/Duel/DemonstrationScreen.cs"
     },
     {
       "address": "00456360",
       "family": "Layerfont B",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/OnlineDuelScreen.cs"
+      "client": "src/YAMI.App/Duel/OnlineDuelScreen.cs"
     },
     {
       "address": "00414DC0",
       "family": "Invocação signature",
       "status": "Partial",
-      "client": "src/Joey.App/Joey/SummonCutInScreen.cs"
+      "client": "src/YAMI.App/Joey/SummonCutInScreen.cs"
     },
     {
       "address": "00415840",
       "family": "Busto de abertura",
       "status": "Partial",
-      "client": "src/Joey.App/Joey/LiveOpeningBust.cs"
+      "client": "src/YAMI.App/Joey/LiveOpeningBust.cs"
     },
     {
       "address": "00416260",
       "family": "Busto de resultado",
       "status": "Partial",
-      "client": "src/Joey.App/Joey/LiveResultBust.cs"
+      "client": "src/YAMI.App/Joey/LiveResultBust.cs"
     },
     {
       "address": "00416BC0",
       "family": "Busto de reação",
       "status": "Partial",
-      "client": "src/Joey.App/Joey/LiveActivationReaction.cs"
+      "client": "src/YAMI.App/Joey/LiveActivationReaction.cs"
     },
     {
       "address": "00444490",
       "family": "Saída do banner de resultado",
       "status": "Partial",
-      "client": "src/Joey.App/Duel/DuelResultScreen.cs"
+      "client": "src/YAMI.App/Duel/DuelResultScreen.cs"
     },
     {
       "address": "0043FCE0",
       "family": "Caixa de sim/não",
       "status": "Partial",
-      "client": "src/Joey.App/Dialogs/EffectDecisionScreen.cs"
+      "client": "src/YAMI.App/Dialogs/EffectDecisionScreen.cs"
     },
     {
       "address": "00460640",
       "family": "Pedra, papel e tesoura",
       "status": "Partial",
-      "client": "src/Joey.App/Shell/JankenScreen.cs"
+      "client": "src/YAMI.App/Shell/JankenScreen.cs"
     }
   ]
 }

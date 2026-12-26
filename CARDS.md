@@ -1,6 +1,6 @@
-# CARDS.md — estado de cartas no YugiRE
+# CARDS.md — estado de cartas no YAMI
 
-Este é o inventário **funcional** de `Joey.Core`/`Duel`, não uma contagem de cartas do DAT nem uma lista de callbacks decompilados. Atualize após implementar e testar, com escopo explícito.
+Este é o inventário **funcional** de `YAMI.Core`/`Duel`, não uma contagem de cartas do DAT nem uma lista de callbacks decompilados. Atualize após implementar e testar, com escopo explícito.
 
 **[Painel de progresso no GitHub](docs/cards/PLAYABILITY.md):** a badge no README apresenta Done+Verified da trilogia e a contagem separada de Partial; a cobertura de Joey consta no relatório. O GitHub Actions atualiza esses indicadores após mudanças no manifest.
 
@@ -36,13 +36,13 @@ O manifesto é a fonte de status atual; as tabelas antigas abaixo registram esco
 | Gravity Bind (1323) | Partial | Nível >= 4 não ataca; Set anterior, Main própria; supressão contínua. |
 | Destiny Board (1528), Spirit Messages (1541–1544) | Partial | Ativação por fila, mensagens na End adversária e vitória F-I-N-A-L. |
 | Royal Command (1530) | Partial | Ativação por fila recuperada; negação FLIP existente. |
-| Auras elementais (491,523,526,597,608,627) | Done | Definições em Joey.Cards; admissão de combate restaurada. |
+| Auras elementais (491,523,526,597,608,627) | Done | Definições em YAMI.Cards; admissão de combate restaurada. |
 
 IDs conferidos no SQLite cumulativo v3 e índice de packs; efeitos a partir do texto conhecido das cartas e contratos existentes, sem ler o DAT integral nem afirmar paridade. Restructer Revolution (1039) e Just Desserts (1032) constam nas identidades mas não nos packs; não implementadas neste lote. Traps não são acionáveis fora do recorte Main própria até ACTIONS fornecer janela de resposta geral.
 
 ## Lote CARDS — equipamentos aditivos
 
-`Joey.Cards/EquipmentEffects.cs` define os modificadores por resource ID; o vínculo e remoção permanecem na fila existente. IDs conferidos em card_identities (SQLite cumulativo v3) e pack-index. Texto completo do DAT indisponível; comportamento histórico assumido.
+`YAMI.Cards/EquipmentEffects.cs` define os modificadores por resource ID; o vínculo e remoção permanecem na fila existente. IDs conferidos em card_identities (SQLite cumulativo v3) e pack-index. Texto completo do DAT indisponível; comportamento histórico assumido.
 
 | ID | Efeito implementado | Estado / lacuna |
 | --- | --- | --- |
@@ -278,7 +278,7 @@ Cada fonte de aura face-up contribui para os monstros face-up dos dois lados, in
 
 O ataque direto normal continua disponível em campo adversário vazio. Com defensores presentes, o cliente oferece a escolha entre um monstro adversário e a espada no ponto de impacto direto existente. O uso do sprite DAT nesse ponto como controle clicável é uma decisão transitória do cliente. Os ataques passam pela janela de resposta e a permissão é conferida novamente antes do dano. O filtro de 812 ignora defensores ocultos segundo 0056A810 e ainda precisa de comparação em duelo no Joey original. A invocação por fusão de 812 continua em aberto.
 
-Os deltas e permissões vêm do [lote 10 da campanha estática](RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl). Os cenários em [MonsterBattleRuleChecks](src/tests/Joey.Tests/MonsterBattleRuleChecks.cs) cobrem as famílias no Core. A Alpha inclui Hoshiningen e Jinzo #7 no baralho padrão.
+Os deltas e permissões vêm do [lote 10 da campanha estática](RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl). Os cenários em [MonsterBattleRuleChecks](src/tests/YAMI.Tests/MonsterBattleRuleChecks.cs) cobrem as famílias no Core. A Alpha inclui Hoshiningen e Jinzo #7 no baralho padrão.
 
 ### FLIPs de destruição em massa e compra
 
@@ -306,13 +306,13 @@ e das interações de descarte com o Joey segue pendente.
 
 Harpie's Feather Duster emite a máscara `0x7E0` no lado adversário em `00586850`. Heavy Storm emite `0x07E007E0` em `00589830` para os dois lados. A máscara abrange as cinco zonas de magia/armadilha e a zona de campo por lado. A disponibilidade de Feather Duster conta cartas adversárias nessas seis posições via `0057FC40 → 0056A320`.
 
-No sandbox, a ativação da mão ou de Set exige outra carta elegível e inclui cartas face-up e face-down. A remoção de equipamento limpa seu vínculo e recalcula os stats do monstro sem removê-lo. A CPU usa a magia quando destrói mais cartas adversárias do que próprias. Feather Duster integra o deck padrão da Alpha. Proteções e respostas nativas de destruição de magias/armadilhas ficam pendentes. [Cenários C#](src/tests/Joey.Tests/SpellTrapWipeChecks.cs)
+No sandbox, a ativação da mão ou de Set exige outra carta elegível e inclui cartas face-up e face-down. A remoção de equipamento limpa seu vínculo e recalcula os stats do monstro sem removê-lo. A CPU usa a magia quando destrói mais cartas adversárias do que próprias. Feather Duster integra o deck padrão da Alpha. Proteções e respostas nativas de destruição de magias/armadilhas ficam pendentes. [Cenários C#](src/tests/YAMI.Tests/SpellTrapWipeChecks.cs)
 
 ### Destruição com alvo de magia ou armadilha (P075/P115)
 
 Mystical Space Typhoon (1079) usa `0057B530` para filtrar zonas ocupadas de ambos os lados, inclusive as zonas de campo, excluindo a própria carta. A resolução `00585C80` revalida o alvo via `00583470` e pede destruição em `00577880`. Remove Trap (1004) usa `0057B270` para aceitar apenas armadilhas face-up de qualquer lado e resolve em `005885A0`.
 
-Na Main Phase própria, o sandbox permite iniciar da mão ou de Set, selecionar uma carta no campo e cancelar antes de gastar a magia. O motor revalida a carta e o filtro quando a seleção é confirmada. Remove Trap pode ser ativada no turno em que foi baixada. Mystical Space Typhoon, incluída no deck padrão da Alpha, precisa esperar um turno após o Set e segue Partial enquanto faltarem as outras janelas de Quick-Play e as correntes. A destruição de uma peça face-up ligada a um Destiny Board ativo também remove as outras peças face-up do mesmo lado, conforme `00576360` e `00577280`. O recorte foi testado em C#, com confirmação nativa pendente. [Cenários C#](src/tests/Joey.Tests/SpellTrapWipeChecks.cs)
+Na Main Phase própria, o sandbox permite iniciar da mão ou de Set, selecionar uma carta no campo e cancelar antes de gastar a magia. O motor revalida a carta e o filtro quando a seleção é confirmada. Remove Trap pode ser ativada no turno em que foi baixada. Mystical Space Typhoon, incluída no deck padrão da Alpha, precisa esperar um turno após o Set e segue Partial enquanto faltarem as outras janelas de Quick-Play e as correntes. A destruição de uma peça face-up ligada a um Destiny Board ativo também remove as outras peças face-up do mesmo lado, conforme `00576360` e `00577280`. O recorte foi testado em C#, com confirmação nativa pendente. [Cenários C#](src/tests/YAMI.Tests/SpellTrapWipeChecks.cs)
 
 ### Destruição por tipo (P092)
 
@@ -324,7 +324,7 @@ Polymerization (1003 e variante 1034) abre escolha do resultado e dos materiais 
 
 O Fusion Deck é separado da mão e do Main Deck. A Alpha inclui Rabid Horseman (91), Battle Ox (25) e Mystic Horseman (90). O duelo importado lê os monstros de Fusão da lista 1 do YDC, conferida em 58 presets do DAT. Monstros de Fusão devolvidos do campo à mão retornam ao Fusion Deck. O mesmo se aplica à devolução por Morphing Jar #2, sem aumentar sua quota de escavação. O ramo de categoria 2 de `00576960` redireciona os destinos de mão e Main Deck para a região de Fusão. `0058C52A` exclui a categoria da contagem do Morphing Jar #2.
 
-Os testes executam as 57 receitas do DAT, incluindo os três Blue-Eyes White Dragon de Blue-Eyes Ultimate Dragon (379). O manifesto registra 30 resultados dos packs no grupo de invocação por receita e Alligator’s Sword Dragon (812) separadamente, com ataque direto testado após a invocação. Chimera (1241), Thousand-Eyes Restrict (1334) e The Last Warrior (1526) podem ser invocados, com efeitos próprios pendentes. Polymerization é `Done` no sandbox com os quatro substitutos habilitados. Respostas, destinos substituídos por outros efeitos e timings do Joey original ainda precisam de comparação. [Receitas e endereços](RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl) · [Cenários C#](src/tests/Joey.Tests/FusionChecks.cs)
+Os testes executam as 57 receitas do DAT, incluindo os três Blue-Eyes White Dragon de Blue-Eyes Ultimate Dragon (379). O manifesto registra 30 resultados dos packs no grupo de invocação por receita e Alligator’s Sword Dragon (812) separadamente, com ataque direto testado após a invocação. Chimera (1241), Thousand-Eyes Restrict (1334) e The Last Warrior (1526) podem ser invocados, com efeitos próprios pendentes. Polymerization é `Done` no sandbox com os quatro substitutos habilitados. Respostas, destinos substituídos por outros efeitos e timings do Joey original ainda precisam de comparação. [Receitas e endereços](RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl) · [Cenários C#](src/tests/YAMI.Tests/FusionChecks.cs)
 
 O sandbox permite até um substituto por receita. Goddess with the Third Eye (108), Beastking of the Swamps (257), Versago the Destroyer (268) e Mystical Sheep #1 (641) estão `Done` no recorte de Polymerization e Fusion Gate. A interface desabilita materiais que não permitem completar a receita e a CPU usa a mesma regra para obter uma combinação. Com o campo cheio, o sandbox aceita qualquer combinação que libere uma vaga. A preferência do pré-teste nativo por materiais exatos nesse caso segue sem confirmação em execução. [Análise dos substitutos](docs/cards/fusion-substitutes.md)
 

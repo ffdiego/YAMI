@@ -1,6 +1,6 @@
 # Servidor de partidas
 
-O `Joey.Server` fica sempre aberto e guarda a lista de partidas: um jogador clica em HOST, o outro vê a partida em GUEST, e o duelo roda no
+O `YAMI.Server` fica sempre aberto e guarda a lista de partidas: um jogador clica em HOST, o outro vê a partida em GUEST, e o duelo roda no
 servidor. Para jogar com alguém na mesma rede ele não é necessário; veja [Partidas em rede](partidas-em-rede.md).
 
 ## Subir
@@ -8,14 +8,14 @@ servidor. Para jogar com alguém na mesma rede ele não é necessário; veja [Pa
 Com o SDK do .NET 10 e o mesmo `data.dat` dos jogadores, que nunca trafega pela rede:
 
 ```sh
-dotnet run -c Release --project src/Joey.Server -- --dat /caminho/do/data.dat
+dotnet run -c Release --project src/YAMI.Server -- --dat /caminho/do/data.dat
 ```
 
 Para levar a outra máquina, publique uma pasta que não precisa do .NET instalado:
 
 ```sh
-dotnet publish src/Joey.Server -c Release -r linux-x64 --self-contained -o servidor
-./servidor/Joey.Server --dat /caminho/do/data.dat
+dotnet publish src/YAMI.Server -c Release -r linux-x64 --self-contained -o servidor
+./servidor/YAMI.Server --dat /caminho/do/data.dat
 ```
 
 O servidor e os jogos precisam sair do **mesmo commit**: outra versão é recusada na entrada. Libere a porta **TCP 5180**.
@@ -43,5 +43,5 @@ Abrir `http://ENDEREÇO:5180/` num navegador mostra o estado do servidor e as pa
 
 Não há senha nem cifra. Exposto à internet, o recomendado é um proxy com HTTPS na frente, com `wss://…` em `MasterServer`.
 
-Para testar sem outra pessoa, o [Joey.Lab](joey-lab.md) tem uma CPU que entra como jogador (`online-bot`). O funcionamento por dentro está em
+Para testar sem outra pessoa, o [YAMI.Lab](yami-lab.md) tem uma CPU que entra como jogador (`online-bot`). O funcionamento por dentro está em
 [Modo online](../architecture/online-mode.md).

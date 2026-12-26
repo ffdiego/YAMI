@@ -28,7 +28,7 @@ Os IDs, nomes e callbacks P018/P006/P164 foram conferidos em
 baseados no texto/terminologia histórica das cartas; regras e efeitos
 podem divergir das erratas modernas, então a validação deve usar o
 `data.dat` original de Joey. A identificação das flags de atributos
-já existe parcialmente no `Joey.Core` e deve ser testada sobre o DAT.
+já existe parcialmente no `YAMI.Core` e deve ser testada sobre o DAT.
 
 **Sangan, Witch of the Black Forest, Mystic Tomato, Giant Rat e
 Shining Angel NÃO são monstros FLIP.** A tela de seleção poderá ser
@@ -71,13 +71,13 @@ do deck, também valida as vagas e posição.
 
 Investigar estaticamente no Ghidra qual handler do original compõe a
 tela de escolha, as fontes dos cartões e a ordenação original. Documentar
-as coordenadas e os tempos separadamente no `Joey.LookAndFeel`.
+as coordenadas e os tempos separadamente no `YAMI.LookAndFeel`.
 **Não reabrir a trilha geral de animações**; somente a UI necessária
 para cumprir os efeitos de cartas.
 
 ## Estado P018
 
-Spell tem classe DAT 22; Trap tem classe 21. A seleção de uma carta é obrigatória se houver elegíveis. O Core revalida identidade e filtro antes da transferência; ações normais ficam bloqueadas até a decisão. Se o FLIP ocorre em combate, a destruição já calculada fica diferida até a escolha, inclusive para um defensor destruído. A interface raylib é um overlay paginado provisório, não a UI nativa verificada. Testes: `src/tests/Joey.Tests/CardSelectionChecks.cs`.
+Spell tem classe DAT 22; Trap tem classe 21. A seleção de uma carta é obrigatória se houver elegíveis. O Core revalida identidade e filtro antes da transferência; ações normais ficam bloqueadas até a decisão. Se o FLIP ocorre em combate, a destruição já calculada fica diferida até a escolha, inclusive para um defensor destruído. A interface raylib é um overlay paginado provisório, não a UI nativa verificada. Testes: `src/tests/YAMI.Tests/CardSelectionChecks.cs`.
 
 ## Experimento P006 — Sangan / Witch
 

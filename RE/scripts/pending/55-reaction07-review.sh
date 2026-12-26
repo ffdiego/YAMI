@@ -16,4 +16,4 @@ done
 cd "$(dirname "$0")/../../.."
 mkdir -p scratch/visual-review
 log="$(mktemp scratch/visual-review/reaction07-review.XXXXXX.log)"
-dotnet run --project src/Joey.App -- "$data" --review-reaction=07 --no-audio "$@" 2>&1 | tee "$log"
+dotnet run --project src/YAMI.App -- "$data" --review-reaction=07 --no-audio "$@" 2>&1 | tee "$log"

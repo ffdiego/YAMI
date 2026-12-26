@@ -37,7 +37,7 @@
 
 ## Regressões
 
-`src/tests/Joey.Tests/BubonicVerminChecks.cs` cobre: despacho por ID,
+`src/tests/YAMI.Tests/BubonicVerminChecks.cs` cobre: despacho por ID,
 origem/destino/filtro/postura, seleção válida e inválida sem mutação,
 shuffle único, ausência de cópia ou espaço, recusa opcional, face-up
 não disparando FLIP, CPU, revelação externa, batalha com destruição

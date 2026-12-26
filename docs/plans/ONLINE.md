@@ -24,13 +24,13 @@ Aceitação:
 
 Sem reidratação ainda.
 
-Status: `Concluído` (05/12/2026). `src/Joey.Core/Snapshot/`: `DuelSnapshot` (estado observável, JSON) e `DuelStateHash` (snapshot + digest canônico dos campos privados do `Duel`, inclusive a RNG). [Relato](history/ONLINE.md#o01)
+Status: `Concluído` (05/12/2026). `src/YAMI.Core/Snapshot/`: `DuelSnapshot` (estado observável, JSON) e `DuelStateHash` (snapshot + digest canônico dos campos privados do `Duel`, inclusive a RNG). [Relato](history/ONLINE.md#o01)
 
 ## O02
 
 <a id="o02"></a>
 
-**Protocolo + `MatchSession` em processo, sem rede** (projeto `Joey.Online`; intents em `Joey.Core/Intents/`).
+**Protocolo + `MatchSession` em processo, sem rede** (projeto `YAMI.Online`; intents em `YAMI.Core/Intents/`).
 
 Conteúdo:
 - Intents tipados, um por produtor público (`TryQueue*`) e por resposta de decisão, com despacho no modelo de `DuelConsoleSession.Execute`.
@@ -48,7 +48,7 @@ Status: `Concluído` (05/12/2026). [Relato](history/ONLINE.md#o02)
 
 <a id="o03"></a>
 
-**`Joey.Server` com WebSocket + lobby.**
+**`YAMI.Server` com WebSocket + lobby.**
 
 Conteúdo:
 - ASP.NET Core com endpoint `/ws`.
@@ -58,7 +58,7 @@ Conteúdo:
 - Laço serial por partida (`Channel`).
 - `matchEnded`.
 
-Aceitação: o bot headless (`Joey.Lab online-bot`) joga contra outro bot por loopback, com o mesmo critério de trace/hash de O02.
+Aceitação: o bot headless (`YAMI.Lab online-bot`) joga contra outro bot por loopback, com o mesmo critério de trace/hash de O02.
 
 Status: `Concluído` (05/12/2026). [Relato](history/ONLINE.md#o03)
 
@@ -157,20 +157,20 @@ Fica de fora a CPU embutida no servidor: o `online-bot` já cobre esse caso. Os 
 
 **Bustos decididos pelo servidor** (ideia do mantenedor, 05/12/2026).
 
-Hoje o App sorteia as reações com o seu próprio `Random`: `reactionRandom` em `LiveActivationReaction`, `Random.Shared` em `LiveOpeningBust` e `LiveResultBust`. A escolha é feita pelos seletores nativos de `Joey.LookAndFeel/Joey` (`NativeReactionSelector`, `NativeJoeyCinematicRouting`). Online, cada cliente sortearia um busto diferente para o mesmo momento.
+Hoje o App sorteia as reações com o seu próprio `Random`: `reactionRandom` em `LiveActivationReaction`, `Random.Shared` em `LiveOpeningBust` e `LiveResultBust`. A escolha é feita pelos seletores nativos de `YAMI.LookAndFeel/Joey` (`NativeReactionSelector`, `NativeJoeyCinematicRouting`). Online, cada cliente sortearia um busto diferente para o mesmo momento.
 
 Proposta:
-- O servidor sorteia com a própria RNG, pelos mesmos seletores (o `Joey.LookAndFeel` não depende de raylib), e envia `cue { seq, reação, som }` junto do `applied`/`settled` que provocou o busto.
+- O servidor sorteia com a própria RNG, pelos mesmos seletores (o `YAMI.LookAndFeel` não depende de raylib), e envia `cue { seq, reação, som }` junto do `applied`/`settled` que provocou o busto.
 - O cliente toca no mesmo ponto da apresentação de hoje, com a escolha recebida no lugar do sorteio local. Tempo e quadros continuam os nativos; só a decisão muda de lugar.
 - Os gatilhos são os de hoje: ativação da mão ou de carta Setada, a reação de Set a cada 8 turnos, abertura e resultado.
 - Em humano × humano, quem é o "Joey"? Recomendação: para cada jogador, o lado de lá (o adversário), como no original. Assim o servidor manda um fluxo de bustos por espectador.
 
 Atualização (05/12/2026): os bustos passam a ser por **persona do lado que reage** (Joey, Kaiba, Yugi), não "o lado de lá". O servidor manda o mesmo `cue` a todos: os dois jogadores e os espectadores.
 
-Atualização (17/12/2026, I06): a decisão saiu do App e de `Joey.LookAndFeel`: está em `Joey.AI` (`IDuelPersona`, `JoeyPersona`), que o servidor já referencia. O servidor pode instanciar a persona de cada lado com a sua RNG e mandar o pedido (`PersonaReaction`/`PersonaResult`) no `cue`.
+Atualização (17/12/2026, I06): a decisão saiu do App e de `YAMI.LookAndFeel`: está em `YAMI.AI` (`IDuelPersona`, `JoeyPersona`), que o servidor já referencia. O servidor pode instanciar a persona de cada lado com a sua RNG e mandar o pedido (`PersonaReaction`/`PersonaResult`) no `cue`.
 
 Status: `Concluído` (17/12/2026). Protocolo versão 3.
-- **Servidor:** `MatchSession` usa como portão da fila o `PersonaDirector` (Joey.AI). Ele não segura nada (a mesma execução do portão imediato) e só observa os comandos. Há uma persona por assento que declarou uma persona que esta versão sabe tocar; hoje só `joey` (`PersonaCatalog`). Kaiba e Yugi ficam sem persona, sem valores inventados.
+- **Servidor:** `MatchSession` usa como portão da fila o `PersonaDirector` (YAMI.AI). Ele não segura nada (a mesma execução do portão imediato) e só observa os comandos. Há uma persona por assento que declarou uma persona que esta versão sabe tocar; hoje só `joey` (`PersonaCatalog`). Kaiba e Yugi ficam sem persona, sem valores inventados.
 - **RNG:** a de cada persona vem da semente da partida e do assento, nunca da RNG de regras. Os sorteios de abertura e resultado vão no `matchStarted.cues`, porque a contagem de variantes vem do banco do cliente.
 - **Quando perguntar:** nos mesmos pontos do App. As condições ficam em `PersonaTriggers`, compartilhadas: ao iniciar o comando (virar, troca de posição, destruição, invocação com Tributo, dano) e depois de um comando aplicado, com a ação capturada antes (ativação, Set, efeito de virar).
 - **Mensagem `cues { seq, cues }`:** vai depois de cada `applied`, vazia quando não há reação, e antes do `settled`. Cada cue tem o comando (sequência da fila, igual nos espelhos), o assento, o gatilho e a resposta. Vai para os dois jogadores e entra no histórico dos espectadores.
@@ -193,7 +193,7 @@ Status: `Parcial` (05/12/2026). O servidor e o espectador headless estão feitos
 - histórico de mensagens por partida, com entrada no meio;
 - lista `running` no status `/`;
 - `MatchClient` em modo espectador;
-- `OnlineBot.WatchAsync` e `Joey.Lab online-watch`.
+- `OnlineBot.WatchAsync` e `YAMI.Lab online-watch`.
 
 Um espectador que sai não afeta a partida, e uma jogada enviada por espectador é recusada. Falta a tela, que depende de O04. [Relato](history/ONLINE.md#o06-e-o08)
 

@@ -1,6 +1,6 @@
 # P037/P039 — Dark Hole e Raigeki (sandbox)
 
-Status: **implementados no Joey.Core com testes C# sintéticos**, não
+Status: **implementados no YAMI.Core com testes C# sintéticos**, não
 validados dinamicamente contra `joey_pc.exe`. Esta branch é empilhada
 no PR #16 e não modifica `main`.
 
@@ -46,7 +46,7 @@ https://www.db.yugioh-card.com/yugiohdb/card_search.action?cid=4343&ope=2&reques
 
 ## Casos de teste
 
-`src/tests/Joey.Tests/MonsterWipeChecks.cs` cobre identificação dos IDs,
+`src/tests/YAMI.Tests/MonsterWipeChecks.cs` cobre identificação dos IDs,
 escopos e no-target, ativação da mão e Set, face-down sem FLIP, preservação
 do lado próprio com Raigeki, destruição de ambos com Dark Hole, ordem
 pós-remoção de Sangan e Witch, continuidade de Spear Cretin, rejeição

@@ -50,7 +50,7 @@ https://www.edisonformat.com/rulings/individual-card-rulings-s-t .
 
 ## Bateria de regressões
 
-`src/tests/Joey.Tests/BattleGraveyardEffectChecks.cs` contém casos para
+`src/tests/YAMI.Tests/BattleGraveyardEffectChecks.cs` contém casos para
 ganho/dano obrigatório com e sem cópias disponíveis, 0/1/2 invocações,
 transação de lote, posições das cartas, zonas livres, filtros de ID, tributo
 sem ativação P168, ausência de efeito Spear antes de flip, revelação por

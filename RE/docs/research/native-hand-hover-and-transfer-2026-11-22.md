@@ -18,7 +18,7 @@ Requisitos observados pelo usuário: sprite sobre carta selecionada; hover da CP
 - Ainda pendente: trocar a borda raylib do card selecionado pelo recurso original. O DAT tem card_waku#l.bmp, #l2.bmp, #s.bmp e #s2.bmp em j/duel/card; a associação exata de variante e enquadramento depende do manifesto card.txt.
 - Ainda pendente: capturas pareadas da virada e do hover em 800x600, com os mesmos estados do original.
 
-Nenhuma regra em Joey.Core foi alterada e a cobertura de Draws ainda não pode ser elevada. Verificar manualmente com compras/descartes de duas e cinco cartas e com a mão da CPU durante animações.
+Nenhuma regra em YAMI.Core foi alterada e a cobertura de Draws ainda não pode ser elevada. Verificar manualmente com compras/descartes de duas e cinco cartas e com a mão da CPU durante animações.
 
 ## Seleção de cartas: recursos originais do DAT (22/11/2026)
 
@@ -70,7 +70,7 @@ Os testes sintéticos conferem os deslocamentos espelhados de 32px e
 as margens do frame pequeno em defesa. Os valores exatos das variantes
 normais/alternativas e os estados do renderizador 00418EF0 ainda
 requerem comparação de pixels. Essas mudanças são do cliente de
-apresentação; `Joey.Core` permanece intacto.
+apresentação; `YAMI.Core` permanece intacto.
 
 ## Correção do destaque em defesa e escala da lateral (22/11/2026)
 

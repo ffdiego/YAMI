@@ -93,7 +93,7 @@ para este plano escalar; não justifica execução de hooks nesta sessão.
 
 ## Resultado implementado
 
-`DirectDamageRules.Amount/PrepareTarget/Resolve` em Joey.Core produz plano de
+`DirectDamageRules.Amount/PrepareTarget/Resolve` em YAMI.Core produz plano de
 comando, SkippedByRequestFlag ou Unsupported. Flags/target nulos não viram zero.
 Demo.Play/ActivateSetSpell consomem o plano com flags=0 declaradas como política.
 CanActivateFromHand reconhece os cinco IDs; o fixture inicial não foi ampliado.

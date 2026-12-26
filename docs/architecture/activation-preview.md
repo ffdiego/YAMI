@@ -1,4 +1,4 @@
-# Prévia de ativação de magia — raylib + Joey.LookAndFeel
+# Prévia de ativação de magia — raylib + YAMI.LookAndFeel
 
 **Situação:** fatia de apresentação implementada no duelo demo e na Alpha.
 Cartas ativadas da mão se movem até a zona e então brilham. Uma carta
@@ -9,12 +9,12 @@ ativada na própria zona começa pelo brilho. [Scheduler e evidências](../../RE
 Na raiz do projeto, no Windows, com o `data.dat` original disponível:
 
 ```powershell
-dotnet run --project src/Joey.App -- ..\passion\data.dat
+dotnet run --project src/YAMI.App -- ..\passion\data.dat
 # Perfis de apresentação (sem mudar o duelo):
-dotnet run --project src/Joey.App -- ..\passion\data.dat --fast
-dotnet run --project src/Joey.App -- ..\passion\data.dat --instant
+dotnet run --project src/YAMI.App -- ..\passion\data.dat --fast
+dotnet run --project src/YAMI.App -- ..\passion\data.dat --instant
 # Confere os quatro YGAs de ativação e os BMPs existentes sem abrir a janela:
-dotnet run --project src/Joey.App -- ..\passion\data.dat --check-graphics
+dotnet run --project src/YAMI.App -- ..\passion\data.dat --check-graphics
 ```
 
 No duelo demo, **ative uma magia jogável da mão, uma magia previamente setada,
@@ -38,7 +38,7 @@ exportá-los nem copiá-los ao repositório:
 `NativeYgaSprite.Decode` valida assinatura, dimensões, modo e tamanhos,
 reutiliza `Archive.Decode` como dependência injetada para LZSS, converte
 BGRA → RGBA e aplica a color key RGB preta. Assim
-`Joey.LookAndFeel` **não referencia** `Joey.Core` ou raylib.
+`YAMI.LookAndFeel` **não referencia** `YAMI.Core` ou raylib.
 `DatGraphics` carrega o raster RGBA na GPU apenas quando necessário.
 `--check-graphics` verifica os quatro YGAs e suas dimensões 164×164.
 

@@ -70,7 +70,7 @@ verificar a variante binária.
 Magic Cylinder:
 
 ```powershell
-dotnet run --project .\src\Joey.Lab -- experiment `
+dotnet run --project .\src\YAMI.Lab -- experiment `
   --exe "C:\caminho\para\joey_pc.exe" `
   --duels 3 --workers 1 --seed 12345 --speed-value 600 `
   --deck-0 ".\native_hooks\decks\attack-responses\defense-cylinder.json" `
@@ -121,7 +121,7 @@ disco; o override dos decks é em memória.
 
 Somente se os pilotos produzirem episódios com causalidade clara,
 converter para fixtures `input/action/expected` e comparar
-`Joey.Core`, classificando `Match/Mismatch/Inconclusive`.
+`YAMI.Core`, classificando `Match/Mismatch/Inconclusive`.
 **Não promover para `Verified` agora.**
 
 Com múltiplas armadilhas simultaneamente prontas, a pergunta passa

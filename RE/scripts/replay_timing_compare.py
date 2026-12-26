@@ -3,7 +3,7 @@
 
 Usage: scripts/replay_timing_compare.py NATIVE_PROBE.jsonl APP_TIMING.json [--json out.json] [--threshold 2]
 NATIVE_PROBE.jsonl: probe 92 written while scripts/native_replay_play.py played the replay in the original.
-APP_TIMING.json: `Joey.App DATA.DAT --replay-timing=X.ydr --timing-out=APP_TIMING.json` (App gate, real frame loop,
+APP_TIMING.json: `YAMI.App DATA.DAT --replay-timing=X.ydr --timing-out=APP_TIMING.json` (App gate, real frame loop,
 fixed 60 FPS frames; the default Fast profile = 60 updates/s, --classic = 30).
 
 The two sides share "anchor" commands: the ones the engine maps to the replay's own four words (draws, LP, placements,

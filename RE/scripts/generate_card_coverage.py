@@ -167,13 +167,13 @@ def main():
         if baseline_blob != blob(source):
             raise ValueError('Baseline changes pinned extraction/helper sources; explicit source review required')
     # Evidence paths are those of the pinned commit; the working tree keeps the same files under folders.
-    if (ROOT.parent / 'src/Joey.Core/Data/Archive.cs').read_bytes() != blob('src/Joey.Core/Archive.cs') or (ROOT.parent / 'src/Joey.Core/Cpu/NativeAiAttributes.cs').read_bytes() != blob('src/Joey.Core/NativeAiAttributes.cs'):
+    if (ROOT.parent / 'src/YAMI.Core/Data/Archive.cs').read_bytes() != blob('src/Joey.Core/Archive.cs') or (ROOT.parent / 'src/YAMI.Core/Cpu/NativeAiAttributes.cs').read_bytes() != blob('src/Joey.Core/NativeAiAttributes.cs'):
         raise ValueError('Core source differs from pinned extraction baseline; review required')
     catalog = json.loads(blob(CALLBACK_PATH))
     if digest(args.exe.read_bytes()) != catalog['target_sha256']:
         raise ValueError('EXE fingerprint mismatch')
     extracted = json.loads(subprocess.check_output(['dotnet', 'run', '--no-build', '--project',
-        str(ROOT.parent / 'src/Joey.Coverage'), '--', str(args.dat)], cwd=ROOT))
+        str(ROOT.parent / 'src/YAMI.Coverage'), '--', str(args.dat)], cwd=ROOT))
     ledger = [evidence('helper', 'src/Joey.Core/NativeAiAttributes.cs', 'SourceInspection', 'Helper-only alias comparisons; original identities retained.'), evidence('callbacks', CALLBACK_PATH, 'StaticAnalysis', 'Closed callback table for the attested executable.'),
               evidence('extraction', 'src/Joey.Core/Archive.cs', 'SourceInspection', 'Catalog.Load identity and attribute decoding; input fingerprints recorded separately.'),
               evidence('pack', 'docs/24-dat-graphics.md', 'StaticAnalysis', 'card_pack bits 1/2/4 denote game availability, not full catalog.')]

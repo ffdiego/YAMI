@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emit chain-only original DAT manifest text and image metadata (never pixels).
 
-Input is the JSON produced by Joey.App --inspect-visual-dat; the tool does not
+Input is the JSON produced by YAMI.App --inspect-visual-dat; the tool does not
 read the DAT itself. Names and manifest content remain unverified until run on
 an original local archive. Keep output in scratch/ and do not commit it.
 """

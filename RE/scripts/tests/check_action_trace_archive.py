@@ -62,7 +62,7 @@ def check_script_checkpoints(lab: Path, folder: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("lab", type=Path, help="Path to the built Joey.Lab.dll")
+    parser.add_argument("lab", type=Path, help="Path to the built YAMI.Lab.dll")
     lab = parser.parse_args().lab.resolve(strict=True)
     with tempfile.TemporaryDirectory() as directory:
         trace = Path(directory) / "battle.json"

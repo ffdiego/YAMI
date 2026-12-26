@@ -12,6 +12,6 @@ decompilation tables and exact instruction windows. Script 30 updated;
 its previous eight addresses are also absent in v3. No native order
 or full availability inferred from missing bodies.
 
-Desde 22/12/2026 é a classe `FinalDestiny` (`src/Joey.Cards/Cards/Spells/WipeSpells.cs`): cinco descartes escolhidos na ativação e a
+Desde 22/12/2026 é a classe `FinalDestiny` (`src/YAMI.Cards/Cards/Spells/WipeSpells.cs`): cinco descartes escolhidos na ativação e a
 destruição de tudo, o lado do jogador da vez primeiro (`00589970`, máscara `0x7FF07FF` de `00576940`). Antes só os testes a alcançavam;
 agora o jogador e a CPU a usam (`005B5100`, quando está atrás). `BattleStatChecks.cs` cobre o custo e o campo vazio no fim.

@@ -58,6 +58,6 @@ A listagem de `FUN_005AF600` mostra estado em `0x00A585A4` e **despacho por Reso
 4. Validar o gate do FLIP em `0x00584270` e os dois contextos de revelação (Flip Summon e ataque).
 5. Teste nativo controlado no Windows quando houver ocasião: cemitério misto, 2 spells/traps elegíveis incluindo duplicata, nenhum candidato, CPU versus humano. O Fedora **não** deve fingir execução nativa Windows.
 
-**Estado:** filtros por classe e gerador de candidatos verificados estaticamente; demais contratos ainda em investigação. `Joey.Core` permanece experimental, **não Verified**.
+**Estado:** filtros por classe e gerador de candidatos verificados estaticamente; demais contratos ainda em investigação. `YAMI.Core` permanece experimental, **não Verified**.
 
 **Relatórios locais:** `docs/evidence/p018-flip-retrieval-decompiled.txt`, `p018-filter.txt`, `p018-cpu-choice.txt` gerados no Fedora. Os dumps integrais não são versionados neste commit.

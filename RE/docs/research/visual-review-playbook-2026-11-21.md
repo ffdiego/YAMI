@@ -14,8 +14,8 @@ rotina a Verified só porque o DAT certo é usado.
 Execute na raiz do repositório, com o `data.dat` original:
 
 ```powershell
-dotnet run --project src/Joey.App -- .\passion\data.dat --check-graphics
-dotnet run --project src/Joey.App -- .\passion\data.dat --duel
+dotnet run --project src/YAMI.App -- .\passion\data.dat --check-graphics
+dotnet run --project src/YAMI.App -- .\passion\data.dat --duel
 ```
 
 - **F3** mostra/oculta indicadores de debug. Capturar sem debug para
@@ -91,7 +91,7 @@ Ghidra nem iniciar a janela raylib, use no mesmo ambiente Windows em que
 está o `data.dat`:
 
 ```powershell
-dotnet run --project src/Joey.App -- .\passion\data.dat --inspect-visual-dat
+dotnet run --project src/YAMI.App -- .\passion\data.dat --inspect-visual-dat
 ```
 
 O comando examina os **57 manifests** catalogados em `j\duel\*.txt`
@@ -200,7 +200,7 @@ apenas se essas fontes não atenderem à pergunta.
 
 ## Validações sem abrir o original
 
-O CI valida build .NET 10, `Joey.Tests` e os testes
+O CI valida build .NET 10, `YAMI.Tests` e os testes
 Python/Node. O comando `--check-graphics` valida
 decodificação dos recursos DAT que já foram conectados.
 **Nenhuma dessas verificações demonstra equivalência visual

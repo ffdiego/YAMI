@@ -9,9 +9,9 @@ Não se alteram anotações de cobertura nem suporte de cartas.
 
 | Componente | Reutilização | Limite relevante |
 | --- | --- | --- |
-| Joey.Lab CaptureReader/CaptureAnalyzer | Hash, JSONL, sequências, contagens, perda e buffers; usados para fontes `commands` | Não certificam causalidade ou contexto completo; buffers IA podem ser hipotéticos |
-| Joey.Lab compare / RunComparison | Comparação de duelos seeded, argumentos raw/low16 e integridade | Compara capturas entre si, não uma regra C#; igualdade de comandos não é paridade |
-| Joey.Lab experiment → yugilab | Host, preflight, logs, manifesto, captura e encerramento de PID próprio já validados em piloto Windows | Spawn, hooks, alterações de seed/deck/velocidade; não adequado ao primeiro piloto natural sem nova autorização |
+| YAMI.Lab CaptureReader/CaptureAnalyzer | Hash, JSONL, sequências, contagens, perda e buffers; usados para fontes `commands` | Não certificam causalidade ou contexto completo; buffers IA podem ser hipotéticos |
+| YAMI.Lab compare / RunComparison | Comparação de duelos seeded, argumentos raw/low16 e integridade | Compara capturas entre si, não uma regra C#; igualdade de comandos não é paridade |
+| YAMI.Lab experiment → yugilab | Host, preflight, logs, manifesto, captura e encerramento de PID próprio já validados em piloto Windows | Spawn, hooks, alterações de seed/deck/velocidade; não adequado ao primeiro piloto natural sem nova autorização |
 | native_rules.py --observe-only + trace | Produtor005B9170, comandos, caller/thread/seq e lifePointsObserved | Sem DLL, mas Interceptor altera prólogo em memória; exige nova autorização. LP amostrado **antes de enfileirar** o comando atual |
 | joeytrace.py --card-events | ReadProcessMemory externo; mãos, LP, campo11 slots e associações ativas; manifest/snapshots/markers | Não atômico; não conhece cemitério, stats efetivos ou callbacks. Slots5..10 são other_field, sem mapear automaticamente para zonas de magia |
 | trace ai on / combat-context | Há validações reais e leitor C# de contexto | Stats de hipótese/estimativa de IA não são stats reais do campo. Não habilitar para preencher esta lacuna |
@@ -91,7 +91,7 @@ propor contrato separado de observação para autorização futura.
 
 ## Formato do dossiê e comparador
 
-`Joey.Lab effect-pilot recipe.json` lê um documento `pilotVersion:1`, independente
+`YAMI.Lab effect-pilot recipe.json` lê um documento `pilotVersion:1`, independente
 do schema v1 do Card Coverage Registry. `sources` lista id/path/format/sha256;
 paths relativos à receita. Formatos: json, jsonl e commands. `commands` reutiliza
 CaptureReader/Analyzer, exige hash do EXE no cabeçalho, contadores sem perda e

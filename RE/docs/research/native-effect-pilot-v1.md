@@ -19,7 +19,7 @@ python -m yugilab.effect_report --input .\scratch\effect-pilot-native-3 --output
 Esperado para a captura fornecida: `linkedLpCasesExact=9`, `linkedLpCases=9` e `integrityOk=true`. Não sobrescrever a análise anterior. Para futuras campanhas **focadas somente em P045**, omita `--trace-ai` para evitar a produção de dezenas de milhares de `ai_probe` irrelevantes ao efeito; os hooks de comando do YugiLab continuam independentes. Faça novo piloto curto sem esse flag antes de qualquer ampliação.
 
 
-Esta etapa prepara **os mesmos decks** para `Joey.Lab duel-sim` (C#) e YugiLab Demo (Joey nativo).
+Esta etapa prepara **os mesmos decks** para `YAMI.Lab duel-sim` (C#) e YugiLab Demo (Joey nativo).
 Ela não compara seed, shuffle, decisões ou estado como se fossem equivalentes.
 **Não reativa os hooks internos do PR #1.**
 
@@ -49,8 +49,8 @@ e `effect-pilot-plan.json` com IDs e hashes de origem.
 ## 2. Dez duelos C# com as magias reais
 
 ~~~powershell
-dotnet build .\YugiRE.sln -m:1
-dotnet run --project .\src\Joey.Lab --no-build -- duel-sim --dat ..\passion\data.dat --manifest .\scratch\effect-pilot-decks\sandbox-mixed.json --duels 10 --seed 12345 --output .\scratch\effect-pilot-csharp-10.jsonl
+dotnet build .\YAMI.sln -m:1
+dotnet run --project .\src\YAMI.Lab --no-build -- duel-sim --dat ..\passion\data.dat --manifest .\scratch\effect-pilot-decks\sandbox-mixed.json --duels 10 --seed 12345 --output .\scratch\effect-pilot-csharp-10.jsonl
 ~~~
 
 É esperado encontrar eventos `FixedDamage` se as magias forem compradas.

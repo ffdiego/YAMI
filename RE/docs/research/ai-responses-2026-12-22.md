@@ -2,7 +2,7 @@
 
 Leitura estática de `joey_pc.exe` (SHA-256 `db8fe7b7…`, endereços virtuais), 22/12/2026. Continua
 [ai-turn-order](ai-turn-order-2026-12-22.md). Conferida contra as respostas gravadas nos oito replays com `ydr-decisions`
-([I03](../../../docs/plans/AI.md#i03)). Código: `Joey.AI/Native/NativeCpuResponses.cs`.
+([I03](../../../docs/plans/AI.md#i03)). Código: `YAMI.AI/Native/NativeCpuResponses.cs`.
 
 ## Duas listas
 

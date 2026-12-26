@@ -11,9 +11,9 @@ mkdir -p "$out"
 for rid in win-x64 linux-x64; do
     folder="$out/$rid/YAMI"
     rm -rf "${out:?}/$rid"
-    dotnet publish src/Joey.App -c Release -r "$rid" --self-contained -o "$folder" -nologo -v q \
+    dotnet publish src/YAMI.App -c Release -r "$rid" --self-contained -o "$folder" -nologo -v q \
         -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false
-    rm -f "$folder/Joey.Lab.runtimeconfig.json" # the game only uses it as a library
+    rm -f "$folder/YAMI.Lab.runtimeconfig.json" # the game only uses it as a library
     sed 's/\r*$/\r/' tools/release/LEIA-ME.txt > "$folder/LEIA-ME.txt" # Notepad
     if find "$folder" -iname '*.dat' -o -iname '*.ydc' | grep -q .; then echo "Files of the original game in $folder." >&2; exit 1; fi
     if [ "$rid" = win-x64 ]; then

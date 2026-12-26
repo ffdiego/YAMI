@@ -1,7 +1,7 @@
 # Card Coverage Registry — contrato v1, primeira entrega
 
 Status: proposta executável de formato e critérios; nenhum gerador foi implementado.
-Esta fase inventaria conhecimento e cobertura, sem ampliar `Joey.Core`.
+Esta fase inventaria conhecimento e cobertura, sem ampliar `YAMI.Core`.
 
 ## Baseline e fontes
 
@@ -14,16 +14,16 @@ a entrega está no worktree `YugiRE-card-coverage`.
 
 Fontes inspecionadas:
 
-- [Archive.cs](../../../src/Joey.Core/Data/Archive.cs): `Card` e `Catalog.Load`.
-- [NativeAiAttributes.cs](../../../src/Joey.Core/Cpu/NativeAiAttributes.cs): política
+- [Archive.cs](../../../src/YAMI.Core/Data/Archive.cs): `Card` e `Catalog.Load`.
+- [NativeAiAttributes.cs](../../../src/YAMI.Core/Cpu/NativeAiAttributes.cs): política
   fechada, contexto resolvido, contribuições e aliases de recursos.
 - [Catálogo de callbacks](../17-card-callback-catalog.md), seu
   [JSON](../evidence/card-callback-catalog.json) e
   [script](../../scripts/catalog_card_callbacks.py). Não executar esse gerador
   para validar o novo contrato: ele pode reescrever evidências existentes.
 - [Contrato de observação](ai-combat-observation-contract.md),
-  [testes .NET](../../../src/tests/Joey.Tests/Program.cs),
-  [testes de atributos](../../../src/tests/Joey.Tests/AiAttributeChecks.cs),
+  [testes .NET](../../../src/tests/YAMI.Tests/Program.cs),
+  [testes de atributos](../../../src/tests/YAMI.Tests/AiAttributeChecks.cs),
   [Sparks](../../../docs/cards/sparks-ookazi.md),
   [Legendary Sword](../../../docs/cards/legendary-sword.md) e
   [observações Witch/Spear](../31-joeytrace-duel-evidence.md).

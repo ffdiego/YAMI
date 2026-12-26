@@ -69,7 +69,7 @@ na evolução para um resolvedor de eventos e correntes.
 
 ## Regressões
 
-`src/tests/Joey.Tests/AttackTrapChecks.cs`: identidade P201, tipo DAT,
+`src/tests/YAMI.Tests/AttackTrapChecks.cs`: identidade P201, tipo DAT,
 elegibilidade adversária, declaração antes da Damage Step, destruição
 de todos os ATK (não apenas atacante) e preservação de DEF/face-down,
 ataque direto ativado ou passado, continuação única com FLIP de

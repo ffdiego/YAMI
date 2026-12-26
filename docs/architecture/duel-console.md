@@ -3,8 +3,8 @@
 O console é um produtor de laboratório explícito. DuelConsoleSession no Core cria a fila única do duelo, faz parsing sem mutar zonas/LP, resolve ocorrência no slot e admite comandos com ActionOrigin.Console. O host dirige Tick; não há relógio nem raylib no parser. Não habilitar em partida normal sem opt-in.
 
 ```sh
-dotnet run --project src/Joey.Lab -- duel-console --fixture
-dotnet run --project src/Joey.Lab -- duel-console --fixture RE/scripts/fixtures/duel-console.txt
+dotnet run --project src/YAMI.Lab -- duel-console --fixture
+dotnet run --project src/YAMI.Lab -- duel-console --fixture RE/scripts/fixtures/duel-console.txt
 ```
 
 O primeiro frontend aceita stdin ou arquivo e usa fixture sintética, não DAT; não exige exe. Exemplo: state, draw 2, destroy 1 0, damage 300 1, heal 100 0, diff. Lados 0/1 (default 0); slots de monstro 0–4. draw gera N Draw(1); damage/heal são delta único; destroy resolve ID de ocorrência antes de admitir e executor revalida. state registra baseline somente na sessão, diff compara sem alterar duelo. decision ID accept [SIDE SLOT]|decline responde apenas ao scheduler. Comando admitido não significa aplicado; runner imprime resultado do executor. Consultas permanecem acessíveis durante gate. Não há execução de código arbitrário.
@@ -14,7 +14,7 @@ Testes DuelConsoleChecks: admissão inválida sem trace, busy, mesmo roteiro com
 ## A04.2 — montagem de cenário
 
 ```sh
-dotnet run --project src/Joey.Lab -- duel-console --dat /path/to/data.dat
+dotnet run --project src/YAMI.Lab -- duel-console --dat /path/to/data.dat
 ```
 
 DAT local: catálogo carregado via Catalog.Load, duelo vazio. spawn ID side zone [slot [attack|defense|set]] usa resource ID decimal (IDs ausentes/ambíguos rejeitados). move side sourceZone index destZone [slot [attack|defense|set]] preserva a ocorrência e não reordena as demais cartas. Zonas hand/deck/grave/banished (append, deck no fundo), monster/spell (slot 0–4), field (dedicada). Magias/armadilhas entram Set; monstros attack por default, defense/set explícitos. Editar cenário não é jogada legal, não dispara gatilhos, não consome summon nem verifica Exodia; para regras reais use comandos semânticos. Vínculos de equipamentos, fontes ativas de magia/armadilha e revivals pendentes rejeitam move. Não suporta mudança de lado, Fusion Deck ou substituição de slot ocupado. IDs físicos em state/diff (resource/index#occurrence), não schema nativo. LabSpawn/LabMove são tipos internos aceitos apenas em fila explicitamente lab e origem Console/Test; ActionOrigin.Effect/Player/CPU não autorizam edição. Admissão não muta; executor revalida. CI A04.1 falhou por teste que confundia origem de continuação com origem do operador; teste corrigido. A04.2 CI pendente. Main reconciliada preservando planos CARDS/VISUALS.
@@ -42,7 +42,7 @@ Base atual A03 #77 inclui a main a2fce55. TryQueueActivation delega todas as qua
 
 ## A04.4 — frontend gráfico
 
-`dotnet run --project src/Joey.App -- /path/data.dat --duel-console` inicia laboratório vazio (mesma factory do Lab), sem decisões CPU. F10 alterna overlay debug, Enter envia, F6 pausa apresentação. `--duel-script=RE/scripts/fixtures/duel-console-visual-smoke.txt` roda roteiro; DuelConsoleScript compartilhado admite uma linha por vez quando fila livre, espera decisão explícita e para em comando rejeitado/obsoleto. Log stdout com trace e state/diff; não inventa apresentação de setup spawn/move. App usa AppActionPresentationGate; sem fila lógica adicional. Limites: legacy pending/fases ainda não migrados, setup sem animação; não é emulador YDR. Roteiro 22 pendente para validação runtime DAT. A05 #81 exporta intervalos compatíveis para esse mesmo formato.
+`dotnet run --project src/YAMI.App -- /path/data.dat --duel-console` inicia laboratório vazio (mesma factory do Lab), sem decisões CPU. F10 alterna overlay debug, Enter envia, F6 pausa apresentação. `--duel-script=RE/scripts/fixtures/duel-console-visual-smoke.txt` roda roteiro; DuelConsoleScript compartilhado admite uma linha por vez quando fila livre, espera decisão explícita e para em comando rejeitado/obsoleto. Log stdout com trace e state/diff; não inventa apresentação de setup spawn/move. App usa AppActionPresentationGate; sem fila lógica adicional. Limites: legacy pending/fases ainda não migrados, setup sem animação; não é emulador YDR. Roteiro 22 pendente para validação runtime DAT. A05 #81 exporta intervalos compatíveis para esse mesmo formato.
 
 ## A05 — guarda de origem para projeção de replay
 
@@ -50,7 +50,7 @@ Base atual A03 #77 inclui a main a2fce55. TryQueueActivation delega todas as qua
 
 ## Smoke Windows 2026-11-24 — first-frame deck-out
 
-Operator supplied private actions-console.zip; no DAT or raw logs committed. Headless ran 18 Applied commands, final turn1 Main, P0 8000/P1 7800, Mystic Tomato at slot2, both enemy monsters in GY, no winner, Script completed. App loaded DAT (3568 entries/1114 records) and raylib successfully but first executable script line2 `spawn` returned `Duel ended.`; no executed commands, YOU LOSE observed. Root cause: AdvanceDuelPhases reset to Draw, then called legacy duel.Draw before AdvanceConsoleLab, so empty lab deck lost instantly outside the queue. Fix A04: lab phase mirror only (no implicit draw/phase notices), no auto optional-effect policy in lab, legacy mode unchanged. `dotnet run --project src/Joey.App -- --check-console-startup` runs real App initialization and 120 phase passages without window/DAT, checks exact state/trace unchanged and phase gate idle; also checks legacy auto draw path. CI pending; repeat Windows smoke only after update. Runtime visual validation remains pending.
+Operator supplied private actions-console.zip; no DAT or raw logs committed. Headless ran 18 Applied commands, final turn1 Main, P0 8000/P1 7800, Mystic Tomato at slot2, both enemy monsters in GY, no winner, Script completed. App loaded DAT (3568 entries/1114 records) and raylib successfully but first executable script line2 `spawn` returned `Duel ended.`; no executed commands, YOU LOSE observed. Root cause: AdvanceDuelPhases reset to Draw, then called legacy duel.Draw before AdvanceConsoleLab, so empty lab deck lost instantly outside the queue. Fix A04: lab phase mirror only (no implicit draw/phase notices), no auto optional-effect policy in lab, legacy mode unchanged. `dotnet run --project src/YAMI.App -- --check-console-startup` runs real App initialization and 120 phase passages without window/DAT, checks exact state/trace unchanged and phase gate idle; also checks legacy auto draw path. CI pending; repeat Windows smoke only after update. Runtime visual validation remains pending.
 
 ## Smoke Windows — segunda execução
 

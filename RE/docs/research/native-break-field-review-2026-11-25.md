@@ -73,8 +73,8 @@ e conferiu os 16 parâmetros contra os 512 valores capturados.
 ## Executar revisão isolada
 
 ```powershell
-dotnet run --project src/Joey.App -- ..\passion\data.dat --review-break=250,8080 --review-perspective=0
-dotnet run --project src/Joey.App -- ..\passion\data.dat --review-break=0,4080 --review-perspective=0
+dotnet run --project src/YAMI.App -- ..\passion\data.dat --review-break=250,8080 --review-perspective=0
+dotnet run --project src/YAMI.App -- ..\passion\data.dat --review-break=0,4080 --review-perspective=0
 ```
 
 250 é exemplo de resource ID existente; use um ID real.

@@ -281,7 +281,7 @@ A tabela x16.16 segue aproximada em C# e não há comparação
 pixel a pixel com a versão Windows original.
 
 O Set face-down conserva sua animação separada; a mecânica,
-a resposta à invocação e a IA em `Joey.Core` não mudaram.
+a resposta à invocação e a IA em `YAMI.Core` não mudaram.
 Esta fatia altera a cobertura de Draw para **13/31 (41,94%)**,
 mas continua `Partial`, não `Verified`.
 
@@ -496,7 +496,7 @@ não disparam explosão de destruição.
 A Alpha põe os efeitos visuais dos tributos antes do
 `CardFlight` da carta recebida da mão e suprime
 temporariamente a carta nova no campo. O estado lógico
-`Joey.Core` permanece imediato; a fila de apresentação
+`YAMI.Core` permanece imediato; a fila de apresentação
 apenas reconstitui a ordem observável. Completada a
 sequência, o voo continua e o efeito de Set/invocação
 normal existente roda depois dele. Isto é uma escolha

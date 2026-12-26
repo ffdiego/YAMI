@@ -10,14 +10,14 @@ Capturar snapshots antes de decisões reais: fingerprint, duelo/turno/fase, joga
 
 ## I02
 
-Extrair Joey.AI da política CPU existente. Entrada: estado/visão imutável e opções legais. Saída: decisão pela mesma API do jogador. Core valida e executa na fila única; IA não altera zonas, LP ou apresentação e não tem fila própria.
+Extrair YAMI.AI da política CPU existente. Entrada: estado/visão imutável e opções legais. Saída: decisão pela mesma API do jogador. Core valida e executa na fila única; IA não altera zonas, LP ou apresentação e não tem fila própria.
 
-Status: `Concluído` (17/12/2026). Projeto `src/Joey.AI`, organizado por pastas:
+Status: `Concluído` (17/12/2026). Projeto `src/YAMI.AI`, organizado por pastas:
 - `Controller/`: `CpuDuelController` em parciais (`MainPhase`, `Battle`, `Choices`, `Responses`, `Heuristics`) e `CpuDecision` (`CpuChoice`, `CpuStep`).
 - `Native/`: busca de candidatos, ranking e sequência da IA nativa.
 - `Personas/` (I06): reações e bustos por persona.
 
-`Decide(duel)` só lê o duelo e devolve escolhas ordenadas (`DuelIntent`); `Step(duel)` as submete por `Duel.Submit(..., ActionOrigin.Cpu)`, passando à seguinte quando a regra recusa. O Core expõe consultas internas por `InternalsVisibleTo Joey.AI`. Ficam no Core os módulos que a própria regra usa (`NativeAiAttributes`, `NativeAiCombat`) e a seleção de decks da CPU. [Relato](history/AI.md#i02)
+`Decide(duel)` só lê o duelo e devolve escolhas ordenadas (`DuelIntent`); `Step(duel)` as submete por `Duel.Submit(..., ActionOrigin.Cpu)`, passando à seguinte quando a regra recusa. O Core expõe consultas internas por `InternalsVisibleTo YAMI.AI`. Ficam no Core os módulos que a própria regra usa (`NativeAiAttributes`, `NativeAiCombat`) e a seleção de decks da CPU. [Relato](history/AI.md#i02)
 
 ## I03
 
@@ -26,7 +26,7 @@ Status: `Concluído` (22/12/2026). `ydr-decisions` compara jogadas, respostas, e
 **Primeira medida (22/12/2026):** os replays do original (`.ydr`) guardam cada decisão do Joey. O `YdrReplayRunner` os reproduz e, em cada uma, `YdrDecisionComparer` pergunta à nossa CPU o que ela faria no mesmo estado, sem agir.
 
 ```
-dotnet run --project src/Joey.Lab -c Release -- ydr-decisions --dat ../passion/data.dat scratch/replays/*.ydr [--all]
+dotnet run --project src/YAMI.Lab -c Release -- ydr-decisions --dat ../passion/data.dat scratch/replays/*.ydr [--all]
 ```
 
 Nos oito replays: **317 de 686 decisões iguais (46%)**; outras 56 (8%) o Joey tomou mais tarde no mesmo turno.
@@ -75,13 +75,13 @@ oito replays: 85 de 85 saídas e 84 de 85 entradas na batalha iguais.
 
 ## I06
 
-Reações e bustos como pedido da IA, por persona (pedido do mantenedor, 17/12/2026). O original tem as personalidades Joey, Kaiba e Yugi; as outras duas estão em outro .dat ainda indisponível, mas o funcionamento é muito parecido. `Joey.AI/Personas/` decide, com a RNG da persona e os eventos do duelo, qual reação de ativação, abertura, resultado, cut-in de invocação e dano tocar; `Joey.LookAndFeel` mantém bancos e playback, e o App só toca o pedido. Migrar a parte de decisão de `NativeReactionSelector` e `NativeJoeyCinematicRouting`. É a base de [O07](ONLINE.md#o07) (servidor decide o busto por persona).
+Reações e bustos como pedido da IA, por persona (pedido do mantenedor, 17/12/2026). O original tem as personalidades Joey, Kaiba e Yugi; as outras duas estão em outro .dat ainda indisponível, mas o funcionamento é muito parecido. `YAMI.AI/Personas/` decide, com a RNG da persona e os eventos do duelo, qual reação de ativação, abertura, resultado, cut-in de invocação e dano tocar; `YAMI.LookAndFeel` mantém bancos e playback, e o App só toca o pedido. Migrar a parte de decisão de `NativeReactionSelector` e `NativeJoeyCinematicRouting`. É a base de [O07](ONLINE.md#o07) (servidor decide o busto por persona).
 
 Status: `Concluído` (17/12/2026).
-- `Joey.AI/Personas/IDuelPersona.cs`: pedidos semânticos (`PersonaReaction`, `PersonaSummonReaction`, `PersonaResult`), sem caminhos de asset. A API é relativa à persona (`own`: o evento foi do lado dela); o cut-in de assinatura é um índice (1, 2).
+- `YAMI.AI/Personas/IDuelPersona.cs`: pedidos semânticos (`PersonaReaction`, `PersonaSummonReaction`, `PersonaResult`), sem caminhos de asset. A API é relativa à persona (`own`: o evento foi do lado dela); o cut-in de assinatura é um índice (1, 2).
 - `JoeyPersona`: as tabelas nativas de 00402BE0, 004030F0, 00403310, 00403700, 00403770, 00403800, 00403900, 00403E10, 004152D0 e 00415C90, e a memória do Set a cada 8 turnos (`BeginDuel` zera).
 - As RNGs continuam do App, injetadas: reações pela RNG de apresentação (semente do replay, log `reactionDraws` do A11), abertura e resultado por `Random.Shared`. Os sorteios acontecem nos mesmos ramos.
-- `Joey.LookAndFeel/Joey/NativeJoeyBustAssets` guarda só os caminhos de Joey (prefixo, start, resultado, cut-ins); `NativeResultPlayback` recebe a voz da persona.
+- `YAMI.LookAndFeel/Joey/NativeJoeyBustAssets` guarda só os caminhos de Joey (prefixo, start, resultado, cut-ins); `NativeResultPlayback` recebe a voz da persona.
 
 Kaiba e Yugi vieram depois, em [I08](#i08). Fica de fora: `NativeJoeyReaction.Damage` (só testes, forma diferente) continua em LookAndFeel. [Relato](history/AI.md#i06)
 

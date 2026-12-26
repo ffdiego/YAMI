@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect native LP digit manifests/atlases from Joey.App --inspect-visual-dat.
+"""Inspect native LP digit manifests/atlases from YAMI.App --inspect-visual-dat.
 
 Produces only the original number.txt text and BMP dimensions: no game pixels.
 A decoded resource's identity and the native on-screen draw scale require

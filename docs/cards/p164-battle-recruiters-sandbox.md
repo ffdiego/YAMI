@@ -34,7 +34,7 @@ Cobertura: as seis combinações de atributo, limite ATK inclusivo, invalidez
 de filtro, posição inválida, ausência de candidato, espaço livre após
 destruição, invocação, skip, destruição não-batalha, tributo e dois
 recrutadores destruídos simultaneamente. Arquivo:
-`src/tests/Joey.Tests/BattleRecruiterChecks.cs`.
+`src/tests/YAMI.Tests/BattleRecruiterChecks.cs`.
 
 **Limites:** sem chain/negação, troca de controlador/proprietário,
 banimento substituindo destino, restrições intrínsecas de invocação especial,

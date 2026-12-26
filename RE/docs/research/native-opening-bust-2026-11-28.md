@@ -29,7 +29,7 @@ Capturas Proton descritas em V31.7 (roteiro 67).
 
 ## Revisão
 
-dotnet run --project src/Joey.App -- /path/to/data.dat --review-reaction=start:1 --no-audio
+dotnet run --project src/YAMI.App -- /path/to/data.dat --review-reaction=start:1 --no-audio
 
 F5 = reproduzir/pausar a 30 FPS; F6 = reproduzir/pausar a 60 FPS (-speedy);
 F7 pausa e avança um Update/Draw; F8 reinicia pausado; F12 exporta PNG/JSON.

@@ -21,7 +21,7 @@ para facilitar consistência e testes. Fora do replay, o sorteio da apresentaç�
 
 ## Implementação
 
-- `Game.SeedPresentationForReplay(seed)` (`src/Joey.App/Joey/LiveActivationReaction.cs`) troca o gerador das reações
+- `Game.SeedPresentationForReplay(seed)` (`src/YAMI.App/Joey/LiveActivationReaction.cs`) troca o gerador das reações
   pela semente do replay. O harness de tempo (`ReplayTimingScreen`) chama essa função antes de rodar o `.ydr`.
 - O gerador das regras não vê esses sorteios.
 

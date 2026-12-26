@@ -67,7 +67,7 @@ class TraceTests(unittest.TestCase):
         self.assertIsNone(canonical([0x9043,200,0,1]))
 
     def test_existing_yugilab_capture(self):
-        kind,rows=native_rows(ROOT.parent/"src/tests/Joey.Tests/Fixtures/lab-capture-prefix.jsonl")
+        kind,rows=native_rows(ROOT.parent/"src/tests/YAMI.Tests/Fixtures/lab-capture-prefix.jsonl")
         self.assertEqual(kind,"producer-command-ordinal")
         n=next(i for i,r in enumerate(rows) if r["sequence"]==7)
         report=compare(rows,document([row(1,"DrawCommand",[0x61,1,1,0])]),n,1,0,1,kind)

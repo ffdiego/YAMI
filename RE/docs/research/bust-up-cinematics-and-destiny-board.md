@@ -27,7 +27,7 @@ Há evidência concreta de estados de espera:
 
 Isso é **compatível com a observação de que uma cena impede novas decisões**. Ainda não prova que o global seja especificamente um input lock: faltam o contrato de mensagens Windows e o rastreio completo da fila.
 
-Proposta para Joey.App/Joey.LookAndFeel (ainda não implementada): evento do Core -> cue tipada (Reaction, SignatureSummon, Exodia, DestinyBoard, DuelResult) -> fila visual com contador e prioridade -> aguardar conclusão sem avançar ações novas do Core -> liberar input e próxima decisão. Não copiar o scheduler nativo nem bloquear cálculos de regras depois de já confirmados.
+Proposta para YAMI.App/YAMI.LookAndFeel (ainda não implementada): evento do Core -> cue tipada (Reaction, SignatureSummon, Exodia, DestinyBoard, DuelResult) -> fila visual com contador e prioridade -> aguardar conclusão sem avançar ações novas do Core -> liberar input e próxima decisão. Não copiar o scheduler nativo nem bloquear cálculos de regras depois de já confirmados.
 
 ## Destiny Board: cinco cartas F-I-N-A-L, diferentes de Exodia
 

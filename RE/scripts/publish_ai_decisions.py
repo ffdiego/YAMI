@@ -2,7 +2,7 @@
 """Publish the AI badge: decisions of the original's Joey that our CPU repeats.
 
 The replays are private, so the measure is typed into docs/architecture/ai-decision-score.json after running
-`Joey.Lab ydr-decisions --both` (docs/plans/AI.md, I07). Only duels compared before anything was adjusted to them count:
+`YAMI.Lab ydr-decisions --both` (docs/plans/AI.md, I07). Only duels compared before anything was adjusted to them count:
 a score over duels the CPU was adjusted to says nothing.
 """
 from __future__ import annotations

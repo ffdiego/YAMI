@@ -1,6 +1,6 @@
 # Upscaled sprites (Enhanced look and feel)
 
-`upscale_sprites.sh` turns the DAT's BMP sprites into upscaled PNGs that `Joey.App --enhanced` draws instead of
+`upscale_sprites.sh` turns the DAT's BMP sprites into upscaled PNGs that `YAMI.App --enhanced` draws instead of
 the originals. Every step is pinned or derived from the repository, and generated files are never versioned.
 Run it from the repository root:
 
@@ -8,7 +8,7 @@ Run it from the repository root:
 tools/upscale/upscale_sprites.sh                         # j/duel (default)
 tools/upscale/upscale_sprites.sh j/duel/life/ j/title/   # DAT path prefixes
 OUT=data GPU=0 tools/upscale/upscale_sprites.sh          # output directory, Vulkan device
-dotnet run --project src/Joey.App -- ../passion/data.dat --enhanced
+dotnet run --project src/YAMI.App -- ../passion/data.dat --enhanced
 ```
 
 Requirements: .NET 10, ImageMagick 7 (`magick`), curl, unzip, a Vulkan driver (any GPU; Mesa's llvmpipe works
@@ -22,7 +22,7 @@ or PowerShell 7; .NET 10 and ImageMagick 7 with `magick.exe` on PATH; any recent
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\upscale\upscale_sprites.ps1
 powershell -ExecutionPolicy Bypass -File tools\upscale\upscale_sprites.ps1 -Prefix j/duel/field/fie_normal,j/duel/life/ -Gpu 0
-dotnet run --project src\Joey.App -- ..\passion\data.dat --enhanced
+dotnet run --project src\YAMI.App -- ..\passion\data.dat --enhanced
 ```
 
 The Windows build's hash is pinned on first use. While `ESRGAN_WINDOWS_SHA256` is empty in `pinned.env`, the
@@ -33,7 +33,7 @@ run again; from then on every run verifies it.
 
 1. **Upscaler**: `pinned.env` fixes the Real-ESRGAN ncnn Vulkan release (BSD-3-Clause) and its SHA-256. It is
    downloaded once into `scratch/upscale-tools/` and checked on every run.
-2. **Input**: `Joey.App --export-upscale-input=DIR --sprite-prefix=P` writes each sprite as prepared by the game
+2. **Input**: `YAMI.App --export-upscale-input=DIR --sprite-prefix=P` writes each sprite as prepared by the game
    itself (key colours, RGB565 compares), with transparent pixels filled from the nearest opaque colour. That stops
    the model from blending a key colour (green, black) into the edges. The script needs no transparency rules.
 3. **Rules**: `sprites.conf` picks the model and final factor per sprite (first matching glob). The default is
@@ -46,7 +46,7 @@ run again; from then on every run verifies it.
 ## In the game
 
 With `--enhanced`, a PNG at a BMP sprite's path in `data/` (or `--data-overlay=DIR`), or in the `sprites/` folder of an installed
-pack (`Joey.Tools pack create FILE.zip --name NAME --sprites data`), replaces it:
+pack (`YAMI.Tools pack create FILE.zip --name NAME --sprites data`), replaces it:
 
 - **Size**: the PNG must be a uniform whole multiple (2x or more, ±1 px) of the original; otherwise the original
   is used and a warning is printed.

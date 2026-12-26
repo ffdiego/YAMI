@@ -107,7 +107,7 @@ class CombatCorpusTests(unittest.TestCase):
         if not dat.is_file():
             self.skipTest("Original DAT is optional")
         ids = read_card_ids(dat)
-        corpus = json.loads((ROOT.parent / "src/tests/Joey.Tests/Fixtures/ai-combat-differential.json").read_text())
+        corpus = json.loads((ROOT.parent / "src/tests/YAMI.Tests/Fixtures/ai-combat-differential.json").read_text())
         for event in corpus["events"]:
             for name in ("attacker", "defender"):
                 value = event[name]
@@ -115,7 +115,7 @@ class CombatCorpusTests(unittest.TestCase):
                     self.assertEqual(value["resource_id"], ids[value["internal_card_index"]])
 
     def test_versioned_fixture_matches_original_when_available(self):
-        corpus = json.loads((ROOT.parent / "src/tests/Joey.Tests/Fixtures/ai-combat-differential.json").read_text())
+        corpus = json.loads((ROOT.parent / "src/tests/YAMI.Tests/Fixtures/ai-combat-differential.json").read_text())
         source = ROOT.parent / "scratch/traces" / corpus["sourceCapture"]
         if not source.is_file():
             self.skipTest("Original passive capture is optional")

@@ -121,7 +121,7 @@ insuficientes geram `IsDraw`. Não afirmar paridade histórica dessa política.
 - `FlipMonsterChecks`: cenários de Flip Summon, por ataque, por efeito externo,
   mãos, cemitério, targets inválidos, dano antecipado, auto-retorno permitido e
   negado e consumo único. A interface visual precisa de teste manual no Windows.
-- `Joey.LookAndFeel` organiza **somente** os tempos/políticas de apresentação;
+- `YAMI.LookAndFeel` organiza **somente** os tempos/políticas de apresentação;
   não altera a ordem de cálculo de dano ou a elegibilidade dos alvos.
 
 ### Pendências

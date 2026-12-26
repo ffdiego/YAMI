@@ -281,8 +281,8 @@ O índice versionado Voice.dat contém 132 entradas, 131 WAVs: 111 Internal, 20 
 
 Comandos de diagnóstico (sem data.dat gráfico):
 
-    dotnet run --project src/Joey.App -- --voice-dat=/path/to/Voice.dat --inspect-voice-dat
-    dotnet run --project src/Joey.App -- --voice-dat=/path/to/Voice.dat --review-voice=joey_01.wav
+    dotnet run --project src/YAMI.App -- --voice-dat=/path/to/Voice.dat --inspect-voice-dat
+    dotnet run --project src/YAMI.App -- --voice-dat=/path/to/Voice.dat --review-voice=joey_01.wav
 
 O primeiro grava apenas metadados/erros em scratch/visual-review/voice-metadata.json; o segundo abre dispositivo de áudio raylib, decodifica WAV Internal original em memória por nome explícito, toca uma vez, libera sound/wave/device. Sem arquivo de áudio extraído, sem janela, sem IDs presumidos, sem gate ou fila. Reprodução limitada a 120s de áudio decodificado e incompatível com --mute-joey. Não toca Stream neste modo. Não há Voice.dat real/dispositivo disponíveis no ambiente do agente; validação de áudio nativo e integração ao duelo continuam pendentes. CI anterior falhou porque Reject captura InvalidDataException, não ArgumentException; teste V31 passou a usar helper local específico, mantendo o contrato do modelo e o Reject compartilhado.
 
@@ -450,7 +450,7 @@ continuam pendentes.
 ## V31.6 — renderer isolado de reaction07
 
 ```sh
-dotnet run --project src/Joey.App -- /path/to/data.dat --review-reaction=07 --no-audio
+dotnet run --project src/YAMI.App -- /path/to/data.dat --review-reaction=07 --no-audio
 ```
 
 F7 executa um Update (+8) e um Draw; F8 reinicia; F12 captura PNG/JSON

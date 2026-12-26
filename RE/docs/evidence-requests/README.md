@@ -2,9 +2,9 @@
 
 Toda dúvida de mecânica que o código ou o DAT não resolvem vira um `.md` aqui, com:
 **pergunta**, **por que importa** (o que trava hoje), **cenários** a jogar, **cartas** e um **deck** pronto
-(`<nome>.deck.txt` = especificação; `<nome>.ydc` = gerado por `Joey.Tools deck build`, ver
-[docs/uso/joey-tools.md](../../../docs/uso/joey-tools.md)).
-O mantenedor joga o cenário no jogo original, grava o `.ydr` e o `ydr-replay` (Joey.Lab) confronta o motor.
+(`<nome>.deck.txt` = especificação; `<nome>.ydc` = gerado por `YAMI.Tools deck build`, ver
+[docs/uso/yami-tools.md](../../../docs/uso/yami-tools.md)).
+O mantenedor joga o cenário no jogo original, grava o `.ydr` e o `ydr-replay` (YAMI.Lab) confronta o motor.
 
 | Pedido | Bloqueia |
 | --- | --- |

@@ -9,8 +9,8 @@ para medir a nossa CPU em decisões que ninguém usou para ajustar, e para confe
 ```sh
 RE/scripts/proton_capture.sh RE/scripts/regression/96-wine-demo-replays.gdb 2400   # 40 minutos, sem janela e sem cliques
 python3 RE/scripts/demo_replays.py scratch/proton-capture.XXXXXX/probe.jsonl scratch/demo-set
-dotnet run --project src/Joey.Lab -c Release -- ydr-decisions --both --dat ../passion/data.dat scratch/demo-set/*.ydr
-dotnet run --project src/Joey.Lab -c Release -- ydr-replay scratch/demo-set/demo-SEMENTE.ydr --dat ../passion/data.dat
+dotnet run --project src/YAMI.Lab -c Release -- ydr-decisions --both --dat ../passion/data.dat scratch/demo-set/*.ydr
+dotnet run --project src/YAMI.Lab -c Release -- ydr-replay scratch/demo-set/demo-SEMENTE.ydr --dat ../passion/data.dat
 ```
 
 - O probe lê o cabeçalho e os dois decks em `005BFEB0` (`005F3284`..`005F3290`, `00A54E60`, `00A54F42`) e cada registro em

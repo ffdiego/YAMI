@@ -34,9 +34,9 @@ fi
 
 # 2. Inputs: the game's prepared sprites, transparent pixels bled from their neighbours (opaque PNGs).
 rm -rf "$work"; mkdir -p "$work/native"
-dotnet build "$root/src/Joey.App" -c Release -nologo -v q >/dev/null
+dotnet build "$root/src/YAMI.App" -c Release -nologo -v q >/dev/null
 for prefix in "$@"; do
-    dotnet "$root/src/Joey.App/bin/Release/net10.0/YAMI.dll" "$dat" \
+    dotnet "$root/src/YAMI.App/bin/Release/net10.0/YAMI.dll" "$dat" \
         --export-upscale-input="$work/native" --sprite-prefix="$prefix" | grep '^\[upscale\]'
 done
 

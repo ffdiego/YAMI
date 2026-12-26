@@ -35,7 +35,7 @@ Para jogar também contra o Kaiba e o Yugi, veja o [guia do jogo](docs/uso/jogar
 Com o SDK do .NET 10:
 
 ```sh
-dotnet run --project src/Joey.App -- /caminho/do/data.dat
+dotnet run --project src/YAMI.App -- /caminho/do/data.dat
 ```
 
 Projeto de fãs, sem vínculo com a Konami. *Yu-Gi-Oh!* e as cartas pertencem aos seus donos.

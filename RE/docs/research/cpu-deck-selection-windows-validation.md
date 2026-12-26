@@ -78,7 +78,7 @@ seu progresso durante ações normais da UI.
 Compare, ainda da raiz do repositório:
 
 ```powershell
-dotnet run --project .\src\tools\Joey.DeckTrace -- ".\scratch\traces\commands-<arquivo>.jsonl" "..\passion\data.dat"
+dotnet run --project .\src\tools\YAMI.DeckTrace -- ".\scratch\traces\commands-<arquivo>.jsonl" "..\passion\data.dat"
 $LASTEXITCODE
 ```
 
@@ -128,8 +128,8 @@ node native_hooks/tests/test_loader.cjs
 node native_hooks/tests/test_demo_rng_seed.cjs
 python -m unittest discover -s native_hooks/tests -p test_console_commands.py
 python -m unittest discover -s native_hooks/tests -p test_deck_trace_preflight.py
-dotnet build YugiRE.sln
-dotnet run --project src/tests/Joey.Tests -- ../passion/data.dat ../passion/deck.ydc
+dotnet build YAMI.sln
+dotnet run --project src/tests/YAMI.Tests -- ../passion/data.dat ../passion/deck.ydc
 ```
 
 Testes usam ABI/memória simuladas e fixtures sintéticas, além dos recursos

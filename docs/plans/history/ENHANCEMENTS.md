@@ -6,9 +6,9 @@ Relatos de fatia da trilha [ENHANCEMENTS](../ENHANCEMENTS.md). O estado atual de
 
 ### 11/12/2026 — E1/E2 — assembly Enhanced, canvas escalado e cartas HD
 
-Novo assembly `Joey.LookAndFeel.Enhanced` (referencia LookAndFeel, Core e Raylib-cs) com `EnhancedLookAndFeel` e
+Novo assembly `YAMI.LookAndFeel.Enhanced` (referencia LookAndFeel, Core e Raylib-cs) com `EnhancedLookAndFeel` e
 `CardFaceRenderer`; App: `--enhanced`, `--hd-art=DIR`, `--window-scale=N` e `--hd-card-review=OUT.png
-[--hd-card-ids=...]` (folha de faces, sem tela). `Joey.Tools hd-art map/fetch`; `MonsterSubtypeCatalog` passou a
+[--hd-card-ids=...]` (folha de faces, sem tela). `YAMI.Tools hd-art map/fetch`; `MonsterSubtypeCatalog` passou a
 público para o Enhanced. Download: 1097 passcodes distintos, 0 falhas (118 MB no cache local). Validação: build Release
 da solução, 51528 checks C# (5 novos em `HdCardFaceChecks`: normalização de nomes, mapa embutido, queda para a arte DAT,
 decodificação de um Warrior de Efeito e de uma Equip), `--check-console-startup`; sob Xvfb a folha de revisão (13

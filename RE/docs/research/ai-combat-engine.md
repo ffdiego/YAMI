@@ -217,7 +217,7 @@ e fixtures continuam sendo a fonte para a validação anterior do ranking.
 Da raiz do repositório:
 
 ```bash
-dotnet run --project src/tools/Joey.Combat -- \
+dotnet run --project src/tools/YAMI.Combat -- \
   ../passion/data.dat 550 24 attack --declared-neutral
 ```
 
@@ -230,8 +230,8 @@ atributos/regras ainda não suportados. Não há janela nem execução do Joey.
 ```bash
 export DOTNET_CLI_HOME=/tmp/joey-dotnet
 export NUGET_PACKAGES=/home/diego/.nuget/packages
-dotnet build YugiRE.sln --no-restore -m:1
-dotnet run --project src/tests/Joey.Tests --no-build -- ../passion/data.dat ../passion/deck.ydc
+dotnet build YAMI.sln --no-restore -m:1
+dotnet run --project src/tests/YAMI.Tests --no-build -- ../passion/data.dat ../passion/deck.ydc
 python3 -m unittest discover -s tests -p 'test_ai*py'
 python3 -m unittest discover -s tests -p 'test_decode_ai*py'
 python3 -m unittest discover -s tests -p test_build_ai_combat_corpus.py

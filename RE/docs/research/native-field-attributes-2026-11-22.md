@@ -142,7 +142,7 @@ velocidade visual dupla e respeitando F6/F7. Sem updates a amostra fica
 estável; em `Instant` muda imediatamente. Se o slot fica vazio/oculto,
 ou a carta troca de instância, a timeline reinicia. Essa adaptação
 continua **Partial** até comparar a cadência real do Draw nativo.
-Não atualizar o `Joey.Core` para animar números.
+Não atualizar o `YAMI.Core` para animar números.
 
 ## Gate de visibilidade e ordem de camadas (investigação posterior)
 

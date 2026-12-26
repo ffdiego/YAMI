@@ -1,6 +1,6 @@
 # P196/P038 — armadilhas de resposta à invocação (sandbox)
 
-Estado: **implementadas e testadas em Joey.Core**, sem prova de equivalência
+Estado: **implementadas e testadas em YAMI.Core**, sem prova de equivalência
 dinâmica ao `joey_pc.exe`. Esta branch depende do PR #17 (P037/P039) e
 não modifica `main`.
 
@@ -64,7 +64,7 @@ resposta após Flip Summon continua legado.
 
 ## Cobertura
 
-`src/tests/Joey.Tests/SummonTrapChecks.cs` testa:
+`src/tests/YAMI.Tests/SummonTrapChecks.cs` testa:
 - 1000 ATK inclusivo, 900 ATK inválido, buffs de Sogen acima do limiar;
 - ativação em resposta à Normal/Flip Summon adversária, não Set ou
   revelação de carta face-down por ataque/efeito externo;

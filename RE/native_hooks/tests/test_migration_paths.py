@@ -23,7 +23,7 @@ class MigrationPathTests(unittest.TestCase):
         self.assertEqual(patch_dual_rules.DEFAULT_DLL, HOOKS / "build-vs2026/Release/yugire_rules.dll")
 
     def test_dotnet_deck_fixtures_have_real_sources(self):
-        project = ROOT.parent / "src/tests/Joey.Tests/Joey.Tests.csproj"
+        project = ROOT.parent / "src/tests/YAMI.Tests/YAMI.Tests.csproj"
         node = next(n for n in ET.parse(project).iter("None") if "demo-?" in n.get("Include", ""))
         pattern = node.attrib["Include"].replace("\\", "/")
         matches = sorted((project.parent / pattern).parent.glob("demo-?.json"))
