@@ -249,3 +249,7 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
 
 - Conferido com um pacote de tons puros e a saída de áudio gravada: música `.ogg` no menu, efeito `.mp3` ao confirmar, F4 volta à música do original e um `.ogg` quebrado cai no original.
 - **Não conferido:** `tribute_impact` ouvido num duelo.
+
+### 27/12/2026 — U1 teclas de desenvolvimento só com `--dev`
+
+- O F6 pausava o duelo sem aviso na tela, e os botões do F3 saíam do duelo sem perguntar. Pedido do mantenedor.

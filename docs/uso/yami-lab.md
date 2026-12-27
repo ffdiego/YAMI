@@ -14,7 +14,7 @@ Laboratório sem janela, para medir e comparar a engine com o original.
 | `online-watch --dat data.dat [--url] (--room ROOM \| --match ID)` | Espectador sem tela. |
 | `summarize`, `compare`, `combat-contexts`, `effect-pilot`, `action-trace-pilot`, `pool-candidates`, `experiment` | Análise de capturas do original (ver [RE/](../../RE/README.md)). |
 
-Os comandos do console estão em [duel-console.md](../architecture/duel-console.md). Dentro do jogo, o mesmo console abre com `'` ou F10.
+Os comandos do console estão em [duel-console.md](../architecture/duel-console.md). Dentro do jogo aberto com `--dev`, o mesmo console abre com `'` ou F10.
 
 ## Ferramentas menores e testes
 

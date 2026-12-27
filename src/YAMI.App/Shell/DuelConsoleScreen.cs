@@ -14,8 +14,8 @@ static partial class Game
     static int consoleScroll;
     const int ConsolePanelHeight=330;
 
-    static bool ConsoleTogglePressed() => Raylib.IsKeyPressed(KeyboardKey.Apostrophe) ||
-        Raylib.IsKeyPressed(KeyboardKey.Grave) || Raylib.IsKeyPressed(KeyboardKey.F10);
+    static bool ConsoleTogglePressed() => DevKeyPressed(KeyboardKey.Apostrophe) ||
+        DevKeyPressed(KeyboardKey.Grave) || DevKeyPressed(KeyboardKey.F10);
 
     static void ResetConsoleLog()
     {

@@ -12,11 +12,11 @@ Tirar do jogo os botões e textos padrão da raylib que restaram para depuraçã
 
 Feito em 21/12/2026:
 - **Menu principal:** saíram "Console lab", "Debug - hotseat" e "Ativar debug".
-- **Console:** só pela tecla (`'`, `` ` `` ou F10), no menu e no duelo. Online segue fechado.
+- **Console:** só pela tecla (`'`, `` ` `` ou F10) e, desde 27/12/2026, só com `--dev`. Online segue fechado.
 - **Duelos de desenvolvimento:** `--hotseat` e `--test-fixture` na linha de comando. O botão "Test fixture" saiu da tela de deck.
 
 - **Duelo:** legendas e botões do rodapé trocados pelas janelas do jogo ([V48](VISUALS.md#v48), 22/12/2026).
-- O F3 (depuração no duelo) e as telas `--review-*` não aparecem para o jogador e ficam, salvo pedido.
+- F3, F6, F7 e F12 (depuração no duelo) só funcionam com `--dev` (mantenedor, 27/12/2026). As telas `--review-*` ficam.
 
 Status: `Concluído`. [Relato](history/UI.md#u1)
 
@@ -174,6 +174,6 @@ Pedido do mantenedor (24/12/2026), antes do primeiro release: jogar pelo teclado
   As listas rolam ao passar da última linha. Escolha nossa: estas telas já não são as do original.
 - **Controle:** direcional ou alavanca esquerda, botão de baixo confirma, o da direita cancela, Start pergunta a fase.
 - **Diferenças do original:** Backspace também cancela (pedido do mantenedor); as setas repetem quando seguradas; F1 a F4 não levam às pilhas,
-  porque F3 e F4 têm outro uso aqui.
+  porque F4 tem outro uso aqui.
 
 Status: `Concluído` (24/12/2026). [Relato](history/UI.md#u8)

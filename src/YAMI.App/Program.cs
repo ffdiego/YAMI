@@ -101,6 +101,7 @@ static partial class Game
         includeUnused = args.Contains("--include-unused");
         useLegacySelection = args.Contains("--legacy-selection");
         aiReactionsDisabled = args.Contains("--disable-ai-reactions");
+        devKeys = args.Any(arg => arg is "--dev" or "--duel-console" || arg.StartsWith("--duel-script="));
         duelUserDir = Option(args, "--user-dir=") ?? UserDirectory.Default();
         if (!IgnoresPlayerOptions(args))
         {
@@ -553,15 +554,15 @@ static partial class Game
                 else if (screen == "duel")
                 {
                     using var table = new CanvasShift(DuelTableShift);
-                    debugOverlay.BeginDuelFrame(Raylib.IsKeyPressed(KeyboardKey.F3),
+                    debugOverlay.BeginDuelFrame(DevKeyPressed(KeyboardKey.F3),
                         !ConsoleCapturesInput && ButtonPressed(MouseButton.Left), !ConsoleCapturesInput && ButtonPressed(MouseButton.Right),
                         mouse.X, mouse.Y, HotSeat);
-                    if (Raylib.IsKeyPressed(KeyboardKey.F6))
+                    if (DevKeyPressed(KeyboardKey.F6))
                     {
                         visualReviewPaused = !visualReviewPaused;
                         Console.WriteLine(visualReviewPaused ? "[visual-review] paused" : "[visual-review] resumed");
                     }
-                    visualReviewStep = visualReviewPaused && Raylib.IsKeyPressed(KeyboardKey.F7);
+                    visualReviewStep = visualReviewPaused && DevKeyPressed(KeyboardKey.F7);
                     DrawDuel();
                 }
                 else if (screen == "deck") DrawDeckConstruction();
@@ -575,7 +576,7 @@ static partial class Game
             if (canvasZoom != 1) Raylib.EndMode2D();
             Raylib.EndTextureMode();
             if (replayDriver is not null) CaptureReplayTimingShot(canvas);
-            if ((screen is "duel" or "active-chain-review" or "chain-review" or "status-review" or "fusion-review" or "general-fusion-review" or "layerfont-review" or "dice-review" or "coin-review" or "alt-ex-review" or "reaction-review" or "break-review") && Raylib.IsKeyPressed(KeyboardKey.F12))
+            if ((screen is "duel" && devKeys || screen is "active-chain-review" or "chain-review" or "status-review" or "fusion-review" or "general-fusion-review" or "layerfont-review" or "dice-review" or "coin-review" or "alt-ex-review" or "reaction-review" or "break-review") && Raylib.IsKeyPressed(KeyboardKey.F12))
             {
                 try
                 {
@@ -720,6 +721,11 @@ static partial class Game
     static Vector2 mouse;
     static readonly DebugOverlayState debugOverlay = new();
     static bool duelDebug => debugOverlay.Enabled;
+
+    /// <summary>The keys that are for who works on the game: F3, F6, F7, F12 and the console's. Only with --dev, or in the console's own runs: a player
+    /// who pressed one would be left with a paused duel, or out of it (maintainer, 27/12/2026).</summary>
+    static bool devKeys;
+    static bool DevKeyPressed(KeyboardKey key) => devKeys && Raylib.IsKeyPressed(key);
     /// <summary>Escape or the right button cuts what Joey says before and after a duel.</summary>
     static bool SkipsJoey() => Raylib.IsKeyPressed(KeyboardKey.Escape) || ButtonPressed(MouseButton.Right);
     static bool PointerPressed(MouseButton button) =>

@@ -52,8 +52,6 @@ Dá para jogar com o mouse, o teclado ou um controle, e misturar os três. As se
 | Esc | Fora do duelo, volta; na cena do adversário, pula |
 | F4 | Troca entre alta definição e o jogo como no original |
 | F11 | Tela cheia |
-| F3 | Informações de depuração |
-| F10 ou `'` | [Console de laboratório](../architecture/duel-console.md): montar cenários, comprar, invocar |
 
 ## Decks
 

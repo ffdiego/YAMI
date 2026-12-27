@@ -135,7 +135,7 @@ ou Nimble Momonga desde o início. Não altera o renderer.
 
 ## Console retrátil em duelo ativo
 
-Apóstrofo/grave/F10 abre o overlay sobre o duelo atual. Esc fecha o console
+Com `--dev`, apóstrofo/grave/F10 abre o overlay sobre o duelo atual. Esc fecha o console
 antes de sair do duelo. O overlay preserva o estado, as fases e a CPU do
 duelo. O modo padrão reutiliza a fila do App. Ao abrir o console em
 `--legacy-actions`, o App anexa a fila com seu gate e a mantém após
@@ -146,7 +146,7 @@ acessíveis durante animações. Outros comandos aguardam a fila.
 
 ## A04 — atalhos para testes manuais de apresentação
 
-F10 no duelo ativo, Enter envia, Esc recolhe. `give NAME|ID` cria uma
+F10 no duelo ativo (com `--dev`), Enter envia, Esc recolhe. `give NAME|ID` cria uma
 cópia na mão do lado 0 (lado do jogador no Alpha padrão); `give-to SIDE
 NAME|ID` escolhe o lado 0/1. Nome completo do DAT, sem aspas, ignorando
 maiúsculas/minúsculas; IDs decimais, não índices DAT. Nomes ambíguos
