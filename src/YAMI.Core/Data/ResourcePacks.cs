@@ -41,6 +41,9 @@ public static class PackLibrary
     /// <summary>Shared by every copy of the game, where the downloads of YAMI.Tools go too.</summary>
     public static string SharedDirectory => AppFolder.Shared("packs");
 
+    /// <summary>The same in the application data folder, the first one many people look for.</summary>
+    public static string RoamingDirectory => Path.Combine(AppFolder.Roaming, "packs");
+
     /// <param name="directories">The first wins when two have a pack of the same name.</param>
     public static List<InstalledPack> Discover(params string[] directories)
     {

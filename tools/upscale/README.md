@@ -25,9 +25,17 @@ powershell -ExecutionPolicy Bypass -File tools\upscale\upscale_sprites.ps1 -Pref
 dotnet run --project src\YAMI.App -- ..\passion\data.dat --enhanced
 ```
 
-The Windows build's hash is pinned on first use. While `ESRGAN_WINDOWS_SHA256` is empty in `pinned.env`, the
-script downloads the zip, prints its SHA-256 and stops. Check it, record it in `pinned.env` (and commit it), then
-run again; from then on every run verifies it.
+The upscaler is downloaded on the first run and checked against the SHA-256 in `pinned.env`.
+
+### The whole game, as a pack
+
+`j/` is every image but the cards' own. As a pack, any copy of the game on the computer uses it, including the released one
+(on Linux, `tools/upscale/upscale_sprites.sh j/` and the same second command, with `~/.local/share/YAMI/packs/` as the folder):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\upscale\upscale_sprites.ps1 -Prefix j/
+dotnet run --project src\tools\YAMI.Tools -- pack create "$env:LOCALAPPDATA\YAMI\packs\highresjoeyui.zip" --name "High resolution UI" --version 1.0 --sprites data
+```
 
 ## Pipeline
 

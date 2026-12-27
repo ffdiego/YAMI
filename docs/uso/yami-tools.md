@@ -131,7 +131,7 @@ Um pacote é um `.zip` com um `pack.json` opcional (`name`, `version`, `descript
 | `sprites/` | os mesmos caminhos do data.dat: um `.bmp`/`.yga` substitui a entrada; um `.png` no lugar de um `.bmp` é a versão ampliada (2× ou mais) |
 
 ```sh
-# Um pacote com os sprites ampliados por tools/upscale:
+# Um pacote com os sprites ampliados por tools/upscale (passo a passo em tools/upscale/README.md):
 dotnet run --project src/tools/YAMI.Tools -- pack create highresjoeyui.zip --name "High resolution UI" --version 1.0 --sprites data
 ```
 

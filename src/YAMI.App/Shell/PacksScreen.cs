@@ -17,8 +17,11 @@ static partial class Game
 
     static string PlayerPacksDirectory => Path.Combine(duelUserDir, "packs");
 
-    /// <summary>The player's own folder, then the one every copy of the game shares. <c>--packs=DIR</c> replaces both.</summary>
-    static string[] PackDirectories => Option(startupArgs, "--packs=") is { } only ? [only] : [PlayerPacksDirectory, PackLibrary.SharedDirectory];
+    /// <summary>The player's own folder, then the two every copy of the game shares. <c>--packs=DIR</c> replaces them all.</summary>
+    static string[] PackDirectories => Option(startupArgs, "--packs=") is { } only ? [only] : [PlayerPacksDirectory, PackLibrary.RoamingDirectory, PackLibrary.SharedDirectory];
+
+    /// <summary>The folders for packs and decks, ready to receive files.</summary>
+    static void PreparePlayerFolders() => UserDirectory.Prepare([.. PackDirectories, Path.Combine(duelUserDir, "decks")]);
 
     static List<InstalledPack> InstalledPacks => installedPacks ??= PackLibrary.Discover(PackDirectories);
 

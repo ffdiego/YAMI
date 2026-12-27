@@ -22,8 +22,9 @@ public static class CursorArt
         int size = Size(action);
         var canvas = new VectorCanvas(size, size, scale, Margin);
         // Over is drawn with the pressed hand in the original.
-        var hand = action is NativeCursorAction.Surrender ? P(36, 1) : size == 80 ? P(0, 16) : action is NativeCursorAction.Over || action is null && pressed ? P(-2, -3) : P(0, 0);
-        Hand(canvas, hand, cold: action is NativeCursorAction.Surrender);
+        pressed = action is NativeCursorAction.Over || action is null && pressed;
+        var hand = action is NativeCursorAction.Surrender ? P(36, 1) : size == 80 ? P(0, 16) : pressed ? P(-2, -3) : P(0, 0);
+        Hand(canvas, hand, cold: action is NativeCursorAction.Surrender, pressed);
         void Words(string text, float x, float y, float width, float height, uint ink, uint edge, float thick = 1.1f, bool shadow = false)
         {
             var mask = letters.Mask(canvas, text, x, y, width, height);
@@ -68,16 +69,20 @@ public static class CursorArt
     /// <summary>The shape with its dark line, which is a whole pixel even in the smallest window.</summary>
     private static float[] Edge(VectorCanvas canvas, float[] shape, float line) => canvas.Grow(shape, MathF.Max(line, 1.4f / canvas.Scale));
 
-    private static void Hand(VectorCanvas canvas, Vector2 at, bool cold)
+    /// <param name="pressed">cursor01.yga: the finger comes down straight and the thumb closes on the hand.</param>
+    private static void Hand(VectorCanvas canvas, Vector2 at, bool cold, bool pressed)
     {
-        var skin = canvas.Curve(at, P(8.1f, 16.3f), P(8.9f, 14.9f), P(10.1f, 15.4f), P(11.5f, 18), P(12.7f, 21.4f), P(13.4f, 24.6f), P(13.8f, 26.4f), P(14.3f, 25), P(15.4f, 24),
+        Vector2[] finger = pressed ? [P(7, 16.4f), P(7.9f, 15), P(9, 16), P(9.3f, 18.6f), P(10.2f, 21), P(11, 23.4f), P(11.9f, 25.4f)]
+            : [P(8.1f, 16.3f), P(8.9f, 14.9f), P(10.1f, 15.4f), P(11.5f, 18), P(12.7f, 21.4f), P(13.4f, 24.6f)];
+        Vector2[] thumb = pressed ? [P(5.6f, 36.4f), P(4.8f, 33.8f), P(3.9f, 31.4f), P(3.1f, 29), P(3, 27.2f), P(3.8f, 26), P(5.1f, 26.6f), P(5.9f, 28.4f), P(6.3f, 30.6f), P(7.2f, 31.8f), P(8, 30.8f), P(8.3f, 28), P(8.1f, 24.6f), P(7.3f, 21.4f), P(7, 18.8f)]
+            : [P(6, 36.6f), P(4.9f, 33.8f), P(4, 31), P(2.9f, 29), P(2, 27.3f), P(2.7f, 26), P(4.2f, 26), P(5.5f, 27.4f), P(6.3f, 29.6f), P(7.2f, 31.3f), P(8.4f, 31.7f), P(9.4f, 30.6f), P(9.9f, 28.4f), P(10, 25), P(9.8f, 21.8f), P(9, 18.8f)];
+        var skin = canvas.Curve(at, [.. finger, P(13.8f, 26.4f), P(14.3f, 25), P(15.4f, 24),
             P(16.7f, 24.7f), P(17.5f, 26.2f), P(18.6f, 26.1f), P(19.8f, 27.5f), P(20.4f, 29.3f), P(21.4f, 30.2f), P(21.9f, 32.2f), P(21.3f, 34.8f), P(20.5f, 37.3f), P(19.4f, 39.8f),
-            P(18.9f, 42.4f), P(18.9f, 47.6f), P(14, 49.4f), P(9.4f, 47.6f), P(9.6f, 44.2f), P(9.2f, 41.4f), P(7.6f, 39.2f), P(6, 36.6f), P(4.9f, 33.8f), P(4, 31), P(2.9f, 29), P(2, 27.3f),
-            P(2.7f, 26), P(4.2f, 26), P(5.5f, 27.4f), P(6.3f, 29.6f), P(7.2f, 31.3f), P(8.4f, 31.7f), P(9.4f, 30.6f), P(9.9f, 28.4f), P(10, 25), P(9.8f, 21.8f), P(9, 18.8f));
+            P(18.9f, 42.4f), P(18.9f, 47.6f), P(14, 49.4f), P(9.4f, 47.6f), P(9.6f, 44.2f), P(9.2f, 41.4f), P(7.6f, 39.2f), .. thumb]);
         var cuff = canvas.Curve(at, P(6.6f, 45.6f), P(8.4f, 43.6f), P(9.6f, 44.4f), P(14, 45.4f), P(18.6f, 44.2f), P(20.2f, 43.4f), P(21.8f, 45.2f), P(22.1f, 48), P(22.1f, 55.4f), P(20.4f, 57.6f),
             P(14.2f, 59), P(8, 57.6f), P(6.2f, 55.4f), P(6.2f, 48));
         var whole = Edge(canvas, VectorCanvas.Either(skin, cuff), 1);
-        Shadow(canvas, whole, 4, 3);
+        Shadow(canvas, whole, pressed ? 3 : 4, 3);
         canvas.Paint(whole, cold ? 0x16382Eu : 0x2C1A14u);
 
         // The same shades for the warm hand and for the cold one of the surrender.
@@ -88,7 +93,8 @@ public static class CursorArt
         canvas.Paint(cuff, Tone(0x7C6A20, 0x1E4E86));
         canvas.Paint(skin, p => VectorCanvas.Blend(p.X - at.X, (3, Tone(0xFFB070, 0x62F0DC)), (9, Tone(0xFFC890, 0x8CFBF4)), (14, Tone(0xFFC893, 0x96F6FA)), (18, Tone(0xE09A70, 0x72DCC4)), (21.5f, Tone(0xA8764C, 0x4EA890))));
         Shade(canvas.Curve(at, P(20.6f, 27), P(23, 31), P(21.4f, 37), P(19, 42), P(19.4f, 49), P(16.8f, 48.6f), P(17.4f, 41), P(19.4f, 36), P(19.8f, 31)), 0.8f, 0x8E5636, 0x2E8470, 0.75f);
-        Shade(canvas.Curve(at, P(7.4f, 15), P(9.6f, 18.4f), P(10.4f, 23), P(10.4f, 30), P(9.2f, 33), P(8.4f, 30), P(8.6f, 22)), 0.4f, 0xDC7C50, 0x38C8AC, 0.8f);
+        Shade(pressed ? canvas.Curve(at, P(6.2f, 15), P(7.7f, 18.4f), P(8.5f, 23), P(9.1f, 30), P(8, 33), P(7.2f, 30), P(6.8f, 22))
+            : canvas.Curve(at, P(7.4f, 15), P(9.6f, 18.4f), P(10.4f, 23), P(10.4f, 30), P(9.2f, 33), P(8.4f, 30), P(8.6f, 22)), 0.4f, 0xDC7C50, 0x38C8AC, 0.8f);
         Shade(canvas.Curve(at, P(1.4f, 26), P(3.2f, 28.4f), P(4.6f, 32), P(6.2f, 36.6f), P(8.8f, 41), P(6, 40), P(3, 33)), 0.5f, 0xD2724A, 0x2FBFA2, 0.75f);
         Shade(canvas.Curve(at, P(4, 25), P(6.4f, 27.4f), P(7.2f, 31.6f), P(9, 32.6f), P(7, 33.6f), P(5.6f, 30)), 0.4f, 0xE8693C, 0x28D8A4, 0.6f);
         // Between the fingers.
@@ -97,8 +103,9 @@ public static class CursorArt
         Shade(canvas.Stroke(at, 1.2f, P(20.2f, 29), P(20, 31.4f), P(19.4f, 34)), 0.3f, 0x5C3424, 0x185848, 0.85f);
         Shade(canvas.Stroke(at, 1.1f, P(15.4f, 24.8f), P(15.9f, 27.6f), P(16, 31)), 0.35f, 0xFFC078, 0x86FFF0, 0.75f);
         // Light on the finger, the thumb and the palm.
-        Shade(canvas.Stroke(at, 1.5f, P(9.6f, 16), P(10.8f, 19.6f), P(11.6f, 24), P(11.9f, 29), P(12, 34)), 0.35f, 0xFFF2B8, 0xC8E8FF, 0.95f);
-        Shade(canvas.Stroke(at, 1.2f, P(3.2f, 27.4f), P(4.4f, 30), P(5.2f, 32.4f), P(6.6f, 35)), 0.35f, 0xFFE0A0, 0xC2FBFF, 0.9f);
+        Shade(pressed ? canvas.Stroke(at, 1.4f, P(8.2f, 16), P(8.5f, 19.6f), P(9.6f, 24), P(10.7f, 29), P(11.4f, 34))
+            : canvas.Stroke(at, 1.5f, P(9.6f, 16), P(10.8f, 19.6f), P(11.6f, 24), P(11.9f, 29), P(12, 34)), 0.35f, 0xFFF2B8, 0xC8E8FF, 0.95f);
+        Shade(canvas.Stroke(at, 1.2f, pressed ? P(4.3f, 27.2f) : P(3.2f, 27.4f), P(pressed ? 4.8f : 4.4f, 30), P(5.4f, 32.4f), P(6.6f, 35)), 0.35f, 0xFFE0A0, 0xC2FBFF, 0.9f);
         Shade(canvas.Ellipse(at + P(8.6f, 36.6f), 2.6f, 2.2f), 1, 0xFFEAA0, 0xB4E8FF, 0.8f);
         Shade(canvas.Ellipse(at + P(12.4f, 41), 2.4f, 3.4f), 1.2f, 0xFFDB90, 0xA4F0FF, 0.7f);
         Shade(canvas.Stroke(at, 2, P(16.6f, 33), P(16.4f, 38), P(15.8f, 43), P(15.6f, 48)), 0.7f, 0xF0948E, 0xA4F4C4, 0.75f);
@@ -141,7 +148,6 @@ public static class CursorArt
     {
         var frame = VectorCanvas.Without(canvas.Polygon(default, P(15, 5), P(37, 5), P(37, 24), P(15, 24)), canvas.Polygon(default, P(18, 8), P(34, 8), P(34, 21), P(18, 21)));
         var sign = VectorCanvas.Either(frame, canvas.Polygon(default, P(17, 20), P(33, 7), P(35, 9), P(19, 22)));
-        Shadow(canvas, sign, 1.6f, 1.6f);
         canvas.Paint(sign, 0xFF1010);
     }
 

@@ -15,6 +15,7 @@ for rid in win-x64 linux-x64; do
         -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false
     rm -f "$folder/YAMI.Lab.runtimeconfig.json" # the game only uses it as a library
     sed 's/\r*$/\r/' tools/release/LEIA-ME.txt > "$folder/LEIA-ME.txt" # Notepad
+    mkdir -p "$folder/user/packs" "$folder/user/decks" # a place to drop files before the first run
     if find "$folder" -iname '*.dat' -o -iname '*.ydc' | grep -q .; then echo "Files of the original game in $folder." >&2; exit 1; fi
     if [ "$rid" = win-x64 ]; then
         file="YAMI-$version-windows-x64.zip"; rm -f "$out/$file"; (cd "$out/$rid" && zip -qr "../$file" YAMI)

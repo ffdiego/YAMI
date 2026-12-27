@@ -8,6 +8,12 @@ static class CursorArtChecks
     public static void Run(Action<bool, string> check)
     {
         var letters = new NarrowLettering();
+        // The plain hand bends its finger to the right; the pressed one, moved by (-2, -3), does not.
+        VectorCanvas open = CursorArt.Draw(null, false, 2, letters), closed = CursorArt.Draw(null, true, 2, letters);
+        byte[] openPixels = open.Rgba(), closedPixels = closed.Rgba();
+        int Solid(byte[] pixels, float x, float y) => pixels[((int)((y + CursorArt.Margin) * 2) * open.Width + (int)((x + CursorArt.Margin) * 2)) * 4 + 3];
+        check(Solid(openPixels, 11.5f, 17.5f) == 255 && Solid(closedPixels, 9.5f, 14.5f) < 255 && Solid(closedPixels, 6, 14) == 255,
+            "E19 the pressed pointer has its own hand, with the finger straight");
         foreach (var action in Enum.GetValues<NativeCursorAction>().Cast<NativeCursorAction?>().Prepend(null))
         {
             const float scale = 2;

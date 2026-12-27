@@ -15,8 +15,10 @@ static class UserDirectoryChecks
             string beside = Path.Combine(open, "user");
             check(UserDirectory.Resolve(open, data) == beside && !Directory.EnumerateFileSystemEntries(beside).Any(),
                 "The user folder sits beside the executable and the write probe leaves nothing behind");
-            check(UserDirectory.Resolve(blocked, data) == Path.Combine(data, "YAMI"),
+            check(UserDirectory.Resolve(blocked, data) == data,
                 "Without write access beside the executable, the user folder goes to application data");
+            UserDirectory.Prepare(Path.Combine(blocked, "user", "packs"), Path.Combine(open, "user", "packs"));
+            check(Directory.Exists(Path.Combine(open, "user", "packs")), "The folders for the player's files are made, and one that cannot be does not stop the others");
         }
         finally { Directory.Delete(root, true); }
     }

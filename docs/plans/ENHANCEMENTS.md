@@ -375,6 +375,7 @@ Status: `Concluído`. [Relato](history/UI.md#e18)
 
 **Cursor vetorial: feito** (23/12/2026; pedido do mantenedor; `CursorArt.cs`, `VectorCanvas.cs`, `VectorCursorScreen.cs`). A mão e os balões do original foram redesenhados com formas e são gerados no tamanho exato da janela.
 - As coordenadas são as do original: o dedo aponta para o mesmo pixel. O polegar e as sombras, que o original corta na borda da imagem, agora aparecem inteiros.
+- Com o botão apertado a mão é outra, como no original (`cursor01.yga`): indicador reto e polegar encostado (27/12/2026).
 - São gerados fora do laço do jogo, em menos de um segundo em Full HD, quando a janela para de mudar de tamanho. Enquanto não ficam prontos, e no F4, aparece a imagem do original.
 - As palavras usam uma fonte estreita do sistema, ajustada à largura de cada balão.
 
@@ -410,7 +411,7 @@ Status: `Concluído`. [Relato](history/UI.md#e20)
 <a id="e21"></a>
 
 **Pacotes de melhorias: feito** (23/12/2026; ideia do mantenedor; `ResourcePack.cs`, `ResourcePacks.cs`, `PacksScreen.cs`, `PackCli.cs`). As imagens e fontes do Enhanced vêm de arquivos `.zip`, lidos sem descompactar.
-- **Instalar é copiar, remover é apagar.** O jogo procura em `packs/`, na pasta do usuário, e em `<LocalApplicationData>/YAMI/packs`, comum a todas as cópias do jogo. Uma pasta com `pack.json` também serve.
+- **Instalar é copiar, remover é apagar.** O jogo cria e lê `packs/`, na pasta do usuário, e `YAMI/packs` em `%appdata%` e `%localappdata%`, comuns a todas as cópias do jogo (27/12/2026). Uma pasta com `pack.json` também serve.
 - **O conteúdo é reconhecido pelas pastas** `cards/art/`, `cards/template/` e `sprites/`; um pacote pode ter uma ou várias. O formato está em [YAMI.Tools](../uso/yami-tools.md#pacotes). Só dados, nunca código.
 - **Options → Packs** liga, desliga e ordena. O primeiro que tem o arquivo é quem o dá. Vale a partir da próxima abertura do jogo. Um pacote novo entra ligado e no topo.
 - **Pacote com defeito** aparece na lista com o motivo e não impede o jogo de abrir.

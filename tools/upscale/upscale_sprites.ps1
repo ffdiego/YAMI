@@ -29,6 +29,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is very slow with a progress bar on Windows PowerShell.
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
+$Prefix = $Prefix -split ','   # powershell -File passes a list as a single string.
 $here = $PSScriptRoot
 $root = (Resolve-Path (Join-Path $here '..\..')).Path
 if (-not $Dat) { $Dat = Join-Path $root '..\passion\data.dat' }

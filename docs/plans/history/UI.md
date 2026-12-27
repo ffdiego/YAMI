@@ -227,3 +227,12 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
 ### 25/12/2026 — E22 reações no lado de quem reage
 
 - O sorteio passou a valer só na metade da mesa de quem reage; antes era a mesa toda. Por ora só o adversário tem persona, então sempre a de cima.
+
+### 27/12/2026 — E19 mão do clique; pastas prontas para os pacotes
+
+- Notado pelo mantenedor: com o botão apertado, o cursor em HD era a mesma mão deslocada. Redesenhada sobre `cursor01.yga`. O sinal de proibido
+  perdeu a sombra, que o original não tem. A sombra preta que o original pinta entre o indicador e os dedos ficou de fora, a pedido do mantenedor.
+- O jogo cria `packs/` e `decks/` na pasta do usuário e `YAMI/packs` em `%appdata%` e `%localappdata%`, e lê pacotes das três. Os arquivos da versão já
+  trazem `user/packs` e `user/decks`. A pasta comum chama-se só `YAMI`; a antiga, `YugiRE`, não é mais procurada.
+- `tools/upscale`: registrado o hash do Real-ESRGAN para Windows, sem o qual o script parava na primeira execução; `-Prefix` aceita uma lista com `-File`.
+- **Não conferido:** `upscale_sprites.ps1` no Windows.
