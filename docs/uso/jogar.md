@@ -32,7 +32,7 @@ A tela de título mostra quais foram encontrados. Escolha com quem jogar em Opti
 | **Duel Mode → 2-Player Duel** | [Partida em rede](partidas-em-rede.md) |
 | **Deck Construction** | Montar decks |
 | **Card List** | As 771 cartas, com busca: digite o nome |
-| **Options** | Velocidade, adversário, reações, animações, gráficos, pacotes, tela cheia |
+| **Options** | Velocidade, adversário, comportamento dele, pacotes, tela cheia |
 
 Parado no menu, o jogo joga uma demonstração sozinho, como o original.
 
