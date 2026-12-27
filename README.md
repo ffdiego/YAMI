@@ -1,10 +1,12 @@
-<img src="docs/uso/icone.png" width="96" align="left" alt="">
+<div align="center">
 
-# YAMI
+<img src="docs/uso/icone.png" width="112" alt="">
 
-**Yu-Gi-Oh! Power of Chaos** refeito do zero, em C# com raylib: o duelo dos três jogos num só, para Windows e Linux.
+### YAMI
 
-<br clear="left">
+**Yu-Gi-Oh! Power of Chaos** refeito do zero, em C# com raylib:<br>o duelo dos três jogos num só, para Windows e Linux.
+
+</div>
 
 - **As 771 cartas** dos três jogos, contra o **Joey**, o **Kaiba** ou o **Yugi**, com as reações, as vozes e os decks de cada um.
 - **O visual do original**, ou em **alta definição** e tela larga, com animações novas.
