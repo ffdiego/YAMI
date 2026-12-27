@@ -17,6 +17,18 @@ public sealed class ResourcePacks(IEnumerable<ResourcePack> packs) : IDisposable
         return null;
     }
 
+    private static readonly string[] soundTypes = [".wav", ".ogg", ".mp3"];
+
+    /// <summary>E25: what plays instead of a sound of Voice.dat, by its file name alone and in any of the formats.</summary>
+    public PackFile? Sound(string path)
+    {
+        string name = ResourcePack.Sounds + Path.GetFileNameWithoutExtension(path.Replace('\\', '/'));
+        foreach (var pack in packs)
+            foreach (string type in soundTypes)
+                if (pack.Find(name + type) is { } file) return file;
+        return null;
+    }
+
     /// <summary>The files under a folder, each from the pack that wins it, by their name from that folder on.</summary>
     public Dictionary<string, PackFile> Under(string folder)
     {

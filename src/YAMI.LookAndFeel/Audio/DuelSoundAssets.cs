@@ -13,6 +13,13 @@ public static class DuelSoundAssets
 {
     public const string InternalPrefix=@"joey\english\internal\";
     public const string StreamPrefix=@"joey\english\stream\";
+    /// <summary>E25: the blow of a Tribute Summon on the table. Not in Voice.dat: it is heard only when a pack has it.</summary>
+    public const string TributeImpact=InternalPrefix+"tribute_impact.wav";
+
+    /// <summary>Effects and music. Not the voices: the mouths follow how long the original ones are.</summary>
+    public static bool CanBeReplaced(string path) =>
+        path.StartsWith(InternalPrefix,StringComparison.OrdinalIgnoreCase) && !path.StartsWith(InternalPrefix+"joey_",StringComparison.OrdinalIgnoreCase) || path.StartsWith(StreamPrefix,StringComparison.OrdinalIgnoreCase);
+
     public static string Effect(DuelSoundCue cue) => InternalPrefix+(cue switch
     {
         DuelSoundCue.Start=>"start.wav",

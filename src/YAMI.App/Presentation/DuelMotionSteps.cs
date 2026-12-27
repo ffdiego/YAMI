@@ -9,7 +9,7 @@ static partial class Game
     /// <summary>Draws per step of a replay-timing run (--timing-draws=N), and the draw within the step.</summary>
     static int replayDrawsPerStep = 1, replayDraw;
     static bool SmoothMotion => replayFrameElapsed is not null ? replayDrawsPerStep > 1
-        : playerOptions.SmoothMotion ?? enhanced is not null;
+        : playerOptions.SmoothMotion ?? enhanced is not null && enhancedView;
 
     /// <summary>Advances the duel by the steps due in this frame.</summary>
     /// <returns>The time those steps cover: zero on a frame that only draws.</returns>

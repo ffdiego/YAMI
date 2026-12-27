@@ -224,6 +224,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E22 — Lugar sorteado das reações.** Status: `Concluído` (24/12/2026). O quadro aparece num ponto livre do lado de quem reage e muda de lugar se uma carta chega ali. [Detalhes](docs/plans/ENHANCEMENTS.md#e22)
 - [x] **E23 — Alta definição também em movimento e no verso.** Status: `Concluído` (24/12/2026). Invocações, viradas, quebra, exclusão e fusão com a carta HD; verso HD no pacote. [Detalhes](docs/plans/ENHANCEMENTS.md#e23)
 - [x] **E24 — Textos das cartas em outro idioma, num pacote.** Status: `Concluído` (24/12/2026). Nome e descrição em português (705 de 771 cartas) pela API do YGOPRODeck; o jogo por dentro segue igual. [Detalhes](docs/plans/ENHANCEMENTS.md#e24)
+- [x] **E25 — Sons em pacotes.** Status: `Concluído` (27/12/2026). Efeitos e músicas trocados por `sounds/` de um pacote; F4 volta aos originais. Falta montar um pacote. [Detalhes](docs/plans/ENHANCEMENTS.md#e25)
 
 ## Trilha UI
 

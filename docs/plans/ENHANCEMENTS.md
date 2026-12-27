@@ -145,6 +145,8 @@ Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e5)
 
 Com `--enhanced`, F4 troca só os recursos: o `ResourceOverlay` é pausado, as faces HD deixam de ser desenhadas e o canvas volta a 800×600 (filtro point, `canvasZoom` 1). O relógio de apresentação não muda: Enhanced e o Fast padrão já usam `Speed` 2 e 60 ups, e `SetStyle` não é chamado, porque ele limparia o cue em andamento.
 
+Desde 27/12/2026 é a única escolha de visual do jogador ([U6](UI.md#u6)): troca também o movimento suave e os sons, e um aviso diz qual ficou. As opções separadas citadas nos itens abaixo não estão mais na tela.
+
 Cache: uma entrada substituída pelo overlay ganha o sufixo `#classic` enquanto o overlay está pausado (`DatGraphics.Variant`, `ResourceOverlay.Replaces`). As duas variantes ficam em cache, nenhuma textura em uso é descarregada, e a variante clássica não conta como carga tardia de arte no duelo.
 
 Limitação: sem `--enhanced` na partida, o F4 não faz nada, porque o overlay, as faces e o canvas escalado são criados só no início.
@@ -161,7 +163,7 @@ Status: `Concluído` (16/12/2026). [Relato](history/ENHANCEMENTS.md#e6)
 - **Uma de cada vez:** se outra reação chega, espera a atual terminar. Só a mais recente espera, e desiste depois de 2 s, para não comentar algo que já passou. Uma reação só de voz dá lugar a uma com imagem.
 - **Quem decide** continua sendo a persona (YAMI.AI) ou os cues do servidor; mudou só a apresentação.
 - **Continuam parando o duelo:** a fala de abertura, a do resultado e as cenas de tela cheia de duas invocações do Joey (V54), a do Red-Eyes entre elas. As do Kaiba e do Yugi vêm para o quadro ([I08](AI.md#i08)), na frente do que ele estiver dizendo.
-- **Options → Reactions** ("Stop the duel" ou "Beside the duel"). Sem escolha, ao lado no Enhanced e parando no perfil original; F4 volta ao original.
+- Ao lado no Enhanced, parando no perfil original; F4 volta ao original.
 - As imagens dos bustos são carregadas no menu, com o resto do que todo duelo usa ([E20](#e20)).
 
 Aberto: mostrar também a persona do próprio jogador no online ([O07](ONLINE.md#o07)), que depende dos arquivos dos outros jogos.
@@ -463,3 +465,17 @@ Status: `Concluído`. [Relato](history/UI.md#e23)
 Conferido sob Xvfb: lista, busca, montagem de deck, mão, painel nos dois layouts e F4.
 
 Status: `Concluído`.
+
+## E25
+
+<a id="e25"></a>
+
+**Sons em pacotes: feito** (27/12/2026; pedido do mantenedor; `ResourcePacks.Sound`, `DuelAudioPlayer`). `sounds/<nome>.wav|.ogg|.mp3` toca no lugar do efeito ou da música de mesmo nome
+do `Voice.dat`. Os nomes estão em [YAMI.Tools](../uso/yami-tools.md#sons).
+- F4 volta aos originais. Um arquivo que não toca é avisado no log e dá lugar ao original.
+- As vozes ficam de fora: os bustos e as reações seguem a duração delas.
+- `tribute_impact` é nosso: o soco na mesa do [E14](#e14), mudo sem pacote.
+
+Aberto: o pacote em si. O repositório não leva sons de terceiros.
+
+Status: `Concluído`. [Relato](history/UI.md#e25)

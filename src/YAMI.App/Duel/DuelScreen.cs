@@ -891,7 +891,6 @@ static partial class Game
         DrawSpiritMessages();
         DrawLights();
         DrawLifeFloatingDigits();
-        ReadDuelLayoutKey();
         DrawFloatingInspection(!joeySpeaking && !CardMotionBusy);
         listCardPointed = null; // set again by a list drawn later in the frame
         DrawPhaseNotice();
@@ -947,7 +946,6 @@ static partial class Game
         AdvanceAndDrawDiscardCountDialog(frameElapsed);
         AdvanceAndDrawRitualDialog(frameElapsed);
         AdvanceAndDrawIconChoiceDialog(frameElapsed);
-        DrawLayoutNotice();
         DrawConsoleLab();
     }
     static void DrawDuelDebug(bool selectingCard)

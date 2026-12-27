@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 using YAMI.Core;
+using YAMI.LookAndFeel;
 using YAMI.LookAndFeel.Enhanced.CardFaces;
 using YAMI.Tools;
 
@@ -54,6 +55,16 @@ static class ResourcePackChecks
             check(arranged.Select(choice => (choice.Id, choice.On)).SequenceEqual([("b", true), ("bad-json", true), ("not-a-zip", true), ("C", false), ("a", true)]), "E21 a new pack comes first and on, and one that is gone is forgotten");
             check(Enumerable.Range(0, 200).AsParallel().WithDegreeOfParallelism(8).All(i => Text(installed[0].Pack!.Find(i % 2 == 0 ? "sprites/j/x.bmp" : "sprites/j/y.bmp")) == (i % 2 == 0 ? "a-x" : "a-y")),
                 "E21 several threads read a zip at once");
+
+            Directory.CreateDirectory(Path.Combine(root, "one", "sounds"));
+            Directory.CreateDirectory(Path.Combine(root, "two", "sounds"));
+            File.WriteAllText(Path.Combine(root, "one", "sounds", "Attack.ogg"), "one");
+            File.WriteAllText(Path.Combine(root, "two", "sounds", "attack.wav"), "two");
+            File.WriteAllText(Path.Combine(root, "two", "sounds", "m_duel2.mp3"), "music");
+            var sounds = new ResourcePacks([ResourcePack.OpenFolder(Path.Combine(root, "one")), ResourcePack.OpenFolder(Path.Combine(root, "two"))]);
+            check(sounds.Sound(DuelSoundAssets.Effect(DuelSoundCue.Attack)) is { Extension: ".ogg" } attack && Text(attack) == "one" && Text(sounds.Sound(DuelSoundAssets.StreamFile(4))) == "music" &&
+                sounds.Sound(DuelSoundAssets.Effect(DuelSoundCue.Damage)) is null, "E25 a sound comes from the first pack that has its name, in any format");
+            check(DuelSoundAssets.CanBeReplaced(DuelSoundAssets.TributeImpact) && !DuelSoundAssets.CanBeReplaced(NativeOpeningPlayback.VoicePath(0x10000025)), "E25 packs change effects and music, never the voices");
 
             string art = Path.Combine(root, "art"), made = Path.Combine(root, "made.zip");
             Directory.CreateDirectory(art);

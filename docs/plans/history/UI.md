@@ -236,3 +236,16 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
   trazem `user/packs` e `user/decks`. A pasta comum chama-se só `YAMI`; a antiga, `YugiRE`, não é mais procurada.
 - `tools/upscale`: registrado o hash do Real-ESRGAN para Windows, sem o qual o script parava na primeira execução; `-Prefix` aceita uma lista com `-File`.
 - **Não conferido:** `upscale_sprites.ps1` no Windows.
+
+### 27/12/2026 — U6 só o F4; tela cheia no Windows
+
+- Pedido do mantenedor: um amigo podia ligar um modo errado sem querer. As escolhas soltas saíram das Options e do arquivo; um `options.json` antigo com elas é lido sem efeito.
+- **Alt+Tab:** a versão Windows sob Proton, com uma sonda em `GetWindowLong`: antes `WS_EX_TOPMOST` ligado, agora desligado, com a janela ainda em 0,0–1280×800.
+- **Não conferido:** Alt+Tab num Windows de verdade.
+
+<a id="e25"></a>
+
+### 27/12/2026 — E25 sons em pacotes
+
+- Conferido com um pacote de tons puros e a saída de áudio gravada: música `.ogg` no menu, efeito `.mp3` ao confirmar, F4 volta à música do original e um `.ogg` quebrado cai no original.
+- **Não conferido:** `tribute_impact` ouvido num duelo.

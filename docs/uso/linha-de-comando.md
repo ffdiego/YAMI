@@ -12,7 +12,7 @@ caminho do `data.dat`, o jogo o procura ao lado do executável, na pasta atual e
 | `--opponent=joey\|kaiba\|yugi\|random` | Adversário da CPU só nesta execução (a escolha fica em Options). `--kaiba-dat=PATH` e `--yugi-dat=PATH` dizem onde está o `data.dat` dele. |
 | `--classic`, `--instant` | Metade da velocidade ou sem animação; o padrão é Fast (igual ao original em `-speedy`). |
 | `--speed=0.5\|1\|1.5`, `--user-dir=DIR` | Velocidade do duelo só nesta execução; pasta das opções e dos decks (padrão: `user/` ao lado do executável). |
-| `--duel-layout=ID` | Disposição da tela do duelo nesta execução: `classic` ou, no Enhanced, `tall-card` (o padrão dele). F2 troca durante o duelo e salva a escolha. |
+| `--duel-layout=ID` | Disposição da tela do duelo nesta execução: `classic` ou, no Enhanced, `tall-card` (o padrão dele). |
 | `--packs=DIR` | Pasta dos pacotes `.zip` do Enhanced nesta execução. Sem ela valem [estas](jogar.md#alta-definição); a lista fica em Options → Packs. |
 | `--hotseat`, `--test-fixture` | Desenvolvimento: duelo local com os dois lados na mão (aceita `--deck=`, `--deck-1=`), ou o mesmo com mãos cheias de cartas de teste. |
 | `--mute-joey` | Joey sem bustos e sem voz. |

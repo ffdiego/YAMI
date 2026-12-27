@@ -19,6 +19,11 @@ internal sealed class DuelAudioPlayer : IDisposable
 
     private DuelAudioPlayer(Archive archive) => this.archive=archive;
 
+    /// <summary>E25: what a pack has for a sound of the original, or null.</summary>
+    internal Func<string,PackFile?>? Replacement { get; set; }
+
+    PackFile? Packed(string path) => DuelSoundAssets.CanBeReplaced(path) && Replacement?.Invoke(path) is { } file && !failed.Contains(file.Name) ? file : null;
+
     internal static DuelAudioPlayer? Open(string? explicitPath,string? dataPath,bool disabled)
     {
         if(disabled)return null;
@@ -64,14 +69,26 @@ internal sealed class DuelAudioPlayer : IDisposable
         return archive.Read(path);
     }
 
-    Sound? Load(string path)
+    /// <summary>The sound, a pack's or the original's, decoded once.</summary>
+    Sound? Find(string path)
+    {
+        if(Packed(path) is { } packed)
+        {
+            if(effects.TryGetValue(packed.Name,out var replaced))return replaced;
+            if(Load(packed.Name,packed) is { } loaded)return effects[packed.Name]=loaded;
+        }
+        if(effects.TryGetValue(path,out var sound))return sound;
+        return path!=DuelSoundAssets.TributeImpact&&Load(path,null) is { } original?effects[path]=original:null;
+    }
+
+    Sound? Load(string path,PackFile? packed)
     {
         if(failed.Contains(path))return null;
         try
         {
-            byte[] bytes=NativeWaveInfo.PrepareVoiceArchiveEntry(Read(path),out _);
-            var wave=Raylib.LoadWaveFromMemory(".wav",bytes);
-            if(!Raylib.IsWaveValid(wave))throw new InvalidDataException("Could not decode WAV.");
+            byte[] bytes=packed?.Read()??NativeWaveInfo.PrepareVoiceArchiveEntry(Read(path),out _);
+            var wave=Raylib.LoadWaveFromMemory(packed?.Extension??".wav",bytes);
+            if(!Raylib.IsWaveValid(wave))throw new InvalidDataException("Could not decode the sound.");
             try
             {
                 if(wave.SampleRate==0||wave.SampleCount==0||
@@ -95,8 +112,7 @@ internal sealed class DuelAudioPlayer : IDisposable
     /// <summary>Decodes a sound into the cache ahead of its first Play. Safe to repeat.</summary>
     internal void Preload(string path)
     {
-        if(disposed||effects.ContainsKey(path))return;
-        if(Load(path) is { } sound)effects.Add(path,sound);
+        if(!disposed)_=Find(path);
     }
 
     /// <summary>Everything a duel plays as a one-shot: the effects, and the opponent's voices.</summary>
@@ -104,21 +120,14 @@ internal sealed class DuelAudioPlayer : IDisposable
     {
         // Opening voices (the first thing a duel plays) come first, then the effects heard right after it.
         var voices=character.Voices.ToArray();
-        return voices.Take(3).Concat(Enum.GetValues<DuelSoundCue>().Select(DuelSoundAssets.Effect)).Concat(voices.Skip(3));
+        return voices.Take(3).Concat(Enum.GetValues<DuelSoundCue>().Select(DuelSoundAssets.Effect)).Append(DuelSoundAssets.TributeImpact).Concat(voices.Skip(3));
     }
 
     internal void Play(DuelSoundCue cue) => PlayFile(DuelSoundAssets.Effect(cue));
 
     internal void PlayFile(string path)
     {
-        if(disposed)return;
-        if(!effects.TryGetValue(path,out var sound))
-        {
-            if(Load(path) is not { } loaded)return;
-            sound=loaded;
-            effects.Add(path,sound);
-        }
-        Raylib.PlaySound(sound);
+        if(!disposed&&Find(path) is { } sound)Raylib.PlaySound(sound);
     }
 
     // One owned voice playback for V31 busts. The cache owns the Sound;
@@ -129,13 +138,7 @@ internal sealed class DuelAudioPlayer : IDisposable
     internal bool PlayBustVoice(string path)
     {
         StopOpeningVoice();
-        if(disposed)return false;
-        if(!effects.TryGetValue(path,out var sound))
-        {
-            if(Load(path) is not { } loaded)return false;
-            sound=loaded;
-            effects.Add(path,sound);
-        }
+        if(disposed||Find(path) is not { } sound)return false;
         openingVoice=sound;
         Raylib.PlaySound(sound);
         return true;
@@ -168,16 +171,18 @@ internal sealed class DuelAudioPlayer : IDisposable
     internal void UpdateMusic(string? path)
     {
         if(disposed)return;
-        if(!string.Equals(path,musicPath,StringComparison.OrdinalIgnoreCase))
+        var packed=path is null?null:Packed(path);
+        if(!string.Equals(packed?.Name??path,musicPath,StringComparison.OrdinalIgnoreCase))
         {
             StopMusic();
-            musicPath=path;
-            if(path is not null) music=LoadMusic(path);
+            musicPath=packed?.Name??path;
+            // A pack's file that does not play is not asked for again: the next frame takes the original's.
+            if(musicPath is not null) music=LoadMusic(musicPath,packed);
         }
         if(music is { } current) Raylib.UpdateMusicStream(current);
     }
 
-    Music? LoadMusic(string path)
+    Music? LoadMusic(string path,PackFile? packed)
     {
         if(failed.Contains(path)) return null;
         GCHandle buffer=default;
@@ -185,13 +190,13 @@ internal sealed class DuelAudioPlayer : IDisposable
         bool valid=false;
         try
         {
-            byte[] bytes=NativeWaveInfo.PrepareVoiceArchiveEntry(Read(path),out _);
-            // raylib's decoder retains a pointer into the WAV for the life
+            byte[] bytes=packed?.Read()??NativeWaveInfo.PrepareVoiceArchiveEntry(Read(path),out _);
+            // raylib's decoder retains a pointer into the file for the life
             // of the stream, including across compacting collections.
             buffer=GCHandle.Alloc(bytes,GCHandleType.Pinned);
-            stream=Raylib.LoadMusicStreamFromMemory(".wav",bytes);
+            stream=Raylib.LoadMusicStreamFromMemory(packed?.Extension??".wav",bytes);
             valid=Raylib.IsMusicValid(stream);
-            if(!valid) throw new InvalidDataException("Could not decode music WAV.");
+            if(!valid) throw new InvalidDataException("Could not decode the music.");
             stream.Looping=true;
             Raylib.SetMusicVolume(stream,0.35f);
             Raylib.PlayMusicStream(stream);

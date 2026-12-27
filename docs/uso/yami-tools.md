@@ -129,10 +129,36 @@ Um pacote é um `.zip` com um `pack.json` opcional (`name`, `version`, `descript
 | `cards/art/` | ilustração quadrada de cada carta, `<passcode>.jpg` ou `.png` |
 | `cards/template/` | molduras, ícones e fontes, com os nomes do `card-template fetch` |
 | `sprites/` | os mesmos caminhos do data.dat: um `.bmp`/`.yga` substitui a entrada; um `.png` no lugar de um `.bmp` é a versão ampliada (2× ou mais) |
+| `sounds/` | efeitos e músicas, com o [nome do original](#sons) |
 
 ```sh
 # Um pacote com os sprites ampliados por tools/upscale (passo a passo em tools/upscale/README.md):
 dotnet run --project src/tools/YAMI.Tools -- pack create highresjoeyui.zip --name "High resolution UI" --version 1.0 --sprites data
+```
+
+### Sons
+
+Um arquivo `.wav`, `.ogg` ou `.mp3` em `sounds/` toca no lugar do som do jogo com o mesmo nome. O que faltar fica como no original, e F4 volta a todos os
+originais. As vozes não podem ser trocadas, porque a boca dos personagens segue a duração delas.
+
+| Nome | Quando toca |
+| --- | --- |
+| `attack`, `damage`, `life_up` | ataque; perder e ganhar pontos de vida |
+| `card_attacked_brake`, `card_normal_brake`, `ignore` | carta destruída em batalha; destruída por efeito; excluída do jogo |
+| `card_move`, `card_open`, `magic_active` | carta que se move; que vira; ativação |
+| `ikenie`, `reborn`, `fusion1`, `fusion2` | tributo; invocação especial; começo e fim da fusão |
+| `tribute_impact` | o soco na mesa da invocação com tributo. O original não tem: sem pacote, fica mudo |
+| `start`, `turn_change`, `battle_turn` | começo do duelo; troca de turno; Battle Phase |
+| `gofuken` | cena de invocação do adversário |
+| `dice`, `uija`, `uija_all` | dado; cada letra do Destiny Board; as cinco |
+| `cursor`, `decide`, `return` | mudar de opção; confirmar; voltar |
+| `m_menu`, `m_kaban`, `m_jyank` | músicas do menu, da sala de 2 jogadores e da pedra, papel e tesoura |
+| `m_duel1`, `m_duel2`, `m_duel3`, `m_yuri`, `m_furi` | músicas do duelo; ganhando; perdendo |
+
+```sh
+# Os originais, para comparar; e um pacote com os seus:
+dotnet run --project src/tools/YAMI.Tools -- dat extract ../passion/Voice.dat --folder joey/english/internal --output scratch/sons
+dotnet run --project src/tools/YAMI.Tools -- pack create meus-sons.zip --name "Meus sons" --sounds minha-pasta
 ```
 
 ### Textos das cartas

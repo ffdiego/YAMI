@@ -50,8 +50,7 @@ Dá para jogar com o mouse, o teclado ou um controle, e misturar os três. As se
 | Outras teclas | O que faz |
 | --- | --- |
 | Esc | Fora do duelo, volta; na cena do adversário, pula |
-| F2 | Troca a disposição da tela (só em alta definição) |
-| F4 | Mostra o visual original e volta |
+| F4 | Troca entre alta definição e o jogo como no original |
 | F11 | Tela cheia |
 | F3 | Informações de depuração |
 | F10 ou `'` | [Console de laboratório](../architecture/duel-console.md): montar cenários, comprar, invocar |
@@ -66,9 +65,10 @@ Para montar ou conferir decks sem abrir o jogo, veja o [YAMI.Tools](yami-tools.m
 
 ## Alta definição
 
-Options → Graphics alterna entre o visual original, em 800×600, e o de alta definição, que ocupa a tela larga e é o padrão.
+O jogo abre em alta definição, na tela larga. **F4**, em qualquer tela, mostra tudo como no original, em 800×600, e volta. Imagens, animações,
+reações e sons trocam juntos; as regras são as mesmas.
 
-Pacotes (`.zip`) melhoram as artes das cartas e os botões, ou trocam os textos das cartas. Ligue ou desligue cada um em Options → Packs. O jogo
+Pacotes (`.zip`) melhoram as artes das cartas e os botões, ou trocam os textos das cartas e os [sons](yami-tools.md#sons). Ligue ou desligue cada um em Options → Packs. O jogo
 cria estas pastas ao abrir e procura nelas; a primeira vence se houver pacotes com o mesmo nome de arquivo:
 
 1. `user/packs/`, ao lado do executável: só para aquela cópia do jogo.

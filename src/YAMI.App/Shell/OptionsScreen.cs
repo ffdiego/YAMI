@@ -14,20 +14,24 @@ sealed record PlayerOptions
 {
     public double DuelSpeed { get; init; } = 1;
     public bool Fullscreen { get; init; }
-    /// <summary>High-definition cards and canvas (--enhanced), from the next start: they load with the game.</summary>
-    public bool Enhanced { get; init; } = true;
-    /// <summary>V61: draw between updates at the monitor's rate. Unset: only with --enhanced.</summary>
-    public bool? SmoothMotion { get; init; }
-    /// <summary>E9: cards turn over in perspective. Unset: only with --enhanced.</summary>
-    public bool? Turns3D { get; init; }
-    /// <summary>E10: light and specks around the cards. Unset: only with --enhanced.</summary>
-    public bool? Lights { get; init; }
-    /// <summary>E11: the activated card and the battling monsters shown large. Unset: only with --enhanced.</summary>
-    public bool? ExtraAnimations { get; init; }
-    /// <summary>E7: the opponent's reactions beside the duel instead of stopping it. Unset: only with --enhanced.</summary>
-    public bool? ReactionsBeside { get; init; }
+
+    // The player only chooses between the high definition and the original look, with F4 (maintainer, 27/12/2026). What follows are the parts
+    // of that choice, each still possible in the code: not in the Options, and neither read from the file nor written to it.
+    /// <summary>High-definition cards and canvas (--enhanced): they load with the game.</summary>
+    [JsonIgnore] public bool Enhanced { get; init; } = true;
+    /// <summary>V61: draw between updates at the monitor's rate. Unset: in high definition.</summary>
+    [JsonIgnore] public bool? SmoothMotion { get; init; }
+    /// <summary>E9: cards turn over in perspective. Unset: in high definition.</summary>
+    [JsonIgnore] public bool? Turns3D { get; init; }
+    /// <summary>E10: light and specks around the cards. Unset: in high definition.</summary>
+    [JsonIgnore] public bool? Lights { get; init; }
+    /// <summary>E11: the activated card and the battling monsters shown large. Unset: in high definition.</summary>
+    [JsonIgnore] public bool? ExtraAnimations { get; init; }
+    /// <summary>E7: the opponent's reactions beside the duel instead of stopping it. Unset: in high definition.</summary>
+    [JsonIgnore] public bool? ReactionsBeside { get; init; }
     /// <summary>E13: <see cref="DuelLayout.Id"/> of the duel screen. Unset: the look and feel's own.</summary>
-    public string? DuelLayout { get; init; }
+    [JsonIgnore] public string? DuelLayout { get; init; }
+
     /// <summary>E21: the packs, the first winning over the others. Unset, or missing one: it is on, above the rest.</summary>
     public IReadOnlyList<PackChoice>? Packs { get; init; }
     /// <summary>Who the duels against the computer are against: "joey", "kaiba", "yugi" or "random". Unset, or without his files: Joey.</summary>
@@ -108,7 +112,10 @@ static partial class Game
 
     static void ApplyFullscreen()
     {
-        if (Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode) != playerOptions.Fullscreen) Raylib.ToggleBorderlessWindowed();
+        if (Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode) == playerOptions.Fullscreen) return;
+        Raylib.ToggleBorderlessWindowed();
+        // raylib also keeps this window above all others, which on Windows hides the one Alt+Tab goes to.
+        if (OperatingSystem.IsWindows()) Raylib.ClearWindowState(ConfigFlags.TopmostWindow);
     }
 
     /// <summary>F11, on any screen. The style is left alone: during a duel, SetStyle would clear the cue in progress.</summary>
@@ -130,36 +137,22 @@ static partial class Game
         if (packsOpen) { DrawPacks(); return; }
         focusReach = 600; // the next line, however far aside its choices are
         var options = playerOptions;
-        OptionRow(368, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
+        var dim = new Color(170, 176, 186, 255);
+        OptionRow(380, "Duel speed", ["0.5x (normal)", "1x (speedy)", "1.5x"], Array.IndexOf(duelSpeeds, options.DuelSpeed),
             pick => options = options with { DuelSpeed = duelSpeeds[pick] });
         var opponents = OpponentChoices;
-        OptionRow(388, "Opponent", [.. opponents.Select(choice => choice.Name)], Math.Max(0, opponents.ToList().FindIndex(choice => choice.Id == options.Opponent)),
+        OptionRow(412, "Opponent", [.. opponents.Select(choice => choice.Name)], Math.Max(0, opponents.ToList().FindIndex(choice => choice.Id == options.Opponent)),
             pick => options = options with { Opponent = opponents[pick].Id });
-        if (opponents.Count == 1) UiText("Kaiba and Yugi: put their games beside Joey's", 360, 389, new Color(170, 176, 186, 255));
-        OptionRow(408, "Behaviour", ["Full", "No voice", "No reactions"], (int)options.Joey,
+        if (opponents.Count == 1) UiText("Kaiba and Yugi: put their games beside Joey's", 360, 413, dim);
+        OptionRow(444, "Behaviour", ["Full", "No voice", "No reactions"], (int)options.Joey,
             pick => options = options with { Joey = (JoeyBehavior)pick });
-        OptionRow(428, "Reactions", ["Stop the duel", "Beside the duel"], ReactionsBeside ? 1 : 0,
-            pick => options = options with { ReactionsBeside = pick == 1 });
-        OptionRow(448, "Card motion", ["Original", "Smooth"], SmoothMotion ? 1 : 0,
-            pick => options = options with { SmoothMotion = pick == 1 });
-        OptionRow(468, "Card turns", ["Original", "3D"], TurnsIn3D ? 1 : 0,
-            pick => options = options with { Turns3D = pick == 1 });
-        OptionRow(488, "Light effects", ["Off", "On"], LightsOn ? 1 : 0,
-            pick => options = options with { Lights = pick == 1 });
-        OptionRow(488, "Extra scenes", ["Off", "On"], ExtraAnimations ? 1 : 0,
-            pick => options = options with { ExtraAnimations = pick == 1 }, 440);
-        OptionRow(508, "Graphics", ["Original", "High definition"], options.Enhanced ? 1 : 0,
-            pick => options = options with { Enhanced = pick == 1 });
-        if (options.Enhanced != (enhanced is not null)) UiText("from the next start", 550, 509, Gold);
         int packsOn = ArrangedPacks.Count(choice => choice.On && InstalledPacks.Any(pack => pack.Pack is not null && pack.Id.Equals(choice.Id, StringComparison.OrdinalIgnoreCase)));
-        OptionRow(528, "Packs", [InstalledPacks.Count == 0 ? "None installed" : $"{packsOn} of {InstalledPacks.Count} on"], -1, _ => packsOpen = true);
-        if (PacksWaitForStart) UiText("from the next start", 550, 529, Gold);
-        var layouts = DuelLayouts;
-        OptionRow(548, "Duel layout (F2)", [.. layouts.Select(layout => layout.Name)], layouts.ToList().IndexOf(ActiveDuelLayout),
-            pick => options = options with { DuelLayout = layouts[pick].Id });
-        OptionRow(568, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
+        OptionRow(476, "Packs", [InstalledPacks.Count == 0 ? "None installed" : $"{packsOn} of {InstalledPacks.Count} on"], -1, _ => packsOpen = true);
+        if (PacksWaitForStart) UiText("from the next start", 550, 477, Gold);
+        OptionRow(508, "Full screen (F11)", ["Off", "On"], options.Fullscreen ? 1 : 0,
             pick => options = options with { Fullscreen = pick == 1 });
-        UiText("Right click or Backspace: back", 500, 569, new Color(170, 176, 186, 255));
+        if (enhanced is not null) UiText(enhancedView ? "F4: see the game as the original" : "F4: back to high definition", 110, 569, dim);
+        UiText("Right click or Backspace: back", 500, 569, dim);
 
         if (options != playerOptions)
         {
@@ -170,11 +163,10 @@ static partial class Game
         if (ButtonPressed(MouseButton.Right)) ReturnToMenu();
     }
 
-    /// <param name="left">Where the label is; the choices are 190 further, or right after it in the second half of a row.</param>
-    static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick, int left = 110)
+    static void OptionRow(int y, string label, string[] choices, int current, Action<int> pick)
     {
-        UiText(label, left, y, Color.White);
-        int x = left == 110 ? 300 : left + 110;
+        UiText(label, 110, y, Color.White);
+        int x = 300;
         for (int i = 0; i < choices.Length; i++)
         {
             int width = (int)UiTextWidth(choices[i]) + 12;

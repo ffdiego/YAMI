@@ -11,7 +11,7 @@ public static class PackCli
     public const string Usage = """
           pack cards [--art DIR] [--template DIR] [--output FILE.zip] [--force]
           pack create <FILE.zip> --name NAME [--version V] [--description TEXT]
-                      [--art DIR] [--template DIR] [--sprites DIR] [--force]
+                      [--art DIR] [--template DIR] [--sprites DIR] [--sounds DIR] [--force]
           pack show <FILE.zip | DIR>
 
         pack cards puts what hd-art fetch and card-template fetch downloaded into highrescards.zip, in the shared
@@ -37,11 +37,11 @@ public static class PackCli
             case ["text", ..]: return CardTextCli.Run(Parse(args[1..], "--language", "--database", "--map", "--output", "--force"), output);
             case ["create", var file, ..] when !file.StartsWith("--", StringComparison.Ordinal):
             {
-                var options = Parse(args[2..], "--name", "--version", "--description", "--art", "--template", "--sprites", "--force");
+                var options = Parse(args[2..], "--name", "--version", "--description", "--art", "--template", "--sprites", "--sounds", "--force");
                 string name = options.GetValueOrDefault("--name") ?? throw new ArgumentException("pack create needs --name.");
-                var folders = new[] { ("--art", ResourcePack.CardArt), ("--template", ResourcePack.CardTemplate), ("--sprites", ResourcePack.Sprites) }
+                var folders = new[] { ("--art", ResourcePack.CardArt), ("--template", ResourcePack.CardTemplate), ("--sprites", ResourcePack.Sprites), ("--sounds", ResourcePack.Sounds) }
                     .Where(kind => options.ContainsKey(kind.Item1)).Select(kind => (options[kind.Item1], kind.Item2)).ToArray();
-                if (folders.Length == 0) throw new ArgumentException("pack create needs at least one of --art, --template and --sprites.");
+                if (folders.Length == 0) throw new ArgumentException("pack create needs at least one of --art, --template, --sprites and --sounds.");
                 return Create(file, (name, options.GetValueOrDefault("--version"), options.GetValueOrDefault("--description")), folders, options.ContainsKey("--force"), output);
             }
             case ["show", var place]:

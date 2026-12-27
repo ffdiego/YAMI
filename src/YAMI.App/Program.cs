@@ -381,6 +381,7 @@ static partial class Game
         Raylib.SetTextureFilter(canvas.Texture, TextureFilter.Point);
         using var audio = error.Length == 0 ? DuelAudioPlayer.Open(Option(args,"--voice-dat="),dataArchivePath,args.Contains("--no-audio")) : null;
         duelAudio = audio;
+        if (audio is not null) audio.Replacement = path => enhanced is not null && enhancedView ? packsInUse?.Sound(path) : null;
         foreach (var other in otherOpponents.Values)
             if (other.VoiceFile is { } voices) audio?.Add(other.Character, voices);
         if (error.Length == 0)
@@ -570,6 +571,7 @@ static partial class Game
             }
 
             DrawSceneTransition();
+            DrawViewNotice();
             if (canvasZoom != 1) Raylib.EndMode2D();
             Raylib.EndTextureMode();
             if (replayDriver is not null) CaptureReplayTimingShot(canvas);
@@ -679,13 +681,22 @@ static partial class Game
         return failed == 0 ? 0 : 1;
     }
 
+    static double viewNoticeUntil;
+
     /// <summary>F4: switches between the Enhanced resources and the classic ones (see <see cref="enhancedView"/>).</summary>
     static void ToggleEnhancedView()
     {
         enhancedView = !enhancedView;
         if (spriteOverlay is not null) spriteOverlay.Paused = !enhancedView;
         graphics.RoundCards = enhancedView;
+        viewNoticeUntil = Raylib.GetTime() + 2.5;
         Console.WriteLine($"[enhanced] F4: {(enhancedView ? "enhanced" : "classic")} view");
+    }
+
+    static void DrawViewNotice()
+    {
+        if (Raylib.GetTime() < viewNoticeUntil)
+            UiMessage(enhancedView ? "High definition" : "Original look  (F4: back to high definition)", logicalWidth / 2, 20);
     }
 
     /// <summary>The canvas is the logical screen, one pixel each. Under --enhanced it is as large as the window shows it, at

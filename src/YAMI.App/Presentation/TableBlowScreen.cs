@@ -19,6 +19,7 @@ static partial class Game
         var at = DuelCardLayout.Center(DuelCardZone.Monster, player == ViewPlayer, zone);
         tableBlows.Clear(); // one fist at a time
         tableBlows.Add(new(new(at.X, at.Y), tributes, Random.Shared.Next()));
+        duelAudio?.PlayFile(DuelSoundAssets.TributeImpact);
     }
 
     static void AdvanceTableBlows()

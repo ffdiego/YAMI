@@ -133,14 +133,12 @@ Tela nova, sem seguir a original: as opções dela pouco interessam aqui.
 
 Feito em 21/12/2026 (`OptionsScreen.cs`):
 - **Velocidade do duelo:** 0,5× (normal), 1× (speedy) e 1,5× ([E8](ENHANCEMENTS.md#e8)).
-- **Movimento das cartas:** original ou suave ([V61](VISUALS.md#v61)).
-- **Opponent:** Joey, Kaiba, Yugi ou qualquer um deles ([I08](AI.md#i08)). **Reactions:** parando o duelo ou ao lado dele ([E7](ENHANCEMENTS.md#e7)).
+- **Opponent:** Joey, Kaiba, Yugi ou qualquer um deles ([I08](AI.md#i08)).
 - **Behaviour** (era "Joey"): completo, sem voz ou sem reações durante o duelo (confirmado pelo mantenedor; a dificuldade não entra aqui). Abertura e resultado continuam nos três casos.
-- **Virada das cartas:** original ou 3D ([E9](ENHANCEMENTS.md#e9)).
-- **Efeitos de luz:** desligados ou ligados ([E10](ENHANCEMENTS.md#e10)).
-- **Cenas extras:** desligadas ou ligadas ([E11](ENHANCEMENTS.md#e11)).
-- **Gráficos:** originais ou alta definição (o `--enhanced`, padrão desde 24/12/2026). Vale a partir da próxima abertura, porque os recursos carregam junto com o jogo; a tela avisa. Movimento suave, viradas, luz e cenas extras vêm ligados com ela, e cada um pode ser mudado à parte.
-- **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor).
+- **Visual:** só o F4, em qualquer tela: alta definição (como o jogo sempre abre) ou tudo como no original (mantenedor, 27/12/2026). Movimento, viradas, luz, cenas
+  extras, reações e disposição da mesa seguem o F4; saíram da tela e do `options.json`, e o F2 não existe mais. No código continuam separados (`PlayerOptions`).
+- **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor). No Windows ela não fica mais sempre no topo, o que escondia
+  a janela do Alt+Tab (27/12/2026): a `ToggleBorderlessWindowed` da raylib 5.5 liga isso sozinha.
 - As escolhas ficam em `options.json`, na pasta do usuário: `user/` ao lado do executável ou, se ela não aceitar gravação, `%appdata%/YAMI` (`UserDirectory`; `--user-dir=` muda). A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
 
 Falta:
@@ -176,6 +174,6 @@ Pedido do mantenedor (24/12/2026), antes do primeiro release: jogar pelo teclado
   As listas rolam ao passar da última linha. Escolha nossa: estas telas já não são as do original.
 - **Controle:** direcional ou alavanca esquerda, botão de baixo confirma, o da direita cancela, Start pergunta a fase.
 - **Diferenças do original:** Backspace também cancela (pedido do mantenedor); as setas repetem quando seguradas; F1 a F4 não levam às pilhas,
-  porque F2, F3 e F4 têm outro uso aqui.
+  porque F3 e F4 têm outro uso aqui.
 
 Status: `Concluído` (24/12/2026). [Relato](history/UI.md#u8)

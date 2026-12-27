@@ -55,8 +55,8 @@ static partial class Game
 
     static string PackContents(ResourcePack pack)
     {
-        int art = pack.Count(ResourcePack.CardArt), template = pack.Count(ResourcePack.CardTemplate), sprites = pack.Count(ResourcePack.Sprites);
-        string[] parts = [.. new[] { art > 0 ? $"{art} card picture{(art == 1 ? "" : "s")}" : "", template > 0 ? "card frames" : "", sprites > 0 ? $"{sprites} image{(sprites == 1 ? "" : "s")} of the game" : "", pack.Find(ResourcePack.CardText) is null ? "" : "card names and descriptions" }.Where(part => part.Length > 0)];
+        int art = pack.Count(ResourcePack.CardArt), template = pack.Count(ResourcePack.CardTemplate), sprites = pack.Count(ResourcePack.Sprites), sounds = pack.Count(ResourcePack.Sounds);
+        string[] parts = [.. new[] { art > 0 ? $"{art} card picture{(art == 1 ? "" : "s")}" : "", template > 0 ? "card frames" : "", sprites > 0 ? $"{sprites} image{(sprites == 1 ? "" : "s")} of the game" : "", sounds > 0 ? $"{sounds} sound{(sounds == 1 ? "" : "s")}" : "", pack.Find(ResourcePack.CardText) is null ? "" : "card names and descriptions" }.Where(part => part.Length > 0)];
         return parts.Length > 0 ? string.Join(", ", parts) : "nothing the game uses";
     }
 

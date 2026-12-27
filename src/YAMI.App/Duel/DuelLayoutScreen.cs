@@ -54,18 +54,6 @@ static partial class Game
     static int DuelWidth() => ActiveDuelLayout.Width(Raylib.GetScreenWidth() / (double)Math.Max(1, Raylib.GetScreenHeight()));
     static int DuelTableShift => ActiveDuelLayout.TableLeft(logicalWidth) - DuelLayout.NativeTableLeft;
 
-    /// <summary>F2 in a duel: the next arrangement, at once.</summary>
-    static void ReadDuelLayoutKey()
-    {
-        if (ConsoleCapturesInput || !Raylib.IsKeyPressed(KeyboardKey.F2)) return;
-        var layouts = DuelLayouts;
-        if (layouts.Count < 2) return;
-        int next = (layouts.ToList().IndexOf(ActiveDuelLayout) + 1) % layouts.Count;
-        ChangePlayerOptions(playerOptions with { DuelLayout = layouts[next].Id }, applyStyle: false);
-        layoutNoticeUntil = Raylib.GetTime() + 2.5;
-    }
-    static double layoutNoticeUntil;
-
     /// <summary>What is behind and around the table.</summary>
     static void DrawDuelSurround()
     {
@@ -245,12 +233,5 @@ static partial class Game
         int x = right ? logicalWidth - width - 14 : 14, y = (DuelLayout.Height - height) / 2;
         DrawCardShadow(new(x + 10 + width / 2f, y + 12 + height / 2f), width, height, 0, 110 * opacity);
         DrawInspectedCard(new(x, y, width, height), card, opacity);
-    }
-
-    static void DrawLayoutNotice()
-    {
-        if (Raylib.GetTime() >= layoutNoticeUntil) return;
-        using var canvas = new CanvasShift(-canvasShift);
-        UiMessage($"Layout: {ActiveDuelLayout.Name}  (F2)", logicalWidth / 2, 20);
     }
 }
