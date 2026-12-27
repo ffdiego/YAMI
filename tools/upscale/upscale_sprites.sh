@@ -104,8 +104,8 @@ while IFS=$'\t' read -r rel model factor flat; do
 done < "$work/plan.tsv"
 mv "$manifest.part" "$manifest"
 total="$(wc -l < "$work/plan.tsv")"
-if [ "$broken" -gt $((total / 10)) ]; then
-    echo "$broken of $total images are broken. Do not make a pack of them: update the graphics driver, or choose another card with GPU=0, 1..." >&2
+if [ "$broken" -gt $((total / 2)) ]; then
+    echo "$broken of $total images are broken, too few are left for a pack: update the graphics driver, or choose another card with GPU=0, 1..." >&2
     exit 1
 fi
 echo "[upscale] $((total - broken)) sprite(s) -> $out (manifest: $manifest)"

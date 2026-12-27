@@ -49,9 +49,9 @@ dotnet run --project src\tools\YAMI.Tools -- pack create "$env:LOCALAPPDATA\YAMI
 4. **Upscale**: each model runs once at 4x. Factors 2 and 3 are Lanczos reductions of that output, which is
    cleaner than a native 2x model.
 5. **Check**: some graphics cards give noise or black with one of the models and report no error. Each result is made small again and compared with its source;
-   a broken one is left out, and with more than 10% of them the script stops. On Windows the images go in batches of 24, each checked at once, and only what came
+   a broken one is left out, the game shows the original there, and with more than half of them the script stops. On Windows the images go in batches of 24, each checked at once, and only what came
    out broken is done again: with smaller tiles, then with `realesrgan-x4plus`, which looks about the same here. What the upscaler said of those batches is in
-   `scratch/upscale/problems.log`, with the card's name.
+   `scratch/upscale/problems.log`, with the card's name; `vkQueueSubmit failed -4` is the driver dropping the card, seen on an RTX 3060 Ti mostly with small images.
 6. **Output**: `OUT/<DAT path>.png` (default `data/`, ignored by git) and `OUT/upscale-manifest.tsv`, with the
    model, factor and SHA-256 of every input and output.
 

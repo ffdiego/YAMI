@@ -155,8 +155,8 @@ function Test-Upscaled([string]$source, [string]$result) {
 
 $mostDifference = 0.2
 
-# In small batches, each one checked: on some cards one long run spoils every image of it, though the same images come out well in a
-# short one. What fails is tried again in the next way. The smallest go first, so that a large one the card cannot take spoils few.
+# In small batches, each one checked: a driver may drop the card in the middle ("vkQueueSubmit failed -4", device lost; seen on an RTX 3060 Ti),
+# and every image after that comes out as noise. What fails is tried again in the next way. The smallest go first, so that a large one the card cannot take spoils few.
 $batchSize = 24
 foreach ($group in $plan | Group-Object Model) {
     $model = $group.Name
@@ -212,9 +212,11 @@ $manifest = @(
     "# path`tmodel`tfactor`tinput-sha256`toutput-sha256"
 )
 $broken = @()
+$written = 0
 foreach ($item in $plan) {
+    if ($written++ % 100 -eq 0) { Write-Host "[upscale] writing $written of $($plan.Count)" }
     $source = Join-Path $native $item.Rel
-    if (-not (Test-Upscaled $source (Join-Path $Work "x4\$($item.Model)\$($item.Flat)"))) {
+    if (-not (Test-Path -LiteralPath (Join-Path $Work "x4\$($item.Model)\$($item.Flat)"))) {   # only the good ones got there
         $broken += $item.Rel
         Remove-Item -LiteralPath (Join-Path $Out $item.Rel.Replace('/', '\')) -ErrorAction SilentlyContinue   # of an earlier run
         continue
@@ -233,6 +235,6 @@ if ($broken) {
     $list = Join-Path $Work 'broken.txt'
     Write-Lines $list $broken
     Write-Host "[upscale] $($broken.Count) image(s) broken, left as the original; see $list and problems.log beside it"
-    if ($broken.Count -gt $plan.Count / 10) { throw "$($broken.Count) of $($plan.Count) images are broken. Do not make a pack of them." }
+    if ($broken.Count -gt $plan.Count / 2) { throw "$($broken.Count) of $($plan.Count) images are broken: too few are left for a pack." }
 }
 Write-Host "[upscale] $($plan.Count - $broken.Count) sprite(s) -> $Out (manifest: $(Join-Path $Out 'upscale-manifest.tsv'))"

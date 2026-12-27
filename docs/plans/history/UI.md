@@ -257,8 +257,10 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
 ### 27/12/2026 — `tools/upscale`: placa que devolve lixo
 
 - O pacote feito pelo mantenedor no Windows saiu com cerca de 1190 imagens de ruído ou pretas, sem erro: só o modelo `realesrgan-x4plus-anime`; as 15 do
-  `realesrgan-x4plus` saíram certas. A causa na placa ou no driver não foi achada.
+  `realesrgan-x4plus` saíram certas. A causa: o driver derruba a placa no meio (`vkQueueSubmit failed -4`, device lost, numa RTX 3060 Ti) e o que vem depois sai como lixo.
 - Os scripts passaram a comparar cada resultado com a origem (bons até 0,09 de RMSE nas medidas; limite 0,2), e o do Windows troca de modelo sozinho.
 - Na segunda tentativa do mantenedor, nove imagens de teste saíram boas e as mesmas nove saíram quebradas na leva de 1194: o defeito é da leva grande, não do modelo.
   O `.ps1` passou a trabalhar em lotes de 24, conferidos um a um, e a refazer só o que falhou.
-- **Conferido** com o `.ps1` rodando no PowerShell do Linux e um Real-ESRGAN que estraga as levas grandes e duas imagens no modelo "anime". **Não conferido** no Windows.
+- **Conferido** com o `.ps1` rodando no PowerShell do Linux e um Real-ESRGAN que estraga as levas grandes e duas imagens no modelo "anime". No Windows, 1029 de 1209 imagens boas; quase todas as que faltaram são pequenas.
+  O pacote completo saiu do Linux, com as 15 do campo vindas do Windows; menu, lista de cartas e duelo vistos em 1920×1080 com ele.
+  O pacote completo foi feito no Linux, com as 15 do campo vindas do Windows.
