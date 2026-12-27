@@ -1,15 +1,9 @@
 namespace YAMI.Core;
 
-/// <summary>The game's folder in a place all programs share. It is <c>YAMI</c>; whoever has one of before the game had this name keeps using it.</summary>
+/// <summary>The game's folder, <c>YAMI</c>, in a place all programs share.</summary>
 public static class AppFolder
 {
-    public const string Name = "YAMI", Before = "YugiRE";
-
-    public static string In(string place)
-    {
-        string now = Path.Combine(place, Name), before = Path.Combine(place, Before);
-        return !Directory.Exists(now) && Directory.Exists(before) ? before : now;
-    }
+    public static string In(string place) => Path.Combine(place, "YAMI");
 
     /// <summary>Under the user's local application data, for what every copy of the game shares.</summary>
     public static string Shared(string folder) => Path.Combine(In(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)), folder);

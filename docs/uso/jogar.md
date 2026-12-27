@@ -68,8 +68,13 @@ Para montar ou conferir decks sem abrir o jogo, veja o [YAMI.Tools](yami-tools.m
 
 Options → Graphics alterna entre o visual original, em 800×600, e o de alta definição, que ocupa a tela larga e é o padrão.
 
-Pacotes de imagens (`.zip`) melhoram as artes das cartas e os botões. Ponha-os em `packs/`, dentro da pasta `user/`, e ligue ou desligue cada um
-em Options → Packs. Você pode [criar os seus](yami-tools.md).
+Pacotes (`.zip`) melhoram as artes das cartas e os botões, ou trocam os textos das cartas. Ligue ou desligue cada um em Options → Packs. O jogo
+procura nestas pastas, e a primeira vence se as duas tiverem um pacote com o mesmo nome de arquivo:
+
+1. `user/packs/`, ao lado do executável: só para aquela cópia do jogo.
+2. `~/.local/share/YAMI/packs/` no Linux, `%localappdata%\YAMI\packs\` no Windows: para todas as cópias do jogo no computador.
+
+Você pode [criar os seus](yami-tools.md).
 
 ### Cartas em português
 

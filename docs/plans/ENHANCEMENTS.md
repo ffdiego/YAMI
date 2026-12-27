@@ -65,7 +65,7 @@ Arte, pela ferramenta `YAMI.Tools hd-art`:
   - o `?misc=yes` só fornece os nomes beta;
   - 1109 de 1110 cartas mapeadas, com 21 correções manuais em `hd-art-overrides.json`.
 - A face usa o passcode canônico, que é a primeira impressão e a arte mais antiga. Todas as variantes estão no mapa e no cache (1177 imagens).
-- `hd-art fetch` baixa `cards_cropped/<passcode>.jpg` para `<LocalApplicationData>/YugiRE/hd-art`, a no máximo 10 req/s; o cache nunca é versionado.
+- `hd-art fetch` baixa `cards_cropped/<passcode>.jpg` para `<LocalApplicationData>/YAMI/hd-art`, a no máximo 10 req/s; o cache nunca é versionado.
 - `--hd-art=DIR` troca o cache.
 - `--hd-card-review=OUT.png [--hd-card-ids=...]` gera uma folha de revisão sem abrir tela.
 
@@ -129,7 +129,7 @@ Status: `Concluído` (11/12/2026). [Relato](history/ENHANCEMENTS.md#e4)
 Pedido do mantenedor (16/12/2026): as faces HD devem parecer cartas reais montadas num card maker como o do ygoprodeck, com os mesmos fundos, ícones e fontes.
 
 - Fonte dos recursos: `kooriookami/yugioh-card` (código MIT), commit fixado `085245a3` (12/07/2025), o último com fontes WOFF 1.0, já com a correção da `ygo-en-race`.
-- `YAMI.Tools card-template fetch` baixa 24 imagens e 5 fontes para um cache local nunca versionado (`<LocalApplicationData>/YugiRE/card-template`, ou `--cache DIR`), como o `hd-art fetch`. As imagens incluem os 7 frames, a máscara da arte, a estrela, os 6 ícones de subtipo, os 8 atributos `-en` e a régua `atk-def.svg`. `WoffToSfnt` converte WOFF em OTF/TTF para o raylib (zlib por tabela e diretório refeito).
+- `YAMI.Tools card-template fetch` baixa 24 imagens e 5 fontes para um cache local nunca versionado (`<LocalApplicationData>/YAMI/card-template`, ou `--cache DIR`), como o `hd-art fetch`. As imagens incluem os 7 frames, a máscara da arte, a estrela, os 6 ícones de subtipo, os 8 atributos `-en` e a régua `atk-def.svg`. `WoffToSfnt` converte WOFF em OTF/TTF para o raylib (zlib por tabela e diretório refeito).
 - `CardTemplate` e `TemplateAssets` carregam o cache na primeira composição. `DrawTemplateFace` segue o layout inglês do card maker (`yugioh-card/index.ts` e `en-style`, em coordenadas 1394×2031 escaladas para 472×688): frame, nome, atributo, estrelas ou `[Spell Card]`/`[Trap Card]` com o ícone, arte sob a máscara, linha de tipo, texto justificado (itálico na carta Normal) e ATK/DEF.
 - Texto: uma linha longa é comprimida na horizontal (como o `CompressText`); o corpo cai de 42 para 36 e depois é comprimido. `TemplateFont` lê `head`/`hhea` e converte o tamanho em em do canvas para o tamanho por ascent−descent do raylib (sem isso, os dígitos de ATK/DEF saíam 1,17× maiores e o corpo 1,34× menor). `lineHeight` de 1,15 no nome e no rótulo (padrão do `CompressText`), 1,02 no tipo e no corpo e 1,4 em ATK/DEF (o `Text` do Leafer usa 1,5; 1,4 alinha os números à base de "ATK/").
 - `SvgPathRaster` rasteriza a régua de ATK/DEF na CPU (M/L/C/Z, par-ímpar, 4×4 amostras).

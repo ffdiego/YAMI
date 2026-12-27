@@ -107,7 +107,7 @@ Formato:
 - **YGOPRODeck:** o arquivo `.ydk` dele também é texto, mas guarda códigos numéricos, não nomes; o site tem à parte um "Export to List", cujo formato não foi conferido. Importar `.ydk` pode ser um extra. Só entram cartas do catálogo do jogo.
 - O `.ydc` do original continua importável (`DeckFile`), para trazer decks antigos.
 - Nome do deck vira nome de arquivo: tratar caracteres proibidos e confirmar antes de sobrescrever.
-- **Pasta:** `user/decks`, na pasta do executável; se ela não aceitar gravação, `%appdata%/YugiRE` (mantenedor, 21/12/2026).
+- **Pasta:** `user/decks`, na pasta do executável; se ela não aceitar gravação, `%appdata%/YAMI` (mantenedor, 21/12/2026).
 
 Status: `Concluído`. [Relato](history/UI.md#u4)
 
@@ -141,7 +141,7 @@ Feito em 21/12/2026 (`OptionsScreen.cs`):
 - **Cenas extras:** desligadas ou ligadas ([E11](ENHANCEMENTS.md#e11)).
 - **Gráficos:** originais ou alta definição (o `--enhanced`, padrão desde 24/12/2026). Vale a partir da próxima abertura, porque os recursos carregam junto com o jogo; a tela avisa. Movimento suave, viradas, luz e cenas extras vêm ligados com ela, e cada um pode ser mudado à parte.
 - **Tela cheia:** na opção ou por F11 em qualquer tela (janela sem borda no tamanho do monitor).
-- As escolhas ficam em `options.json`, na pasta do usuário: `user/` ao lado do executável ou, se ela não aceitar gravação, `%appdata%/YugiRE` (`UserDirectory`; `--user-dir=` muda). A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
+- As escolhas ficam em `options.json`, na pasta do usuário: `user/` ao lado do executável ou, se ela não aceitar gravação, `%appdata%/YAMI` (`UserDirectory`; `--user-dir=` muda). A linha de comando vale mais, só naquela execução. O harness de replay, o console, as verificações e as telas de revisão ignoram o arquivo.
 
 Falta:
 - Volume de música, efeitos e voz: não foi pedido; sugestão.
