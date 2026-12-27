@@ -21,7 +21,12 @@ static partial class Game
     static string[] PackDirectories => Option(startupArgs, "--packs=") is { } only ? [only] : [PlayerPacksDirectory, PackLibrary.RoamingDirectory, PackLibrary.SharedDirectory];
 
     /// <summary>The folders for packs and decks, ready to receive files.</summary>
-    static void PreparePlayerFolders() => UserDirectory.Prepare([.. PackDirectories, Path.Combine(duelUserDir, "decks")]);
+    static void PreparePlayerFolders()
+    {
+        UserDirectory.Prepare([.. PackDirectories, Path.Combine(duelUserDir, "decks")]);
+        if (Option(startupArgs, "--packs=") is not null) return;
+        foreach (string file in PackLibrary.TakeIn(AppContext.BaseDirectory, PlayerPacksDirectory)) Console.WriteLine($"[packs] {file} was beside the game; now in {PlayerPacksDirectory}");
+    }
 
     static List<InstalledPack> InstalledPacks => installedPacks ??= PackLibrary.Discover(PackDirectories);
 

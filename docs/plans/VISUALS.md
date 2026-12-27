@@ -753,3 +753,19 @@ Status: `Concluído` (24/12/2026), notado pelo mantenedor: faltava a sombra do J
   tem sempre um pixel inteiro.
 
 [Relato](history/VISUALS.md#v64)
+
+## V65 — A carta excluída voa até a borda
+
+<a id="v65"></a>
+
+Status: `Concluído` (27/12/2026), notado pelo mantenedor na Lightforce Sword.
+
+- **`0x8E` para a região `0x0F`** (`00408EE0`) pede uma viagem à `0040CDB0`, como qualquer carta que se move. A exclusão (V26) só começa quando ela chega. Antes o clarão surgia
+  na borda com a carta já sumida da mão ou do Cemitério.
+- **Lightforce Sword:** a carta sai da mão virando para baixo, conta na seta de cartas fora do jogo e, na volta, viaja da seta para a mão depois do aviso (`0x73`).
+  Antes sumia e reaparecia, sem nada na tela.
+- **Partículas da exclusão:** o fundo de `jyoga_ryusi1` a `6.bmp` é (1, 255, 0), e não o verde puro dos outros; o fim do clarão ficava verde.
+
+Aberto: exclusão a partir do Deck e do campo, sem amostra do original, continuam sem viagem. Clicar na seta não mostra a carta guardada pela Lightforce Sword.
+
+[Relato](history/VISUALS.md#v65)

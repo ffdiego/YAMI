@@ -160,7 +160,8 @@ static partial class Game
     static void DrawAltExTexture(string name,CardBounds b,int intensity,int rotation)
     {
         if(b.Width<=0||b.Height<=0||intensity<=0)return;
-        var t=graphics.Texture(name);
+        // The background of the particles is (1, 255, 0), not the pure green of the other sprites.
+        var t=NativeExclusionResources.IsParticleBitmap(name)?graphics.CornerKeyedBitmapTexture(name):graphics.Texture(name);
         Raylib.DrawTexturePro(t,new Rectangle(0,0,t.Width,t.Height),
             new Rectangle(b.X+b.Width/2,b.Y+b.Height/2,b.Width,b.Height),
             new Vector2(b.Width/2,b.Height/2),rotation,new Color(255,255,255,Math.Clamp(intensity,0,255)));

@@ -97,7 +97,7 @@ public sealed class OnlineServer
             else if (entry is HostMessage host)
             {
                 if (Resolve(connection, host.Name, host.Deck, host.Persona) is not { } player) return;
-                Host(connection, player);
+                if (!Host(connection, player)) { connection.Fail(NameTaken(player.Name)); return; }
             }
             else if (entry is JoinMessage join)
             {
@@ -185,18 +185,24 @@ public sealed class OnlineServer
         else host.Start();
     }
 
-    /// <summary>A hosted game (2-Player Duel): a room of its own, listed for guests until one joins it.</summary>
-    private void Host(Connection connection, MatchPlayer player)
+    /// <summary>A hosted game (2-Player Duel): a room of its own, listed for guests until one joins it. False when a listed game already has that
+    /// name: the guests could not tell them apart.</summary>
+    private bool Host(Connection connection, MatchPlayer player)
     {
         string id;
         lock (lobbyLock)
         {
+            if (waiting.Values.Any(game => game.Listed && game.Player.Name.Equals(player.Name, StringComparison.OrdinalIgnoreCase))) return false;
             id = $"g{++hostedCount}-{RandomNumberGenerator.GetHexString(4, lowercase: true)}";
             waiting[id] = (connection, player, true, ++waitingOrder);
         }
         connection.Send(new WaitingMessage(id));
         NotifyBrowsers();
+        return true;
     }
+
+    /// <summary>What a player is told when somebody already hosts under that name.</summary>
+    public static string NameTaken(string name) => $"{name} is already hosting a game. Go back and choose another name.";
 
     /// <summary>A guest joins a hosted game; false when the game is gone (taken, or its host left).</summary>
     private bool EnterGame(Connection connection, MatchPlayer player, string game)

@@ -4,7 +4,7 @@ using YAMI.Online;
 using Raylib_cs;
 
 /// <summary>
-/// The App as an online client (O04). <c>--online=ws://host:5180/ws</c> joins the server with
+/// The App as an online client (O04). <c>--online=ws://host:6666/ws</c> joins the server with
 /// <c>--name=</c>, the deck of <c>--deck=</c> (or a random one) and an optional <c>--room=</c>. The duel on screen is
 /// the <see cref="MatchClient"/>'s mirror: every local move goes through <see cref="Duel.Submit"/>, waits for the
 /// server, and the opponent's moves arrive as intents replayed on the mirror and presented by the usual gate.

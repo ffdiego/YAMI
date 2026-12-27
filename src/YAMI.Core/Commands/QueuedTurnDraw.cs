@@ -125,8 +125,12 @@ public sealed partial class Duel
             return new(CommandOutcome.Skipped, "Hand occurrence is no longer present.");
         hands[command.Side].RemoveAt(index);
         setAsideCards.Add((command.Side, card, command.DueTurn, command.Source));
+        CardBanished?.Invoke(new(command.Side, DuelZone.Hand, null) { Moved = card, Index = index });
         return new(CommandOutcome.Applied);
     }
+
+    /// <summary>How many of the side's cards are kept face-down outside the field.</summary>
+    public int SetAsideCount(int side) => setAsideCards.Count(held => held.Owner == side);
 
     /// <summary>The card whose effect gives a set-aside card back to the side now (Lightforce Sword), or null.</summary>
     public Card? SetAsideReturnedBy(int side) => setAsideCards.FirstOrDefault(held => held.Owner == side && held.DueTurn <= Turn).Source;
@@ -140,6 +144,7 @@ public sealed partial class Duel
         var (_, card, _, _) = setAsideCards[index];
         setAsideCards.RemoveAt(index);
         hands[command.Side].Add(card);
+        SetAsideReturned?.Invoke(new(command.Side, hands[command.Side].Count - 1, card, FromDeck: true));
         CheckExodia(command.Side);
         if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
             followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));

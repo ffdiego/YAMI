@@ -264,3 +264,8 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
 - **Conferido** com o `.ps1` rodando no PowerShell do Linux e um Real-ESRGAN que estraga as levas grandes e duas imagens no modelo "anime". No Windows, 1029 de 1209 imagens boas; quase todas as que faltaram são pequenas.
   O pacote completo saiu do Linux, com as 15 do campo vindas do Windows; menu, lista de cartas e duelo vistos em 1920×1080 com ele.
   O pacote completo foi feito no Linux, com as 15 do campo vindas do Windows.
+
+### 27/12/2026 — E21 pacotes ao lado do executável
+
+- Ao abrir, o jogo leva para `user/packs/` os `.zip` ao lado dele que forem pacotes (ideia do mantenedor, para a primeira vez; vale sempre, porque um pacote pode chegar depois). Outros `.zip`,
+  como o da própria versão, ficam onde estão.

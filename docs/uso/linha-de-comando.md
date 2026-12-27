@@ -24,7 +24,7 @@ caminho do `data.dat`, o jogo o procura ao lado do executável, na pasta atual e
 | `--duel-console`, `--duel-script=ARQ` | Console de laboratório vazio, ou executando um roteiro. |
 | `--duel-headless` | Duelo CPU × CPU sem janela, para regressão. |
 | `--server=ENDEREÇO` | Servidor do 2-Player Duel só nesta execução, no lugar do `MasterServer` do [appsettings.json](partidas-em-rede.md#appsettingsjson). |
-| `--online=ws://HOST:5180/ws [--name=] [--room=] [--deck=]` | Duelo online contra outro jogador no `YAMI.Server`, com o deck de `--deck=` ou um aleatório. |
+| `--online=ws://HOST:6666/ws [--name=] [--room=] [--deck=]` | Duelo online contra outro jogador no `YAMI.Server`, com o deck de `--deck=` ou um aleatório. |
 | `--online-cpu`, `--persona=`, `--online-exit`, `--online-trace=ARQ` | Online: a CPU joga o assento local; persona do assento; sai ao fim (código 0 sem divergência); grava cada mensagem do protocolo. |
 | `--replay-timing=X.ydr [--timing-out=out.json] [--timing-draws=N]` | Toca um replay do original e grava o tempo de cada comando. |
 | `--duel-theme=DIR`, `--duel-board-dat=`, `--duel-back-dat=` | Tema, tabuleiro e verso de carta alternativos. |

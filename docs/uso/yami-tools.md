@@ -113,6 +113,17 @@ Sem o template, as faces usam o frame desenhado em código.
 
 ### Pacotes
 
+Os dois pacotes de cartas, do zero, numa máquina com o SDK do .NET 10 (o passo a passo está nas seções acima e em [Textos das cartas](#textos-das-cartas)):
+
+```sh
+dotnet run --project src/tools/YAMI.Tools -- hd-art fetch            # as ilustrações, uns 130 MB
+dotnet run --project src/tools/YAMI.Tools -- card-template fetch     # molduras, ícones, fontes e o verso
+dotnet run --project src/tools/YAMI.Tools -- pack cards              # highrescards.zip
+dotnet run --project src/tools/YAMI.Tools -- pack text               # cards-pt.zip
+```
+
+Eles saem em `~/.local/share/YAMI/packs/` (`%localappdata%\YAMI\packs\` no Windows); `--output ARQUIVO.zip` muda o lugar.
+
 O que foi baixado vira um pacote, que o jogo lê sem descompactar:
 
 ```sh

@@ -60,6 +60,8 @@ public sealed class ResourcePack : IDisposable
 
     /// <param name="path">With <c>/</c> or <c>\</c>, in any case.</param>
     public PackFile? Find(string path) => files.GetValueOrDefault(Key(path));
+    /// <summary>Whether it has anything the game knows how to use.</summary>
+    public bool HasContents => files.Keys.Any(name => new[] { CardArt, CardTemplate, Sprites, Sounds, CardText }.Any(kind => name.StartsWith(kind, StringComparison.OrdinalIgnoreCase)));
     public int Count(string folder) => files.Keys.Count(name => name.StartsWith(folder, StringComparison.OrdinalIgnoreCase));
 
     /// <exception cref="InvalidDataException">It is not a zip, or its manifest is not valid.</exception>

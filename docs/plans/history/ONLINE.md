@@ -313,3 +313,16 @@ Validação:
   partida, sem divergência, até o roteiro fechar o jogo.
 
 Não verificado: Windows de verdade, o aviso do firewall dele, duas máquinas físicas e uma partida em rede até o fim nesses pacotes.
+
+### 27/12/2026 — O09 IPv6, porta 6666 e nomes
+
+Pedidos do mantenedor.
+
+- **Nome invisível em tela cheia:** o recorte do campo do nome não contava com a ampliação do Enhanced. O nome estava lá, mas fora da área desenhada; na janela de 800×600 aparecia.
+- **Sem nome escolhido**, o jogador recebe o de um monstro, numa palavra só (`CardNames.Lend`), no lugar do usuário do sistema. Não é salvo enquanto não for mudado.
+- **Nome em uso:** o servidor recusa uma segunda partida aberta com o mesmo nome, sem diferenciar maiúsculas. Na rede local, quem hospeda procura antes por 0,8 s.
+- **IPv6:** o servidor e o HOST escutavam só em IPv4; agora atendem nos dois. `MasterServer` aceita IPv6 com ou sem colchetes. Sem porta, vale a 6666 (era a 5180). A busca na rede local
+  continua por IPv4, na UDP 5181.
+- **Conferido:** duas CPUs pelo `YAMI.Server`, uma entrando pelo IPv6 global da máquina e outra por IPv4, mesma soma de estado no fim; o App com `--server=::1` lista a partida e tem o
+  nome repetido recusado.
+- **Não conferido:** IPv6 entre duas redes, atrás de roteador. Os navegadores bloqueiam a porta 6666, então a página de estado do servidor só abre neles em outra porta.

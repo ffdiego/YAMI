@@ -56,6 +56,19 @@ static class ResourcePackChecks
             check(Enumerable.Range(0, 200).AsParallel().WithDegreeOfParallelism(8).All(i => Text(installed[0].Pack!.Find(i % 2 == 0 ? "sprites/j/x.bmp" : "sprites/j/y.bmp")) == (i % 2 == 0 ? "a-x" : "a-y")),
                 "E21 several threads read a zip at once");
 
+            string game = Path.Combine(root, "game"), taken = Path.Combine(game, "user", "packs");
+            Directory.CreateDirectory(taken);
+            Zip(taken, "mine.zip", ("sprites/j/x.bmp", "old"));
+            Zip(game, "mine.zip", ("sprites/j/x.bmp", "new"));
+            Zip(game, "words.zip", ("text/cards.json", "{}"));
+            Zip(game, "YAMI-0.1.0.zip", ("YAMI/YAMI.exe", "game"), ("YAMI/appsettings.json", "{}"));
+            File.WriteAllText(Path.Combine(game, "broken.zip"), "hello");
+            var movedIn = PackLibrary.TakeIn(game, taken);
+            using (var replaced = ResourcePack.OpenZip(Path.Combine(taken, "mine.zip")))
+                check(movedIn.Order().SequenceEqual(["mine.zip", "words.zip"]) && Text(replaced.Find("sprites/j/x.bmp")) == "new" && File.Exists(Path.Combine(taken, "words.zip")) &&
+                    Directory.GetFiles(game, "*.zip").Select(Path.GetFileName).Order(StringComparer.Ordinal).SequenceEqual(["YAMI-0.1.0.zip", "broken.zip"], StringComparer.Ordinal) && PackLibrary.TakeIn(game, taken).Count == 0,
+                    "E21 a pack beside the game goes to the packs, and any other .zip stays");
+
             Directory.CreateDirectory(Path.Combine(root, "one", "sounds"));
             Directory.CreateDirectory(Path.Combine(root, "two", "sounds"));
             File.WriteAllText(Path.Combine(root, "one", "sounds", "Attack.ogg"), "one");

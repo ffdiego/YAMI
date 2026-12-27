@@ -27,10 +27,22 @@ internal static class LiveExclusionChecks
             for(int i=0;i<100&&q.IsBusy;i++)q.Tick();
             check(!q.IsBusy && d.Banished(side).Count==3 && events.Count==3 &&
                 events[0]==new DuelBanishment(side,DuelZone.Deck,null) &&
-                events[1]==new DuelBanishment(side,DuelZone.Hand,null) &&
+                events[1]==new DuelBanishment(side,DuelZone.Hand,null){Moved=template,Index=0} &&
                 events[2].Side==side && events[2].Source==DuelZone.Graveyard &&
                 events[2].VisibleCard==template,
                 "V26: applied only, public grave source, masked private sources");
+            // Lightforce Sword: out of the hand and off the field, but not among the cards removed from play.
+            var kept=Duel.FromPartialObservation(side,[template,template],new Card?[5],new Card?[5],8000);
+            var gone=new List<DuelBanishment>();
+            kept.CardBanished+=gone.Add;
+            var keepQueue=kept.CreatePrimitiveActionQueue();
+            int owner=kept.HandFor(side).Count==2?side:1-side;
+            kept.TryCaptureCardTarget(owner,DuelZone.Hand,1,out var second);
+            keepQueue.EnqueueBatch([new SetAsideFromHandCommand(owner,second,9,template)]);
+            for(int i=0;i<100&&keepQueue.IsBusy;i++)keepQueue.Tick();
+            check(gone.Count==1 && gone[0]==new DuelBanishment(owner,DuelZone.Hand,null){Moved=template,Index=1} && kept.SetAsideCount(owner)==1 &&
+                kept.SetAsideCount(1-owner)==0 && kept.Banished(owner).Count==0 && kept.HandFor(owner).Count==1,
+                "V26: a card kept outside the field leaves the hand face-down, for the viewer to see it go");
             foreach(var e in events)
             {
                 var start=NativeExclusionDestination.Start(e.Side,e.VisibleCard is not null,77);

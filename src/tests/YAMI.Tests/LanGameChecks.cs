@@ -12,9 +12,12 @@ static class LanGameChecks
 
     private static async Task RunAsync(Action<bool, string> check)
     {
-        check(ServerAddress.Parse("192.168.0.10") == new Uri("ws://192.168.0.10:5180/ws") && ServerAddress.Parse(" duels.example.org:7000 ") == new Uri("ws://duels.example.org:7000/ws") &&
+        check(ServerAddress.Parse("192.168.0.10") == new Uri("ws://192.168.0.10:6666/ws") && ServerAddress.Parse(" duels.example.org:7000 ") == new Uri("ws://duels.example.org:7000/ws") &&
             ServerAddress.Parse("wss://duels.example.org/ws") == new Uri("wss://duels.example.org/ws") && ServerAddress.Parse("ws://10.0.0.2:5180") == new Uri("ws://10.0.0.2:5180/ws") &&
             ServerAddress.Parse("http://example.org") is null && ServerAddress.Parse("not an address") is null, "O09 the address of a server as people write it");
+        check(ServerAddress.Parse("2001:db8:80::10") == new Uri("ws://[2001:db8:80::10]:6666/ws") && ServerAddress.Parse("[2001:db8::80]") == new Uri("ws://[2001:db8::80]:6666/ws") &&
+            ServerAddress.Parse("[2001:db8::10]:7000") == new Uri("ws://[2001:db8::10]:7000/ws") && ServerAddress.Parse("example.org:80") == new Uri("ws://example.org:80/ws") &&
+            ServerAddress.Parse("::1") == new Uri("ws://[::1]:6666/ws"), "O09 an IPv6 address, with brackets or not, and the port when none is written");
 
         var deck = OnlineSnapshotChecks.SyntheticDeck();
         var catalog = deck.GroupBy(card => card.Id).Select(group => group.First()).ToArray();
@@ -32,6 +35,13 @@ static class LanGameChecks
         using var stranger = new LanBrowser(catalog.Take(3), searchPort);
         var host = new LanHost(catalog, port: 0, searchPort: searchPort, matchSeed: () => 7);
         check(host.CanBeFound && host.Port > 0, "O09 a host listens and can be found");
+        if (Socket.OSSupportsIPv6)
+            using (var six = await OnlineConnection.OpenAsync(new($"ws://[::1]:{host.Port}/ws"), catalog, new BrowseMessage()))
+            {
+                OnlineMessage? listed = null;
+                for (int i = 0; i < 500 && !six.TryTake(out listed!); i++) await Task.Delay(10, timeout.Token);
+                check(listed is GamesMessage, "O09 a host answers over IPv6 as well");
+            }
         await Task.Delay(1500, timeout.Token);
         check(browser.Games.Count == 0, "O09 a host with no open game is not listed");
 
@@ -40,6 +50,10 @@ static class LanGameChecks
         check(games is [{ HostName: "Host", SameVersion: true } only] && only.Host.Port == host.Port, "O09 the guest sees the host's game, once, by its name");
         check(await Look(stranger, found => found.Count > 0) is [{ HostName: "Host", SameVersion: false }], "O09 a game with other cards is marked");
         if (games.Count == 0) return;
+        check(await LanHost.NameInUseAsync(catalog, " host ", searchPort, timeout.Token) && !await LanHost.NameInUseAsync(catalog, "Hosts", searchPort, timeout.Token),
+            "O09 a name with a game open on the network is in use");
+        var sameName = await OnlineBot.RunAsync(host.Local, "HOST", onlineDeck, catalog, cancellation: timeout.Token, lobby: OnlineLobbyEntry.Host);
+        check(sameName.Failure?.Contains("already hosting", StringComparison.Ordinal) == true && host.Server.OpenGames().Count == 1, "O05 a server lists one game under a name");
 
         // Two games on one computer: both are found, and both can be told apart.
         using (var second = new LanHost(catalog, port: host.Port, searchPort: searchPort))

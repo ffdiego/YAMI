@@ -69,7 +69,7 @@ internal static class LanSearch
 /// </summary>
 public sealed class LanHost : IDisposable
 {
-    public const int DefaultPort = 5180, DefaultSearchPort = 5181;
+    public const int DefaultPort = 6666, DefaultSearchPort = 5181;
     private const int MostConnections = 16;
 
     private readonly TcpListener listener;
@@ -109,14 +109,33 @@ public sealed class LanHost : IDisposable
         _ = Task.Run(AcceptAsync);
     }
 
+    /// <summary>Whether somebody on the network hosts a game under that name. It asks once, and waits a moment for an answer.</summary>
+    public static async Task<bool> NameInUseAsync(IReadOnlyList<Card> catalog, string name, int searchPort = DefaultSearchPort, CancellationToken cancellation = default)
+    {
+        name = OnlineIdentity.CleanName(name);
+        using var browser = new LanBrowser(catalog, searchPort);
+        for (int waited = 0; waited < 800; waited += 40)
+        {
+            if (browser.Games.Any(game => game.HostName.Equals(name, StringComparison.OrdinalIgnoreCase))) return true;
+            await Task.Delay(40, cancellation);
+        }
+        return false;
+    }
+
     private static TcpListener Listen(int port)
     {
         foreach (int wanted in new[] { port, 0 })
-        {
-            var listener = new TcpListener(IPAddress.Any, wanted);
-            try { listener.Start(); return listener; }
-            catch (SocketException) when (wanted != 0) { listener.Dispose(); }
-        }
+            foreach (var address in Socket.OSSupportsIPv6 ? new[] { IPAddress.IPv6Any, IPAddress.Any } : [IPAddress.Any])
+            {
+                var listener = new TcpListener(address, wanted);
+                try
+                {
+                    if (address == IPAddress.IPv6Any) listener.Server.DualMode = true; // IPv4 comes in there too
+                    listener.Start();
+                    return listener;
+                }
+                catch (SocketException) { listener.Dispose(); }
+            }
         throw new InvalidOperationException("No port to listen on.");
     }
 

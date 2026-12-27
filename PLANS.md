@@ -170,6 +170,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **V62 — Carta da mão sob o mouse caía a cada ação da fila.** Status: `Concluído` (22/12/2026). A altura passou a ser da carta (`HandLift`), não da posição, e a fila não a zera mais. [Detalhes](docs/plans/VISUALS.md#v62)
 - [x] **V63 — Cartas do deck para o cemitério (0x62).** Status: `Concluído` (24/12/2026). Cada carta viaja virada para cima, uma por uma, como no Needle Worm. Antes o jogo só esperava o tempo. [Detalhes](docs/plans/VISUALS.md#v63)
 - [x] **V64 — Preto das imagens YGA e a sombra do cursor.** Status: `Concluído` (24/12/2026). Sombras e contornos pretos deixavam de ser desenhados: voltou a do Joey na abertura, entre outras. [Detalhes](docs/plans/VISUALS.md#v64)
+- [x] **V65 — A carta excluída voa até a borda.** Status: `Concluído` (27/12/2026). Da mão e do Cemitério, como no original; Lightforce Sword com saída, seta e volta. [Detalhes](docs/plans/VISUALS.md#v65)
 
 ## Trilha AI
 

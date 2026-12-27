@@ -30,7 +30,7 @@ static partial class Game
         MoveToHandCommand { Source.Zone: DuelZone.Deck } toHand => NativeCommandPacing.DeckToHandUpdates(toHand.Side == ViewPlayer),
         MoveToHandCommand { Source.Zone: DuelZone.Graveyard } toHand =>
             NativeCommandPacing.GraveyardToHandUpdates(toHand.Side == ViewPlayer),
-        BanishCommand { Target.Zone: DuelZone.Graveyard or DuelZone.Hand } => NativeCommandPacing.BanishUpdates,
+        BanishCommand { Target.Zone: DuelZone.Graveyard or DuelZone.Hand } or SetAsideFromHandCommand => NativeCommandPacing.BanishUpdates,
         ReturnSetAsideCommand => NativeCommandPacing.SetAsideReturnUpdates,
         BecomeEquipCardCommand { Source.Zone: DuelZone.Graveyard } => NativeCommandPacing.GraveyardEquipUpdates,
         LinkEquipmentCommand => NativeCommandPacing.EquipLinkUpdates,

@@ -1,3 +1,4 @@
+using YAMI.Core;
 using System.Text;
 using YAMI.LookAndFeel;
 
@@ -16,7 +17,7 @@ internal static class TwoPlayerSceneChecks
         check(layout.Entries.Count == NativeTwoPlayerScene.Layout.Count && layout[1] == new NativeTwoPlayerScene.Entry(@"j\lan_duel\shatter_e.bmp", 260, 550) &&
             layout[14] == new NativeTwoPlayerScene.Entry(@"j\lan_duel\host_name.bmp", 144, 98) && layout[0].X == 0,
             "2P connect.txt gives fifteen entries in file order");
-        var scene = new NativeTwoPlayerScene(layout, "Joey", (154, 154), (30, 149), (262, 32));
+        var scene = new NativeTwoPlayerScene(layout, "Joey", "DarkMagician", (154, 154), (30, 149), (262, 32));
         check(scene.ShutterY == -550 && scene.State == NativeTwoPlayerScene.Phase.Name, "2P the shutter starts at -550 on name entry");
         var lever = scene.Draws().Single(d => d.Resource.EndsWith("switch.bmp"));
         check(lever is { SourceY: 108, SourceHeight: 41, Y: 378 }, "2P the lever starts down (frame 4 of 005DABB8)");
@@ -38,7 +39,19 @@ internal static class TwoPlayerSceneChecks
         while (scene.State == NativeTwoPlayerScene.Phase.Slide) scene.Update(new(0, 0));
         check(scene.State == NativeTwoPlayerScene.Phase.Select && scene.ShutterY is >= -320 and <= -318, "2P cancel slides the shutter back to Host/Guest");
 
-        var guest = new NativeTwoPlayerScene(layout, "Mai", (154, 154), (30, 149), (262, 32));
+        NativeTwoPlayerScene Lent() => new(layout, "DarkMagician", "DarkMagician", (154, 154), (30, 149), (262, 32));
+        NativeTwoPlayerScene typed = Lent(), kept = Lent(), emptied = Lent();
+        typed.Update(new(0, 0, Typed: "Mai"));
+        kept.Update(new(0, 0, Confirm: true));
+        emptied.Update(new(0, 0, Backspaces: 1));
+        bool wasEmpty = emptied.PlayerName.Length == 0;
+        emptied.Update(new(0, 0, Confirm: true));
+        check(typed.PlayerName == "Mai" && kept is { PlayerName: "DarkMagician", State: NativeTwoPlayerScene.Phase.ShutterIn } && wasEmpty && emptied is { PlayerName: "DarkMagician", State: NativeTwoPlayerScene.Phase.ShutterIn },
+            "2-player: a lent name gives way to what is typed, and fills a name left empty");
+        check(CardNames.InOneWord("Bubonic Vermin") == "BubonicVermin" && CardNames.InOneWord("Gaia's #2 dragon-lord") == "Gaias2DragonLord" &&
+            CardNames.Lend([new Card(1, 10, "Dark Magician", "", 0) { }], Random.Shared, 5) is null, "2-player: a card's name in one word");
+
+        var guest = new NativeTwoPlayerScene(layout, "Mai", "DarkMagician", (154, 154), (30, 149), (262, 32));
         guest.Update(new(0, 0, Confirm: true));
         while (guest.State == NativeTwoPlayerScene.Phase.ShutterIn) guest.Update(new(0, 0));
         guest.Update(new(260 + 311 + 5, -320 + 418 + 5, Click: true));

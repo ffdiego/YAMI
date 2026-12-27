@@ -96,7 +96,7 @@ Entrada pelo menu (17/12/2026), como no original: DUEL MODE abre o submenu de Du
   - persiana aberta;
   - host à espera ou lista de jogos do guest.
 - HOST abre um jogo listado no servidor. GUEST vê os jogos ao vivo e entra num deles. Depois segue o cliente online acima.
-- O nome fica em `user/online.json`; sem ele, vale o usuário do sistema, senão "Nameless". O servidor vem de `--server=`, senão do `appsettings.json`; sem nenhum, a partida é na rede local ([O09](#o09)). O original guardava HostName/PortNo no registro, sem campo na tela.
+- O nome fica em `user/online.json`; sem ele, vale o de um monstro qualquer (27/12/2026). O servidor vem de `--server=`, senão do `appsettings.json`; sem nenhum, a partida é na rede local ([O09](#o09)). O original guardava HostName/PortNo no registro, sem campo na tela.
 - O deck é o do Single Duel.
 
 Validado em Xvfb com entrada X falsa:

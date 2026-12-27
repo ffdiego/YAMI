@@ -56,6 +56,29 @@ public static class PackLibrary
     /// <summary>The same in the application data folder, the first one many people look for.</summary>
     public static string RoamingDirectory => Path.Combine(AppFolder.Roaming, "packs");
 
+    /// <summary>Takes the packs left in a folder (beside the executable, where who has just unzipped the game drops them) to where they belong. A
+    /// <c>.zip</c> that is not a pack, such as the game's own, stays. One with the name of a pack already there takes its place.</summary>
+    /// <returns>The names of the files moved.</returns>
+    public static List<string> TakeIn(string from, string packs)
+    {
+        var moved = new List<string>();
+        if (!Directory.Exists(from) || Path.GetFullPath(from) == Path.GetFullPath(packs)) return moved;
+        foreach (string file in Directory.GetFiles(from, "*.zip"))
+        {
+            try
+            {
+                using (var pack = ResourcePack.OpenZip(file))
+                    if (!pack.HasContents) continue;
+                Directory.CreateDirectory(packs);
+                File.Move(file, Path.Combine(packs, Path.GetFileName(file)), overwrite: true);
+                moved.Add(Path.GetFileName(file));
+            }
+            catch (InvalidDataException) { } // some other .zip
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { Console.Error.WriteLine($"[packs] cannot take {file} in: {ex.Message}"); }
+        }
+        return moved;
+    }
+
     /// <param name="directories">The first wins when two have a pack of the same name.</param>
     public static List<InstalledPack> Discover(params string[] directories)
     {

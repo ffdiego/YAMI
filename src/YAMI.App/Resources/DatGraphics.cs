@@ -689,7 +689,6 @@ sealed class DatGraphics : IDisposable
             name is CardListResources.Frame || name.StartsWith(@"j\deck_c\overwrite\", StringComparison.OrdinalIgnoreCase) ||
             name.Equals(AttackSword, StringComparison.OrdinalIgnoreCase) ||
             name.Equals(AttackSwordPartial, StringComparison.OrdinalIgnoreCase) ||
-            NativeExclusionResources.IsParticleBitmap(name) || // diagnostic keying
             name.StartsWith(NativeDisabledChainResources.Prefix, StringComparison.OrdinalIgnoreCase) || // diagnostic green key for V23 BMPs
             NativeFusionResources.IsOrbitalBitmap(name) || // diagnostic green key for general fusion review
             NativeCoinResources.IsCoinFaceBitmap(name) || // diagnostic green key; native compositor pending

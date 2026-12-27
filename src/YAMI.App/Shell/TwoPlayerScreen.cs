@@ -21,6 +21,8 @@ static partial class Game
     static IReadOnlyList<OpenGame> twoPlayerGames = [];
     /// <summary>On the local network: this player's own server, while hosting; and the search, while looking for a game.</summary>
     static LanHost? twoPlayerHost;
+    /// <summary>Before hosting on the local network: whether somebody there already does under this name.</summary>
+    static (HostMessage Request, Task<bool> InUse)? twoPlayerNameCheck;
     static LanBrowser? twoPlayerBrowser;
     static IReadOnlyList<LanGame> twoPlayerLanGames = [];
     static string twoPlayerNotice = "";
@@ -28,6 +30,7 @@ static partial class Game
     static double twoPlayerRemainder;
     static string duelUserDir = "user";
     static TwoPlayerInput twoPlayerLatched;
+    static string lentName = "";
 
     sealed record TwoPlayerSettings(string? PlayerName);
 
@@ -101,10 +104,10 @@ static partial class Game
             var texture = graphics.Texture(layout[entry].Name);
             return (texture.Width, texture.Height);
         }
-        // 0041FF50: the saved PlayerName, else the Windows user name, else "Nameless".
-        string name = LoadTwoPlayerSettings().PlayerName is { Length: > 0 } saved ? saved
-            : Environment.UserName is { Length: > 0 } user ? user : "Nameless";
-        twoPlayer = new(layout, name, Size(NativeTwoPlayerScene.Layout.HostOn), Size(NativeTwoPlayerScene.Layout.Switch),
+        // 0041FF50 has the saved PlayerName, else the Windows user name. Here, until the player writes one, a monster lends its own (maintainer, 27/12/2026).
+        string? saved = LoadTwoPlayerSettings().PlayerName;
+        lentName = CardNames.Lend(cards, Random.Shared, NativeTwoPlayerScene.MaxNameLength) ?? "Nameless";
+        twoPlayer = new(layout, string.IsNullOrWhiteSpace(saved) ? lentName : saved, lentName, Size(NativeTwoPlayerScene.Layout.HostOn), Size(NativeTwoPlayerScene.Layout.Switch),
             Size(NativeTwoPlayerScene.Layout.Cursor));
         twoPlayerNotice = "";
         twoPlayerRemainder = 0;
@@ -120,6 +123,7 @@ static partial class Game
         if (twoPlayerOpening is { } opening)
             _ = opening.ContinueWith(t => { if (t.IsCompletedSuccessfully) t.Result.Dispose(); }, TaskScheduler.Default);
         twoPlayerOpening = null;
+        twoPlayerNameCheck = null;
         twoPlayerGames = [];
         twoPlayerHost?.Dispose();
         twoPlayerHost = null;
@@ -191,7 +195,7 @@ static partial class Game
             case TwoPlayerCueKind.Decide: PlayDuelSound(DuelSoundCue.Decide); break;
             case TwoPlayerCueKind.Return: PlayDuelSound(DuelSoundCue.Return); break;
             case TwoPlayerCueKind.SaveName:
-                SaveTwoPlayerSettings(LoadTwoPlayerSettings() with { PlayerName = scene.PlayerName });
+                if (scene.PlayerName != lentName) SaveTwoPlayerSettings(LoadTwoPlayerSettings() with { PlayerName = scene.PlayerName });
                 break;
             case TwoPlayerCueKind.Host:
             case TwoPlayerCueKind.Browse:
@@ -205,7 +209,7 @@ static partial class Game
                     if (MasterServer is not { } server)
                     {
                         if (WrittenServer is { } wrong) throw new InvalidDataException($"\"{wrong}\" is not the address of a server (appsettings.json).");
-                        if (deck is not null) twoPlayerOpening = HostOnLocalNetwork(new(scene.PlayerName, deck)).WaitAsync(TimeSpan.FromSeconds(10));
+                        if (deck is not null) twoPlayerNameCheck = (new(scene.PlayerName, deck), LanHost.NameInUseAsync(onlineCatalog, scene.PlayerName, AppSettings.Current.Online.SearchPort));
                         else
                         {
                             twoPlayerBrowser = new(onlineCatalog, AppSettings.Current.Online.SearchPort);
@@ -280,6 +284,23 @@ static partial class Game
     /// <summary>The connection's progress and the server's messages, until the match starts.</summary>
     static void PumpTwoPlayerNetwork(NativeTwoPlayerScene scene)
     {
+        if (twoPlayerNameCheck is { InUse.IsCompleted: true } name)
+        {
+            twoPlayerNameCheck = null;
+            try
+            {
+                // A search that could not be made does not keep anybody from hosting.
+                if (name.InUse is { IsCompletedSuccessfully: true, Result: true }) throw new InvalidOperationException(OnlineServer.NameTaken(name.Request.Name));
+                twoPlayerOpening = HostOnLocalNetwork(name.Request).WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            catch (Exception ex) when (ex is System.Net.Sockets.SocketException or InvalidOperationException)
+            {
+                twoPlayerNotice = ex.Message;
+                Console.Error.WriteLine("[2p] " + ex.Message);
+                CloseTwoPlayerConnection();
+                scene.ConnectionLost();
+            }
+        }
         if (twoPlayerOpening is { IsCompleted: true } opening)
         {
             twoPlayerOpening = null;
@@ -379,7 +400,7 @@ static partial class Game
                 case TwoPlayerDrawKind.NameText:
                 {
                     var (x, y, width, height) = scene.NameBox;
-                    Raylib.BeginScissorMode(x, y, width, height);
+                    BeginLogicalScissor(x, y, width, height);
                     var font = duelTheme.DetailTextFont(bold: false);
                     if (font is Font nameFont)
                         DrawTextAt(nameFont, draw.Text, new(draw.X, draw.Y), NativeTwoPlayerScene.NameFontSize, 0, textColor);

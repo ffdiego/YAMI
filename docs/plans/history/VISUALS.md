@@ -1996,3 +1996,14 @@ demonstração começa com 450 updates parado, não 1800.
   correção com a sombra dos andaimes faltando.
 - **Cursor:** a sombra calculada bate em 183 dos 187 pixels da de `cursor00.yga`.
 - **Não comparado em imagem:** janelas de ajuda, moeda, dados, letreiros e Exodia depois da mudança.
+
+<a id="v65"></a>
+
+## V65 — A carta excluída voa até a borda
+
+27/12/2026. O `exodia.ydr` tocado no original sob Proton e no App (`--replay-timing`), os dois filmados a 60 quadros por segundo em 800×600.
+
+- **Comparado quadro a quadro:** saída da carta sorteada pela Lightforce Sword (registro 178), volta dela (310) e as duas exclusões do Cemitério (a partir do `0x8E` 0x301C). Trajeto,
+  virada, clarão e seta batem; a posição dos pixels não foi medida.
+- Os 8 replays do original fecham como antes; 60 de 60 duelos de fumaça.
+- **Não conferido:** exclusão de carta da mão do adversário em imagem, e o mesmo no Enhanced.

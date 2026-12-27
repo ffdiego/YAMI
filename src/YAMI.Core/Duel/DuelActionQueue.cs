@@ -7,6 +7,8 @@ public sealed partial class Duel
     public event Action<LabCoinResult>? LabCoinResultReported;
     public event Action<LabDiceResult>? LabDiceResultReported;
     public event Action<DuelBanishment>? CardBanished;
+    /// <summary>A card kept outside the field came back to its owner's hand (Lightforce Sword). <c>FromDeck</c> is true: it arrives.</summary>
+    public event Action<DuelHandTransfer>? SetAsideReturned;
     internal bool ActionQueueBusy => primitiveActionQueue.IsBusy;
 
     /// <summary>One queue, owned by the duel from construction.
@@ -1047,7 +1049,8 @@ public sealed partial class Duel
             // Observe the committed destination, without turning it into a
             // destruction/discard event. No private hand/deck identity escapes.
             duel.CardBanished?.Invoke(new(target.Side,target.Zone,
-                target.Zone==DuelZone.Graveyard ? card : null));
+                target.Zone==DuelZone.Graveyard ? card : null)
+                { Moved=target.Zone==DuelZone.Hand ? card : null, Index=target.Zone==DuelZone.Hand ? index : -1 });
             return new(CommandOutcome.Applied);
         }
 

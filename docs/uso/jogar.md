@@ -73,6 +73,8 @@ cria estas pastas ao abrir e procura nelas; a primeira vence se houver pacotes c
 2. `%appdata%\YAMI\packs\` no Windows, `~/.config/YAMI/packs/` no Linux: para todas as cópias do jogo no computador.
 3. `%localappdata%\YAMI\packs\` no Windows, `~/.local/share/YAMI/packs/` no Linux: também para todas, e onde o YAMI.Tools põe os que ele faz.
 
+Também dá para deixar o `.zip` ao lado do executável: ao abrir, o jogo leva para `user/packs/` os que forem pacotes, trocando um de mesmo nome.
+
 Você pode [criar os seus](yami-tools.md).
 
 ### Cartas em português

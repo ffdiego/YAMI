@@ -23,7 +23,7 @@ public static class Program
             output.WriteLine("       dotnet run --project src/YAMI.Lab -- compare LEFT RIGHT [--strict-raw] [--strict-unverified]");
             output.WriteLine("       dotnet run --project src/YAMI.Lab -- combat-contexts capture.jsonl [--expected-sha256 HASH]");
             output.WriteLine("       dotnet run --project src/YAMI.Lab -- online-local --dat data.dat [--seeds 1-60] [--logs DIR]");
-            output.WriteLine("       dotnet run --project src/YAMI.Lab -- online-bot --dat data.dat [--url ws://127.0.0.1:5180/ws] [--name NAME] [--room ROOM] [--matches N] [--persona joey|kaiba|yugi|none] [--delay MS]");
+            output.WriteLine("       dotnet run --project src/YAMI.Lab -- online-bot --dat data.dat [--url ws://127.0.0.1:6666/ws] [--name NAME] [--room ROOM] [--matches N] [--persona joey|kaiba|yugi|none] [--delay MS]");
             output.WriteLine("       dotnet run --project src/YAMI.Lab -- online-watch --dat data.dat [--url ...] (--room ROOM | --match ID)");
             output.WriteLine("       dotnet run --project src/YAMI.Lab -- experiment --exe PATH --duels N [--workers N] [--python PATH] [--trace-ai]");
             output.WriteLine("Reads ring-buffer and live_duels JSONL. Analysis does not evaluate missing game context; experiment delegates execution to yugilab.");

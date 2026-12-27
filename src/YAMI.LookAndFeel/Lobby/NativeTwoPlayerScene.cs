@@ -91,22 +91,28 @@ public sealed class NativeTwoPlayerScene
     private readonly int[] cosine;
     private readonly (int Width, int Height) iconSize, switchSize, cursorSize;
     private readonly StringBuilder name;
+    private readonly string lentName;
+    /// <summary>The name shown is the lent one, untouched: what is typed takes its place.</summary>
+    private bool lent;
     private int ticks;          // +0xA4
     private int direction;      // +0xA0: −1 slides the shutter back up
     private List<string> games = [];
 
+    /// <param name="lentName">Goes in when the name is left empty; while it is the one shown, typing replaces it.</param>
     /// <param name="iconSize">host_on/guest_on size (the hit box of each icon).</param>
     /// <param name="switchSize">switch.bmp size (the hit box of the lever).</param>
     /// <param name="cursorSize">host_name.bmp size (one list row).</param>
-    public NativeTwoPlayerScene(Layout layout, string playerName, (int Width, int Height) iconSize,
+    public NativeTwoPlayerScene(Layout layout, string playerName, string lentName, (int Width, int Height) iconSize,
         (int Width, int Height) switchSize, (int Width, int Height) cursorSize, int[]? cosine = null)
     {
         this.layout = layout;
+        this.lentName = lentName;
         this.iconSize = iconSize;
         this.switchSize = switchSize;
         this.cursorSize = cursorSize;
         this.cosine = cosine ?? NativeCosineCapture.GenerateTable();
         name = new(playerName.Length > MaxNameLength ? playerName[..MaxNameLength] : playerName);
+        lent = PlayerName == lentName;
         ShutterY = -layout[Layout.Shutter].Y;
     }
 
@@ -157,6 +163,7 @@ public sealed class NativeTwoPlayerScene
         switch (State)
         {
             case Phase.Name:
+                if (lent && (input.Backspaces > 0 || input.Typed is { Length: > 0 })) { name.Clear(); lent = false; }
                 for (int i = 0; i < input.Backspaces && name.Length > 0; i++) name.Length--;
                 foreach (char c in input.Typed ?? "")
                     if (c >= ' ' && c < 0x7F && name.Length < MaxNameLength) name.Append(c);
@@ -164,8 +171,10 @@ public sealed class NativeTwoPlayerScene
                 else if (input.Down) Warp = SwitchWarp();
                 var lever = layout[Layout.Switch];
                 bool onLever = Inside(input, lever.X, lever.Y, switchSize);
-                if ((input.Confirm || input.Click && onLever) && name.Length > 0)
+                if (input.Confirm || input.Click && onLever)
                 {
+                    // The original does nothing with an empty name.
+                    if (string.IsNullOrWhiteSpace(PlayerName)) name.Clear().Append(lentName);
                     cues.Add(new(TwoPlayerCueKind.SaveName));
                     cues.Add(new(TwoPlayerCueKind.Decide));
                     Enter(Phase.ShutterIn);

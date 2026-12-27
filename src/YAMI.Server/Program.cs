@@ -2,7 +2,7 @@ using YAMI.Core;
 using YAMI.Online;
 using YAMI.Server;
 
-// Usage: dotnet run --project src/YAMI.Server -- --dat ../passion/data.dat [--urls http://0.0.0.0:5180]
+// Usage: dotnet run --project src/YAMI.Server -- --dat ../passion/data.dat [--urls http://*:6666]
 string? dat = null;
 for (int i = 0; i < args.Length - 1; i++)
     if (args[i] == "--dat") dat = args[i + 1];
@@ -19,7 +19,7 @@ using (var archive = new Archive(dat)) catalog = Catalog.Load(archive);
 
 // appsettings.json sits next to the binary, whatever the working directory.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
-if (builder.Configuration["urls"] is null) builder.WebHost.UseUrls("http://0.0.0.0:5180");
+if (builder.Configuration["urls"] is null) builder.WebHost.UseUrls($"http://*:{LanHost.DefaultPort}"); // IPv4 and IPv6
 var app = builder.Build();
 double timeoutSeconds = app.Configuration.GetValue("Online:MoveTimeoutSeconds", OnlineServer.DefaultMoveTimeout.TotalSeconds);
 // Readable per-match logs; a relative folder is taken from the working directory, an empty value turns them off.

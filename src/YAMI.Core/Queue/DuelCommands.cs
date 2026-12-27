@@ -106,7 +106,7 @@ public sealed record TurnDrawCommand(int Side, int ExpectedTurn) : DuelCommand(S
 public sealed record BeginStandbyPhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveStandbyRevivalCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 /// <summary>A hand card goes face-down outside the field until the Standby Phase of turn <paramref name="DueTurn"/>.</summary>
-internal sealed record SetAsideFromHandCommand(int Side, CardTarget Target, int DueTurn, Card Source) : DuelCommand(Side);
+public sealed record SetAsideFromHandCommand(int Side, CardTarget Target, int DueTurn, Card Source) : DuelCommand(Side);
 public sealed record ReturnSetAsideCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 /// <summary>Dimensionhole: the monster is removed from play and its zone held until its controller's next Standby Phase.</summary>
 internal sealed record BanishUntilStandbyCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand

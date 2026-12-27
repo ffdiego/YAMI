@@ -173,8 +173,8 @@ O01 cria `DuelSnapshot`, um record imutável com:
 Para rodar (O03):
 
 ```sh
-dotnet run --project src/YAMI.Server -- --dat ../passion/data.dat [--urls http://0.0.0.0:5180]
-dotnet run --project src/YAMI.Lab -- online-bot --dat ../passion/data.dat --url ws://127.0.0.1:5180/ws --name Joey --room teste
+dotnet run --project src/YAMI.Server -- --dat ../passion/data.dat [--urls http://*:6666]
+dotnet run --project src/YAMI.Lab -- online-bot --dat ../passion/data.dat --url ws://127.0.0.1:6666/ws --name Joey --room teste
 dotnet run --project src/YAMI.Lab -- online-bot --dat ../passion/data.dat --name Yugi --persona yugi --room teste --delay 500
 dotnet run --project src/YAMI.Lab -- online-watch --dat ../passion/data.dat --room teste
 ```

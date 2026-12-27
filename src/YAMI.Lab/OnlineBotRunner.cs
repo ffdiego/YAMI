@@ -13,7 +13,7 @@ internal static class OnlineBotRunner
     {
         string? dat = null, room = null, name = "Bot", persona = "joey", watch = null;
         int delayMs = 0;
-        string url = "ws://127.0.0.1:5180/ws";
+        string url = "ws://127.0.0.1:6666/ws";
         int matches = 1;
         for (int i = 0; i + 1 < args.Length; i++)
         {
@@ -32,7 +32,7 @@ internal static class OnlineBotRunner
         var lobby = args.Contains("--host") ? OnlineLobbyEntry.Host : args.Contains("--guest") ? OnlineLobbyEntry.Guest : OnlineLobbyEntry.Room;
         if (dat is null)
         {
-            error.WriteLine("Usage: online-bot --dat data.dat [--url ws://127.0.0.1:5180/ws] [--name NAME] [--room ROOM] [--matches N]");
+            error.WriteLine("Usage: online-bot --dat data.dat [--url ws://127.0.0.1:6666/ws] [--name NAME] [--room ROOM] [--matches N]");
             error.WriteLine("                  [--persona joey|kaiba|yugi|none] [--delay MS]");
             error.WriteLine("                  [--host | --guest]  (2-Player Duel: open a listed game, or join the oldest one)");
             error.WriteLine("       online-watch --dat data.dat [--url ...] (--room ROOM | --match ID)");
