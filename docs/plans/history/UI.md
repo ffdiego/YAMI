@@ -259,4 +259,6 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
 - O pacote feito pelo mantenedor no Windows saiu com cerca de 1190 imagens de ruído ou pretas, sem erro: só o modelo `realesrgan-x4plus-anime`; as 15 do
   `realesrgan-x4plus` saíram certas. A causa na placa ou no driver não foi achada.
 - Os scripts passaram a comparar cada resultado com a origem (bons até 0,09 de RMSE nas medidas; limite 0,2), e o do Windows troca de modelo sozinho.
-- **Conferido** com o `.ps1` rodando no PowerShell do Linux e um Real-ESRGAN que estraga só o modelo "anime". **Não conferido** no Windows.
+- Na segunda tentativa do mantenedor, nove imagens de teste saíram boas e as mesmas nove saíram quebradas na leva de 1194: o defeito é da leva grande, não do modelo.
+  O `.ps1` passou a trabalhar em lotes de 24, conferidos um a um, e a refazer só o que falhou.
+- **Conferido** com o `.ps1` rodando no PowerShell do Linux e um Real-ESRGAN que estraga as levas grandes e duas imagens no modelo "anime". **Não conferido** no Windows.

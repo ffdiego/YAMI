@@ -154,34 +154,54 @@ function Test-Upscaled([string]$source, [string]$result) {
 }
 
 $mostDifference = 0.2
+
+# In small batches, each one checked: on some cards one long run spoils every image of it, though the same images come out well in a
+# short one. What fails is tried again in the next way. The smallest go first, so that a large one the card cannot take spoils few.
+$batchSize = 24
 foreach ($group in $plan | Group-Object Model) {
     $model = $group.Name
-    $x4 = Join-Path $Work "x4\$model"
     $in = Join-Path $Work "in\$model"
-    # A few sprites first, to find what works on this computer.
-    $trial = Join-Path $Work "trial\$model"
-    New-Item -ItemType Directory -Force $trial | Out-Null
-    $step = [Math]::Max(1, [Math]::Floor($group.Count / 8))
-    $sample = @(for ($i = 0; $i -lt $group.Count; $i += $step) { $group.Group[$i] })
-    foreach ($item in $sample) { Copy-Item -LiteralPath (Join-Path $in $item.Flat) -Destination $trial }
-    $used = $null
-    foreach ($way in @(
+    $x4 = Join-Path $Work "x4\$model"
+    New-Item -ItemType Directory -Force $x4 | Out-Null
+    $left = @($group.Group | Sort-Object { (Get-Item -LiteralPath (Join-Path $in $_.Flat)).Length })
+    Write-Host "[upscale] ${model}: $($left.Count) sprite(s)"
+    $ways = @(
         @{ Model = $model; More = @() },
         @{ Model = $model; More = @('-t', '64', '-j', '1:1:1') },
         @{ Model = 'realesrgan-x4plus'; More = @() },
-        @{ Model = 'realesrgan-x4plus'; More = @('-t', '64', '-j', '1:1:1') })) {
-        $made = "$trial-out"
-        if (Test-Path -LiteralPath $made) { Remove-Item -LiteralPath $made -Recurse -Force }
-        $name = "$($way.Model) $($way.More -join ' ')".Trim()
-        $worked = (Invoke-Upscaler $trial $made $way.Model $way.More) -and
-            -not ($sample | Where-Object { -not (Test-Upscaled (Join-Path $in $_.Flat) (Join-Path $made $_.Flat)) })
-        if ($worked) { $used = $way; break }
-        Write-Host "[upscale] $name gives broken images on this graphics card; trying another way"
+        @{ Model = 'realesrgan-x4plus'; More = @('-t', '64', '-j', '1:1:1') })
+    for ($w = 0; $w -lt $ways.Count -and $left; $w++) {
+        $way = $ways[$w]
+        if ($w -gt 0) { Write-Host "[upscale] $($left.Count) came out broken; again with $($way.Model) $($way.More -join ' ')" }
+        $failed = @()
+        $useless = 0   # batches in a row with nothing good
+        for ($i = 0; $i -lt $left.Count; $i += $batchSize) {
+            $batch = @($left[$i..([Math]::Min($i + $batchSize, $left.Count) - 1)])
+            if ($useless -ge 3) { $failed += $batch; continue }
+            $from = Join-Path $Work 'batch'
+            $made = Join-Path $Work 'batch-out'
+            foreach ($folder in $from, $made) { if (Test-Path -LiteralPath $folder) { Remove-Item -LiteralPath $folder -Recurse -Force } }
+            New-Item -ItemType Directory -Force $from | Out-Null
+            foreach ($item in $batch) { Copy-Item -LiteralPath (Join-Path $in $item.Flat) -Destination $from }
+            [void](Invoke-Upscaler $from $made $way.Model $way.More)
+            $good = 0
+            foreach ($item in $batch) {
+                $result = Join-Path $made $item.Flat
+                if (Test-Upscaled (Join-Path $in $item.Flat) $result) {
+                    Move-Item -LiteralPath $result -Destination (Join-Path $x4 $item.Flat) -Force
+                    $item.Used = $way.Model
+                    $good++
+                } else { $failed += $item }
+            }
+            if ($good -lt $batch.Count) {
+                # What the upscaler itself said, without its progress.
+                Get-Content -LiteralPath "$made.log" | Where-Object { "$_".Trim() -and "$_" -notmatch '^\s*[\d.,]+%\s*$' } | Add-Content -LiteralPath (Join-Path $Work 'problems.log')
+            }
+            $useless = if ($good) { 0 } else { $useless + 1 }
+            Write-Host "[upscale] $([Math]::Min($i + $batchSize, $left.Count)) of $($left.Count), $($failed.Count) broken"
+        }
+        $left = $failed
     }
-    if (-not $used) { throw "no model works on this graphics card (see $trial-out.log). Update its driver, or choose another with -Gpu 0, 1..." }
-    Write-Host "[upscale] ${name}: $($group.Count) sprite(s)"
-    if (-not (Invoke-Upscaler $in $x4 $used.Model $used.More)) { throw "upscaler failed for $name; see $x4.log" }
-    foreach ($item in $group.Group) { $item.Used = $used.Model }
 }
 
 # 5. Final factor at the exact multiple of the original size, into Out at the DAT path (.png).
@@ -210,7 +230,9 @@ foreach ($item in $plan) {
 }
 Write-Lines (Join-Path $Out 'upscale-manifest.tsv') $manifest
 if ($broken) {
-    $broken | ForEach-Object { Write-Host "[upscale] broken, left as the original: $_" }
+    $list = Join-Path $Work 'broken.txt'
+    Write-Lines $list $broken
+    Write-Host "[upscale] $($broken.Count) image(s) broken, left as the original; see $list and problems.log beside it"
     if ($broken.Count -gt $plan.Count / 10) { throw "$($broken.Count) of $($plan.Count) images are broken. Do not make a pack of them." }
 }
 Write-Host "[upscale] $($plan.Count - $broken.Count) sprite(s) -> $Out (manifest: $(Join-Path $Out 'upscale-manifest.tsv'))"
