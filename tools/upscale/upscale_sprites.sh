@@ -71,6 +71,17 @@ for dir in "$work"/in/*/; do
         -m "$bin/models" ${GPU:+-g "$GPU"} > "$work/x4/$model.log" 2>&1
 done
 
+# With some graphics cards a model gives noise or black, and the upscaler still says that all went well. Made small again, a good
+# result is nearly the image it came from.
+good() { # SOURCE RESULT WIDTH HEIGHT
+    [ -f "$2" ] || return 1
+    local difference
+    difference="$(magick "$1" -alpha off \( "$2" -background black -alpha remove -alpha off -resize "$3x$4!" \) \
+        -metric RMSE -compare -format '%[distortion]' info:)" || return 1
+    awk -v d="$difference" 'BEGIN { exit !(d ~ /^[0-9.]/ && d + 0 < 0.2) }'
+}
+broken=0
+
 # 5. Final factor at the exact multiple of the original size, into OUT at the DAT path (.png).
 manifest="$out/upscale-manifest.tsv"
 mkdir -p "$out"
@@ -81,6 +92,10 @@ mkdir -p "$out"
 while IFS=$'\t' read -r rel model factor flat; do
     read -r width height < <(magick identify -format '%w %h\n' "$work/native/$rel")
     dest="$out/$rel"
+    if ! good "$work/native/$rel" "$work/x4/$model/$flat" "$width" "$height"; then
+        echo "[upscale] broken, left as the original: $rel"
+        rm -f "$dest"; broken=$((broken + 1)); continue
+    fi
     mkdir -p "$(dirname "$dest")"
     magick "$work/x4/$model/$flat" -filter Lanczos -resize "$((width * factor))x$((height * factor))!" \
         -strip -define png:exclude-chunks=date,time "$dest"
@@ -88,4 +103,9 @@ while IFS=$'\t' read -r rel model factor flat; do
         "$(sha256sum < "$work/native/$rel" | cut -c1-64)" "$(sha256sum < "$dest" | cut -c1-64)" >> "$manifest.part"
 done < "$work/plan.tsv"
 mv "$manifest.part" "$manifest"
-echo "[upscale] $(wc -l < "$work/plan.tsv") sprite(s) -> $out (manifest: $manifest)"
+total="$(wc -l < "$work/plan.tsv")"
+if [ "$broken" -gt $((total / 10)) ]; then
+    echo "$broken of $total images are broken. Do not make a pack of them: update the graphics driver, or choose another card with GPU=0, 1..." >&2
+    exit 1
+fi
+echo "[upscale] $((total - broken)) sprite(s) -> $out (manifest: $manifest)"

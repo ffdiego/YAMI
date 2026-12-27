@@ -123,26 +123,65 @@ foreach ($rel in $files) {
     $inDir = Join-Path $Work "in\$model"
     New-Item -ItemType Directory -Force $inDir | Out-Null
     Copy-Item -LiteralPath (Join-Path $native $rel) -Destination (Join-Path $inDir $flat)
-    $plan.Add([pscustomobject]@{ Rel = $rel; Model = $model; Factor = [int]$factor; Flat = $flat })
+    $plan.Add([pscustomobject]@{ Rel = $rel; Model = $model; Factor = [int]$factor; Flat = $flat; Used = $model })
 }
 Write-Lines (Join-Path $Work 'plan.tsv') @($plan | ForEach-Object { "$($_.Rel)`t$($_.Model)`t$($_.Factor)`t$($_.Flat)" })
 
 # 4. Upscale 4x once per model.
-foreach ($group in $plan | Group-Object Model) {
-    $model = $group.Name
-    $x4 = Join-Path $Work "x4\$model"
-    New-Item -ItemType Directory -Force $x4 | Out-Null
-    Write-Host "[upscale] ${model}: $($group.Count) sprite(s)"
-    $arguments = @('-i', (Join-Path $Work "in\$model"), '-o', $x4, '-n', $model, '-s', '4', '-f', 'png', '-m', $models)
+function Invoke-Upscaler([string]$from, [string]$to, [string]$model, [string[]]$more) {
+    New-Item -ItemType Directory -Force $to | Out-Null
+    $arguments = @('-i', $from, '-o', $to, '-n', $model, '-s', '4', '-f', 'png', '-m', $models) + $more
     if ($Gpu) { $arguments += @('-g', $Gpu) }
     # The upscaler reports progress on stderr; Windows PowerShell 5.1 turns redirected stderr into errors,
     # so do not stop on them here and rely on the exit code.
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    & $exe.FullName @arguments > (Join-Path $Work "x4\$model.log") 2>&1
+    & $exe.FullName @arguments > "$to.log" 2>&1
     $code = $LASTEXITCODE
     $ErrorActionPreference = $previous
-    if ($code -ne 0) { throw "upscaler failed for $model; see $Work\x4\$model.log" }
+    return $code -eq 0
+}
+
+# With some graphics cards a model gives noise or black, and the upscaler still says that all went well. Made small again, a good
+# result is nearly the image it came from.
+function Test-Upscaled([string]$source, [string]$result) {
+    if (-not (Test-Path -LiteralPath $result)) { return $false }
+    $size = (& magick identify -format '%wx%h' $source)
+    $difference = & magick $source -alpha off '(' $result -background black -alpha remove -alpha off -resize "$size!" ')' -metric RMSE -compare -format '%[distortion]' info:
+    $value = 0.0
+    if (-not [double]::TryParse($difference, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$value)) { return $false }
+    return $value -lt $mostDifference
+}
+
+$mostDifference = 0.2
+foreach ($group in $plan | Group-Object Model) {
+    $model = $group.Name
+    $x4 = Join-Path $Work "x4\$model"
+    $in = Join-Path $Work "in\$model"
+    # A few sprites first, to find what works on this computer.
+    $trial = Join-Path $Work "trial\$model"
+    New-Item -ItemType Directory -Force $trial | Out-Null
+    $step = [Math]::Max(1, [Math]::Floor($group.Count / 8))
+    $sample = @(for ($i = 0; $i -lt $group.Count; $i += $step) { $group.Group[$i] })
+    foreach ($item in $sample) { Copy-Item -LiteralPath (Join-Path $in $item.Flat) -Destination $trial }
+    $used = $null
+    foreach ($way in @(
+        @{ Model = $model; More = @() },
+        @{ Model = $model; More = @('-t', '64', '-j', '1:1:1') },
+        @{ Model = 'realesrgan-x4plus'; More = @() },
+        @{ Model = 'realesrgan-x4plus'; More = @('-t', '64', '-j', '1:1:1') })) {
+        $made = "$trial-out"
+        if (Test-Path -LiteralPath $made) { Remove-Item -LiteralPath $made -Recurse -Force }
+        $name = "$($way.Model) $($way.More -join ' ')".Trim()
+        $worked = (Invoke-Upscaler $trial $made $way.Model $way.More) -and
+            -not ($sample | Where-Object { -not (Test-Upscaled (Join-Path $in $_.Flat) (Join-Path $made $_.Flat)) })
+        if ($worked) { $used = $way; break }
+        Write-Host "[upscale] $name gives broken images on this graphics card; trying another way"
+    }
+    if (-not $used) { throw "no model works on this graphics card (see $trial-out.log). Update its driver, or choose another with -Gpu 0, 1..." }
+    Write-Host "[upscale] ${name}: $($group.Count) sprite(s)"
+    if (-not (Invoke-Upscaler $in $x4 $used.Model $used.More)) { throw "upscaler failed for $name; see $x4.log" }
+    foreach ($item in $group.Group) { $item.Used = $used.Model }
 }
 
 # 5. Final factor at the exact multiple of the original size, into Out at the DAT path (.png).
@@ -152,8 +191,14 @@ $manifest = @(
     "# tools/upscale/upscale_sprites.ps1; upscaler sha256 $expected; $magickVersion",
     "# path`tmodel`tfactor`tinput-sha256`toutput-sha256"
 )
+$broken = @()
 foreach ($item in $plan) {
     $source = Join-Path $native $item.Rel
+    if (-not (Test-Upscaled $source (Join-Path $Work "x4\$($item.Model)\$($item.Flat)"))) {
+        $broken += $item.Rel
+        Remove-Item -LiteralPath (Join-Path $Out $item.Rel.Replace('/', '\')) -ErrorAction SilentlyContinue   # of an earlier run
+        continue
+    }
     $size = (& magick identify -format '%w %h' $source) -split ' '
     $width = [int]$size[0] * $item.Factor
     $height = [int]$size[1] * $item.Factor
@@ -161,7 +206,11 @@ foreach ($item in $plan) {
     New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
     Invoke-Native 'magick' @((Join-Path $Work "x4\$($item.Model)\$($item.Flat)"), '-filter', 'Lanczos',
         '-resize', "${width}x${height}!", '-strip', '-define', 'png:exclude-chunks=date,time', $dest)
-    $manifest += "$($item.Rel)`t$($item.Model)`t$($item.Factor)`t$(Get-Sha256 $source)`t$(Get-Sha256 $dest)"
+    $manifest += "$($item.Rel)`t$($item.Used)`t$($item.Factor)`t$(Get-Sha256 $source)`t$(Get-Sha256 $dest)"
 }
 Write-Lines (Join-Path $Out 'upscale-manifest.tsv') $manifest
-Write-Host "[upscale] $($plan.Count) sprite(s) -> $Out (manifest: $(Join-Path $Out 'upscale-manifest.tsv'))"
+if ($broken) {
+    $broken | ForEach-Object { Write-Host "[upscale] broken, left as the original: $_" }
+    if ($broken.Count -gt $plan.Count / 10) { throw "$($broken.Count) of $($plan.Count) images are broken. Do not make a pack of them." }
+}
+Write-Host "[upscale] $($plan.Count - $broken.Count) sprite(s) -> $Out (manifest: $(Join-Path $Out 'upscale-manifest.tsv'))"

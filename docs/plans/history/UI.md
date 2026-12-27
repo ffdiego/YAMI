@@ -253,3 +253,10 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
 ### 27/12/2026 — U1 teclas de desenvolvimento só com `--dev`
 
 - O F6 pausava o duelo sem aviso na tela, e os botões do F3 saíam do duelo sem perguntar. Pedido do mantenedor.
+
+### 27/12/2026 — `tools/upscale`: placa que devolve lixo
+
+- O pacote feito pelo mantenedor no Windows saiu com cerca de 1190 imagens de ruído ou pretas, sem erro: só o modelo `realesrgan-x4plus-anime`; as 15 do
+  `realesrgan-x4plus` saíram certas. A causa na placa ou no driver não foi achada.
+- Os scripts passaram a comparar cada resultado com a origem (bons até 0,09 de RMSE nas medidas; limite 0,2), e o do Windows troca de modelo sozinho.
+- **Conferido** com o `.ps1` rodando no PowerShell do Linux e um Real-ESRGAN que estraga só o modelo "anime". **Não conferido** no Windows.
