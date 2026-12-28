@@ -2105,6 +2105,6 @@ demonstração começa com 450 updates parado, não 1800.
 - **Comparado em imagem** com o App: ordem, sentido da virada, aviso, embaralhar das mãos. A posição quadro a quadro não foi medida.
 - **Duração:** no original a mão volta ao Deck a cada 11 updates, como no descarte. A troca usa os mesmos 11 por carta, pelo filme; os opcodes não foram capturados.
 - **Monster Recovery:** a recusa "Activation conditions have not been met." apareceu com a Aqua Madoor do Joey na mão e sumiu quando ela foi para o campo. Escolhê-la deu "This card cannot be targeted."
-- **No App:** os quatro no visual HD em duelo de laboratório; no clássico, só a Nobleman of Extermination.
+- **No App:** os quatro em duelo de laboratório, no visual rápido e no HD; no clássico, só a Nobleman of Extermination.
 - **Só em código:** The Forceful Sentry, o retorno por mudança de posição, a magia de campo virada para baixo e a volta de carta emprestada.
 - 52344 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
