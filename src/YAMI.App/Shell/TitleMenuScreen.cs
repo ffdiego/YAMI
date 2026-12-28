@@ -98,7 +98,7 @@ static partial class Game
     /// <summary>The other games whose files were found, in the letters of a card's name: who can be played against besides Joey.</summary>
     static void DrawOtherGames()
     {
-        const int size = 24, left = 14, bottom = 590;
+        const int size = 24, left = 14, bottom = VersionTop - 2;
         var font = duelTheme.Fine?.Invoke(TextFace.Name, size) ?? duelTheme.ReadingFont(bold: true) ?? Raylib.GetFontDefault();
         float y = bottom - size * otherOpponents.Count;
         foreach (var other in otherOpponents.Values)
@@ -110,13 +110,10 @@ static partial class Game
 
     static readonly string VersionShown = "v" + typeof(Duel).Assembly.GetName().Version?.ToString(3);
 
-    /// <summary>Not in the original: which build this is, in the upper corner (the lower one has the copyright line).</summary>
-    static void DrawVersion()
-    {
-        const int size = 18, right = 788, top = 8;
-        var font = duelTheme.ReadingFont(bold: true) ?? Raylib.GetFontDefault();
-        DrawOverFence(font, VersionShown, new(right - TextWidth(font, VersionShown, size, 0.5f), top), size);
-    }
+    const int VersionTop = 573;
+
+    /// <summary>Not in the original: which build this is, in the lower left corner, under the other games (the right one has the copyright line).</summary>
+    static void DrawVersion() => DrawOverFence(duelTheme.ReadingFont(bold: true) ?? Raylib.GetFontDefault(), VersionShown, new(14, VersionTop), 18);
 
     /// <summary>Over the wire fence an outline all around keeps the words readable.</summary>
     static void DrawOverFence(Font font, string words, Vector2 at, int size)

@@ -500,12 +500,14 @@ Status: `Concluído`. [Relato](history/UI.md#e26)
 
 <a id="e27"></a>
 
-**Pacote leve de fundos para Full HD: feito** (28/12/2026; pedido do mantenedor). `joeyui-fullhd.zip`, fora do Git: só a mesa do duelo (15 campos), o painel lateral, os botões de fase, os LP (números, coração e barra), os números de dano e de cura, o fundo e o
-logo do título, os três painéis da Deck Construction e o fundo da Card List. 47 imagens em 2x, 44 MB; o pacote da interface inteira tem 332 MB, com a mesa em 4x.
+**Pacote leve de fundos para Full HD: feito** (28/12/2026; pedido do mantenedor). `joeyui-fullhd.zip`, fora do Git: só a mesa do duelo (15 campos), o painel lateral, os botões de fase, os LP (números, coração e barra), os números de dano e de cura, o fundo,
+o logo, os botões e as estrelas do título, os três painéis da Deck Construction e o fundo da Card List. 66 imagens em 2x, 53 MB; o pacote da interface inteira tem 332 MB, com a mesa em 4x.
 
 - **Modelo:** Remacri (`remacri-4x`, do Upscayl), escolhido entre 11. O `realesrgan-x4plus-anime` alisa asfalto, tijolo e papel. Botões de fase e barras: média com o `digital-art-4x`, que deixa as letras mais limpas.
 - **Emendas:** painel, mesa, botões e barras passam juntos pelo modelo, montados como na tela, e são recortados depois. As cores são corrigidas pela imagem original.
 - **No jogo:** uma imagem ampliada mostrava um fio da imagem vizinha, ou da borda oposta, à direita dos botões de fase. Agora ela não se repete na borda (`UploadHighResolution`) e cada quadro do botão é uma imagem à parte (`DatGraphics.Frame`). O que é igual nos quadros do original é igual nos ampliados: ao acender, só as letras mudam.
+- **Erro das versões 1.0 e 1.1 do pacote:** seis fundos (título, logo, Deck Construction e Card List) saíram no tamanho errado e o jogo usava os originais. Na 1.2 as 66 imagens têm o dobro exato e o registro do jogo não recusa nenhuma.
+- **Número da versão:** no canto inferior esquerdo do título, embaixo dos outros jogos (`DrawVersion`).
 - **Limites:** os scripts e os modelos ficaram em `scratch/uibg`, não em `tools/upscale`. Os 14 outros campos e os quadros do meio do giro dos botões não foram vistos na tela.
 
 Status: `Concluído`.
