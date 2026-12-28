@@ -954,3 +954,12 @@ Status: `Concluído` (28/12/2026). O App já esperava o tempo certo, mas não de
 Diferença que fica: no original o Soul Release usa uma lista só, com os dois Cemitérios; no App são duas janelas, a do oponente e a sua.
 
 [Relato](history/VISUALS.md#v75)
+
+## V76 — Seta das cartas banidas sob o Cemitério
+
+<a id="v76"></a>
+
+Status: `Concluído` (28/12/2026). A pilha banida está na camada 0xFF (`0043D1C8`) e as outras pilhas em 0x100; o desenho vai da menor para a maior (`0045D170`). O App desenhava a seta por último, por cima de um Cemitério alto. Agora ela vem antes, dos
+dois lados, e não realça quando o mouse está sobre o Cemitério (`0041E3D0`).
+
+[Relato](history/VISUALS.md#v76)

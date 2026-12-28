@@ -2134,3 +2134,10 @@ demonstração começa com 450 updates parado, não 1800.
 - **Só em código:** Drill Bug, Gravedigger Ghoul e Kycoo.
 - O protocolo online passou à versão 5: a ordem das remoções muda o estado que os dois lados comparam.
 - 52389 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
+
+## V76 — Seta das cartas banidas sob o Cemitério
+
+<a id="v76"></a>
+
+28/12/2026. Notado pelo usuário do lado do jogador; valia para os dois. Camadas lidas na decompilação e conferidas no executável; o original não foi filmado. No App, imagem no clássico com 24 cartas em cada Cemitério e duas banidas de cada lado.
+O realce sob o mouse ficou só em código. 52389 checks; sem duelos de fumaça nem replays, porque nenhuma regra mudou.

@@ -183,6 +183,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **V73 — Quatro movimentos forçados no original.** Status: `Concluído` (28/12/2026). Mão para o Deck, troca entre mãos, volta da Dimensionhole e magia ou armadilha removida do jogo viajam. Monster Recovery segue as condições do original. [Detalhes](docs/plans/VISUALS.md#v73)
 - [x] **V74 — Entrada da tela de título.** Status: `Concluído` (28/12/2026). Uma luz atravessa a placa e as letras do nome do jogo, o nome ganha cor e os botões entram. [Detalhes](docs/plans/VISUALS.md#v74)
 - [x] **V75 — Topo do Deck e do Cemitério em movimento.** Status: `Concluído` (28/12/2026). A carta do Deck vira na pilha e fica exposta (Cyber Jar, Morphing Jar #2, Drill Bug). A escolhida no Cemitério vem para o topo e pisca (Soul Release, Monster Reborn). [Detalhes](docs/plans/VISUALS.md#v75)
+- [x] **V76 — Seta das cartas banidas sob o Cemitério.** Status: `Concluído` (28/12/2026). [Detalhes](docs/plans/VISUALS.md#v76)
 
 ## Trilha AI
 

@@ -581,6 +581,8 @@ static partial class Game
 
     static void DrawSidePiles()
     {
+        // The removed-from-play piles are in layer 0xFF (0043D1C8), the others in 0x100: a tall Graveyard covers its arrow.
+        for (int player = 0; player < 2; player++) DrawBanishedPile(player, player == ViewPlayer);
         for (int player = 0; player < 2; player++)
         {
             bool near = player == ViewPlayer;
@@ -607,7 +609,6 @@ static partial class Game
             // V46: the Fusion Deck is the third pile object (region 0C), face down, without a count.
             DrawPile(NativeDuelLayout.FusionDeckBounds(near), duel.FusionDeck(player).Count, "FUSION", near, null,
                 printCount: false);
-            DrawBanishedPile(player, near);
         }
     }
 
@@ -636,7 +637,9 @@ static partial class Game
             banishedBlinkUpdates[player] += banishedClocks[player].Advance(
                 TimeSpan.FromSeconds(Raylib.GetFrameTime()), presentation.Style);
         if (count <= 0) return;
-        bool hovered = Hit(BanishedPileBounds(near));
+        // Where they overlap the pointer is over the Graveyard (0041E3D0 asks it later).
+        bool hovered = Hit(BanishedPileBounds(near)) &&
+            !(VisibleGraveCount(player) > 0 && Hit(ToRectangle(NativeDuelLayout.GraveBounds(near))));
         bool second = NativeBanishedPile.SecondFrame(NativeBanishedPile.BlinkCounter(banishedBlinkUpdates[player]), hovered);
         var topLeft = NativeBanishedPile.TopLeft(near);
         Raylib.DrawTexture(graphics.Texture(NativeBanishedPile.Sprite(near, second)), topLeft.X, topLeft.Y, Color.White);
