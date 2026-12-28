@@ -246,11 +246,7 @@ static partial class Game
             ResetFusionChoice();
             return;
         }
-        if (fusionSelectionList is { } listView)
-        {
-            DrawNativeSelectionNavigation(listView);
-            return;
-        }
+        if (fusionSelectionList is not null) return;
         if (Button("< Prev", 339, 531, 90, 30, fusionPage > 0)) fusionPage--;
         Label($"{fusionPage + 1}/{lastPage + 1}", 474, 537, 17, Gold);
         if (Button("Next >", 614, 531, 105, 30, fusionPage < lastPage)) fusionPage++;

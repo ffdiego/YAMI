@@ -2019,4 +2019,16 @@ demonstração começa com 450 updates parado, não 1800.
   e ataque do jogador, no visual clássico e no HD. As cartas voam em todos.
 - **Não reproduzido:** o mantenedor viu as cartas do Morphing Jar do Joey irem "imediatamente". A 0.1.0 também mostra o voo; nela, as cartas do Joey chegavam de costas e viravam de uma vez na pilha.
 - **Kuriboh:** o descarte da mão voa. Maryokutai não é descartada: é oferecida do campo.
-- 52301 checks, 60 de 60 duelos de fumaça. Replays: 467 de 469 em Match, com os 8 do original; os outros dois são gravações cortadas no fim, com o mesmo resultado na versão anterior.
+- 52301 checks, 60 de 60 duelos de fumaça. Replays: 466 de 468 em Match, com os 8 do original; os outros dois são gravações cortadas no fim, com o mesmo resultado na versão anterior.
+
+<a id="v67"></a>
+
+## V67 — Rolagem das listas e cartas que saem da mão
+
+27/12/2026. Original sob Proton, com nove cartas de Fusão gravadas na memória do processo descartável, e dois replays filmados.
+
+- **Fusion Deck** aberto nos dois a 800×600: corrente, plaquinha, setas e roda se comportam igual; a posição dos pixels não foi medida.
+- **Movimentos nos 468 replays:** `0x8E` da mão para o Cemitério 510 vezes, 15 delas depois do `0x5A` da Fusão; `0x79` na mão 7 vezes; nenhum da mão para o Deck.
+- **Filmados no original:** a quebra na mão (`replaycomrelinquishe`, registro 327) e o material de Fusão da mão (`demo-1797925949`, registro 624). No App, os dois casos em duelo de laboratório.
+- **Só lido no assembly:** o Tributo da mão do Valkyrion (`0059F328` chama a mesma `00575AF0`). Ritual com material da mão não foi filmado.
+- 52304 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match (os dois restantes são gravações cortadas, como antes).

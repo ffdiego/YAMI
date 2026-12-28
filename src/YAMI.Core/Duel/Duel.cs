@@ -24,7 +24,15 @@ public sealed record DuelSpellTrapDestruction(int Player, int Zone, Card Card, b
 {
     public RemovalCause Cause => RemovalCause.EffectDestruction;
 }
-public sealed record DuelHandTransfer(int Player, int Index, Card Card, bool FromDeck);
+/// <summary>A card drawn, or one that left the hand of <paramref name="Player"/>: where from, where to and why. The presentation chooses what to
+/// show. Summons, Sets and activations have their own events.</summary>
+/// <param name="Index">Its place in the hand.</param>
+public sealed record DuelHandTransfer(int Player, int Index, Card Card, DuelZone From, DuelZone To, RemovalCause? Cause = null)
+{
+    /// <summary>Whose zone it goes to: a card returns to its owner.</summary>
+    public int ToSide { get; init; } = Player;
+    public bool FromDeck => From == DuelZone.Deck;
+}
 /// <summary>Presentation-only notification, emitted after an effect places a monster.</summary>
 public sealed record DuelSpecialSummon(int Player, int Zone, Card Card, bool FaceDownDefense,
     bool FaceUpDefense = false)
@@ -842,12 +850,12 @@ public sealed partial class Duel
     // removed from play while Banisher of the Light is face-up. Raises the generic "card sent" event.
     // destroyedOnSide: the card was destroyed in a Spell & Trap Zone (or the Field Zone) of that side.
     private void SendToOwnerGraveyard(int owner, Card card, DuelZone from, bool discarded = false, bool byHandLimit = false,
-        int? destroyedOnSide = null)
+        int? destroyedOnSide = null, int handIndex = -1)
     {
         if (GraveyardBanishes)
         {
             banished[owner].Add(card);
-            CardBanished?.Invoke(new(owner, from, card));
+            CardBanished?.Invoke(new(owner, from, card) { Moved = card, Index = handIndex });
             return;
         }
         graves[owner].Add(card);
@@ -1069,7 +1077,7 @@ public sealed partial class Duel
         Card card = decks[player].Dequeue();
         int index = hands[player].Count;
         hands[player].Add(card);
-        HandTransferred?.Invoke(new(player, index, card, FromDeck: true));
+        HandTransferred?.Invoke(new(player, index, card, DuelZone.Deck, DuelZone.Hand));
         CheckExodia(player);
     }
 

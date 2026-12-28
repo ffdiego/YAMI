@@ -37,5 +37,25 @@ internal static class NativeListScrollBarChecks
         bar.Update(26 + bar.BoxPosition() + 2, 10, true, true);
         bar.Update(26 + 2, 10, true, false);
         check(bar.Position == 0 && bar.BoxPosition() == 0, "V48: dragging the box to the start");
+
+        // V67: the wheel, one card per Update, and the Fusion Deck's box on its chain (fusion_scroll.txt).
+        bar.TurnWheel(-3);
+        bar.UpdateWheel();
+        bar.UpdateWheel();
+        bool one = bar.Position == 1;
+        bar.TurnWheel(0.5f);
+        bar.UpdateWheel();
+        bool half = bar.Position == 1;
+        bar.TurnWheel(0.5f);
+        bar.UpdateWheel();
+        check(one && half && bar.Position == 0, "V67: the wheel steps one card per Update, back when turned up");
+        var chain = NativeListScrollBar.Parse(Grave.Replace("212617260", "242447336"), @"j\duel\list\", hangs: true);
+        chain.SetRange(9);
+        int[] cosine = NativeCosineCapture.GenerateTable();
+        var ends = new[] { 0, 2, 4 }.Select(position => { chain.SetPosition(position); return chain.HangingBox(cosine); }).ToArray();
+        check(ends[0] == (47, 0x3D, 10) && ends[1].Y == 0x3D + 8 && ends[1].AngleIndex == 0 && ends[2].AngleIndex == -10 && ends[2].Y <= 0x3E,
+            "V67: the hanging box follows the chain's arc and leans at its ends");
+        check(chain.Region(5, 10) == -1 && chain.Region(200, 10) == 0 && chain.Region(200, 0x40) == 0 && chain.Region(330, 0x40) == 3 && chain.Region(380, 10) == 1,
+            "V67: the chain has arrows and a box, and no track to press");
     }
 }

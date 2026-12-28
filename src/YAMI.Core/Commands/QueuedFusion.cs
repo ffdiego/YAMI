@@ -87,7 +87,7 @@ public sealed partial class Duel
 
             bool gate = prepare.Request.FieldOwner is not null;
             var commands = new List<DuelCommand>();
-            if (!gate) commands.Add(new SendToGraveyardCommand(prepare.Side, prepare.Source));
+            if (!gate) commands.Add(new SendToGraveyardCommand(prepare.Side, prepare.Source) { Cause = RemovalCause.Resolved });
             foreach (var payment in prepare.Payments)
             {
                 commands.Add(gate ? new BanishCommand(prepare.Side, payment) { Cause = RemovalCause.FusionMaterial } :
@@ -149,7 +149,7 @@ public sealed partial class Duel
                     {
                         if (duel.FirstFreeSpellZone() < 0)
                             throw new InvalidOperationException("Fusion activation slot changed.");
-                        result = SendHandToGraveyard(spend.Target, discard: false);
+                        result = SendHandToGraveyard(spend.Target, RemovalCause.Resolved);
                     }
                     else
                     {
@@ -202,7 +202,7 @@ public sealed partial class Duel
             {
                 if (!banish)
                 {
-                    var sent = SendHandToGraveyard(target, discard: false);
+                    var sent = SendHandToGraveyard(target, RemovalCause.FusionMaterial);
                     duel.MarkSentAsFusionMaterial(duel.OwnerOr(card, target.Side), card);
                     return sent;
                 }

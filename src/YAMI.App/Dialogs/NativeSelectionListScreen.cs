@@ -13,7 +13,7 @@ static partial class Game
     sealed class SelectionListView(NativeSelectionManifest manifest, int count, int mode, NativeListScrollBar? scroll)
     {
         public int Mode { get; } = mode;
-        /// <summary>V48: the native scroll bar, when the list holds more than five cards (not the fusion mode 1).</summary>
+        /// <summary>V48: the native scroll bar, when the list holds more than five cards.</summary>
         public NativeListScrollBar? Scroll { get; } = scroll;
         public PresentationTickClock ScrollClock { get; } = new();
         public bool ScrollPressPending { get; set; }
@@ -46,16 +46,16 @@ static partial class Game
             return null;
         }
         NativeListScrollBar? scroll = null;
-        if (candidates.Count > NativeSelectionWindow.VisibleSlots && mode != 1)
+        if (candidates.Count > NativeSelectionWindow.VisibleSlots)
         {
             try
             {
-                scroll = NativeListScrollBar.Parse(graphics.ReadText(manifest.ScrollManifest), @"j\duel\list\");
+                scroll = NativeListScrollBar.Parse(graphics.ReadText(manifest.ScrollManifest), @"j\duel\list\", hangs: mode == 1);
                 scroll.SetRange(candidates.Count);
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException or KeyNotFoundException)
             {
-                Console.Error.WriteLine("[selection] provisional navigation: " + ex.Message);
+                Console.Error.WriteLine("[selection] no scroll bar: " + ex.Message);
             }
         }
         var view = new SelectionListView(manifest, candidates.Count, mode, scroll);
@@ -194,11 +194,13 @@ static partial class Game
         scroll.SetPosition(view.Window.ScrollOffset);
         // A press waits for the next native Update instead of being lost between ticks.
         view.ScrollPressPending |= pressed;
+        if (!ConsoleCapturesInput) scroll.TurnWheel(Raylib.GetMouseWheelMove());
         int updates = presentation.Style.PlayAnimations
             ? view.ScrollClock.Advance(TimeSpan.FromSeconds(Raylib.GetFrameTime()), presentation.Style) : 1;
         bool taken = view.ScrollPressPending && scroll.Region(along, across) != 0;
         for (int i = 0; i < updates; i++)
         {
+            scroll.UpdateWheel();
             scroll.Update(along, across, held, view.ScrollPressPending);
             view.ScrollPressPending = false;
         }
@@ -210,7 +212,14 @@ static partial class Game
             var texture = graphics.CornerKeyedBitmapTexture(bar.Resource);
             Raylib.DrawTexture(texture, background.X + background.Width / 2 - texture.Width / 2, y0, Color.White);
         }
-        DrawScrollSprite(scroll.Sprites[1], x0 + scroll.Button + scroll.BoxPosition(), y0);
+        if (scroll.Hangs)
+        {
+            var (x, y, angle) = scroll.HangingBox(effectCosine);
+            var plate = graphics.Texture(scroll.Sprites[1].Resource);
+            Raylib.DrawTexturePro(plate, new Rectangle(0, 0, plate.Width, plate.Height), new Rectangle(x0 + x, y0 + y, plate.Width, plate.Height),
+                new Vector2(plate.Width / 2f, plate.Height / 2f), angle * (360f / 512), Color.White);
+        }
+        else DrawScrollSprite(scroll.Sprites[1], x0 + scroll.Button + scroll.BoxPosition(), y0);
         DrawScrollSprite(scroll.Sprites[scroll.ArrowSprite(-1)], x0, y0);
         DrawScrollSprite(scroll.Sprites[scroll.ArrowSprite(1)], x0 + scroll.Button + scroll.Bar, y0);
         return taken || scroll.Region(along, across) != 0;
@@ -222,21 +231,5 @@ static partial class Game
         var texture = sprite.Resource.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase)
             ? graphics.CornerKeyedBitmapTexture(sprite.Resource) : graphics.Texture(sprite.Resource);
         Raylib.DrawTexture(texture, x - sprite.OffsetX, y - sprite.OffsetY, Color.White);
-    }
-
-    static void DrawNativeSelectionNavigation(SelectionListView view)
-    {
-        // V48: the native bar replaces these; without more than five cards the list has no navigation.
-        if (view.Scroll is not null || view.Window.TotalCards <= NativeSelectionWindow.VisibleSlots) return;
-        // Client adapters for the native event 3/4 navigation. Reuse the
-        // provisional buttons until the scroll submanifest geometry is known.
-        var window = view.Window;
-        if (Button("< Prev", 339, 531, 90, 30, window.SelectedCardIndex > 0))
-            window.MovePrevious();
-        Label(window.TotalCards == 0 ? "0/0" : $"{window.SelectedCardIndex + 1}/{window.TotalCards}",
-            474, 537, 17, Gold);
-        if (Button("Next >", 614, 531, 105, 30,
-            window.SelectedCardIndex >= 0 && window.SelectedCardIndex < window.TotalCards - 1))
-            window.MoveNext();
     }
 }

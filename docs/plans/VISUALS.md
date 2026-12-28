@@ -784,3 +784,27 @@ Status: `Concluído` (27/12/2026), a partir de achados do mantenedor.
 Aberto: os textos da janela têm larguras um pouco diferentes das do GDI.
 
 [Relato](history/VISUALS.md#v66)
+
+## V67 — Rolagem das listas e cartas que saem da mão
+
+<a id="v67"></a>
+
+Status: `Concluído` (27/12/2026), a partir de achados do mantenedor.
+
+- **Roda do mouse nas listas** (`0043ADBE`): uma carta por update com a roda girada, onde quer que o ponteiro esteja. Com uma lista aberta, a roda não rola mais a descrição da carta.
+- **Lista do Fusion Deck** (modo 1, `0043BC70` e `0043BE6C`): a plaquinha pende de uma corrente abaixo da janela, desce até 8 pixels no meio e inclina nas pontas. Não há trilho para clicar, só setas e a
+  plaquinha. Os botões provisórios "< Prev" e "Next >" saíram de todas as listas nativas.
+- **Aviso do motor:** `Duel.HandTransferred` sai sempre que uma carta deixa a mão, com origem, destino, dono da pilha e motivo (`RemovalCause`). Invocar, baixar e ativar têm eventos próprios.
+- **O que a tela mostra** (`HandMoveShown`): só o que o original mostra.
+
+| Motivo | Original | Tela |
+| --- | --- | --- |
+| Descarte, limite da mão, material de Fusão ou Ritual, Tributo da mão | `00575AF0`, `0x8E` | Voa até o Cemitério |
+| Destruída na mão (Crush Card, Chain Destruction) | `0x79` | Quebra na mão, do tamanho da mão; a do adversário, de costas |
+| Removida do jogo | `0x8E` para a região 0F | Voa até a borda (V65) |
+| Magia resolvida | `0x8F`, da zona dela | Sai da zona, não da mão |
+| Volta ao Deck, troca entre as mãos | sem amostra | Nada |
+
+Aberto: nas listas faltam o ATK/DEF e o ícone de cada carta, que o original mostra. Chain Destruction quebra as cartas do Deck (`0x79`, região 0D); o App ainda as faz voar.
+
+[Relato](history/VISUALS.md#v67)

@@ -327,7 +327,7 @@ static partial class Game
             card.IsMonster ? NativeDetailPanel.TypeLine(card.ClassCode) : null, CardDescription(card), Measure);
         int visibleLines = NativeDetailPanel.VisibleLineCount(card.IsMonster);
         // 0041C6D0 applies the mouse wheel to the description wherever the pointer is.
-        if (!GraveyardBrowseOpen)
+        if (!ListWindowOpen)
             duelDescriptionScroll -= (int)Raylib.GetMouseWheelMove() * 3;
         duelDescriptionScroll = NativeDetailPanel.ClampScroll(
             duelDescriptionScroll, lines.Count, visibleLines);

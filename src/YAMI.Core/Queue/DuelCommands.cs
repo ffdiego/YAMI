@@ -10,7 +10,9 @@ public enum DuelZone { Deck, Hand, Monster, SpellTrap, FieldSpell, Graveyard, Ba
 public enum RemovalCause
 {
     EffectDestruction, BattleDestruction, Tribute, RitualMaterial, FusionMaterial,
-    Banish, SendToGraveyard, Discard, ReturnToHand, ReturnToDeck, LinkedCleanup
+    Banish, SendToGraveyard, Discard, ReturnToHand, ReturnToDeck, LinkedCleanup,
+    /// <summary>A Spell or Trap that has resolved leaves for the Graveyard.</summary>
+    Resolved
 }
 
 public interface ICardRemovalCommand
@@ -152,7 +154,7 @@ public sealed record BanishCommand(int Side, CardTarget Target) : DuelCommand(Si
 }
 public sealed record DiscardCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
-    public RemovalCause Cause => RemovalCause.Discard;
+    public RemovalCause Cause => DestroyedByEffect ? RemovalCause.EffectDestruction : RemovalCause.Discard;
     /// <summary>A hand monster destroyed by an effect (Crush Card): the original shows 0x79, not a discard's 0x8E.</summary>
     public bool DestroyedByEffect { get; init; }
 }
@@ -264,7 +266,7 @@ internal sealed record PrepareNormalPlacementCommand(int Side, CardTarget Source
     /// <summary>Tributes beyond the second (Gate Guardian offers three).</summary>
     public IReadOnlyList<CardTarget> MoreTributes { get; init; } = [];
 }
-internal sealed record TributeCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
+public sealed record TributeCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause { get; internal init; } = RemovalCause.Tribute;
 }

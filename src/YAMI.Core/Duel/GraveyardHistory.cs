@@ -66,6 +66,8 @@ public sealed partial class Duel
         hands[secondSide].RemoveAt(secondIndex);
         hands[secondSide].Add(first);
         hands[firstSide].Add(second);
+        HandTransferred?.Invoke(new(firstSide, firstIndex, first, DuelZone.Hand, DuelZone.Hand) { ToSide = secondSide });
+        HandTransferred?.Invoke(new(secondSide, secondIndex, second, DuelZone.Hand, DuelZone.Hand) { ToSide = firstSide });
         return new(CommandOutcome.Applied);
     }
 

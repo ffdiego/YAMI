@@ -144,7 +144,6 @@ static partial class Game
         {
             // 0043AD90: modes 7..9 take exactly N picks and finish on the last one; right click does nothing
             // there, so the native list has no cancel (a picked card is un-picked by clicking it again).
-            DrawNativeSelectionNavigation(list);
             return;
         }
         if (Button("Cancel", 247, 531, 85, 30))

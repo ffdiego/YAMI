@@ -81,8 +81,10 @@ public sealed partial class Duel
             int at = hands[borrower].FindIndex(held => ReferenceEquals(held, card));
             if (at >= 0)
             {
+                int owner = OwnerOr(card, 1 - borrower);
                 hands[borrower].RemoveAt(at);
-                graves[OwnerOr(card, 1 - borrower)].Add(card);
+                graves[owner].Add(card);
+                HandTransferred?.Invoke(new(borrower, at, card, DuelZone.Hand, DuelZone.Graveyard, RemovalCause.SendToGraveyard) { ToSide = owner });
             }
         }
         borrowedCards.Clear();

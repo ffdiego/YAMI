@@ -16,7 +16,10 @@ static partial class Game
         DiscardCommand { DestroyedByEffect: true } => NativeCommandPacing.DestroyUpdates, // Crush Card's hand monsters: 0x79, 7
         EndTurnCommand => NativeCommandPacing.EndNoticeUpdates + NativeCommandPacing.TurnEndPassUpdates,
         EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates + NativeCommandPacing.TurnEndPassUpdates,
-        DiscardCommand => NativeCommandPacing.DiscardUpdates,
+        SendToGraveyardCommand { Target.Zone: DuelZone.Hand, Cause: RemovalCause.EffectDestruction } => NativeCommandPacing.DestroyUpdates,
+        // Fusion and Ritual materials and Tributes from the hand: the same 0x8E as a discard.
+        DiscardCommand or TributeCommand { Target.Zone: DuelZone.Hand } or
+            SendToGraveyardCommand { Target.Zone: DuelZone.Hand, Cause: RemovalCause.FusionMaterial } => NativeCommandPacing.DiscardUpdates,
         DestroyCommand => NativeCommandPacing.DestroyUpdates,
         ShowCardEffectCommand { Source.Zone: DuelZone.Hand, BeforeDiscard: false } => NativeCommandPacing.HandEffectUseUpdates,
         ShowCardEffectCommand { Source.Zone: DuelZone.Hand } => NativeActivationTimeline.QueueUpdates, // Kuriboh: the plain 20

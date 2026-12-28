@@ -121,9 +121,9 @@ internal static class FlipMonsterChecks
               !hands.GameOver,
               "Morphing Jar: flip summon discards both hands and draws five for each side");
         var expectedTransfers = Enumerable.Range(0, 2)
-            .SelectMany(p => hands.Graveyard(p).Select(c => new DuelHandTransfer(p, 0, c, false)))
+            .SelectMany(p => hands.Graveyard(p).Select(c => new DuelHandTransfer(p, 0, c, DuelZone.Hand, DuelZone.Graveyard, RemovalCause.Discard)))
             .Concat(Enumerable.Range(0, 2)
-                .SelectMany(p => hands.HandFor(p).Select((c, i) => new DuelHandTransfer(p, i, c, true))));
+                .SelectMany(p => hands.HandFor(p).Select((c, i) => new DuelHandTransfer(p, i, c, DuelZone.Deck, DuelZone.Hand))));
         check(transfers.SequenceEqual(expectedTransfers),
               "Morphing Jar: transfer events present each discard before any draw, in committed card order");
 

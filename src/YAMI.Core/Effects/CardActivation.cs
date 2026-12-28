@@ -1809,8 +1809,8 @@ public sealed partial class Duel
                 !duel.GameOver && link.Zone is not (DuelZone.Monster or DuelZone.FieldSpell) && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)
                     ? CardRegistry.For(card.Id).ShufflesIntoDeckAfterResolving
-                        ? new([new SendToGraveyardCommand(link.Side, link) { ToOwnerDeck = true }, new ShuffleDeckCommand(duel.OwnerOr(card, link.Side))], paid => Resolve(duel, index - 1))
-                        : new([.. duel.BorrowedSpellDamage(card), new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
+                        ? new([new SendToGraveyardCommand(link.Side, link) { Cause = RemovalCause.Resolved, ToOwnerDeck = true }, new ShuffleDeckCommand(duel.OwnerOr(card, link.Side))], paid => Resolve(duel, index - 1))
+                        : new([.. duel.BorrowedSpellDamage(card), new SendToGraveyardCommand(link.Side, link) { Cause = RemovalCause.Resolved }], paid => Resolve(duel, index - 1))
                     // A borrowed Equip, Field or Continuous Spell stays there and costs the same (1797952450 #216-227); one destroyed on the chain costs nothing (1797925694 #353-370).
                     : duel.TryResolveCardTarget(link, out _, out _) && duel.BorrowedSpellDamage(card).ToList() is { Count: > 0 } used ? new(used, paid => Resolve(duel, index - 1)) : Resolve(duel, index - 1));
         }
@@ -2108,7 +2108,7 @@ public sealed partial class Duel
             for (int index = cards.Count - 1; index >= 0; index--)
                 if (wipe.Filter(CardEffects.Info(cards[index])) &&
                     TryCaptureCardTarget(wipe.Side, zone, index, out var target))
-                    commands.Add(new SendToGraveyardCommand(wipe.Side, target));
+                    commands.Add(new SendToGraveyardCommand(wipe.Side, target) { Cause = RemovalCause.EffectDestruction }); // 0x79 (Chain Destruction, 13 demo duels)
         }
         Add(DuelZone.Hand, hands[wipe.Side]);
         Add(DuelZone.Deck, decks[wipe.Side].ToArray());

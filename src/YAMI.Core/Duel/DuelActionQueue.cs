@@ -8,7 +8,6 @@ public sealed partial class Duel
     public event Action<LabDiceResult>? LabDiceResultReported;
     public event Action<DuelBanishment>? CardBanished;
     /// <summary>A card kept outside the field came back to its owner's hand (Lightforce Sword). <c>FromDeck</c> is true: it arrives.</summary>
-    public event Action<DuelHandTransfer>? SetAsideReturned;
     internal bool ActionQueueBusy => primitiveActionQueue.IsBusy;
 
     /// <summary>One queue, owned by the duel from construction.
@@ -352,7 +351,7 @@ public sealed partial class Duel
                 case EndTurnDiscardCommand endDiscard:
                     if (!duel.CanExecuteQueuedEndDiscard(endDiscard))
                         return new(CommandOutcome.Rejected, "End-turn discard is no longer legal.");
-                    var endResult = SendHandToGraveyard(endDiscard.Target, discard: true, byHandLimit: true);
+                    var endResult = SendHandToGraveyard(endDiscard.Target, RemovalCause.Discard, discard: true, byHandLimit: true);
                     if (endResult.Outcome == CommandOutcome.Applied && duel.PendingEndDiscards == 0)
                         followups.Enqueue(duel.PlanQueuedEndResolution(endDiscard.Side, endDiscard.ExpectedTurn));
                     return endResult;
@@ -565,7 +564,7 @@ public sealed partial class Duel
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Banished:
                     return SendBanishedCardToGraveyard(send.Target);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Hand:
-                    return ObserveFixedSpellSpend(send.Target, SendHandToGraveyard(send.Target, discard: false));
+                    return ObserveFixedSpellSpend(send.Target, SendHandToGraveyard(send.Target, send.Cause));
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.FieldSpell:
                     return RemoveReplacedField(send.Target);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.SpellTrap:
@@ -589,7 +588,7 @@ public sealed partial class Duel
                     }
                     return BanishFromSource(banish.Target);
                 case DiscardCommand discard:
-                    return SendHandToGraveyard(discard.Target, discard: true);
+                    return SendHandToGraveyard(discard.Target, discard.Cause, discard: true);
                 case SpecialSummonCommand specialSummon:
                     return SpecialSummonFromSource(specialSummon);
                 case BorrowFromGraveyardCommand borrow:
@@ -816,7 +815,7 @@ public sealed partial class Duel
                 return new(CommandOutcome.Rejected, "No matching unpaid tribute.");
             if (tribute.Target.Zone == DuelZone.Hand)
             {
-                var result = SendHandToGraveyard(tribute.Target, discard: false);
+                var result = SendHandToGraveyard(tribute.Target, tribute.Cause);
                 if (result.Outcome != CommandOutcome.Applied)
                     throw new InvalidOperationException("Reserved hand tribute changed during Ritual Summon.");
                 paidTributes.Add(tribute.Target);
@@ -1051,6 +1050,8 @@ public sealed partial class Duel
             duel.CardBanished?.Invoke(new(target.Side,target.Zone,
                 target.Zone==DuelZone.Graveyard ? card : null)
                 { Moved=target.Zone==DuelZone.Hand ? card : null, Index=target.Zone==DuelZone.Hand ? index : -1 });
+            if (target.Zone == DuelZone.Hand)
+                duel.HandTransferred?.Invoke(new(target.Side, index, card, DuelZone.Hand, DuelZone.Banished, RemovalCause.Banish));
             return new(CommandOutcome.Applied);
         }
 
@@ -1098,14 +1099,16 @@ public sealed partial class Duel
 
 
 
-        private CommandResult SendHandToGraveyard(CardTarget target, bool discard, bool byHandLimit = false)
+        /// <summary>00575AF0: the one way from the hand to the Graveyard, whatever the reason.</summary>
+        private CommandResult SendHandToGraveyard(CardTarget target, RemovalCause cause, bool discard = false, bool byHandLimit = false)
         {
             if (!duel.TryResolveCardTarget(target, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Hand occurrence is no longer present.");
             duel.hands[target.Side].RemoveAt(index);
-            duel.SendToOwnerGraveyard(duel.OwnerOr(card, target.Side), card, DuelZone.Hand, discard, byHandLimit);
-            // Match legacy activation (no discard notification for a spent Spell).
-            if (discard) duel.HandTransferred?.Invoke(new(target.Side, index, card, FromDeck: false));
+            int owner = duel.OwnerOr(card, target.Side);
+            var to = duel.GraveyardBanishes ? DuelZone.Banished : DuelZone.Graveyard;
+            duel.SendToOwnerGraveyard(owner, card, DuelZone.Hand, discard, byHandLimit, handIndex: index);
+            duel.HandTransferred?.Invoke(new(target.Side, index, card, DuelZone.Hand, to, cause) { ToSide = owner });
             return new(CommandOutcome.Applied);
         }
 
@@ -1209,6 +1212,7 @@ public sealed partial class Duel
             duel.hands[target.Side].RemoveAt(index);
             duel.decks[target.Side].Enqueue(card);
             duel.MarkFaceUpInDeck(card, false);
+            duel.HandTransferred?.Invoke(new(target.Side, index, card, DuelZone.Hand, DuelZone.Deck, RemovalCause.ReturnToDeck));
             return new(CommandOutcome.Applied);
         }
 

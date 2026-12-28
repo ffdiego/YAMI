@@ -73,6 +73,5 @@ static partial class Game
             if (index < 0 || index >= browse.Cards.Length) break;
             DrawNativeSelectionCard(view, browse.Cards[index], slot, chosen: false);
         }
-        DrawNativeSelectionNavigation(view);
     }
 }

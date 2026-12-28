@@ -192,7 +192,7 @@ static partial class Game
         var words = NativeDetailPanel.Wrap("", null, CardDescription(card), value => (int)MathF.Ceiling(Measure(regular, value, place.TextSize)), box.Width)
             .Where(line => line.Kind == NativeDetailPanel.LineKind.Description).ToArray();
         int visible = (int)(box.Height / advance);
-        if (!GraveyardBrowseOpen) duelDescriptionScroll -= (int)Raylib.GetMouseWheelMove() * 2;
+        if (!ListWindowOpen) duelDescriptionScroll -= (int)Raylib.GetMouseWheelMove() * 2;
         duelDescriptionScroll = Math.Clamp(duelDescriptionScroll, 0, Math.Max(0, words.Length - visible));
         for (int i = 0; i < visible && i + duelDescriptionScroll < words.Length; i++)
             DrawTextAt(regular, words[i + duelDescriptionScroll].Value, new(box.X, box.Y + i * advance), place.TextSize, 0, Ink(NativeDetailPanel.DescriptionColorRef));

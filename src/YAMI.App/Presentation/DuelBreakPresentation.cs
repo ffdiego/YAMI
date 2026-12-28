@@ -46,8 +46,29 @@ static partial class Game
         return new(card,target,ViewPlayer,resource,shine,new());
     }
 
+    enum HandMoveVisual { None, Travel, Break }
+
+    /// <summary>What the original shows for a card that enters or leaves a hand. From the hand to the Graveyard it has one routine, whatever the
+    /// reason (00575AF0: 0x8E, a travel), and another for a card destroyed there (0x79, which breaks it in place). A resolved Spell leaves from
+    /// its zone, a removed card has its own travel, and for the Deck and the other hand the original has no sample.</summary>
+    static HandMoveVisual HandMoveShown(DuelHandTransfer move) => move switch
+    {
+        { From: DuelZone.Hand, Cause: RemovalCause.EffectDestruction } => HandMoveVisual.Break,
+        { From: DuelZone.Hand, Cause: RemovalCause.Resolved } => HandMoveVisual.None,
+        { From: DuelZone.Hand, To: DuelZone.Graveyard } or { From: not DuelZone.Hand, To: DuelZone.Hand } => HandMoveVisual.Travel,
+        _ => HandMoveVisual.None
+    };
+
+    static void QueueHandBreak(DuelHandTransfer move, CardBounds place)
+    {
+        // Filmed in the original (replaycomrelinquishe 327): as large as in the hand, and the opponent's as a card back.
+        if (TryCreateLiveBreak(RemovalCause.EffectDestruction, move.Card, NativeLiveBreak.FieldTarget(move.Player, 0, faceDown: move.Player != ViewPlayer)) is { } effect)
+            QueueCardEffect(effect with { InHand = place }, NativeLiveBreak.BlockingUpdates);
+    }
+
     static void DrawPendingBreakCard(BreakDestruction broken)
     {
+        if (broken.InHand is not null) return;
         var target = broken.Target;
         int zone = target.FieldZone;
         var cardZone = zone < 5 ? DuelCardZone.Monster : zone < 10 ? DuelCardZone.Spell : DuelCardZone.Field;
@@ -77,9 +98,10 @@ static partial class Game
         // Match the live board's orientation for the captured perspective.
         // Native break-bank orientation vs the original still requires a
         // paired capture (the isolated review exposes the raw bit convention).
-        if (NativeBreakFieldReview.Sample(broken.Timeline,broken.Target.Center(broken.Perspective),
-            broken.Target.Descriptor,broken.Perspective,card.Width,card.Height,effectCosine) is { } frame)
+        var center = broken.InHand is { } place ? DuelCardLayout.FrameCenter(place) : broken.Target.Center(broken.Perspective);
+        if (NativeBreakFieldReview.Sample(broken.Timeline,center,broken.Target.Descriptor,broken.Perspective,
+            broken.InHand?.Width ?? card.Width,broken.InHand?.Height ?? card.Height,effectCosine) is { } frame)
             DrawBreakFrame(frame,broken.CardPath,broken.ShinePath,
-                broken.CardPath==DatGraphics.MiniCardBack?null:broken.Card);
+                broken.CardPath==DatGraphics.MiniCardBack?null:broken.Card,broken.InHand);
     }
 }

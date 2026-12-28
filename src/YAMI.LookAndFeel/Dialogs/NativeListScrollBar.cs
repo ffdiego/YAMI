@@ -20,7 +20,9 @@ public readonly record struct NativeScrollSprite(string Resource, int OffsetX, i
 /// - Update (004869A0): with the button up everything resets. A press on a region keeps it; while the pointer
 ///   stays on it, the first Update steps (±1 card on a button, ±page on the track) and, after 16 Updates, every
 ///   Update steps again. A pressed box follows the pointer along the track.
-/// - Draw (0043BDE0, not the fusion mode 1): bar sprite centred on the list at y0; box at x0 + button + box
+/// - Mouse wheel (0043ADBE): each Update with the wheel turned steps one card, wherever the pointer is; the rest is dropped.
+/// - The Fusion Deck (mode 1) has no track: its box hangs from a chain below the window (<see cref="HangingBox"/>).
+/// - Draw (0043BDE0): bar sprite centred on the list at y0; box at x0 + button + box
 ///   position; arrows at x0 and x0 + button + bar, sprite 2/3 + 2 per (pressed here, hovered here).
 /// </summary>
 public sealed class NativeListScrollBar
@@ -41,7 +43,10 @@ public sealed class NativeListScrollBar
     public int Pressed { get; private set; }
     /// <summary>+28h: region being stepped this Update (pressed and hovered).</summary>
     public int Active { get; private set; }
+    /// <summary>+F0h is 1: the list of the Fusion Deck.</summary>
+    public bool Hangs { get; init; }
     int counter, dragBox, grab = -1;
+    float wheel;
 
     NativeListScrollBar(int thickness, int button, int box, int bar, IReadOnlyList<NativeScrollSprite> sprites)
     {
@@ -52,7 +57,7 @@ public sealed class NativeListScrollBar
         Sprites = sprites;
     }
 
-    public static NativeListScrollBar Parse(string text, string prefix)
+    public static NativeListScrollBar Parse(string text, string prefix, bool hangs = false)
     {
         List<(string Resource, int Value)> lines = [];
         foreach (string raw in text.Split('\n'))
@@ -68,7 +73,7 @@ public sealed class NativeListScrollBar
         int v = lines[0].Value;
         var sprites = lines.Select(l => new NativeScrollSprite(l.Resource, l.Value / 1000, l.Value % 1000)).ToArray();
         sprites[0] = sprites[0] with { OffsetX = 0, OffsetY = 0 };
-        return new(v / 10_000_000, v / 100_000 % 100, v / 1000 % 100, v % 1000, sprites);
+        return new(v / 10_000_000, v / 100_000 % 100, v / 1000 % 100, v % 1000, sprites) { Hangs = hangs };
     }
 
     public static bool IsBlank(string resource) =>
@@ -91,9 +96,40 @@ public sealed class NativeListScrollBar
         return range == 0 ? 0 : ((Bar - Box) * Position + range / 2) / range;
     }
 
-    /// <summary>004867F0, relative to the bar origin.</summary>
+    // 0043BD4E: where the hanging box answers, below the bar's origin.
+    const int HangingTop = 0x35, HangingBottom = 0x55;
+
+    /// <summary>0043BE6C: the middle of the hanging box from the bar's origin, down an arc of 8 pixels, and its turn out of 512.</summary>
+    public (int X, int Y, int AngleIndex) HangingBox(ReadOnlySpan<int> cosine)
+    {
+        int half = (Bar - Box) / 2, box = BoxPosition(), from = box - half;
+        int drop = (int)((long)cosine[(from << 7) / half & 0x1ff] * 8 >> 16);
+        return (Button + box + Box / 2, 0x3D + drop, -from / 14);
+    }
+
+    /// <summary>What the wheel turned since the last frame, up being positive; fractions add up to a step.</summary>
+    public void TurnWheel(float move) => wheel += move;
+
+    /// <summary>One Update of the wheel: at most one card, back for a turn up.</summary>
+    public void UpdateWheel()
+    {
+        if (Math.Abs(wheel) < 1) return;
+        SetPosition(Position - Math.Sign(wheel));
+        wheel = 0;
+    }
+
+    /// <summary>004867F0, relative to the bar origin; 0043BC70 for the hanging box.</summary>
     public int Region(int along, int across)
     {
+        if (Hangs)
+        {
+            if (across >= 0 && across < Thickness && along >= 0 && along < Length)
+                return along < Button ? -1 : along >= Bar + Button ? 1 : 0;
+            int hung = BoxPosition();
+            if (across is < HangingTop or >= HangingBottom || along < Button + hung || along >= Button + hung + Box) return 0;
+            if (Pressed != 3) dragBox = hung;
+            return 3;
+        }
         if (across < 0 || across >= Thickness || along < 0 || along >= Length) return 0;
         int box = BoxPosition();
         if (along < Button) return -1;

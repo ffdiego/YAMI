@@ -19,14 +19,17 @@ static partial class Game
         public NativeDiceDraw? Frame { get; set; }
     }
     sealed record BreakDestruction(Card Card, NativeBreakFieldTarget Target,
-        int Perspective, string CardPath, string ShinePath, NativeBreakTimeline Timeline) : CardEffect;
+        int Perspective, string CardPath, string ShinePath, NativeBreakTimeline Timeline) : CardEffect
+    {
+        /// <summary>Where a card broken in a hand was; null is the field zone of <see cref="Target"/>.</summary>
+        public CardBounds? InHand { get; init; }
+    }
     // Hold: a picked mark released by 00487B00, continuing from its counter and angle.
     sealed record TributePlacement(DuelMonsterTribute Tribute, CardPoint[] ParticleOrigins,
         int StartUpdate = 0, TributeHold? Hold = null) : CardEffect;
     // Capture the departure before YAMI.Core's committed hand is reflowed.
     // The moving card is drawn independently while its neighbours shift.
-    // FromBanished: a card kept outside the field (Lightforce Sword) comes back, not one of the Deck.
-    sealed record HandTransfer(DuelHandTransfer Transfer, CardBounds? Departure = null, bool FromBanished = false) : CardEffect;
+    sealed record HandTransfer(DuelHandTransfer Transfer, CardBounds? Departure = null) : CardEffect;
     // 0x8E (00408EE0) to region 0F asks 0040CDB0 for a travel like any other: the exclusion only starts when the card is there.
     sealed record BanishTravel(DuelBanishment Movement, Card Card, CardTravelPose From, CardTravelPose To) : CardEffect;
     sealed record ControlTravel(MonsterControlTransfer Transfer, CardTravelPose From, CardTravelPose To) : CardEffect;
@@ -152,7 +155,6 @@ static partial class Game
                 Pose(transfer.ToSide, transfer.ToSlot)), NativePlacementTravel.DescriptorCommitUpdates);
         };
         duel.CardBanished += QueueBanishment;
-        duel.SetAsideReturned += transfer => QueueCardEffect(new HandTransfer(transfer, FromBanished: true), CardTravel.Updates);
         duel.LabCoinResultReported += QueueLiveCoin;
         duel.CoinTossed += QueueLiveCoin;
         duel.LabDiceResultReported += result => QueueLiveDice(result.Side, result.Region, result.Index);
@@ -177,10 +179,14 @@ static partial class Game
             // YAMI.Core already applied this transfer when the event fires.
             // For removal, the old card is still in the layout until the
             // next presentation sync, so preserve its actual departure.
-            CardBounds? departure = transfer.FromDeck ? null :
+            CardBounds? departure = transfer.From != DuelZone.Hand ? null :
                 handLayouts[transfer.Player].Bounds(
                     transfer.Index, duel.HandFor(transfer.Player).Count + 1);
-            QueueCardEffect(new HandTransfer(transfer, departure), CardTravel.Updates);
+            switch (HandMoveShown(transfer))
+            {
+                case HandMoveVisual.Travel: QueueCardEffect(new HandTransfer(transfer, departure), CardTravel.Updates); break;
+                case HandMoveVisual.Break when departure is { } place: QueueHandBreak(transfer, place); break;
+            }
         };
         duel.MonsterSpecialSummoned += summon =>
         {
@@ -301,8 +307,8 @@ static partial class Game
         var far = duel.HandFor(1);
         for (int index = 0; index < Math.Max(near.Count, far.Count); index++)
         {
-            if (index < near.Count) QueueCardEffect(new HandTransfer(new(0, index, near[index], true)), CardTravel.Updates);
-            if (index < far.Count) QueueCardEffect(new HandTransfer(new(1, index, far[index], true)), CardTravel.Updates);
+            if (index < near.Count) QueueCardEffect(new HandTransfer(new(0, index, near[index], DuelZone.Deck, DuelZone.Hand)), CardTravel.Updates);
+            if (index < far.Count) QueueCardEffect(new HandTransfer(new(1, index, far[index], DuelZone.Deck, DuelZone.Hand)), CardTravel.Updates);
         }
     }
 
@@ -321,7 +327,7 @@ static partial class Game
                 BeginTableBlow(special.Player, special.Zone);
                 break;
             case Destruction { Monster: var lost }: At(LightBurst.Shatter, lost.Player, lost.Zone); break;
-            case BreakDestruction { Target: var target }:
+            case BreakDestruction { InHand: null, Target: var target }:
                 At(LightBurst.Shatter, target.Side, target.FieldZone % 5, target.FieldZone < 5 ? DuelCardZone.Monster : target.FieldZone < 10 ? DuelCardZone.Spell : DuelCardZone.Field);
                 break;
         }
@@ -420,7 +426,7 @@ static partial class Game
         {
             if (step.Kind is not HandTransfer { Transfer: var move } || move.Player != player) continue;
             if (ReferenceEquals(step.Kind, active)) continue;
-            if (move.FromDeck)
+            if (move.To == DuelZone.Hand)
                 visible.RemoveAt(move.Index);
             else
                 visible.Insert(move.Index, move.Card);
@@ -436,15 +442,15 @@ static partial class Game
             step.Kind is TributePlacement { Tribute: var tribute } && !Duel.IsToken(tribute.Card) &&
                 (duel.OriginalOwner(tribute.Card) ?? tribute.Player) == player ||
             step.Kind is GraveyardTravel { GraveyardSide: var destination } && destination == player ||
-            step.Kind is HandTransfer { Transfer: { Player: var side, FromDeck: false } } && side == player));
+            step.Kind is HandTransfer { Transfer: { To: DuelZone.Graveyard, ToSide: var side } } && side == player));
 
     static int VisibleDeckCount(int player) => duel.DeckCount(player) +
-        cardEffects.Pending.Count(step => step.Kind is HandTransfer { FromBanished: false, Transfer: { Player: var side, FromDeck: true } } &&
+        cardEffects.Pending.Count(step => step.Kind is HandTransfer { Transfer: { Player: var side, FromDeck: true } } &&
             side == player);
 
     /// <summary>A card counts from when it lands there until it leaves for the hand.</summary>
     static int VisibleBanishedCount(int player) => duel.Banished(player).Count + duel.SetAsideCount(player) +
-        cardEffects.Pending.Count(step => step.Kind is HandTransfer { FromBanished: true, Transfer.Player: var side } && side == player &&
+        cardEffects.Pending.Count(step => step.Kind is HandTransfer { Transfer: { From: DuelZone.Banished, Player: var side } } && side == player &&
             !(CanPlayCardEffects && ReferenceEquals(step.Kind, cardEffects.Current?.Kind))) -
         cardEffects.Pending.Count(step => step.Kind is BanishTravel { Movement.Side: var from } && from == player);
 
@@ -570,7 +576,7 @@ static partial class Game
 
     static bool IncomingTransferInFlight(int player, int index, Card card) =>
         CanPlayCardEffects &&
-        cardEffects.Current?.Kind is HandTransfer { Transfer: { FromDeck: true } move } &&
+        cardEffects.Current?.Kind is HandTransfer { Transfer: { To: DuelZone.Hand } move } &&
         move.Player == player && move.Index == index &&
         ReferenceEquals(move.Card, card);
 
@@ -874,21 +880,22 @@ static partial class Game
     {
         var move = effect.Transfer;
         bool near = move.Player == ViewPlayer;
+        bool arrives = move.To == DuelZone.Hand, nearPile = move.ToSide == ViewPlayer;
         int count = VisibleHand(move.Player).Count;
         // The arriving card's target moves with the fan as its neighbours
         // reflow. Departing cards retain the pre-removal origin snapshot.
-        var handSlot = move.FromDeck
+        var handSlot = arrives
             ? handLayouts[move.Player].Bounds(move.Index, count)
             : effect.Departure ?? HandPresentation.Bounds(move.Index, count + 1, near);
-        var pile = effect.FromBanished ? DuelCardLayout.BoardPortrait(NativeBanishedPile.Center(near)) : move.FromDeck
+        var pile = move.From == DuelZone.Banished ? DuelCardLayout.BoardPortrait(NativeBanishedPile.Center(near)) : move.FromDeck
             ? PileTravelBounds(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(move.Player))
-            : PileTravelBounds(NativeDuelLayout.GraveBounds(near), VisibleGraveCount(move.Player));
+            : PileTravelBounds(NativeDuelLayout.GraveBounds(nearPile), VisibleGraveCount(move.ToSide));
         // 00418B60, as every travel: the opponent's hand is face-down and its card turns over on the way to the Graveyard, as an own
         // card does on the way from the Deck (filmed: perdi-por-cartas 302-305, the discards of Morphing Jar).
         int angle = near ? 0 : 256;
-        CardTravelPose inHand = new(handSlot, angle, FaceDown: !near), onPile = new(pile, angle, FaceDown: move.FromDeck);
+        CardTravelPose inHand = new(handSlot, angle, FaceDown: !near), onPile = new(pile, nearPile ? 0 : 256, FaceDown: arrives);
         DrawPlacementTravelCard(move.Card, SmoothTravel(cardEffects.ElapsedUpdates, CardEffectTravelClock,
-            update => NativePlacementTravel.Sample(move.FromDeck ? onPile : inHand, move.FromDeck ? inHand : onPile, update, effectCosine)));
+            update => NativePlacementTravel.Sample(arrives ? onPile : inHand, arrives ? inHand : onPile, update, effectCosine)));
     }
 
     static void DrawDestruction(DuelMonsterDestruction monster, int elapsedUpdates)

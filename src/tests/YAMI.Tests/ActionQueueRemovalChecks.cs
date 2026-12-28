@@ -132,13 +132,14 @@ internal static class ActionQueueRemovalChecks
         var discardQueue = discard.CreatePrimitiveActionQueue();
         discard.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var discardFirst);
         discard.TryCaptureCardTarget(0, DuelZone.Hand, 1, out var sendSecond);
-        int discards = 0;
-        discard.HandTransferred += x => { if (!x.FromDeck) discards++; };
+        List<DuelHandTransfer> left = [];
+        discard.HandTransferred += left.Add;
         discardQueue.Enqueue(new DiscardCommand(0, discardFirst));
         discardQueue.Enqueue(new SendToGraveyardCommand(0, sendSecond));
         Drain(discardQueue);
-        check(discard.Hand.Count == 0 && discard.Graveyard(0).Count == 2 && discards == 1,
-            "A02 hand compaction preserves target IDs; discard distinct from ordinary send");
+        check(discard.Hand.Count == 0 && discard.Graveyard(0).Count == 2 &&
+            left.SequenceEqual([new(0, 0, normal, DuelZone.Hand, DuelZone.Graveyard, RemovalCause.Discard), new(0, 0, normal, DuelZone.Hand, DuelZone.Graveyard, RemovalCause.SendToGraveyard)]),
+            "A02 hand compaction preserves target IDs; a card that leaves the hand says why");
 
         ActionQueuePlacementChecks.Run(check);
 

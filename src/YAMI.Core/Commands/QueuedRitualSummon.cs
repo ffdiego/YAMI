@@ -287,7 +287,7 @@ public sealed partial class Duel
                 !duel.CanPrepareRitualSummon(prepare))
                 return new(CommandOutcome.Rejected, "Ritual source, materials or destination changed.");
 
-            var batch = new List<DuelCommand> { new SendToGraveyardCommand(prepare.Side, prepare.Spell) };
+            var batch = new List<DuelCommand> { new SendToGraveyardCommand(prepare.Side, prepare.Spell) { Cause = RemovalCause.Resolved } };
             var plans = new Dictionary<CardTarget, DuelCommand[]>();
             foreach (var material in prepare.Materials)
             {
@@ -321,7 +321,7 @@ public sealed partial class Duel
             ritualSummon = new PrepareRitualSummonCommand(begin.Side, begin.Spell, begin.Monster, -1, false, []);
             ritualSpellSpent = false;
             paidTributes.Clear();
-            queue.EnqueueBatch([new SendToGraveyardCommand(begin.Side, begin.Spell)]);
+            queue.EnqueueBatch([new SendToGraveyardCommand(begin.Side, begin.Spell) { Cause = RemovalCause.Resolved }]);
             queue.ScheduleContinuation(_ => NextRitualPick(binding.RequiredLevel, binding.RequiredLevel,
                 RitualNoOffer));
             return new(CommandOutcome.Applied);

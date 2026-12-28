@@ -75,7 +75,7 @@ static partial class Game
 
     // Shared by review and live presentation. Packed +AC/+C are not yet
     // reproduced; retain this diagnostic GPU composition.
-    static void DrawBreakFrame(NativeBreakFieldFrame frame,string cardPath,string shinePath,Card? shown=null)
+    static void DrawBreakFrame(NativeBreakFieldFrame frame,string cardPath,string shinePath,Card? shown=null,CardBounds? inHand=null)
     {
         var shine=graphics.Texture(shinePath);
         // The particles go through the target's virtual +0xAC (0045107F..004510C7). 00418EF0 uses the same method to
@@ -94,7 +94,14 @@ static partial class Game
             var dst=fragment.Destination;
             int x=dst.X+(frame.RotationDegrees is 90 or 180?dst.Width:0);
             int y=dst.Y+(frame.RotationDegrees is 180 or 270?dst.Height:0);
-            if(shown is not null)
+            if(inHand is { } large)
+            {
+                var (texture,upsideDown)=shown is not null ? LargeCard(shown) : (duelTheme.CardBack ?? card,false);
+                float across=texture.Width/(float)large.Width,down=texture.Height/(float)large.Height;
+                Raylib.DrawTexturePro(texture,new(src.X*across,(upsideDown ? large.Height-src.Y-src.Height : src.Y)*down,src.Width*across,(upsideDown ? -1 : 1)*src.Height*down),
+                    new(x,y,src.Width,src.Height),Vector2.Zero,frame.RotationDegrees,Color.White);
+            }
+            else if(shown is not null)
                 DrawTableCard(shown,new(x,y,src.Width,src.Height),Vector2.Zero,frame.RotationDegrees,Color.White,
                     new((float)src.X/card.Width,(float)src.Y/card.Height,(float)src.Width/card.Width,(float)src.Height/card.Height));
             else Raylib.DrawTexturePro(card,ToRectangle(src),new Rectangle(x,y,src.Width,src.Height),

@@ -126,7 +126,6 @@ static partial class Game
                 else if (count == 0 && request.MinSelections == 0 && SubmitZonePicks(request)) ClearDuelSelection();
                 return;
             }
-            DrawNativeSelectionNavigation(cardSelectionList!);
             return;
         }
 
@@ -161,11 +160,7 @@ static partial class Game
             }
             return;
         }
-        if (cardSelectionList is { } listView)
-        {
-            DrawNativeSelectionNavigation(listView);
-            return;
-        }
+        if (cardSelectionList is not null) return;
         if (Button("< Prev", 339, 531, 90, 30, cardSelectionPage > 0))
             cardSelectionPage--;
         Label($"{cardSelectionPage + 1}/{lastPage + 1}", 474, 537, 17, Gold);

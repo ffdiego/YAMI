@@ -126,6 +126,7 @@ public sealed partial class Duel
         hands[command.Side].RemoveAt(index);
         setAsideCards.Add((command.Side, card, command.DueTurn, command.Source));
         CardBanished?.Invoke(new(command.Side, DuelZone.Hand, null) { Moved = card, Index = index });
+        HandTransferred?.Invoke(new(command.Side, index, card, DuelZone.Hand, DuelZone.Banished, RemovalCause.Banish));
         return new(CommandOutcome.Applied);
     }
 
@@ -144,7 +145,7 @@ public sealed partial class Duel
         var (_, card, _, _) = setAsideCards[index];
         setAsideCards.RemoveAt(index);
         hands[command.Side].Add(card);
-        SetAsideReturned?.Invoke(new(command.Side, hands[command.Side].Count - 1, card, FromDeck: true));
+        HandTransferred?.Invoke(new(command.Side, hands[command.Side].Count - 1, card, DuelZone.Banished, DuelZone.Hand));
         CheckExodia(command.Side);
         if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
             followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
