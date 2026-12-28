@@ -16,7 +16,7 @@ static partial class Game
         DiscardCommand { DestroyedByEffect: true } => NativeCommandPacing.DestroyUpdates, // Crush Card's hand monsters: 0x79, 7
         EndTurnCommand => NativeCommandPacing.EndNoticeUpdates + NativeCommandPacing.TurnEndPassUpdates,
         EndTurnDiscardCommand => NativeCommandPacing.DiscardUpdates + NativeCommandPacing.TurnEndPassUpdates,
-        SendToGraveyardCommand { Target.Zone: DuelZone.Hand, Cause: RemovalCause.EffectDestruction } => NativeCommandPacing.DestroyUpdates,
+        SendToGraveyardCommand { Target.Zone: DuelZone.Hand or DuelZone.Deck, Cause: RemovalCause.EffectDestruction } => NativeCommandPacing.DestroyUpdates,
         // Fusion and Ritual materials and Tributes from the hand: the same 0x8E as a discard.
         DiscardCommand or TributeCommand { Target.Zone: DuelZone.Hand } or
             SendToGraveyardCommand { Target.Zone: DuelZone.Hand, Cause: RemovalCause.FusionMaterial } => NativeCommandPacing.DiscardUpdates,

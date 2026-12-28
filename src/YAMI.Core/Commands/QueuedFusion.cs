@@ -206,7 +206,9 @@ public sealed partial class Duel
                     duel.MarkSentAsFusionMaterial(duel.OwnerOr(card, target.Side), card);
                     return sent;
                 }
-                return BanishFromSource(target);
+                var removed = BanishFromSource(target);
+                if (removed.Outcome == CommandOutcome.Applied) duel.banishedByFusionGate.Add(card);
+                return removed;
             }
             if (!batch.Links.TryGetValue(target, out var expected) ||
                 !duel.TryPlanRemovalLinks(target.Side, index, out var current, toGraveyard: !banish) ||
@@ -222,6 +224,7 @@ public sealed partial class Duel
                     Departure = new(target.Side, DuelZone.Monster, index, card, duel.MonsterFaceDown[target.Side, index], duel.DefensePosition[target.Side, index],
                         DuelZone.Banished, owner, RemovalCause.FusionMaterial)
                 });
+                duel.banishedByFusionGate.Add(card);
                 duel.ClearMonsterSlot(target.Side, index, removeEquipment: false);
             }
             else

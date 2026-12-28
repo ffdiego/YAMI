@@ -11,6 +11,7 @@ static partial class Game
     abstract record ActionVisualSnapshot;
     sealed record ActionPreview(DuelActionPresentation Action, Rectangle? Origin, ActionOrigin CommandOrigin,
         bool SourceFaceDown, DuelCommand? Command = null) : ActionVisualSnapshot;
+    sealed record DeckBreak(int Side, Card Card) : ActionVisualSnapshot;
     sealed record SpellDeparture(CardTarget Source, Card Card, CardTravelPose Pose) : ActionVisualSnapshot;
 
     sealed class AppActionPresentationGate : ICommandPresentationGate
@@ -108,7 +109,7 @@ static partial class Game
             if (command.Command is SendToGraveyardCommand { Target.Zone: DuelZone.Deck } milled && presentation.Style.PlayAnimations &&
                 DeckTopDeparture(milled.Target) is { } fromDeck)
             {
-                active.Capture(command.Sequence, fromDeck);
+                active.Capture(command.Sequence, milled.Cause == RemovalCause.EffectDestruction ? new DeckBreak(milled.Target.Side, fromDeck.Card) : fromDeck);
                 return;
             }
             var description = duel.DescribeActionPresentation(command.Command);
@@ -168,6 +169,11 @@ static partial class Game
 
     static void BeginActionVisual(ActionVisualSnapshot snapshot)
     {
+        if (snapshot is DeckBreak broken)
+        {
+            QueueDeckBreak(broken.Side, broken.Card);
+            return;
+        }
         if (snapshot is SpellDeparture departure)
         {
             int owner = departure.Source.Side;

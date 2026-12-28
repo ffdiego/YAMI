@@ -663,7 +663,7 @@ static partial class Game
         if (hoverCpuHand < 0 || hoverCpuHand >= count || IncomingTransferInFlight(opponent, hoverCpuHand, visible[hoverCpuHand]))
             return;
         var rect = DrawnHandBounds(1 - ViewPlayer, hoverCpuHand, count);
-        DrawCpuHandCard(visible[hoverCpuHand], rect);
+        if (!TryDrawShownHandCard(visible[hoverCpuHand], rect)) DrawCpuHandCard(visible[hoverCpuHand], rect);
         DrawHandSelectionFrame(rect, nearSide: false);
     }
 

@@ -37,6 +37,20 @@ internal static class FusionPositionChecks
                   Enumerable.Range(0, 5).Count(z => d.Monsters[0, z]?.Id == thousand.Id &&
                       d.DefensePosition[0, z] == defense && !d.MonsterFaceDown[0, z]) == 1,
                 $"Fusion position: {(defense ? "Defense summons it face-up in Defense" : "Attack summons it in Attack")}");
+            check(d.Graveyard(0).All(card => d.SentAsFusionMaterial(card) == card.IsMonster && !d.BanishedByFusionGate(card)),
+                "V69: the materials in the Graveyard are known as such, for the icon of the list");
+        }
+        {
+            var gate = new Card(1547, 1547, "Fusion Gate", "", 22u << 20);
+            Card baby = Monster(3), wizard = Monster(15), thousand = Monster(68, fusion: true);
+            var d = Duel.FromPartialObservation(0, [gate, baby], [wizard, null, null, null, null], new Card?[5], 8000, side0FusionDeck: [thousand]);
+            check(TurnFixture.SetFromHand(d, 0, out _) && TurnFixture.ActivateSetField(d, out _) && d.BeginFusionGate(0, out _), "V69: Fusion Gate fixture");
+            var q = d.CreatePrimitiveActionQueue();
+            check(d.Submit(new FusionSummonIntent(0, [.. d.PendingFusionSummon!.Options[0].SuggestedMaterials
+                .Select(m => new FusionMaterialRef(m.Zone, m.Index))], false), out string refused), "V69: Fusion Gate admitted (" + refused + ")");
+            for (int tick = 0; tick < 100 && q.IsBusy; tick++) q.Tick();
+            check(d.Banished(0).Count == 2 && d.Banished(0).All(card => d.BanishedByFusionGate(card) && !d.SentAsFusionMaterial(card)),
+                "V69: what Fusion Gate removed, from the hand and from the field, is known as such");
         }
     }
 }

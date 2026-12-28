@@ -63,12 +63,20 @@ static partial class Game
     {
         // Filmed in the original (replaycomrelinquishe 327): as large as in the hand, and the opponent's as a card back.
         if (TryCreateLiveBreak(RemovalCause.EffectDestruction, move.Card, NativeLiveBreak.FieldTarget(move.Player, 0, faceDown: move.Player != ViewPlayer)) is { } effect)
-            QueueCardEffect(effect with { InHand = place }, NativeLiveBreak.BlockingUpdates);
+            QueueCardEffect(effect with { Place = place }, NativeLiveBreak.BlockingUpdates);
+    }
+
+    /// <summary>A card destroyed in a Deck (Chain Destruction: 0x79 with region 0D) breaks on the pile, as a card back.</summary>
+    static void QueueDeckBreak(int side, Card card)
+    {
+        var place = PileTravelBounds(NativeDuelLayout.DeckBounds(side == ViewPlayer), VisibleDeckCount(side) + 1);
+        if (TryCreateLiveBreak(RemovalCause.EffectDestruction, card, NativeLiveBreak.FieldTarget(side, 0, faceDown: true)) is { } effect)
+            QueueCardEffect(effect with { Place = place }, NativeLiveBreak.BlockingUpdates);
     }
 
     static void DrawPendingBreakCard(BreakDestruction broken)
     {
-        if (broken.InHand is not null) return;
+        if (broken.Place is not null) return;
         var target = broken.Target;
         int zone = target.FieldZone;
         var cardZone = zone < 5 ? DuelCardZone.Monster : zone < 10 ? DuelCardZone.Spell : DuelCardZone.Field;
@@ -98,10 +106,10 @@ static partial class Game
         // Match the live board's orientation for the captured perspective.
         // Native break-bank orientation vs the original still requires a
         // paired capture (the isolated review exposes the raw bit convention).
-        var center = broken.InHand is { } place ? DuelCardLayout.FrameCenter(place) : broken.Target.Center(broken.Perspective);
+        var center = broken.Place is { } place ? DuelCardLayout.FrameCenter(place) : broken.Target.Center(broken.Perspective);
         if (NativeBreakFieldReview.Sample(broken.Timeline,center,broken.Target.Descriptor,broken.Perspective,
-            broken.InHand?.Width ?? card.Width,broken.InHand?.Height ?? card.Height,effectCosine) is { } frame)
+            broken.Place?.Width ?? card.Width,broken.Place?.Height ?? card.Height,effectCosine) is { } frame)
             DrawBreakFrame(frame,broken.CardPath,broken.ShinePath,
-                broken.CardPath==DatGraphics.MiniCardBack?null:broken.Card,broken.InHand);
+                broken.CardPath==DatGraphics.MiniCardBack?null:broken.Card,broken.Place);
     }
 }

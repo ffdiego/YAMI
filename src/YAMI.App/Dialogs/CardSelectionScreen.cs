@@ -97,7 +97,7 @@ static partial class Game
             if (index < 0 || index >= request.EligibleCards.Count) break;
             var option = request.EligibleCards[index];
             bool chosen = queuedFieldPicks.Any(p => p.Index == option.SourceIndex);
-            if (cardSelectionList is { } list ? DrawNativeSelectionCard(list, option.Card, slot, chosen)
+            if (cardSelectionList is { } list ? DrawNativeSelectionCard(list, option.Card, slot, queuedFieldPicks.FindIndex(p => p.Index == option.SourceIndex) + 1)
                 : DrawSelectionCard(option.Card, slot, chosen))
             {
                 if (chosen)

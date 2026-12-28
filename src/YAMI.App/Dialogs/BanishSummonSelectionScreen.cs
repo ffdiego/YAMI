@@ -132,7 +132,7 @@ static partial class Game
             if (index < 0 || index >= choice.Candidates.Count) break;
             var candidate = choice.Candidates[index];
             bool chosen = choice.Picks.Contains(candidate.Target);
-            if (list is not null ? DrawNativeSelectionCard(list, candidate.Card, slot, chosen)
+            if (list is not null ? DrawNativeSelectionCard(list, candidate.Card, slot, choice.Picks.IndexOf(candidate.Target) + 1)
                 : DrawSelectionCard(candidate.Card, slot, chosen))
             {
                 ChooseBanishSummonCard(choice, candidate);

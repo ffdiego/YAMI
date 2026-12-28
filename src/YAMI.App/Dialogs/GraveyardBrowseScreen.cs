@@ -71,7 +71,7 @@ static partial class Game
         {
             int index = view.Window.CardIndexAtSlot(slot);
             if (index < 0 || index >= browse.Cards.Length) break;
-            DrawNativeSelectionCard(view, browse.Cards[index], slot, chosen: false);
+            DrawNativeSelectionCard(view, browse.Cards[index], slot, pick: 0);
         }
     }
 }

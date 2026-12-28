@@ -119,6 +119,7 @@ FusionPositionChecks.Run(Check);
 RitualOrderChecks.Run(Check);
 NativeWindowDragChecks.Run(Check);
 NativeListScrollBarChecks.Run(Check);
+NativeListCardMarksChecks.Run(Check);
 CursorLegalityChecks.Run(Check);
 DebugOverlayChecks.Run(Check);
 NativeCursorActionSelectorChecks.Run(Check, Reject);

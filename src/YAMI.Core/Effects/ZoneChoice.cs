@@ -36,6 +36,9 @@ public sealed partial class Duel
     /// 00573C30 on such a summon; that it stays with the card when it leaves the Graveyard is inferred.</summary>
     private readonly HashSet<Card> properlySummoned = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>It must be Special Summoned its own way before anything can bring it back.</summary>
+    public bool AwaitsProperSummon(Card card) => card.IsMonster && NormalSummonRules.RequiresSpecialSummon(card) && !properlySummoned.Contains(card);
+
     /// <summary>What an effect sees of the card where it is: in a Graveyard, a monster that must be Special Summoned its own way first
     /// cannot be revived before that (00599E00).</summary>
     private CardInfo InfoInPlace(Card card)

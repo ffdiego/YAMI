@@ -21,8 +21,8 @@ static partial class Game
     sealed record BreakDestruction(Card Card, NativeBreakFieldTarget Target,
         int Perspective, string CardPath, string ShinePath, NativeBreakTimeline Timeline) : CardEffect
     {
-        /// <summary>Where a card broken in a hand was; null is the field zone of <see cref="Target"/>.</summary>
-        public CardBounds? InHand { get; init; }
+        /// <summary>Where a card broken in a hand or on a Deck was; null is the field zone of <see cref="Target"/>.</summary>
+        public CardBounds? Place { get; init; }
     }
     // Hold: a picked mark released by 00487B00, continuing from its counter and angle.
     sealed record TributePlacement(DuelMonsterTribute Tribute, CardPoint[] ParticleOrigins,
@@ -34,6 +34,7 @@ static partial class Game
         /// <summary>How a card that returns to the hand lay on the field.</summary>
         public CardTravelPose? FromField { get; init; }
     }
+    sealed record HandCardShown(int Player, Card Card, bool Turns) : CardEffect;
     // 0x8F (00409240): from the field to a Deck or, for a Fusion material, to the Graveyard.
     sealed record FieldTravel(DuelFieldDeparture Departure, CardTravelPose From, CardTravelPose To) : CardEffect;
     // 0x8E (00408EE0) to region 0F asks 0040CDB0 for a travel like any other: the exclusion only starts when the card is there.
@@ -191,10 +192,15 @@ static partial class Game
                     transfer.Index, duel.HandFor(transfer.Player).Count + 1);
             switch (HandMoveShown(transfer))
             {
-                case HandMoveVisual.Travel: QueueCardEffect(new HandTransfer(transfer, departure), CardTravel.Updates); break;
+                case HandMoveVisual.Travel:
+                    QueueCardEffect(new HandTransfer(transfer, departure), CardTravel.Updates);
+                    // Every card that an effect takes from a Deck or a Graveyard is shown when it arrives (0x1F after all 411 of the replays).
+                    if (transfer is { From: DuelZone.Deck or DuelZone.Graveyard, Cause: RemovalCause.ReturnToHand }) QueueHandCardShown(transfer.Player, transfer.Card);
+                    break;
                 case HandMoveVisual.Break when departure is { } place: QueueHandBreak(transfer, place); break;
             }
         };
+        duel.HandCardRevealed += (player, _, card) => QueueHandCardShown(player, card);
         duel.MonsterSpecialSummoned += summon =>
         {
             bool generalFusionQueued = TryQueueGeneralFusion(summon);
@@ -334,7 +340,7 @@ static partial class Game
                 BeginTableBlow(special.Player, special.Zone);
                 break;
             case Destruction { Monster: var lost }: At(LightBurst.Shatter, lost.Player, lost.Zone); break;
-            case BreakDestruction { InHand: null, Target: var target }:
+            case BreakDestruction { Place: null, Target: var target }:
                 At(LightBurst.Shatter, target.Side, target.FieldZone % 5, target.FieldZone < 5 ? DuelCardZone.Monster : target.FieldZone < 10 ? DuelCardZone.Spell : DuelCardZone.Field);
                 break;
         }
@@ -399,6 +405,7 @@ static partial class Game
         if (consumed > 0 && cardEffects.ElapsedUpdates == 0 &&
             current.Kind is SpecialSummonPlacement { RevealDetailOnStart: true } special)
             ShowPlayedCardDetail(special.Summon.Card);
+        if (consumed > 0 && cardEffects.ElapsedUpdates == 0 && current.Kind is HandCardShown revealed) ShowPlayedCardDetail(revealed.Card);
         if (current.Kind is BreakDestruction broken)
         {
             for (int i=0;i<consumed;i++) broken.Timeline.AdvanceNativeUpdate();
@@ -462,6 +469,34 @@ static partial class Game
         cardEffects.Pending.Count(step => step.Kind is HandTransfer { Transfer: { From: DuelZone.Banished, Player: var side } } && side == player &&
             !(CanPlayCardEffects && ReferenceEquals(step.Kind, cardEffects.Current?.Kind))) -
         cardEffects.Pending.Count(step => step.Kind is BanishTravel { Movement.Side: var from } && from == player);
+
+    static void QueueHandCardShown(int player, Card card)
+    {
+        bool turns = player != ViewPlayer && !OpponentHandRevealed && !duel.HandRevealed(player);
+        QueueCardEffect(new HandCardShown(player, card, turns), NativeHandCardShow.Updates(turns));
+    }
+
+    /// <summary>The place in this hand of the card an effect is showing now, or -1: it stands out as if pointed at.</summary>
+    static int ShownHandCard(int player, IReadOnlyList<Card> visible)
+    {
+        if (!CanPlayCardEffects || cardEffects.Current?.Kind is not HandCardShown shown || shown.Player != player) return -1;
+        for (int index = 0; index < visible.Count; index++)
+            if (ReferenceEquals(visible[index], shown.Card)) return index;
+        return -1;
+    }
+
+    /// <summary>The opponent's card turning over in the hand; false when it is not the one being shown.</summary>
+    static bool TryDrawShownHandCard(Card card, Rectangle place)
+    {
+        if (!CanPlayCardEffects || cardEffects.Current?.Kind is not HandCardShown { Turns: true } shown || !ReferenceEquals(shown.Card, card)) return false;
+        CardTravelPose back = new(ToCardBounds(place), 256, FaceDown: true), face = back with { FaceDown = false };
+        NativePlacementTravelSample At(int update) => NativePlacementTravel.Sample(back, face, NativeHandCardShow.Turned(update), effectCosine);
+        int elapsed = cardEffects.ElapsedUpdates;
+        var pose = At(elapsed);
+        if (UpdateFraction(CardEffectTravelClock) is > 0 and var fraction) pose = NativePlacementTravel.Between(pose, At(elapsed + 1), fraction);
+        DrawPlacementTravelCard(card, pose);
+        return true;
+    }
 
     static CardTravelPose FieldPose(DuelFieldDeparture left)
     {

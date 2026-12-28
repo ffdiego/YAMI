@@ -75,7 +75,7 @@ static partial class Game
 
     // Shared by review and live presentation. Packed +AC/+C are not yet
     // reproduced; retain this diagnostic GPU composition.
-    static void DrawBreakFrame(NativeBreakFieldFrame frame,string cardPath,string shinePath,Card? shown=null,CardBounds? inHand=null)
+    static void DrawBreakFrame(NativeBreakFieldFrame frame,string cardPath,string shinePath,Card? shown=null,CardBounds? place=null)
     {
         var shine=graphics.Texture(shinePath);
         // The particles go through the target's virtual +0xAC (0045107F..004510C7). 00418EF0 uses the same method to
@@ -94,7 +94,7 @@ static partial class Game
             var dst=fragment.Destination;
             int x=dst.X+(frame.RotationDegrees is 90 or 180?dst.Width:0);
             int y=dst.Y+(frame.RotationDegrees is 180 or 270?dst.Height:0);
-            if(inHand is { } large)
+            if(place is { } large && !NativeCardRaster.IsNativeMiniDestination(large.Width,large.Height))
             {
                 var (texture,upsideDown)=shown is not null ? LargeCard(shown) : (duelTheme.CardBack ?? card,false);
                 float across=texture.Width/(float)large.Width,down=texture.Height/(float)large.Height;

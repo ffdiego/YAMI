@@ -24,6 +24,8 @@ static partial class Game
         public bool PointerOnCard { get; set; }
         /// <summary>The focused card the detail panel last showed.</summary>
         public int ShownFocus { get; set; } = -1;
+        /// <summary>Whose each card is, and the icons over it.</summary>
+        public IReadOnlyList<(bool Own, NativeListCardNote Note)> Marks { get; init; } = [];
         /// <summary>V47: the list is a native window too (0043AD50 → 0043E140).</summary>
         public NativeWindowDrag Drag { get; } = new();
 
@@ -58,9 +60,56 @@ static partial class Game
                 Console.Error.WriteLine("[selection] no scroll bar: " + ex.Message);
             }
         }
-        var view = new SelectionListView(manifest, candidates.Count, mode, scroll);
+        var view = new SelectionListView(manifest, candidates.Count, mode, scroll) { Marks = [.. candidates.Select(card => ListedCardMark(card, owner))] };
         view.EnterStableBranch();
         return view;
+    }
+
+    static (bool Own, NativeListCardNote Note) ListedCardMark(Card card, int owner)
+    {
+        bool In(IEnumerable<Card> zone) => zone.Any(held => ReferenceEquals(held, card));
+        for (int side = 0; side < 2; side++)
+        {
+            var note = In(duel.Graveyard(side)) ? NativeListCardNote.Graveyard : In(duel.Banished(side)) ? NativeListCardNote.Banished :
+                In(duel.FusionDeck(side)) ? NativeListCardNote.FusionDeck : In(duel.HandFor(side)) ? NativeListCardNote.Hand :
+                In(duel.DeckSnapshot(side)) ? NativeListCardNote.Deck : NativeListCardNote.None;
+            if (note == NativeListCardNote.None) continue;
+            if (card.IsMonster && note is NativeListCardNote.Graveyard or NativeListCardNote.Banished)
+            {
+                if (note == NativeListCardNote.Graveyard && duel.SentAsFusionMaterial(card)) note |= NativeListCardNote.FusionMaterial;
+                if (note == NativeListCardNote.Banished && duel.BanishedByFusionGate(card)) note |= NativeListCardNote.FusionGate;
+                if (duel.AwaitsProperSummon(card)) note |= NativeListCardNote.CannotBeRevived;
+            }
+            return (side == ViewPlayer, note);
+        }
+        return (owner == ViewPlayer, NativeListCardNote.None);
+    }
+
+    static void DrawListCardMarks(SelectionListView view, Card card, int index, CardPoint slot)
+    {
+        if (index >= 0 && index < view.Marks.Count)
+        {
+            var (own, note) = view.Marks[index];
+            var band = graphics.CornerKeyedBitmapTexture(own ? NativeListCardMarks.OwnBand : NativeListCardMarks.OpponentBand);
+            var at = NativeListCardMarks.BandCenter(slot);
+            Raylib.DrawTexture(band, at.X - band.Width / 2, at.Y - band.Height / 2, Color.White);
+            foreach (var (sprite, x, y) in NativeListCardMarks.IconsOf(note, slot)) Raylib.DrawTexture(graphics.CornerKeyedBitmapTexture(sprite), x, y, Color.White);
+        }
+        if (!card.IsMonster) return;
+        var font = graphics.CornerKeyedBitmapTexture(NativePileCount.FontResource);
+        int width = font.Width / NativePileCount.Columns;
+        foreach (var (glyph, x, y) in NativeListCardMarks.Numbers(card.Attack, card.Defense, slot, width))
+            Raylib.DrawTextureRec(font, new(glyph * width, 0, width, font.Height), new(x, y), Color.White);
+    }
+
+    /// <summary>00480690: the number of the pick, centred on its card.</summary>
+    static void DrawListPickNumber(int pick, CardPoint slot)
+    {
+        var font = graphics.CornerKeyedBitmapTexture(NativeListCardMarks.PickFont);
+        int width = font.Width / NativeListCardMarks.PickColumns;
+        string digits = pick.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        for (int i = 0; i < digits.Length; i++)
+            Raylib.DrawTextureRec(font, new((digits[i] - '0') * width, 0, width, font.Height), new(slot.X - digits.Length * width / 2 + i * width, slot.Y - font.Height / 2), Color.White);
     }
 
     /// <summary>A list window is under the pointer: the cards of the table behind it are not inspected.</summary>
@@ -153,8 +202,9 @@ static partial class Game
         return onCard;
     }
 
+    /// <param name="pick">Which pick of a list of several this card is, from 1; 0 is none.</param>
     static bool DrawNativeSelectionCard(SelectionListView view, Card card, int slot,
-        bool chosen, bool selectable = true)
+        int pick, bool selectable = true)
     {
         var bg = graphics.Texture(view.Background.Resource);
         var texture = graphics.Texture(graphics.Artwork.MiniFor(card)!);
@@ -162,17 +212,17 @@ static partial class Game
             view.Background.SlotYOffset, texture.Width, texture.Height);
         var rect = ToRectangle(bounds);
         using var space = new WindowSpace(view.Drag, draw: true);
+        var middle = DuelCardLayout.FrameCenter(bounds);
+        DrawListCardMarks(view, card, view.Window.CardIndexAtSlot(slot), middle);
         if (!TryDrawCardFace(card, bounds.X, bounds.Y, bounds.Width, bounds.Height, 0, Color.White))
             Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
         bool focused = view.Window.SelectedSlot == slot;
         Focusable(new(rect.X + view.Drag.OffsetX, rect.Y + view.Drag.OffsetY, rect.Width, rect.Height));
-        // Reuse the already integrated original mini focus sprite. The
-        // selection-specific variant/disabled marker and selected count
-        // are not claimed as recovered; retain existing client feedback.
+        // Reuse the already integrated original mini focus sprite. The disabled marker is ours.
         if (focused)
             DrawFieldSelectionFrame(new CardRenderGeometry(bounds, 0, false, null), true);
-        if (chosen || !selectable)
-            Raylib.DrawRectangleLinesEx(rect, chosen ? 3 : 1, chosen ? Color.Lime : Color.Gray);
+        if (pick > 0) DrawListPickNumber(pick, middle);
+        else if (!selectable) Raylib.DrawRectangleLinesEx(rect, 1, Color.Gray);
         if (!selectable) return false;
         if (Hit(rect) && PointerPressed(MouseButton.Left))
         {

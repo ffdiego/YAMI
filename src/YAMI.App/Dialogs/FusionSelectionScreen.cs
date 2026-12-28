@@ -71,7 +71,7 @@ static partial class Game
                 {
                     int index = list.Window.CardIndexAtSlot(slot);
                     if (index < 0 || index >= request.Options.Count) break;
-                    if (!DrawNativeSelectionCard(list, request.Options[index].Result, slot, false)) continue;
+                    if (!DrawNativeSelectionCard(list, request.Options[index].Result, slot, 0)) continue;
                     // Mode 6: one pick ends the list (0043AD90).
                     selectedFusionResult = request.Options[index];
                     fusionSelectionList = null;
@@ -199,7 +199,7 @@ static partial class Game
             if (result is null)
             {
                 bool picked = fusionSelectionList is { } list
-                    ? DrawNativeSelectionCard(list, request.Options[index].Result, slot, false)
+                    ? DrawNativeSelectionCard(list, request.Options[index].Result, slot, 0)
                     : DrawSelectionCard(request.Options[index].Result, slot, false);
                 if (!picked) continue;
                 selectedFusionResult = request.Options[index];
@@ -212,7 +212,7 @@ static partial class Game
             bool chosen = selectedFusionMaterials.Contains(material);
             bool selectable = chosen || duel.CanCompleteFusionSelection(result, [.. selectedFusionMaterials, material]);
             bool pickedMaterial = fusionSelectionList is { } materialList
-                ? DrawNativeSelectionCard(materialList, material.Card, slot, chosen, selectable)
+                ? DrawNativeSelectionCard(materialList, material.Card, slot, selectedFusionMaterials.IndexOf(material) + 1, selectable)
                 : DrawSelectionCard(material.Card, slot, chosen, $"{material.Zone} {material.Index + 1}", selectable);
             if (!pickedMaterial)
                 continue;

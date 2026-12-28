@@ -805,7 +805,7 @@ Status: `Concluído` (27/12/2026), a partir de achados do mantenedor.
 | Magia resolvida | `0x8F`, da zona dela | Sai da zona, não da mão |
 | Volta ao Deck, troca entre as mãos | sem amostra | Nada |
 
-Aberto: nas listas faltam o ATK/DEF e o ícone de cada carta, que o original mostra. Chain Destruction quebra as cartas do Deck (`0x79`, região 0D); o App ainda as faz voar.
+As marcas de cada carta nas listas e a quebra das cartas no Deck ficaram para o [V69](#v69).
 
 [Relato](history/VISUALS.md#v67)
 
@@ -822,6 +822,31 @@ Status: `Concluído` (27/12/2026), a partir de achados do mantenedor.
 - **Monstro atacado de costas** (`0x80`, depois `0x75`): gira no lugar depois da espada, com o som da virada, e aparece no painel. Antes trocava de face de um quadro para o outro; o tempo já era
   compensado. No HD, a cena de batalha continua virando a carta; quando uma pergunta vem antes da cena ou o efeito substitui a batalha (Blast Sphere), ela gira na mesa em perspectiva.
 
-Aberto: a carta que chega à mão é mostrada de frente no original (`0x1F`), e o App só espera esse tempo.
+A carta mostrada de frente ao chegar à mão (`0x1F`) ficou para o [V69](#v69).
 
 [Relato](history/VISUALS.md#v68)
+
+## V69 — Marcas das listas, carta mostrada na mão e quebra no Deck
+
+<a id="v69"></a>
+
+Status: `Concluído` (28/12/2026), fechando os três pontos em aberto do V67 e do V68.
+
+- **Marcas das listas** (`0043B57C` a `0043B940`, `NativeListCardMarks`): uma faixa acima de cada carta, azul se é de quem joga e vermelha se é do adversário, com os ícones de `list_icon.txt`; ATK/DEF originais
+  abaixo dos monstros. Um ícone por bit de `0040CB50`:
+
+| Ícone | Quando |
+| --- | --- |
+| Mão, Deck, Cemitério, Fusion Deck, fora do jogo | Onde a carta está |
+| Não pode ser revivido | Monstro que exige Invocação-Especial própria e ainda não passou por ela, no Cemitério ou fora do jogo |
+| Material de Fusão | No Cemitério como material |
+| Fusion Gate | Fora do jogo como material dela |
+
+- **Ordem das escolhas** (`00480690`): nas listas de várias escolhas, cada carta marcada leva o número da ordem, no lugar do contorno verde, que era nosso.
+- **Carta mostrada na mão** (`0x1F`, `0040AD90` e `00418B60`, `NativeHandCardShow`): a carta que um efeito traz do Deck ou do Cemitério sai da mão como se apontada, com a moldura, por 32 updates, e aparece no
+  painel. A do adversário vira antes e desvira depois, 8 updates cada. Vale também para as cartas reveladas pela Crush Card. O tempo já era esperado.
+- **Quebra no Deck** (`0x79`, região 0D): cada carta destruída pela Chain Destruction quebra na pilha, de costas.
+
+Aberto: os ícones da Dimensionhole e da Lightforce Sword (0x200 e 0x400), porque as cartas guardadas por elas não entram na nossa lista de cartas fora do jogo.
+
+[Relato](history/VISUALS.md#v69)

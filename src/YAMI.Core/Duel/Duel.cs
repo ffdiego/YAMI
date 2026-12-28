@@ -878,6 +878,7 @@ public sealed partial class Duel
     {
         if (currentEffectSide is int actor && actor != owner) sentByOpponentEffectTurn[card] = Turn;
         sentAsFusionMaterial.Remove(card); // a new arrival; a Fusion payment marks it again right after
+        banishedByFusionGate.Remove(card);
         RaiseCardSentEventCore(owner, card, discarded, byHandLimit, fromDeck, destroyedOnSide);
     }
 

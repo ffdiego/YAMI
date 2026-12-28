@@ -196,7 +196,7 @@ static partial class Game
             if (Hit(new Rectangle(current.X, top, current.Width, bottom - top)))
                 next = index;
         }
-        hoverCpuHand = next;
+        hoverCpuHand = ShownHandCard(opponent, cards) is >= 0 and var shown ? shown : next;
         farHandLift.Move(updates, presentation.Style);
     }
 
@@ -400,6 +400,7 @@ static partial class Game
         }
         if (choosingTributes || choosingEquip ||
             banishSummonChoice is not null) next = -1;
+        if (ShownHandCard(ViewPlayer, visible) is >= 0 and var shown) next = shown;
         if (next != hoverHand || (allowActions && !handActionsWereEnabled))
         {
             hoverHand = next;

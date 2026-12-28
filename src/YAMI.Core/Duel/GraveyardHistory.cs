@@ -32,12 +32,17 @@ public sealed partial class Duel
     // Native Graveyard record flag 0x100000 (bits 0x180000, read by Supply in 00599E30): the card arrived as a Fusion Material.
     private readonly HashSet<Card> sentAsFusionMaterial = new(ReferenceEqualityComparer.Instance);
 
-    internal bool SentAsFusionMaterial(Card card) => sentAsFusionMaterial.Contains(card);
+    public bool SentAsFusionMaterial(Card card) => sentAsFusionMaterial.Contains(card);
 
     internal void MarkSentAsFusionMaterial(int side, Card card)
     {
         if (graves[side].Any(held => ReferenceEquals(held, card))) sentAsFusionMaterial.Add(card);
     }
+
+    // The same kind of flag of a removed card (0x100 of 0040CB50): Fusion Gate took it as a material.
+    private readonly HashSet<Card> banishedByFusionGate = new(ReferenceEqualityComparer.Instance);
+
+    public bool BanishedByFusionGate(Card card) => banishedByFusionGate.Contains(card);
 
     private int FusionMaterialsInGraveyardCount(int side) => graves[side].Count(SentAsFusionMaterial);
 

@@ -2044,3 +2044,16 @@ demonstração começa com 450 updates parado, não 1800.
 - **Filmado só no App:** Sangan dos dois lados, Giant Trunade, Nobleman of Crossout, Fusão com material do campo e da mão, ataque a monstro de costas no visual clássico e no HD, Blast Sphere no HD.
 - **Não filmado:** Penguin Soldier e Fusion Gate, que usam o mesmo caminho, e a pergunta antes da cena no HD.
 - 52304 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
+
+<a id="v69"></a>
+
+## V69 — Marcas das listas, carta mostrada na mão e quebra no Deck
+
+28/12/2026. Leitura do assembly, imagens extraídas do DAT e o original sob Proton.
+
+- **Listas:** o Fusion Deck com as mesmas cinco Fusões, capturado nos dois a 800×600. Faixa, ícone e posição dos números sem diferença visível na imagem de diferença.
+- **Nos 468 replays**, `0x1F` segue as 278 cartas do Deck para a mão e as 133 do Cemitério para a mão.
+- **Filmado só no App**, no visual clássico e no HD: Sangan dos dois lados e Chain Destruction com cartas na mão e no Deck. Só em imagem: os Cemitérios dos dois lados com Relinquished, e a escolha dupla de Soul of Purity
+  and Light.
+- **Não visto em imagem:** ícones de material de Fusão e da Fusion Gate (só em teste), Crush Card revelando a mão e a quebra no Deck do próprio jogador.
+- 52316 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
