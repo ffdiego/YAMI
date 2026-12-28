@@ -2,16 +2,16 @@ namespace YAMI.Cards;
 
 // "Select 1 Type of monster. As long as this card remains on the field, all face-up Monster Cards will be treated as the Type
 // you selected."
-// Native: offered at the prompt after the opponent's Draw Phase draw, then a Type menu (jam replay 23-27: 0x88 with the Type).
+// Native: no condition of its own (null availability and candidates in the table 005ED0A8), so it is offered wherever any Trap is
+// (005976F0): the opponent's draw, an attack, the end of the turn, or in its owner's Main Phase. Joey uses it at the draw (jam replay 23-27).
 // Type menu: dlg 0xF1 and the native type-4 window (005A9870); the CPU picks Insect with Insect Barrier, Warrior with
 // Kinetic Soldier, otherwise none.
 [CardId(1145)]
-public sealed class DnaSurgery : EventResponseTrap
+public sealed class DnaSurgery : TrapCard
 {
-    public override bool RespondsTo(EffectContext ctx, DuelEventView e) =>
-        e is { Kind: DuelEventKind.CardsDrawn, DuringDrawPhase: true } && e.Side == ctx.Opponent;
+    public override bool CanActivate(EffectContext ctx) => true;
 
-    public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e) => 
+    public override IEnumerable<EffectStep> OnActivate(EffectContext ctx) =>
         [new ChooseFieldMonsterType(ctx.Owner) { CpuOwnedPicks = [(InsectBarrier, Insect), (KineticSoldier, Warrior)] }];
 
     private const int InsectBarrier = 0x548, KineticSoldier = 0x4E5, Insect = 10, Warrior = 15;

@@ -867,3 +867,18 @@ Status: `Concluído` (28/12/2026), a partir de achados do mantenedor.
 - **Crush Card:** o original mostra toda carta comprada nos três turnos, destruída ou não. O App já fazia assim.
 
 [Relato](history/VISUALS.md#v70)
+
+## V71 — Ícones de Tipo e Atributo sobre as cartas
+
+<a id="v71"></a>
+
+Status: `Concluído` (28/12/2026), a pedido do mantenedor.
+
+- **`00419B70`:** uma carta virada para cima no campo leva o ícone do Tipo (`icon_syuzoku.bmp`) no canto superior esquerdo e o do Atributo (`icon_zokusei.bmp`) no superior direito. Do lado do adversário, os cantos são espelhados.
+  Em defesa, a posição é a mesma.
+- **Quando aparece:** no monstro cujo Tipo ou Atributo tratado é diferente do próprio, e na carta que guardou a escolha: DNA Surgery, The Regulation of Tribe e Scroll of Bewitchment.
+- No motor, `Duel.TreatedIdentity` e `Duel.ChosenIdentity`. A geometria já existia em `NativeStatusDrawLayout.IdentityIcon`, sem uso.
+
+Aberto: a miniatura da carta proibida sobre a Prohibition, desenhada pela mesma função.
+
+[Relato](history/VISUALS.md#v71)

@@ -12,6 +12,8 @@ internal sealed record OfferAttackResponsesCommand(int Side, CardTarget Attacker
 {
     /// <summary>The window of the battle step, before the damage.</summary>
     public bool BattleStep { get; init; }
+    /// <summary>The window after it, once ATK and DEF are calculated (native event 0xD).</summary>
+    public bool Calculated { get; init; }
     /// <summary>The target was Set and has just been revealed: <see cref="ResolveRevealedBattleCommand"/> goes on.</summary>
     public bool Revealed { get; init; }
 }
@@ -23,7 +25,13 @@ internal sealed record ContinueAttackCommand(int Side, CardTarget Attacker, Card
 {
     /// <summary>The window of the battle step was already offered.</summary>
     public bool StepAsked { get; init; }
+    /// <summary>So was the one after the calculation.</summary>
+    public bool CalculationAsked { get; init; }
 }
+
+/// <summary>The last thing of a battle Destruction Punch answered (005A35AC), after its damage, its FLIP and what they opened: the notice of
+/// the card, and the attacker is destroyed if both combatants are still there.</summary>
+internal sealed record FinishAnsweredBattleCommand(int Side, CardTarget Attacker, CardTarget Defender, Card Answer) : DuelCommand(Side);
 
 /// <summary>The attack in the current window does not resolve; optionally the Battle Phase ends.</summary>
 internal sealed record NegateAttackCommand(int Side, bool EndBattlePhase) : DuelCommand(Side);
@@ -91,6 +99,7 @@ public sealed partial class Duel
                 !Prohibited(card, true) &&
                 CardRegistry.For(card.Id) switch
                 {
+                    AttackResponseTrap { AnswersCalculation: true } => false,
                     AttackResponseTrap response => attack is null ||
                         response.RespondsToAttack(ActivationContext(card, side), attack),
                     EventResponseTrap => false,
@@ -167,8 +176,90 @@ public sealed partial class Duel
         return true;
     }
 
+    // Event 0xD (005A2740): the battle with the ATK and DEF just calculated, bonuses of the battle included (005B7C50).
+    private AttackView? CalculatedAttack(CardTarget attacker, CardTarget defender)
+    {
+        if (DescribeQueuedAttack(attacker, defender) is not { } declared || !TryPlanTargetedAttack(attacker, defender, out var a, out var b, out _, declared: true)) return null;
+        var (attacking, defending) = TargetedBattleStats(a.Target.Side, a.Slot, b.Slot, b.Target.Side);
+        var view = DescribeAttack(declared);
+        return view with
+        {
+            Attacker = view.Attacker with { Attack = attacking.Attack, Defense = attacking.Defense },
+            Target = view.Target! with { Attack = defending.Attack, Defense = defending.Defense },
+        };
+    }
+
+    private IEnumerable<CardTarget> CalculationOffers(int attacker, AttackView attack)
+    {
+        int side = 1 - attacker;
+        if (TrapsCannotBeActivated(side)) yield break;
+        for (int slot = 0; slot < 5; slot++)
+            if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn && !Prohibited(card, true) &&
+                CardRegistry.For(card.Id) is AttackResponseTrap { AnswersCalculation: true } trap && trap.RespondsToAttack(ActivationContext(card, side), attack) &&
+                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
+                yield return target;
+    }
+
+    private bool TryOpenCalculation(int side, CardTarget attacker, CardTarget defender, bool revealed, IActionCommandSink followups)
+    {
+        if (CalculatedAttack(attacker, defender) is not { } attack || !CalculationOffers(side, attack).Any()) return false;
+        followups.Enqueue(new OfferAttackResponsesCommand(side, attacker, defender, null) { Calculated = true, Revealed = revealed });
+        return true;
+    }
+
+    // Set by a DestroyAfterBattle step.
+    private CardTarget? destroyedAfterBattle;
+
+    private CommandResult OfferAfterCalculation(OfferAttackResponsesCommand command, IActionCommandSink followups)
+    {
+        CardTarget attacker = command.Attacker, defender = command.Defender!.Value;
+        destroyedAfterBattle = null;
+        if (CalculatedAttack(attacker, defender) is not { Target: { } opposing } attack)
+            return new(CommandOutcome.Skipped, "Declared combatant is no longer available.");
+        IEnumerable<CardTarget> Offers()
+        {
+            AttackInWindow = CalculatedAttack(attacker, defender);
+            return AttackInWindow is { } now ? CalculationOffers(command.Side, now) : [];
+        }
+        Card? answer = null;
+        IEnumerable<EffectStep> Steps(Card card, CardTarget at)
+        {
+            answer = card;
+            return CardRegistry.For(card.Id) is IAttackResponse response ? response.OnOpponentAttack(ActivationContext(card, at.Side, at), attack) : [];
+        }
+        ActionContinuationStep Resolve()
+        {
+            AttackInWindow = null;
+            var marked = destroyedAfterBattle;
+            destroyedAfterBattle = null;
+            DuelCommand battle = command.Revealed ? new ResolveRevealedBattleCommand(command.Side, attacker, defender)
+                : new ContinueAttackCommand(command.Side, attacker, defender) { StepAsked = true, CalculationAsked = true };
+            if (marked is not { } doomed || answer is null) return new([battle]);
+            return new([battle], _ => new([new FinishAnsweredBattleCommand(command.Side, doomed, defender, answer)]));
+        }
+        int met = opposing.InDefensePosition ? opposing.Defense : opposing.Attack;
+        followups.ScheduleContinuation(_ => AskEach(Offers, Steps, Resolve, [],
+            new(ActivationPromptEvent.BattleCalculated, command.Side) { Values = (attack.Attacker.Attack, met) }));
+        return new(CommandOutcome.Applied);
+    }
+
+    private CommandResult FinishAnsweredBattle(FinishAnsweredBattleCommand command, IActionCommandSink followups)
+    {
+        if (followups is IActionBatchSink { ContinuationCount: > 0 }) // what the battle opened goes first
+        {
+            followups.ScheduleContinuation(_ => new([command]));
+            return new(CommandOutcome.Applied);
+        }
+        if (GameOver || !TryResolveCardTarget(command.Attacker, out int _, out Card _) || !TryResolveCardTarget(command.Defender, out int _, out Card _))
+            return new(CommandOutcome.Skipped, "A combatant is no longer there.");
+        followups.Enqueue(new AutomaticEffectNoticeCommand(command.Defender.Side, command.Answer));
+        followups.Enqueue(new DestroyCommand(command.Attacker.Side, command.Attacker));
+        return new(CommandOutcome.Applied);
+    }
+
     private CommandResult OfferAttackResponses(OfferAttackResponsesCommand command, IActionCommandSink followups)
     {
+        if (command.Calculated) return OfferAfterCalculation(command, followups);
         attackNegated = false;
         attackRedirect = null;
         attackReplacement = null;
@@ -270,7 +361,7 @@ public sealed partial class Duel
             {
                 if (!duel.TryPlanTargetedAttack(command.Attacker, target, out var a, out var b, out _, declared: true))
                     return new(CommandOutcome.Skipped, "Declared combatant is no longer available.");
-                return new(CommandOutcome.Applied) { BattleCalculation = duel.EnqueueTargetedBattleResolution(a, b, queue) };
+                return new(CommandOutcome.Applied) { BattleCalculation = duel.EnqueueTargetedBattleResolution(a, b, queue, command.CalculationAsked) };
             }
             if (!duel.TryPlanQueuedDirectAttack(command.Attacker, out int slot, out var source, out int damage,
                     out _, out var stats, declared: true))

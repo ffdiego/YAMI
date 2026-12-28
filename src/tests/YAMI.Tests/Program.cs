@@ -120,6 +120,7 @@ RitualOrderChecks.Run(Check);
 NativeWindowDragChecks.Run(Check);
 NativeListScrollBarChecks.Run(Check);
 NativeListCardMarksChecks.Run(Check);
+TrapWindowChecks.Run(Check);
 CursorLegalityChecks.Run(Check);
 DebugOverlayChecks.Run(Check);
 NativeCursorActionSelectorChecks.Run(Check, Reject);

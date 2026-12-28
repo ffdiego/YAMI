@@ -44,6 +44,14 @@ public sealed partial class Duel
     internal CardInfo TreatedInfo(int side, Card monster) =>
         CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster), Attribute = EffectiveAttribute(side, monster) };
 
+    /// <summary>The Type (1-20) and Attribute (1-6) a face-up monster is treated as, whether its own or not.</summary>
+    public (int Type, int Attribute) TreatedIdentity(int side, int zone) => Monsters[side, zone] is { } monster && !MonsterFaceDown[side, zone]
+        ? (EffectiveMonsterType(side, monster), (int)EffectiveAttribute(side, monster)) : default;
+
+    /// <summary>The Type or Attribute chosen for this Spell or Trap Card (DNA Surgery, Scroll of Bewitchment), 0 for none.</summary>
+    public (int Type, int Attribute) ChosenIdentity(Card card) =>
+        (Modifier<ChosenTypeModifier>(card)?.Type ?? 0, (int)(Modifier<ChosenAttributeModifier>(card)?.Attribute ?? 0));
+
     private Func<int, int, int, int?>? attributeChooser;
 
     /// <summary>Installs who picks Attributes (side, count, mask → picked mask), e.g. a replay or the App window;

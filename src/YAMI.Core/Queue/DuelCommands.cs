@@ -306,6 +306,7 @@ internal static class DuelCommandValidation
                     Target(attackDefender, 1 - response.Side, DuelZone.Monster);
                 break;
             case NegateAttackCommand:
+            case FinishAnsweredBattleCommand:
             case RedirectAttackCommand:
             case ReplaceAttackerCommand:
                 break;

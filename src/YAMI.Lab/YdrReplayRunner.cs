@@ -340,7 +340,7 @@ public static class YdrReplayRunner
                         });
                     }
                     // An attack asks twice: before its 035, and in the battle step after it.
-                    if (d.Prompt?.Event is ActivationPromptEvent.BattleDeclared or ActivationPromptEvent.BattleStep)
+                    if (d.Prompt?.Event is ActivationPromptEvent.BattleDeclared or ActivationPromptEvent.BattleStep or ActivationPromptEvent.BattleCalculated)
                     {
                         int step = Lookahead().Where(x => x.Op == 0x35).Select(x => x.Index).DefaultIfEmpty(int.MaxValue).First();
                         activations.RemoveAll(x => d.Prompt.Event == ActivationPromptEvent.BattleDeclared ? x.Index > step : x.Index < step);

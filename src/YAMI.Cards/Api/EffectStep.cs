@@ -677,4 +677,7 @@ public sealed record SpellShield(FieldMonster Monster) : EffectStep
     public bool Cancelled { get; internal set; }
 }
 
+/// <summary>When the battle under way is over, after its damage and its FLIP, this monster is destroyed if both combatants are still there.</summary>
+public sealed record DestroyAfterBattle(FieldMonster Monster) : EffectStep;
+
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

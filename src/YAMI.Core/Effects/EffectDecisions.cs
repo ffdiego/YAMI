@@ -78,12 +78,18 @@ public enum ActivationPromptEvent
     Discarded,
     /// <summary>00597B50 case 0x13, before the damage: dlg 0xB1 with the attacked monster; no line for a direct attack.</summary>
     BattleStep,
+    /// <summary>00597B50 case 0xD, once the ATK and DEF of the battle are calculated: dlg 0x10A with both.</summary>
+    BattleCalculated,
 }
 
 /// <param name="Actor">The player who caused the event (for damage: the damaged player).</param>
 /// <param name="ChainedTo">For <see cref="ActivationPromptEvent.ChainLink"/>: the card just activated; for
 /// <see cref="ActivationPromptEvent.BattleStep"/>: the attacked monster.</param>
-public sealed record ActivationPrompt(ActivationPromptEvent Event, int Actor, Card? ChainedTo = null);
+public sealed record ActivationPrompt(ActivationPromptEvent Event, int Actor, Card? ChainedTo = null)
+{
+    /// <summary>For <see cref="ActivationPromptEvent.BattleCalculated"/>: the attacker's ATK and what it meets.</summary>
+    public (int Attack, int Opposing) Values { get; init; }
+}
 
 /// <summary>A promise to try to revive this exact Card occurrence, not any card with its ID.</summary>
 public sealed record PendingDelayedRevival(long DecisionId, int Owner, Card Source, int DueTurn);

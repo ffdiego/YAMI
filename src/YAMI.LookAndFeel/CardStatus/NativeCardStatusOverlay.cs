@@ -14,6 +14,9 @@ public static class NativeCardStatusOverlay
     // draws the corresponding icons only when the effective value changed.
     public const int ChangedAttributeIndex = 4;
     public const int ChangedTypeIndex = 5;
+    // The entries of card.txt with those numbers, and their columns.
+    public const string AttributeIcons = @"j\duel\card\icon_zokusei.bmp", TypeIcons = @"j\duel\card\icon_syuzoku.bmp";
+    public const int AttributeColumns = 10, TypeColumns = 20;
 
     // 0041A070: source bits [2..5], state 3, frames 6 and 7.
     public const int FirstStatusIndex = 6;

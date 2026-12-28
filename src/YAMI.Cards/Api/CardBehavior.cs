@@ -392,6 +392,10 @@ public abstract class AttackResponseTrap : TrapCard, IAttackResponse
 {
     public sealed override bool CanActivate(EffectContext ctx) => false;
 
+    /// <summary>Asked not at the declaration but once the ATK and DEF of the battle are calculated, a Set target already revealed
+    /// (native event 0xD).</summary>
+    public virtual bool AnswersCalculation => false;
+
     /// <summary>Whether this Trap may answer this attack (its own condition; default: any attack).</summary>
     public virtual bool RespondsToAttack(EffectContext ctx, AttackView attack) => true;
 

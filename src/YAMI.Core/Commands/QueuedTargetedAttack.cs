@@ -20,6 +20,8 @@ public sealed partial class Duel
         public bool FlipOpened { get; set; }
         /// <summary>The window of the battle step was already offered.</summary>
         public bool StepAsked { get; set; }
+        /// <summary>So was the one after the calculation.</summary>
+        public bool CalculationAsked { get; set; }
         /// <summary>The defender's own effect takes the place of the battle (Blast Sphere, Kiseitai).</summary>
         public bool Replaced { get; init; }
     }
@@ -136,7 +138,8 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied) { TargetedAttack=new(a.Target,b.Target,a.Slot,b.Slot), BattleCalculation=calculation };
     }
 
-    private BattleCalculationObservation? EnqueueTargetedBattleResolution(BattleReservation a, BattleReservation b, IActionBatchSink queue)
+    private BattleCalculationObservation? EnqueueTargetedBattleResolution(BattleReservation a, BattleReservation b, IActionBatchSink queue,
+        bool calculationAsked = false)
     {
         if (MonsterFaceDown[b.Target.Side,b.Slot])
         {
@@ -151,7 +154,7 @@ public sealed partial class Duel
             queue.Enqueue(new RevealBattleDefenderCommand(b.Target.Side,a.Target,b.Target) { ReplacesBattle = replaced });
             return null;
         }
-        return QueuePlainBattleOutcome(a,b,queue);
+        return !calculationAsked && TryOpenCalculation(a.Target.Side, a.Target, b.Target, revealed: false, queue) ? null : QueuePlainBattleOutcome(a,b,queue);
     }
 
     private bool IsSupportedBattleField(int attackerSide,int source,int target) => IsConsistentBattleField();
@@ -199,6 +202,12 @@ public sealed partial class Duel
             reserved.StepAsked = true;
             if (TryOpenBattleStep(command.Side, command.Attacker, command.Defender, revealed: true, queue))
                 return new(CommandOutcome.Applied, "Battle step; response window follows.");
+        }
+        if (!reserved.CalculationAsked && !reserved.Replaced)
+        {
+            reserved.CalculationAsked = true;
+            if (TryOpenCalculation(command.Side, command.Attacker, command.Defender, revealed: true, queue))
+                return new(CommandOutcome.Applied, "Battle calculated; response window follows.");
         }
         if (reserved.Replaced)
         {

@@ -2519,3 +2519,16 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
 - **27/12/2026 — The Fiend Megacyber é Special Summon.** `005AB106` oferece as ações 0xC00 com zona livre e mais de um monstro de diferença, mesmo depois da Normal Summon do turno. O App a tratava como
   Normal Summon sem Tributo, com o ícone "Summon". Agora mostra o ícone de Special Summon, pergunta a posição e não gasta a Normal Summon. Limite: enquanto a condição vale, não dá para escolher a Tribute
   Summon nem o Set com Tributo, que o original também oferece.
+
+## C22 — Armadilhas que o jogo não oferecia
+
+<a id="c22"></a>
+
+28/12/2026. Assembly, a tabela `005ED0A8` lida para as armadilhas de evento e de ataque, e um duelo ao vivo no original sob Proton, com as cartas do topo dos decks escolhidas.
+
+- **Visto no original:** com DNA Surgery e Destruction Punch baixadas, a pergunta veio na compra do Joey, na declaração do ataque, depois do cálculo ("Attack side: 1900 versus Defense side: 2000.") e no fim do turno. A DNA Surgery
+  também ativou na Main Phase do dono.
+- **Destruction Punch no original:** Gemini Elf contra Aqua Madoor virada para baixo. Ordem: ativação, 100 de dano com o atacante no campo, reação do Joey, LP em 7900, aviso da carta, destruição. No App, igual, nos dois visuais.
+- **Só no motor:** alvo com FLIP (Skelengel e Bubonic Vermin terminam o efeito antes da destruição). Pela ordem dos elementos 9 e 10 da batalha; não visto no original.
+- **Nos 468 replays** a DNA Surgery aparece duas vezes, sempre do Joey na compra, e a Destruction Punch nenhuma: ela não está na lista de respostas dele (`005DD0A8`).
+- 52328 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.

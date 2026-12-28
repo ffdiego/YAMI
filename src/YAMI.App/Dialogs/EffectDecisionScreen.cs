@@ -65,7 +65,7 @@ static partial class Game
     static string DecisionText(PendingEffectDecision request) => request.Kind switch
     {
         EffectDecisionKind.OptionalEffect => request.Text?.Replace(request.Source.Name, CardName(request.Source)) ?? $"Activate the effect of @2{CardName(request.Source)}@0?", // 0xFA
-        EffectDecisionKind.ActivateCard => ActivationPromptText(request.Prompt, request.Owner),
+        EffectDecisionKind.ActivateCard => ActivationPromptText(request.Prompt, request.Owner, request.Event is { DuringDrawPhase: true }),
         EffectDecisionKind.CoinCall => CoinCallText, // legacy fallback only; the native window is type 7
         _ => $"Do you wish to pay @3{request.LifePointCost}LP@0 to Special-Summon @2{CardName(request.Source)}@0 " +
              "in your next @2Standby Phase@0?" // 0x48
@@ -77,7 +77,7 @@ static partial class Game
     /// Observed by the maintainer: Mirror Force against an attack shows
     /// "Your opponent has declared battle." + "Activate the effect of a card?".
     /// </summary>
-    static string ActivationPromptText(ActivationPrompt? prompt, int asked)
+    static string ActivationPromptText(ActivationPrompt? prompt, int asked, bool turnDraw = false)
     {
         const string Activate = "Activate the effect of a card?"; // dlg 0x10D
         if (prompt is not { } p) return Activate;
@@ -88,6 +88,8 @@ static partial class Game
                 : $"@2{CardName(linked)}@0 is activated. @3Chain@0 another card?";          // dlg 8
         if (p.Event == ActivationPromptEvent.BattleStep) // 0xB1
             return p.ChainedTo is { } attacked ? $"The target for attack is @3'{CardName(attacked)}.'@0\n{Activate}" : Activate;
+        if (p.Event == ActivationPromptEvent.BattleCalculated) // 0x10A
+            return $"Attack side:@2{p.Values.Attack}@0 versus Defense side:@2{p.Values.Opposing}@0.\n{Activate}";
         bool self = p.Actor == asked;
         string line = p.Event switch
         {
@@ -108,7 +110,7 @@ static partial class Game
             ActivationPromptEvent.DestroyedOnField => "The card(s) in the Field has/have been destroyed.",            // 0x10B
             ActivationPromptEvent.Discarded => self ? "You have discarded." : "Your opponent has discarded.",               // 0xC9/0xCA
             ActivationPromptEvent.Equipped => "A monster has been equipped with an Equip Card.",                      // 0xC4
-            ActivationPromptEvent.CardsDrawn => "A player drew a card.",                                             // 0xC5/0xC6
+            ActivationPromptEvent.CardsDrawn => turnDraw ? "It is your opponent's turn." : "A player drew a card.",                                             // 0x102 (event 1), 0xC5/0xC6
             ActivationPromptEvent.TurnEnding => "Your opponent is about to end his turn.",                          // 0xFB
             _ => "Your opponent's Battle Phase will soon end.",                                                     // 0x110
         };
@@ -146,7 +148,7 @@ static partial class Game
     static void DrawEffectDecisionOverlay()
     {
         if (queuedDuel?.PendingDecision is not { } request) return;
-        if (request.Prompt?.Event == ActivationPromptEvent.BattleStep) TurnUpHiddenDefender(); // asked about the revealed monster: it is shown before the scene
+        if (request.Prompt?.Event is ActivationPromptEvent.BattleStep or ActivationPromptEvent.BattleCalculated) TurnUpHiddenDefender(); // asked about the revealed monster: it is shown before the scene
         // The native type-9 window (RitualDialogScreen) carries the ritual picks.
         if (request.Kind == EffectDecisionKind.RitualTribute && NativeRitualWindowAvailable()) return;
         if (!LoadDialogResources())

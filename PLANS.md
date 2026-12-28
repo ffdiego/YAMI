@@ -100,6 +100,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **C19 — Mirror Force sob a Royal Decree do mesmo jogador.** Status: `Concluído`. Royal Decree só nega efeitos de Armadilhas (`00598D70`/`00598C40`); a ativação só é recusada pelo Jinzo (`0057EAC0`). A Armadilha negada resolve sem efeito. perdi-por-cartas em Match 1179/1179. [Detalhes](docs/plans/CARDS.md#c19)
 - [x] **C20 — Defensor virado diferente do original no esgota-cartas.** Status: `Concluído`. No esgota-cartas, o problema era o pareamento da régua: `difflib` foi trocado por uma LCS verdadeira (158/158 âncoras). No perdi-por-cartas, a Magician of Faith não ativa o FLIP sem Magia no Cemitério (`00582860`), via o gancho `FlipMonster.FlipActivates`. [Detalhes](docs/plans/CARDS.md#c20)
 - [x] **C21 — Sword Hunter sem efeito.** Status: `Concluído`. A Sword Hunter (1327) não tinha classe. Agora equipa, no fim da Battle Phase, o monstro que destruiu em batalha (+200 de ATK por monstro equipado). Achado no caminho: o pedido de vítima procurava o Cemitério por valor e errava com uma cópia no outro Cemitério. perdi −419 → −357. [Detalhes](docs/plans/CARDS.md#c21)
+- [x] **C22 — Armadilhas que o jogo não oferecia.** Status: `Concluído` (28/12/2026). Destruction Punch ganhou a janela dela, depois do cálculo de ATK/DEF, com alvo virado ou não; DNA Surgery, Solemn Wishes, Waboku, Mirror Wall e Spellbinding Circle são oferecidas em qualquer janela que aceite uma armadilha. [Detalhes](docs/plans/CARDS.md#c22)
 - [ ] **C18 — Triagem de risco por slots de callback e mecânica.** Status: `Parcial`. Aplicar o cruzamento C01 local na revisão semântica por família. [Detalhes](docs/plans/CARDS.md#c18)
 
 ## Trilha VISUALS
@@ -176,6 +177,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **V68 — Cartas que saem inteiras do campo e virada do monstro atacado.** Status: `Concluído` (27/12/2026). Morphing Jar #2, Penguin Soldier, Nobleman of Crossout e Fusão com monstros do campo viajam; Sangan traz a carta do Deck; o monstro atacado de costas gira. [Detalhes](docs/plans/VISUALS.md#v68)
 - [x] **V69 — Marcas das listas, carta mostrada na mão e quebra no Deck.** Status: `Concluído` (28/12/2026). As listas mostram dono, lugar, ATK/DEF e a ordem das escolhas; a carta que um efeito traz para a mão é mostrada de frente; Chain Destruction quebra as cartas no Deck. [Detalhes](docs/plans/VISUALS.md#v69)
 - [x] **V70 — Fim do duelo com música, brilho em defesa e cartas guardadas na lista.** Status: `Concluído` (28/12/2026). O Joey reage ao dano antes de os LP caírem; vitória e derrota têm a música do original; o brilho de ativação deita com o monstro em defesa; a lista de fora do jogo mostra as cartas da Lightforce Sword e da Dimensionhole. [Detalhes](docs/plans/VISUALS.md#v70)
+- [x] **V71 — Ícones de Tipo e Atributo sobre as cartas.** Status: `Concluído` (28/12/2026). DNA Surgery, The Regulation of Tribe e Scroll of Bewitchment mostram o que foi escolhido, e cada monstro tratado como outro Tipo ou Atributo também. [Detalhes](docs/plans/VISUALS.md#v71)
 
 ## Trilha AI
 

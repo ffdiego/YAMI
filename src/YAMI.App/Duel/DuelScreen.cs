@@ -461,6 +461,24 @@ static partial class Game
     // at texture load, not blended with the board using alpha tint.
     // The anchor is the existing 00418A80 field-card geometry, whose final
     // native pixel parity still requires paired frame comparison.
+    /// <summary>
+    /// 00419B70: the Type at one upper corner of a face-up card and the Attribute at the other (lower ones, mirrored, for the opponent's): on a
+    /// monster treated as another, and on the Spell or Trap that chose one (DNA Surgery, The Regulation of Tribe, Scroll of Bewitchment).
+    /// </summary>
+    static void DrawIdentityIcons(Card card, CardPoint center, bool near, (int Type, int Attribute) shown)
+    {
+        var changed = NativeCardStatusOverlay.IdentityChanges(card.ClassCode, shown.Type, card.IsMonster ? (int)(card.Properties >> 29 & 7) : 0, shown.Attribute);
+        var geometry = NativeCardStatusGeometry.FromNative(center, DuelCardLayout.MiniHeight, 0, near ? 0 : 1);
+        void Icon(bool attribute, int code, string resource, int columns)
+        {
+            var texture = graphics.CornerKeyedBitmapTexture(resource);
+            var pass = NativeStatusDrawLayout.IdentityIcon(attribute, code, center, DuelCardLayout.MiniWidth, geometry, new(texture.Width, texture.Height, columns));
+            Raylib.DrawTextureRec(texture, ToRectangle(pass.Source), new System.Numerics.Vector2(pass.Destination.X, pass.Destination.Y), Color.White);
+        }
+        if (changed.ShowType) Icon(false, shown.Type, NativeCardStatusOverlay.TypeIcons, NativeCardStatusOverlay.TypeColumns);
+        if (changed.ShowAttribute) Icon(true, shown.Attribute, NativeCardStatusOverlay.AttributeIcons, NativeCardStatusOverlay.AttributeColumns);
+    }
+
     static void DrawFieldAttributes(int player, int zone, Card monster, CardPoint center, int presentationUpdates)
     {
         var normal = graphics.Texture(NativeFieldAttributeFonts.Normal);
@@ -572,6 +590,8 @@ static partial class Game
                         DrawFieldAttributes(player, zone, monster, center, attributeUpdates);
                     else if (attributeDisposition == NativeFieldAttributeDisposition.ResetToBase)
                         fieldAttributeTimelines[player, zone]?.Reset();
+                    if (!duel.MonsterFaceDown[player, zone] && attributeDisposition == NativeFieldAttributeDisposition.Advance)
+                        DrawIdentityIcons(monster, DuelCardLayout.Center(DuelCardZone.Monster, own, zone), own, duel.TreatedIdentity(player, zone));
                 }
                 else if (NativeFieldAttributeVisibility.ClassifyClient(
                     occupied: monster is not null, ownMonster: own, faceDown: false,
@@ -595,7 +615,11 @@ static partial class Game
                     var geometry = DuelCardLayout.OnBoard(
                         DuelCardZone.Spell, own, zone, false, duel.SpellFaceDown[player, zone]);
                     using var shaken = new Shaken(DuelCardLayout.Center(DuelCardZone.Spell, own, zone), geometry.Degrees);
-                    if (!TryDrawSetCardReveal(player, zone, spell)) DrawDuelCard(spell, geometry);
+                    if (!TryDrawSetCardReveal(player, zone, spell))
+                    {
+                        DrawDuelCard(spell, geometry);
+                        if (!duel.SpellFaceDown[player, zone]) DrawIdentityIcons(spell, DuelCardLayout.Center(DuelCardZone.Spell, own, zone), own, duel.ChosenIdentity(spell));
+                    }
                     if (Hit(spellRect) && CanHighlightSpell(player, zone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
                 }

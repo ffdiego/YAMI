@@ -237,3 +237,19 @@ Status: `Concluído` (17/12/2026). Achado na régua de tempo do perdi-por-cartas
   - Um monstro equipado por outro efeito também conta +200 (ex.: Kiseitai na Sword Hunter).
   - Sobram cerca de 30 atualizações por equipamento na apresentação (`0xB2`/`0x87`).
 
+## C22 — Armadilhas que o jogo não oferecia
+
+<a id="c22"></a>
+
+Status: `Concluído` (28/12/2026), a partir de achados do mantenedor.
+
+- **Regra nativa** (`005976F0`): a janela da compra do adversário (evento 0x1), a da declaração de ataque (0x12) e a do fim do turno (0x3) aceitam qualquer armadilha legal. Só os outros eventos têm lista de cartas.
+- **Sem condição própria:** na tabela `005ED0A8` (24 bytes por carta: ID, efeito, candidatos, disponibilidade), DNA Surgery, Solemn Wishes, Waboku e Mirror Wall têm candidatos e disponibilidade nulos, e a Spellbinding Circle
+  só pede um monstro do adversário. O motor as prendia ao momento em que o Joey costuma usá-las. Agora são `TrapCard` comuns, e também podem ser ativadas na Main Phase do dono.
+- **Destruction Punch** (`00583370`): responde só ao evento 0xD, que `005A2740` levanta depois de calcular ATK e DEF, com o alvo já virado. A pergunta mostra os dois valores (dlg 0x10A). A batalha segue normal, com dano e FLIP, e
+  no fim (`005A35AC`) vêm o aviso da carta e a destruição do atacante, se os dois ainda estiverem no campo. No motor: `AttackResponseTrap.AnswersCalculation` e o passo `DestroyAfterBattle`.
+- **Texto da pergunta na compra do adversário:** "It is your opponent's turn." (dlg 0x102), no lugar de "A player drew a card.".
+
+Aberto: Sanga of the Thunder, Kazejin e Suijin também respondem ao evento 0xD no original; o motor as oferece na declaração, e só viradas para cima.
+
+[Relato](history/CARDS.md#c22)

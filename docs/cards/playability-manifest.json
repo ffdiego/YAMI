@@ -3594,7 +3594,7 @@
       "kind": "Trap",
       "subtype": "Continuous",
       "mechanics": [
-        "Offered when the opponent declares an attack: the selected opponent monster cannot attack or change its battle position while the card is face-up, the card is destroyed with it, and the attack is negated when it was the attacker"
+        "Offered wherever any Trap is (no condition of its own but a monster of the opponent): the selected opponent monster cannot attack or change its battle position while the card is face-up, the card is destroyed with it, and the attack is negated when it was the attacker"
       ],
       "status": "Done",
       "resourceIds": [
@@ -3604,7 +3604,7 @@
         "src/YAMI.Cards/Cards/Traps/SpellbindingCircle.cs"
       ],
       "limitations": [
-        "The player selects any opponent monster when the opponent attacks; the attack is negated only when it is the attacker (exodia replay 657-665). The position lock is HoldsPosition on the linked monster and the destruction follows the equipment link. Lab console on 2026-12-11; no native comparison."
+        "The player selects any opponent monster; the attack is negated only when it is the attacker (exodia replay 657-665). The position lock is HoldsPosition on the linked monster and the destruction follows the equipment link. Lab console on 2026-12-11; no native comparison."
       ]
     },
     {
@@ -3706,7 +3706,7 @@
       "kind": "Trap",
       "subtype": "Continuous",
       "mechanics": [
-        "Offered after the opponent's Draw Phase draw; the player selects a Monster Type and while it stays face-up every face-up monster is treated as that Type (field spells, Insect Barrier and the type shield see it)"
+        "Offered wherever any Trap is, or in its owner's Main Phase; the player selects a Monster Type and while it stays face-up every face-up monster is treated as that Type (field spells, Insect Barrier and the type shield see it)"
       ],
       "status": "Done",
       "resourceIds": [
@@ -4956,7 +4956,7 @@
         "src/YAMI.Cards/Cards/Traps/DrawTraps.cs"
       ],
       "limitations": [
-        "Card class on OnDuelEvent with the CardsDrawn event (the Draw Phase draw included), once per draw. App capture scratch/c06/draws on 2026-11-30 (Pot of Greed, then Upstart Goblin); no native comparison."
+        "Offered wherever any Trap is (V71). Card class on OnDuelEvent with the CardsDrawn event (the Draw Phase draw included), once per draw. App capture scratch/c06/draws on 2026-11-30 (Pot of Greed, then Upstart Goblin); no native comparison."
       ]
     },
     {
@@ -5822,7 +5822,7 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
-        "Activated when the opponent declares an attack; its controller takes no Battle Damage for the rest of the turn (new step PreventBattleDamageThisTurn, native flag 0x16)"
+        "Activated wherever any Trap is; its controller takes no Battle Damage for the rest of the turn (new step PreventBattleDamageThisTurn, native flag 0x16)"
       ],
       "status": "Done",
       "resourceIds": [
@@ -5833,7 +5833,7 @@
         "src/YAMI.Core/Duel/SummonLock.cs"
       ],
       "limitations": [
-        "Offered only in the attack response window, not in other phases. Effect damage from an opposing monster's effect is not prevented. Console-validated in the Lab on 2026-12-04; no native differential validation."
+        "Effect damage from an opposing monster's effect is not prevented. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {
@@ -6982,14 +6982,14 @@
         1535
       ],
       "mechanics": [
-        "When an opponent's monster attacks one of your Defense Position monsters with less ATK than its DEF, destroy the attacking monster"
+        "When an opponent's monster attacks one of your Defense Position monsters with less ATK than its DEF, the battle gives its damage as usual and then the attacking monster is destroyed"
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Traps/DestructionPunch.cs",
         "RE/docs/evidence/c-destruction-punch.txt"
       ],
       "limitations": [
-        "Native availability 00583370 (timing 0xD, Defense bit 0x20 of the attacked battle block, ATK below DEF) and primary 0058DE30 (destroys the attacker) read. Hypothesis: offered in the engine's attack declaration window; the native window comes after the battle values are computed (005B7C50), when a face-down target is already revealed; the engine therefore answers only a face-up Defense target (a face-down one is never offered, rather than destroying the attacker before the reveal and FLIP). Console-validated on 2026-12-11 (defense target: attacker destroyed, attack skipped; attack-position target: no window); no native comparison."
+        "Offered once ATK and DEF are calculated (native event 0xD), the Set target already revealed; the attacker is destroyed at the end of the battle (005A35AC). Compared with the original under Proton on 2026-12-28 (Gemini Elf against a Set Aqua Madoor). Not compared: a revealed target with a FLIP effect."
       ]
     },
     {

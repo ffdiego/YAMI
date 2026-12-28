@@ -1080,6 +1080,9 @@ public sealed partial class Duel
             case ReplaceAttacker replace:
                 return TryCaptureCardTarget(replace.NewAttacker.Side, DuelZone.Monster, replace.NewAttacker.Slot, out var replacing)
                     ? [new ReplaceAttackerCommand(ActivePlayer, replacing)] : [];
+            case DestroyAfterBattle later:
+                if (TryCaptureCardTarget(later.Monster.Side, DuelZone.Monster, later.Monster.Slot, out var struck)) destroyedAfterBattle = struck;
+                return [];
             case NegateCurrentAttack negate:
                 return [new NegateAttackCommand(ActivePlayer, negate.EndBattlePhase)];
             case YAMI.Cards.Damage damage:

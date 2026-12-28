@@ -519,6 +519,8 @@ public sealed partial class Duel
                     return duel.ReplaceAttacker(replace);
                 case NegateAttackCommand negate:
                     return duel.NegateAttack(negate, followups);
+                case FinishAnsweredBattleCommand answered:
+                    return duel.FinishAnsweredBattle(answered, followups);
                 case ShowChainLinksCommand or ReleaseChainLinkCommand:
                     return new(CommandOutcome.Applied);
                 case PauseCommand:

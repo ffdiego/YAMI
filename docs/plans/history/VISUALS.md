@@ -2073,3 +2073,13 @@ demonstração começa com 450 updates parado, não 1800.
 - **Só em código:** Light of Intervention, empate, e o som em si.
 - **Replays pelo App** (`app_replay_timing.sh --fast`): relinquished 21561 quadros (21599 antes) e perdi-por-cartas 21205 (21197 antes), os dois até o último registro.
 - 52319 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
+
+## V71 — Ícones de Tipo e Atributo sobre as cartas
+
+<a id="v71"></a>
+
+28/12/2026. DNA Surgery com Inseto no original ao vivo sob Proton e no App, a 800×600.
+
+- **Comparado em imagem:** o ícone sobre a armadilha, sobre um monstro próprio em defesa e sobre um do Joey, nos mesmos cantos. A diferença de pixels não foi medida.
+- **No App**, clássico e HD.
+- **Não visto em imagem:** The Regulation of Tribe e o Atributo da Scroll of Bewitchment.

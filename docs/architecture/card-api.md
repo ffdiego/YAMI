@@ -93,6 +93,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | `CanActivate` + `OnActivate` com `ctx.PreviousLink` (respostas a um elo) | `NegateActivation`, `ChooseFromHand`/`ChooseFromHandOf`, `ChooseDiscards` (escolha da mão para descartar: a apresentação usa a janela nativa de descarte; `Prompt` em `ChooseFromZone`, `ChooseMonster` e `ChooseSpellTrap` leva o texto nativo mostrado com OK antes da escolha; `Announce(text)` mostra ao dono um texto nativo só com OK), `Discard`, `Tribute` | Magic Jammer, Riryoku Field, Magic Drain (armadilhas de contra-ataque, velocidade 3); Maryokutai (`QuickEffect`, velocidade 2). `PreviousLink` traz o card, o lado e os monstros escolhidos na ativação daquele elo |
 | `CanActivate` + `OnActivate` com `ctx.PreviousLink.OtherTargets` | `RedirectPreviousLink` (o elo de magia de alvo único passa a mirar outro monstro que a própria escolha aceitaria) | Fairy's Hand Mirror |
 | `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |
+| `AnswersCalculation` (`AttackResponseTrap`) | perguntada depois do cálculo de ATK/DEF (evento 0xD), não na declaração; `DestroyAfterBattle` | Destruction Punch |
 | `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos, `Damage`, `ChooseMonster`, `Destroy` | Attack and Receive, Numinous Healer (`DamageTaken`); Michizure (`MonsterSentToGraveyard`); Shadow of Eyes (`MonsterSet`, `FlipFaceUpAttack`); Chain Destruction (`MonsterSummoned`, `DestroyInHandAndDeck`) |
 
 `EventResponseTrap` responde aos eventos que, no original, abrem o prompt
@@ -166,6 +167,9 @@ public sealed class Michizure : EventResponseTrap
     }
 }
 ```
+
+Uma armadilha sem condição de momento no original (disponibilidade nula na tabela `005ED0A8`) é uma `TrapCard` comum com
+`CanActivate => true`, mesmo que o Joey só a use num momento: DNA Surgery, Waboku.
 
 `AttackResponseTrap` só é ativada quando o oponente declara um ataque. A
 carta recebe o `AttackView` (atacante e alvo, com ATK/DEF atuais); depois dos
