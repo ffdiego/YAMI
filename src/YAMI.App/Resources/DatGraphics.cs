@@ -582,11 +582,40 @@ sealed class DatGraphics : IDisposable
             Raylib.GenTextureMipmaps(ref texture);
             Raylib.SetTextureFilter(texture, TextureFilter.Trilinear);
             Raylib.SetTextureWrap(texture, TextureWrap.Clamp); // smoothed, an edge would take a little of the opposite one
+            upscaledBy[texture.Id] = k;
             texture.Width = native.Width;
             texture.Height = native.Height;
             return texture;
         }
         finally { Raylib.UnloadImage(hd); }
+    }
+
+    // By how much each upscaled sheet is larger than it says.
+    readonly Dictionary<uint, int> upscaledBy = [];
+
+    /// <summary>One frame of a sheet, for a frame that must meet what lies around it: the whole sheet and the frame's place in it, or, from an
+    /// upscaled sheet, the frame alone. Smoothed, a frame read from its sheet takes a little of the frames beside it at the edges.</summary>
+    public (Texture2D Texture, Rectangle Source) Frame(string name, int x, int y, int width, int height)
+    {
+        var sheet = Texture(name);
+        if (!upscaledBy.TryGetValue(sheet.Id, out int k)) return (sheet, new(x, y, width, height));
+        string key = $"{name}#frame-{x}-{y}{Variant(name)}";
+        if (!cache.TryGet(key, out var frame))
+        {
+            var pixels = Raylib.LoadImageFromTexture(sheet with { Width = sheet.Width * k, Height = sheet.Height * k, Mipmaps = 1 });
+            try
+            {
+                Raylib.ImageCrop(ref pixels, new(x * k, y * k, width * k, height * k));
+                frame = Raylib.LoadTextureFromImage(pixels);
+            }
+            finally { Raylib.UnloadImage(pixels); }
+            Raylib.GenTextureMipmaps(ref frame);
+            Raylib.SetTextureFilter(frame, TextureFilter.Trilinear);
+            Raylib.SetTextureWrap(frame, TextureWrap.Clamp);
+            (frame.Width, frame.Height) = (width, height);
+            cache.Add(key, frame);
+        }
+        return (frame, new(0, 0, width, height));
     }
 
     /// <summary>

@@ -92,8 +92,9 @@ static partial class Game
         if (hovered is not null && !deckDragging && !ReferenceEquals(hovered, deckDetail)) (deckDetail, deckTextScroll) = (hovered, 0);
         DrawDeckCounters();
         using (new CanvasShift(-ListShift)) DrawDeckDetail(input);
-        if (DeckButton("export", 10, 59, input)) OpenDeckFiles(DeckDialogKind.Export);
-        if (DeckButton("import", 112, 59, input)) OpenDeckFiles(DeckDialogKind.Import);
+        int sign = DeckSignLeft - ListShift; // the lists' coordinates are moved by ListShift
+        if (DeckButton("export", sign + 10, 59, input)) OpenDeckFiles(DeckDialogKind.Export);
+        if (DeckButton("import", sign + 112, 59, input)) OpenDeckFiles(DeckDialogKind.Import);
         // The tall card covers the BACK of the original; the right button and Esc leave.
         if (TallCard is null && DeckButton("back", 61, 548, input)) LeaveDeckConstruction();
         UpdateDeckDrag(input);
@@ -228,8 +229,13 @@ static partial class Game
             for (int x = 0; x < right; x += width) Raylib.DrawTextureRec(art, new(from, top, Math.Min(width, right - x), tall), new(x, y), Color.White);
             Raylib.DrawTextureRec(art, new(edge, top, ListPanelWidth - edge, tall), new(right, y), Color.White);
         }
-        Raylib.DrawTextureRec(art, new(0, 0, 213, DuelLayout.ListSigns), new(ListShift, 0), Color.White);
+        // The sign alone, without the wall around it; its corners are round.
+        foreach (var (x, y, wide, tall) in new[] { (9, 4, 197, 84), (7, 7, 201, 78) })
+            Raylib.DrawTextureRec(art, new(x, y, wide, tall), new(DeckSignLeft + x, y), Color.White);
     }
+
+    /// <summary>Where the picture with the sign (EXPORT and IMPORT) starts: over the middle of the tall card, or in its own place.</summary>
+    static int DeckSignLeft => TallCard is { } card ? card.X + card.Width / 2 - 107 : 0;
 
     /// <summary>A card, or the back for null, squeezed on its vertical axis.</summary>
     static void DrawTurningCard(Card? card, int x, int y, int width, int height, double scale, double opacity)

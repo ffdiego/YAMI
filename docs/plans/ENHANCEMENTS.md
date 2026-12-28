@@ -489,7 +489,7 @@ e o texto se lê nela mesma. O painel de texto sai.
 
 - O resto da tela anda para a direita. Em 16:9 a Card List fica com 12 colunas (eram 14) e a Deck Construction com uma coluna no baú, ao lado do deck.
 - Em 16:10 o baú volta a ser a gaveta do original. Em 4:3 sobram faixas pretas, como no duelo.
-- Na Deck Construction, a placa com EXPORT e IMPORT fica junto do deck, e não há BACK (mantenedor, 28/12/2026): sai-se com o botão direito ou Esc.
+- Na Deck Construction, a placa com EXPORT e IMPORT fica centrada sobre a carta, e não há BACK (mantenedor, 28/12/2026): sai-se com o botão direito ou Esc.
 - Na Card List, a roda do mouse vira a página em qualquer lugar.
 - F4 e o visual sem Enhanced continuam com o painel do original.
 - A troca de cartas do Match Duel (CARD SWAP) não mudou.
@@ -500,12 +500,12 @@ Status: `Concluído`. [Relato](history/UI.md#e26)
 
 <a id="e27"></a>
 
-**Pacote leve de fundos para Full HD: feito** (28/12/2026; pedido do mantenedor). `joeyui-fullhd.zip`, fora do Git: só a mesa do duelo (15 campos), o painel lateral, os botões de fase, os LP (números, coração e barra), o fundo e o
-logo do título, os três painéis da Deck Construction e o fundo da Card List. 45 imagens em 2x, 44 MB; o pacote da interface inteira tem 332 MB, com a mesa em 4x.
+**Pacote leve de fundos para Full HD: feito** (28/12/2026; pedido do mantenedor). `joeyui-fullhd.zip`, fora do Git: só a mesa do duelo (15 campos), o painel lateral, os botões de fase, os LP (números, coração e barra), os números de dano e de cura, o fundo e o
+logo do título, os três painéis da Deck Construction e o fundo da Card List. 47 imagens em 2x, 44 MB; o pacote da interface inteira tem 332 MB, com a mesa em 4x.
 
 - **Modelo:** Remacri (`remacri-4x`, do Upscayl), escolhido entre 11. O `realesrgan-x4plus-anime` alisa asfalto, tijolo e papel. Botões de fase e barras: média com o `digital-art-4x`, que deixa as letras mais limpas.
 - **Emendas:** painel, mesa, botões e barras passam juntos pelo modelo, montados como na tela, e são recortados depois. As cores são corrigidas pela imagem original.
-- **No jogo:** uma imagem ampliada mostrava um fio da imagem vizinha, ou da borda oposta, à direita dos botões de fase. Agora ela não se repete na borda (`UploadHighResolution`) e o botão lê meio pixel para dentro (`DrawPhasePanel`).
-- **Limites:** os scripts e os modelos ficaram em `scratch/uibg`, não em `tools/upscale`. A viagem dos botões na troca de turno e os 14 outros campos não foram vistos na tela.
+- **No jogo:** uma imagem ampliada mostrava um fio da imagem vizinha, ou da borda oposta, à direita dos botões de fase. Agora ela não se repete na borda (`UploadHighResolution`) e cada quadro do botão é uma imagem à parte (`DatGraphics.Frame`). O que é igual nos quadros do original é igual nos ampliados: ao acender, só as letras mudam.
+- **Limites:** os scripts e os modelos ficaram em `scratch/uibg`, não em `tools/upscale`. Os 14 outros campos e os quadros do meio do giro dos botões não foram vistos na tela.
 
 Status: `Concluído`.
