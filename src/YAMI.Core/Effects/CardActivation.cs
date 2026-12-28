@@ -1083,6 +1083,9 @@ public sealed partial class Duel
             case DestroyAfterBattle later:
                 if (TryCaptureCardTarget(later.Monster.Side, DuelZone.Monster, later.Monster.Slot, out var struck)) destroyedAfterBattle = struck;
                 return [];
+            case AttackerFightsWithoutAttack:
+                attackCountsAsZero = AttackInWindow is { Attacker: var disarmed } ? Monsters[disarmed.Side, disarmed.Slot] : null;
+                return [];
             case NegateCurrentAttack negate:
                 return [new NegateAttackCommand(ActivePlayer, negate.EndBattlePhase)];
             case YAMI.Cards.Damage damage:

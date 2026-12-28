@@ -680,4 +680,7 @@ public sealed record SpellShield(FieldMonster Monster) : EffectStep
 /// <summary>When the battle under way is over, after its damage and its FLIP, this monster is destroyed if both combatants are still there.</summary>
 public sealed record DestroyAfterBattle(FieldMonster Monster) : EffectStep;
 
+/// <summary>The attacker's ATK counts as 0 in the battle under way; the monster itself keeps it.</summary>
+public sealed record AttackerFightsWithoutAttack : EffectStep;
+
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

@@ -26,11 +26,11 @@ internal static class LiveExclusionChecks
             check(events.Count==0,"V26: no event before execution");
             for(int i=0;i<100&&q.IsBusy;i++)q.Tick();
             check(!q.IsBusy && d.Banished(side).Count==3 && events.Count==3 &&
-                events[0]==new DuelBanishment(side,DuelZone.Deck,null) &&
+                events[0]==new DuelBanishment(side,DuelZone.Deck,template) &&
                 events[1]==new DuelBanishment(side,DuelZone.Hand,null){Moved=template,Index=0} &&
                 events[2].Side==side && events[2].Source==DuelZone.Graveyard &&
                 events[2].VisibleCard==template,
-                "V26: applied only, public grave source, masked private sources");
+                "V26: applied only, public grave source, masked hand; a card from the Deck lands face-up (V72)");
             // Lightforce Sword: out of the hand and off the field, but not among the cards removed from play.
             var kept=Duel.FromPartialObservation(side,[template,template],new Card?[5],new Card?[5],8000);
             var gone=new List<DuelBanishment>();

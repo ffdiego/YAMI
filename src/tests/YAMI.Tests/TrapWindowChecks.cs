@@ -51,6 +51,13 @@ internal static class TrapWindowChecks
         (_, asked) = Attack(Trap(1535), Monster(903, 2500, 500), wall, _ => true);
         check(asked.Count == 0, "V71: it is not offered against an attacker that is not weaker");
 
+        // Sanga, Kazejin and Suijin answer the same event, also when the attack has just revealed them; the attacker keeps its ATK.
+        Card strong = Monster(904, 2400, 2000), guardian = Monster(371, 2400, 2200);
+        (duel, asked) = Attack(Trap(1536), strong, guardian, step => step == ActivationPromptEvent.BattleCalculated);
+        check(asked.Count(prompt => prompt.Event == ActivationPromptEvent.BattleCalculated) == 1 && asked[^1].Event == ActivationPromptEvent.BattleCalculated,
+            "V72: Kazejin is asked once the battle is calculated, though it was Set");
+        check(duel.Life[1] == 8000 - 2200 && duel.Monsters[0, 0] is not null && duel.AttackValue(1, 0) == 2400, "V72: the attacker's ATK counts as 0 in that battle only");
+
         foreach (ushort free in new ushort[] { 1145, 1305, 1055, 1099, 348 })
         {
             (_, asked) = Attack(Trap(free), weak, wall, _ => false);

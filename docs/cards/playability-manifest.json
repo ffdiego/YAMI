@@ -6044,7 +6044,7 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "Offered in the attack window when the opponent attacks this face-up monster (new AttackedMonsterEffect base): the attacker's ATK becomes 0 until end of turn; usable once while on the field"
+        "Offered once the ATK and DEF of the battle are calculated (native event 0xD) when the opponent attacks this monster, also if it was Set: the attacker's ATK counts as 0 in that battle; usable once while on the field"
       ],
       "status": "Done",
       "resourceIds": [
@@ -6058,7 +6058,7 @@
         "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
-        "Native 00585310 / 0057F6F0. The ATK change lasts until end of turn rather than only during damage calculation. Console-validated in the Lab on 2026-12-04 (second attack not offered); no native differential validation."
+        "Native 00585310 / 0057F6F0, read on 2026-12-28; no replay of the original has them. Console-validated in the Lab on 2026-12-28 (Set, Attack and Defense Position)."
       ]
     },
     {

@@ -2083,3 +2083,14 @@ demonstração começa com 450 updates parado, não 1800.
 - **Comparado em imagem:** o ícone sobre a armadilha, sobre um monstro próprio em defesa e sobre um do Joey, nos mesmos cantos. A diferença de pixels não foi medida.
 - **No App**, clássico e HD.
 - **Não visto em imagem:** The Regulation of Tribe e o Atributo da Scroll of Bewitchment.
+
+## V72 — Os dois movimentos que faltavam
+
+<a id="v72"></a>
+
+28/12/2026. `perdi-por-cartas` (registro 50) e `demo-1797969560` (registro 122) filmados no original sob Proton.
+
+- **Comparado em imagem:** o sentido da virada nos dois movimentos. A posição quadro a quadro não foi medida.
+- **No App**, clássico e HD, em duelo de laboratório.
+- A verificação V26 escondia a carta vinda do Deck por cautela; mudou porque o original a mostra.
+- 52330 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.

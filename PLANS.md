@@ -178,6 +178,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **V69 — Marcas das listas, carta mostrada na mão e quebra no Deck.** Status: `Concluído` (28/12/2026). As listas mostram dono, lugar, ATK/DEF e a ordem das escolhas; a carta que um efeito traz para a mão é mostrada de frente; Chain Destruction quebra as cartas no Deck. [Detalhes](docs/plans/VISUALS.md#v69)
 - [x] **V70 — Fim do duelo com música, brilho em defesa e cartas guardadas na lista.** Status: `Concluído` (28/12/2026). O Joey reage ao dano antes de os LP caírem; vitória e derrota têm a música do original; o brilho de ativação deita com o monstro em defesa; a lista de fora do jogo mostra as cartas da Lightforce Sword e da Dimensionhole. [Detalhes](docs/plans/VISUALS.md#v70)
 - [x] **V71 — Ícones de Tipo e Atributo sobre as cartas.** Status: `Concluído` (28/12/2026). DNA Surgery, The Regulation of Tribe e Scroll of Bewitchment mostram o que foi escolhido, e cada monstro tratado como outro Tipo ou Atributo também. [Detalhes](docs/plans/VISUALS.md#v71)
+- [x] **V72 — Os dois movimentos que faltavam.** Status: `Concluído` (28/12/2026). A carta removida do Deck e a magia que volta ao Deck viajam. Todos os movimentos com viagem nos 468 replays têm animação. [Detalhes](docs/plans/VISUALS.md#v72)
 
 ## Trilha AI
 

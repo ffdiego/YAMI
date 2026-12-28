@@ -537,11 +537,12 @@ static partial class Game
         {
             DuelZone.Hand when movement.Index >= 0 => handLayouts[movement.Side].Bounds(movement.Index, duel.HandFor(movement.Side).Count + 1),
             DuelZone.Graveyard => PileTravelBounds(NativeDuelLayout.GraveBounds(near), duel.Graveyard(movement.Side).Count + 1),
+            DuelZone.Deck => PileTravelBounds(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(movement.Side) + 1),
             _ => null
         };
         if (!presentation.Style.PlayAnimations || origin is not { } from || (movement.VisibleCard ?? movement.Moved) is not { } card) { QueueLiveExclusion(movement); return; }
         int angle = near ? 0 : 256;
-        QueueCardEffect(new BanishTravel(movement, card, new(from, angle, FaceDown: movement.Source == DuelZone.Hand && !near),
+        QueueCardEffect(new BanishTravel(movement, card, new(from, angle, FaceDown: movement.Source == DuelZone.Hand && !near || movement.Source == DuelZone.Deck),
             new(DuelCardLayout.BoardPortrait(NativeBanishedPile.Center(near)), angle, FaceDown: movement.VisibleCard is null)), NativePlacementTravel.DescriptorCommitUpdates);
     }
 

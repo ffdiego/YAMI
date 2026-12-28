@@ -1,8 +1,7 @@
 namespace YAMI.Core;
 
-/// <summary>Observation of a successful BanishCommand. The graveyard
-/// is public; other sources are conservatively masked until the rules
-/// carry an explicit banished face-up/face-down fact.</summary>
+/// <summary>Observation of a successful BanishCommand. A card from the Graveyard or the Deck lies face-up outside the game (the original
+/// turns the latter over on its way: Nobleman of Crossout, demo-1797969560); one from the hand is masked.</summary>
 /// <remarks><see cref="Moved"/> and <see cref="Index"/> say which card of the hand left, for its flight: only its owner may see its face.</remarks>
 public sealed record DuelBanishment(int Side,DuelZone Source,Card? VisibleCard)
 {

@@ -2532,3 +2532,4 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
 - **Só no motor:** alvo com FLIP (Skelengel e Bubonic Vermin terminam o efeito antes da destruição). Pela ordem dos elementos 9 e 10 da batalha; não visto no original.
 - **Nos 468 replays** a DNA Surgery aparece duas vezes, sempre do Joey na compra, e a Destruction Punch nenhuma: ela não está na lista de respostas dele (`005DD0A8`).
 - 52328 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
+- **Sanga, Kazejin e Suijin:** lidos no assembly e testados no motor (virada para baixo, em ataque e em defesa). Não vistos no original: nenhum replay os tem.

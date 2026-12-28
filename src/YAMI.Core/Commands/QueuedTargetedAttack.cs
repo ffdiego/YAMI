@@ -52,6 +52,7 @@ public sealed partial class Duel
     {
         if (CalledOffAttack is >= 0 and int waiting && waiting != slot) attackDeclarations[side, waiting]++;
         calledOffAttacker = null;
+        attackCountsAsZero = null;
         attackDeclarations[side, slot]++;
         // 0056C180 marks the attack and the change of position together: a monster that attacked keeps its position this turn.
         changedPosition[side, slot] = true;
@@ -335,6 +336,8 @@ public sealed partial class Duel
                 !SpellFaceDown[link.Owner, link.SourceZone] && !CardEffectsNegated(link.Card, link.Owner) &&
                 CardRegistry.For(link.Card.Id).EquippedAttackerBonus(defenderStats.Attack) is not 0 and int gain)
                 attackerStats = attackerStats with { Attack = Math.Max(0, attackerStats.Attack + gain) };
+        // 005B8210: last of all, and only in the battle under way.
+        if (ReferenceEquals(attackCountsAsZero, attacker)) attackerStats = attackerStats with { Attack = 0 };
         return (attackerStats, defenderStats);
     }
 
@@ -354,6 +357,7 @@ public sealed partial class Duel
         MarkBattlePhaseEndDestruction(a.Card, b.Card);
         MarkBattlePhaseEndDestruction(b.Card, a.Card);
         var (attacker, defender) = TargetedBattleStats(a.Target.Side, a.Slot, b.Slot, b.Target.Side);
+        attackCountsAsZero = null;
         // Rocket Warrior: the monster it attacks loses the ATK until the end of the turn, but this battle was already calculated
         // (demo duel 1797924445 #107-115: 1500 against 1300 deals 200).
         if (CardEffects.Behavior(a.Card).AttackedMonsterAttackReduction is > 0 and int cut && !FlipEffectsNegated &&

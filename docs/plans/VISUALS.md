@@ -882,3 +882,18 @@ Status: `Concluído` (28/12/2026), a pedido do mantenedor.
 Aberto: a miniatura da carta proibida sobre a Prohibition, desenhada pela mesma função.
 
 [Relato](history/VISUALS.md#v71)
+
+## V72 — Os dois movimentos que faltavam
+
+<a id="v72"></a>
+
+Status: `Concluído` (28/12/2026).
+
+- **Do Deck para fora do jogo** (`0x8E`, região 0D para 0F: Nobleman of Crossout): a carta sai de costas, vira no caminho e chega de frente à seta.
+- **Da zona de Magia e Armadilha para o Deck** (`0x8F`: Bait Doll): sai de frente e chega de costas, antes de embaralhar. O motor avisa por `Duel.CardLeftField`.
+- **Levantamento:** os 468 replays têm 3882 movimentos `0x8E`/`0x8F`, de 16 tipos, e todos os tipos têm viagem no App. Sem viagem também no original: destruição em batalha (explode), destruição por efeito (quebra), Tributo
+  (brilho) e Invocação-Especial do Deck ou do Cemitério (surge no campo).
+
+Aberto, sem amostra do original: carta da mão que volta ao Deck, troca entre as mãos, volta da Dimensionhole, e Magia ou Armadilha removida do jogo a partir do campo.
+
+[Relato](history/VISUALS.md#v72)

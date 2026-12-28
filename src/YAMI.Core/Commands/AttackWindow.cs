@@ -122,7 +122,7 @@ public sealed partial class Duel
         // Face-up monsters whose effect answers this attack (Kazejin), or face-down ones that may (Ancient Lamp).
         for (int slot = 0; slot < 5; slot++)
             if (Monsters[side, slot] is { } monster &&
-                CardRegistry.For(monster.Id) is AttackedMonsterEffect effect &&
+                CardRegistry.For(monster.Id) is AttackedMonsterEffect { AnswersCalculation: false } effect &&
                 (!MonsterFaceDown[side, slot] || effect.RespondsWhileFaceDown) &&
                 !(effect.OnceWhileOnField && Modifier<MonsterEffectUsedModifier>(monster) is not null) &&
                 TryCaptureCardTarget(side, DuelZone.Monster, slot, out var faceUp) &&
@@ -192,6 +192,11 @@ public sealed partial class Duel
     private IEnumerable<CardTarget> CalculationOffers(int attacker, AttackView attack)
     {
         int side = 1 - attacker;
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[side, slot] is { } monster && !MonsterFaceDown[side, slot] && CardRegistry.For(monster.Id) is AttackedMonsterEffect { AnswersCalculation: true } effect &&
+                !(effect.OnceWhileOnField && Modifier<MonsterEffectUsedModifier>(monster) is not null) &&
+                TryCaptureCardTarget(side, DuelZone.Monster, slot, out var faceUp) && effect.RespondsToAttack(ActivationContext(monster, side, faceUp), attack))
+                yield return faceUp;
         if (TrapsCannotBeActivated(side)) yield break;
         for (int slot = 0; slot < 5; slot++)
             if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn && !Prohibited(card, true) &&
@@ -207,6 +212,9 @@ public sealed partial class Duel
         return true;
     }
 
+    // Set by an AttackerFightsWithoutAttack step, for the battle under way.
+    private Card? attackCountsAsZero;
+
     // Set by a DestroyAfterBattle step.
     private CardTarget? destroyedAfterBattle;
 
@@ -214,6 +222,7 @@ public sealed partial class Duel
     {
         CardTarget attacker = command.Attacker, defender = command.Defender!.Value;
         destroyedAfterBattle = null;
+        attackCountsAsZero = null;
         if (CalculatedAttack(attacker, defender) is not { Target: { } opposing } attack)
             return new(CommandOutcome.Skipped, "Declared combatant is no longer available.");
         IEnumerable<CardTarget> Offers()
@@ -225,6 +234,7 @@ public sealed partial class Duel
         IEnumerable<EffectStep> Steps(Card card, CardTarget at)
         {
             answer = card;
+            if (at.Zone == DuelZone.Monster) SetModifier(card, new MonsterEffectUsedModifier(Turn));
             return CardRegistry.For(card.Id) is IAttackResponse response ? response.OnOpponentAttack(ActivationContext(card, at.Side, at), attack) : [];
         }
         ActionContinuationStep Resolve()

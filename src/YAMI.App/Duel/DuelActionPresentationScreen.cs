@@ -96,8 +96,8 @@ static partial class Game
                 return;
             }
             // Native 0x8F (00409240): every resolved Spell/Trap travels from its zone to the Graveyard, not only a
-            // Spell activated from the hand (a Set Trap, a revealed Set Spell). A card sent to the Deck instead finds no
-            // Graveyard arrival in BeginActionVisual and shows nothing.
+            // Spell activated from the hand (a Set Trap, a revealed Set Spell). A card sent to the Deck instead (Bait
+            // Doll) finds no Graveyard arrival in BeginActionVisual: Duel.CardLeftField shows its travel.
             if (command.Command is SendToGraveyardCommand { Target.Zone: DuelZone.SpellTrap } resolved &&
                 presentation.Style.PlayAnimations && ResolvedSpellDeparture(resolved.Target) is { } fromZone)
             {

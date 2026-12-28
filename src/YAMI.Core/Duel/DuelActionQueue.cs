@@ -733,12 +733,15 @@ public sealed partial class Duel
                 !duel.SpellFaceDown[target.Side, slot] && !resolvedLink ||
                 duel.equipment.Any(e => e.Owner == target.Side && e.SourceZone == slot))
                 return new(CommandOutcome.Rejected, "Only supported unlinked Set activations are migrated here.");
+            bool faceDown = duel.SpellFaceDown[target.Side, slot];
             duel.ClearSpellTrapSlot(target.Side, slot);
             if (toDeck)
             {
                 // On top before the seeded shuffle, as Parasite Paracide: only then do the replays draw what the original drew.
-                var deck = duel.decks[duel.OwnerOr(card, target.Side)];
+                int owner = duel.OwnerOr(card, target.Side);
+                var deck = duel.decks[owner];
                 var rest = deck.ToArray(); deck.Clear(); deck.Enqueue(card); foreach (var c in rest) deck.Enqueue(c);
+                duel.CardLeftField?.Invoke(new(target.Side, DuelZone.SpellTrap, slot, card, faceDown, false, DuelZone.Deck, owner, RemovalCause.ReturnToDeck));
             }
             else duel.SendToOwnerGraveyard(duel.OwnerOr(card, target.Side), card, DuelZone.SpellTrap);
             duel.chainLinks.Remove(target);
@@ -1052,9 +1055,9 @@ public sealed partial class Duel
                 banishSummonPaid++;
             }
             // Observe the committed destination, without turning it into a
-            // destruction/discard event. No private hand/deck identity escapes.
+            // destruction/discard event. A card taken from the Deck lies face-up outside the game, for both to see.
             duel.CardBanished?.Invoke(new(target.Side,target.Zone,
-                target.Zone==DuelZone.Graveyard ? card : null)
+                target.Zone is DuelZone.Graveyard or DuelZone.Deck ? card : null)
                 { Moved=target.Zone==DuelZone.Hand ? card : null, Index=target.Zone==DuelZone.Hand ? index : -1 });
             if (target.Zone == DuelZone.Hand)
                 duel.HandTransferred?.Invoke(new(target.Side, index, card, DuelZone.Hand, DuelZone.Banished, RemovalCause.Banish));

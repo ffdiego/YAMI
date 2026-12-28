@@ -250,6 +250,7 @@ Status: `Concluído` (28/12/2026), a partir de achados do mantenedor.
   no fim (`005A35AC`) vêm o aviso da carta e a destruição do atacante, se os dois ainda estiverem no campo. No motor: `AttackResponseTrap.AnswersCalculation` e o passo `DestroyAfterBattle`.
 - **Texto da pergunta na compra do adversário:** "It is your opponent's turn." (dlg 0x102), no lugar de "A player drew a card.".
 
-Aberto: Sanga of the Thunder, Kazejin e Suijin também respondem ao evento 0xD no original; o motor as oferece na declaração, e só viradas para cima.
+- **Sanga of the Thunder, Kazejin e Suijin** (`0057F6F0`, `00585310`): respondem ao mesmo evento 0xD, também quando o ataque acabou de revelá-las. O ATK do atacante vale 0 só naquela batalha (`0x3A`); o motor o tirava até o fim do turno.
+- **Conferência geral:** as 112 armadilhas e magias rápidas do jogo, baixadas num duelo com alvos, são oferecidas nos mesmos momentos da tabela nativa. As condições de cada uma não foram relidas.
 
 [Relato](history/CARDS.md#c22)
