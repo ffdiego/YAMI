@@ -581,6 +581,7 @@ sealed class DatGraphics : IDisposable
             if (texture.Id == 0) return null;
             Raylib.GenTextureMipmaps(ref texture);
             Raylib.SetTextureFilter(texture, TextureFilter.Trilinear);
+            Raylib.SetTextureWrap(texture, TextureWrap.Clamp); // smoothed, an edge would take a little of the opposite one
             texture.Width = native.Width;
             texture.Height = native.Height;
             return texture;

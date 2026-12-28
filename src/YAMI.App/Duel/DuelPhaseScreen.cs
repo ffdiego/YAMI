@@ -229,7 +229,12 @@ static partial class Game
                     sourceY = red ? 0 : frameHeight;
                 }
             }
-            Raylib.DrawTexturePro(graphics.Texture(spriteName), new Rectangle(sourceX, sourceY, frameWidth, frameHeight),
+            var sheet = graphics.Texture(spriteName);
+            // A smoothed (upscaled) sheet would show the frames around this one as thin lines at its edges.
+            float left = 0, top = 0, right = 0, bottom = 0;
+            if (sheet.Mipmaps > 1)
+                (left, top, right, bottom) = (sourceX > 0 ? 0.5f : 0, sourceY > 0 ? 0.5f : 0, sourceX + frameWidth < sheet.Width ? 0.5f : 0, sourceY + frameHeight < sheet.Height ? 0.5f : 0);
+            Raylib.DrawTexturePro(sheet, new Rectangle(sourceX + left, sourceY + top, frameWidth - left - right, frameHeight - top - bottom),
                 bounds, System.Numerics.Vector2.Zero, 0, Color.White);
             if (!enabled || !Hit(bounds) || !PointerPressed(MouseButton.Left)) continue;
 

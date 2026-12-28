@@ -238,6 +238,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **E24 — Textos das cartas em outro idioma, num pacote.** Status: `Concluído` (24/12/2026). Nome e descrição em português (705 de 771 cartas) pela API do YGOPRODeck; o jogo por dentro segue igual. [Detalhes](docs/plans/ENHANCEMENTS.md#e24)
 - [x] **E25 — Sons em pacotes.** Status: `Concluído` (27/12/2026). Efeitos e músicas trocados por `sounds/` de um pacote; F4 volta aos originais. Falta montar um pacote. [Detalhes](docs/plans/ENHANCEMENTS.md#e25)
 - [x] **E26 — Carta alta na Card List e na Deck Construction.** Status: `Concluído` (28/12/2026). A carta do tamanho do duelo no lugar da carta pequena com texto rolável. [Detalhes](docs/plans/ENHANCEMENTS.md#e26)
+- [x] **E27 — Pacote leve de fundos para Full HD.** Status: `Concluído` (28/12/2026). Mesa, painel, fases, LP, título, Deck Construction e Card List em 2x, com o modelo Remacri. [Detalhes](docs/plans/ENHANCEMENTS.md#e27)
 
 ## Trilha UI
 
