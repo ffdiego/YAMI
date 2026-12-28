@@ -7,7 +7,8 @@ using Raylib_cs;
 /// Keyboard and gamepad. As in the original (key table at 004797E0), the arrows only take the pointer from one thing to the next, and
 /// the keys that confirm and cancel are the left and the right mouse button: everything answers as if pointed at and clicked.
 /// The original: arrows or keypad 8 4 6 2, Enter, Esc or keypad 0 (right button), Tab or keypad 7 (next action of a card); a gamepad's
-/// directions and its buttons 5 and 6. Backspace is ours (maintainer, 24/12/2026).
+/// directions and its buttons 5 and 6. The arrows make no sound: 0044EF40 ignores the 0 they ask for; only the two-player screen
+/// and rock-paper-scissors play cursor.wav (0x10000000 straight to 005C03D0). Backspace is ours (maintainer, 24/12/2026).
 /// </summary>
 static partial class Game
 {
@@ -166,13 +167,12 @@ static partial class Game
         if (arrowControl is not { } arrow) return;
         int next = DirectionalFocus.Next(areas, areas[on], arrow, reach);
         if (focusTargets[on].Edge is { } edge && arrow is PointerDirection.Up or PointerDirection.Down &&
-            (next < 0 || focusTargets[next].Edge is null) && edge(arrow)) { PlayDuelSound(DuelSoundCue.Cursor); return; }
+            (next < 0 || focusTargets[next].Edge is null) && edge(arrow)) return;
         if (next >= 0) GoTo(next);
 
         void GoTo(int index)
         {
             var area = areas[index];
-            PlayDuelSound(DuelSoundCue.Cursor);
             GlidePointer((int)(area.X + area.Width / 2), (int)(area.Y + area.Height / 2));
         }
     }
@@ -204,7 +204,6 @@ static partial class Game
             }) is not { } next) return;
         var target = SpotPointer(next);
         (duelSpot, duelSpotPointer) = (next, target);
-        PlayDuelSound(DuelSoundCue.Cursor);
         GlidePointer((int)target.X, (int)target.Y);
     }
 
@@ -250,23 +249,14 @@ static partial class Game
 
     // ------------------------------------------------------------------ the phase
 
-    /// <summary>What the pointer is over does something with a click, so the right button belongs to it (005B8910).</summary>
-    static bool PointsAtAction
-    {
-        get
-        {
-            if (NativeDuelCursor.ActionForSprite(ActiveWindowCursorSprite()) is not null) return true;
-            for (int player = 0; player < 2; player++)
-                if (VisibleGraveCount(player) > 0 && Hit(ToRectangle(NativeDuelLayout.GraveBounds(player == ViewPlayer))) ||
-                    duel.Banished(player).Count > 0 && Hit(BanishedPileBounds(player == ViewPlayer))) return true;
-            return OverOwnDeck || duel.FusionDeck(ViewPlayer).Count > 0 && Hit(ToRectangle(NativeDuelLayout.FusionDeckBounds(true)));
-        }
-    }
+    /// <summary>The card under the pointer offers an action, so the right button belongs to it (005B8910), even when that is the only one.</summary>
+    static bool PointsAtAction => NativeDuelCursor.ActionForSprite(ActiveWindowCursorSprite()) is not null;
 
     /// <summary>
     /// 005A5A40 (Main Phase) and 005A0DD0: the right button over nothing asks where the turn goes: "End your Main Phase?" with three
     /// answers (dlg 0xE5) when a monster could attack, else "End your turn?" (0xE6); in the Battle Phase, dlg 0xDD. Cancelling is the last
-    /// answer, "Continue". Esc asks it wherever the pointer is.
+    /// answer, "Continue". Esc asks it wherever the pointer is. The original does not ask over any card or pile (005A0CD0, seen under Proton on 27/12/2026);
+    /// here only a card with an action keeps the right button.
     /// </summary>
     static void ReadPhaseQuestion()
     {

@@ -57,9 +57,6 @@ static class SmoothMotionChecks
         }
         check(exact, "V61 a fraction of zero is exactly the native sample");
         check(between && closes, "V61 a pose between two updates stays between them and turns through its edge");
-        check(NativeHandDrawReveal.FromUpdate(3, true, 0) == NativeHandDrawReveal.FromUpdate(3, true) &&
-            NativeHandDrawReveal.FromUpdate(3, true, 0.25).FaceDown && !NativeHandDrawReveal.FromUpdate(4, true, 0.5).FaceDown,
-            "V61 the drawn card turns once between two updates");
 
         // The sword: near and far sides, a monster and a direct attack.
         bool swordExact = true, swordBetween = true;

@@ -12,12 +12,12 @@ static class LanGameChecks
 
     private static async Task RunAsync(Action<bool, string> check)
     {
-        check(ServerAddress.Parse("192.168.0.10") == new Uri("ws://192.168.0.10:6666/ws") && ServerAddress.Parse(" duels.example.org:7000 ") == new Uri("ws://duels.example.org:7000/ws") &&
+        check(ServerAddress.Parse("192.168.0.10") == new Uri("ws://192.168.0.10:7777/ws") && ServerAddress.Parse(" duels.example.org:7000 ") == new Uri("ws://duels.example.org:7000/ws") &&
             ServerAddress.Parse("wss://duels.example.org/ws") == new Uri("wss://duels.example.org/ws") && ServerAddress.Parse("ws://10.0.0.2:5180") == new Uri("ws://10.0.0.2:5180/ws") &&
             ServerAddress.Parse("http://example.org") is null && ServerAddress.Parse("not an address") is null, "O09 the address of a server as people write it");
-        check(ServerAddress.Parse("2001:db8:80::10") == new Uri("ws://[2001:db8:80::10]:6666/ws") && ServerAddress.Parse("[2001:db8::80]") == new Uri("ws://[2001:db8::80]:6666/ws") &&
+        check(ServerAddress.Parse("2001:db8:80::10") == new Uri("ws://[2001:db8:80::10]:7777/ws") && ServerAddress.Parse("[2001:db8::80]") == new Uri("ws://[2001:db8::80]:7777/ws") &&
             ServerAddress.Parse("[2001:db8::10]:7000") == new Uri("ws://[2001:db8::10]:7000/ws") && ServerAddress.Parse("example.org:80") == new Uri("ws://example.org:80/ws") &&
-            ServerAddress.Parse("::1") == new Uri("ws://[::1]:6666/ws"), "O09 an IPv6 address, with brackets or not, and the port when none is written");
+            ServerAddress.Parse("::1") == new Uri("ws://[::1]:7777/ws"), "O09 an IPv6 address, with brackets or not, and the port when none is written");
 
         var deck = OnlineSnapshotChecks.SyntheticDeck();
         var catalog = deck.GroupBy(card => card.Id).Select(group => group.First()).ToArray();

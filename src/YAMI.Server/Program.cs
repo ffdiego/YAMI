@@ -2,7 +2,7 @@ using YAMI.Core;
 using YAMI.Online;
 using YAMI.Server;
 
-// Usage: dotnet run --project src/YAMI.Server -- --dat ../passion/data.dat [--urls http://*:6666]
+// Usage: dotnet run --project src/YAMI.Server -- --dat ../passion/data.dat [--urls http://*:7777]
 string? dat = null;
 for (int i = 0; i < args.Length - 1; i++)
     if (args[i] == "--dat") dat = args[i + 1];

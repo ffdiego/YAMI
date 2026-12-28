@@ -99,15 +99,14 @@ static partial class Game
         {
             if (model.Settled && !model.Complete && (view.Click || view.Left || view.Right))
             {
-                if (view.Click && model.Pick(model.Hovered)) PlayDuelSound(DuelSoundCue.Decide);
+                if (view.Click) model.Pick(model.Hovered);
                 else if (view.Left || view.Right)
                 {
-                    // The arrows warp the pointer to the next icon (0047FC80 at its origin + 0x10) and play 0044EF40(0).
+                    // The arrows warp the pointer to the next icon (0047FC80 at its origin + 0x10) without a sound (0044EF40 ignores 0 to 2).
                     int next = model.Step(view.Right);
                     var (x, y) = model.IconOrigin(next, NativeYesNoDialog.CenterX, NativeYesNoDialog.CenterY);
                     GlidePointer(x + 0x10, y + 0x10, view.Drag);
                     model.Hovered = next;
-                    PlayDuelSound(DuelSoundCue.Cursor);
                 }
                 view.Click = view.Left = view.Right = false;
             }

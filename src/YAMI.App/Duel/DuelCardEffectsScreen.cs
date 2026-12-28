@@ -883,24 +883,12 @@ static partial class Game
         var pile = effect.FromBanished ? DuelCardLayout.BoardPortrait(NativeBanishedPile.Center(near)) : move.FromDeck
             ? PileTravelBounds(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(move.Player))
             : PileTravelBounds(NativeDuelLayout.GraveBounds(near), VisibleGraveCount(move.Player));
-        var bounds = CardTravel.Sample(move.FromDeck ? pile : handSlot, move.FromDeck ? handSlot : pile,
-            cardEffects.ElapsedUpdates, UpdateFraction(CardEffectTravelClock));
-        if (move.FromDeck && near)
-        {
-            // 00418B60 interpolates the face and orientation over eight
-            // native update steps. Cosine scaling previews 00418EF0;
-            // the source table and blending are not verified yet.
-            var reveal = NativeHandDrawReveal.FromUpdate(cardEffects.ElapsedUpdates, nearSide: true,
-                UpdateFraction(CardEffectTravelClock));
-            float width = Math.Max(1f, (float)(bounds.Width * reveal.HorizontalScale));
-            float left = bounds.X + (bounds.Width - width) / 2f;
-            DrawFieldCard(move.Card,
-                new Rectangle(left, bounds.Y, width, bounds.Height),
-                faceDown: reveal.FaceDown);
-        }
-        else
-            DrawFieldCard(move.Card, ToRectangle(bounds),
-                faceDown: !near, upsideDown: !near);
+        // 00418B60, as every travel: the opponent's hand is face-down and its card turns over on the way to the Graveyard, as an own
+        // card does on the way from the Deck (filmed: perdi-por-cartas 302-305, the discards of Morphing Jar).
+        int angle = near ? 0 : 256;
+        CardTravelPose inHand = new(handSlot, angle, FaceDown: !near), onPile = new(pile, angle, FaceDown: move.FromDeck);
+        DrawPlacementTravelCard(move.Card, SmoothTravel(cardEffects.ElapsedUpdates, CardEffectTravelClock,
+            update => NativePlacementTravel.Sample(move.FromDeck ? onPile : inHand, move.FromDeck ? inHand : onPile, update, effectCosine)));
     }
 
     static void DrawDestruction(DuelMonsterDestruction monster, int elapsedUpdates)

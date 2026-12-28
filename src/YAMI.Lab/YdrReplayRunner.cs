@@ -838,7 +838,7 @@ public static class YdrReplayRunner
                         int gi = Enumerable.Range(0, graveyard.Count).FirstOrDefault(i => graveyard[i].Id == id && !used.Contains(i), -1);
                         if (gi >= 0) { used.Add(gi); graveIdx.Add(gi); }
                     }
-                    // No banish at all: a hand monster that waives its Tribute (The Fiend Megacyber) is logged as an inherent Special Summon.
+                    // No banish at all: a hand monster Special Summoned by its own condition (The Fiend Megacyber) is logged as an inherent Special Summon.
                     if (banished.Count == 0 && handAt >= 0 && pos is { } waivedPos)
                     {
                         usedPositions.Add(waivedPos.Index);

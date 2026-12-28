@@ -17,7 +17,7 @@ Não há nada para configurar: a partida roda no computador de quem clicou em HO
 ### A partida não aparece na lista
 
 - **Firewall de quem hospeda.** Na primeira vez, o Windows pergunta se o YAMI pode usar a rede: permita, em redes privadas. À mão, libere a entrada
-  em **TCP 6666** e **UDP 5181**. Quem entra não precisa liberar nada.
+  em **TCP 7777** e **UDP 5181**. Quem entra não precisa liberar nada.
 - **Redes diferentes.** Wi-Fi de visitantes e alguns roteadores isolam os aparelhos entre si.
 - **Portas ocupadas.** Troque-as no `appsettings.json`, como abaixo.
 
@@ -27,9 +27,9 @@ Se a busca não funcionar na sua rede, o convidado pode escrever o endereço de 
 
 - **Rede virtual** (Tailscale, ZeroTier, Radmin e parecidas): os dois entram nela. Se a partida não aparecer sozinha, o convidado escreve em
   `MasterServer` o endereço do outro nessa rede.
-- **Porta aberta no roteador:** quem hospeda encaminha a porta TCP 6666, e o convidado escreve em `MasterServer` o endereço público dele.
+- **Porta aberta no roteador:** quem hospeda encaminha a porta TCP 7777, e o convidado escreve em `MasterServer` o endereço público dele.
 - **IPv6:** se a sua operadora não dá um IPv4 só seu (CGNAT), hospede por IPv6: não há encaminhamento de porta, mas o roteador precisa liberar a entrada na
-  TCP 6666 para o seu computador. O convidado também precisa ter IPv6. Teste o seu em [test-ipv6.com](https://test-ipv6.com).
+  TCP 7777 para o seu computador. O convidado também precisa ter IPv6. Teste o seu em [test-ipv6.com](https://test-ipv6.com).
 - **Servidor de partidas:** os dois apontam para o [mesmo servidor](servidor.md).
 
 A conexão não é cifrada e não há senha: quem alcança a porta vê a partida e pode entrar nela.
@@ -42,7 +42,7 @@ Fica ao lado do executável e é lido quando o jogo abre.
 {
   "Online": {
     "MasterServer": "",
-    "HostPort": 6666,
+    "HostPort": 7777,
     "SearchPort": 5181
   }
 }
@@ -50,7 +50,7 @@ Fica ao lado do executável e é lido quando o jogo abre.
 
 | Campo | Efeito |
 | --- | --- |
-| `MasterServer` | Vazio: as partidas são abertas e procuradas na rede local. Com um endereço, HOST e GUEST usam só aquele servidor. Serve nome (`duelos.exemplo.org`), IPv4 (`192.168.0.10`) ou IPv6 (`2001:db8::10`); com porta, `duelos.exemplo.org:7000` e `[2001:db8::10]:7000`. Sem porta, vale a 6666. |
+| `MasterServer` | Vazio: as partidas são abertas e procuradas na rede local. Com um endereço, HOST e GUEST usam só aquele servidor. Serve nome (`duelos.exemplo.org`), IPv4 (`192.168.0.10`) ou IPv6 (`2001:db8::10`); com porta, `duelos.exemplo.org:7000` e `[2001:db8::10]:7000`. Sem porta, vale a 7777. |
 | `HostPort` | Porta TCP da partida, para quem hospeda. |
 | `SearchPort` | Porta UDP da busca. Precisa ser igual para todos na rede. |
 

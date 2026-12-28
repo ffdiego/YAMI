@@ -269,3 +269,10 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
 
 - Ao abrir, o jogo leva para `user/packs/` os `.zip` ao lado dele que forem pacotes (ideia do mantenedor, para a primeira vez; vale sempre, porque um pacote pode chegar depois). Outros `.zip`,
   como o da própria versão, ficam onde estão.
+
+### 27/12/2026 — U8 sem som nas setas, e o botão direito
+
+- **Som:** o mantenedor ouvia um "ding" a cada tecla. Era `cursor.wav`, tocado nas setas. No original, `0044EF40` ignora os códigos 0, 1 e 2; só a tela de dois jogadores e o pedra, papel e tesoura pedem
+  `0x10000000` direto. O som saiu das setas na mesa, nos menus e nas janelas, e também do clique nas janelas de posição e de ícones e da desistência de uma escolha.
+- **Botão direito** no original sob Proton: pergunta para onde vai o turno na mesa vazia e não faz nada sobre monstro sem ação, Deck, Cemitério ou Fusion Deck. No App, só uma carta com ação fica com o
+  botão; nos outros lugares ele pergunta. É uma diferença proposital.

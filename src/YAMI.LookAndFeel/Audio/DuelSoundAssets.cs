@@ -43,7 +43,7 @@ public static class DuelSoundAssets
         DuelSoundCue.Exclusion=>"ignore.wav",
         DuelSoundCue.SpiritMessage=>"uija.wav", // 0x22, a letter of F-I-N-A-L (004580F0)
         DuelSoundCue.SpiritMessagesComplete=>"uija_all.wav", // 0x23, the five of them
-        DuelSoundCue.Decide=>"decide.wav", // 0044EF40(1) after a window choice (00440820); entry 1 of the table at 005EFD48
+        DuelSoundCue.Decide=>"decide.wav", // entry 1 (0x10000001) of the table at 005EFD48; not 0044EF40(1), which is silent
         DuelSoundCue.Cursor=>"cursor.wav", // entry 0 of the table at 005EFD48 (0x10000000)
         DuelSoundCue.Return=>"return.wav", // entry 2 (0x10000002): cancel/back, e.g. leaving the 2-Player screen (004207D0)
         _=>throw new ArgumentOutOfRangeException(nameof(cue))

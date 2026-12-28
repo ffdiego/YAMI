@@ -448,9 +448,6 @@ static partial class Game
         // custom theme path above remains supported.
         _ = DuelArtworkPolicy.RequireBack(null, NativeCardRaster.IsNativeMiniDestination(width,height));
     }
-    static void DrawFieldCard(Card card, Rectangle frame, bool faceDown, bool defense = false, bool upsideDown = false) =>
-        DrawDuelCard(card, DuelCardLayout.InTransit(ToCardBounds(frame), !upsideDown, defense, faceDown));
-
     static void DrawDuelCard(Card card, CardRenderGeometry geometry, Color? tint = null)
     {
         var (x, y, width, height) = geometry.Bounds;
@@ -800,7 +797,6 @@ static partial class Game
         bool choosing = queuedEquipChoice is not null || banishSummonChoice is not null || attacker >= 0;
         bool dropSelection = actionInput && yesNoDialog is null && (Raylib.IsKeyPressed(KeyboardKey.Backspace) && (choosing || choosingTributes || ritualBoardChoice is not null) ||
             PointerPressed(MouseButton.Right) && choosing);
-        if (dropSelection) PlayDuelSound(DuelSoundCue.Return);
         if (queuedEquipChoice is { } equipChoice &&
                 (equipChoice.Turn != duel.Turn || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||

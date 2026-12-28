@@ -769,3 +769,18 @@ Status: `Concluído` (27/12/2026), notado pelo mantenedor na Lightforce Sword.
 Aberto: exclusão a partir do Deck e do campo, sem amostra do original, continuam sem viagem. Clicar na seta não mostra a carta guardada pela Lightforce Sword.
 
 [Relato](history/VISUALS.md#v65)
+
+## V66 — Janela de opções, cartas que viram no caminho e cor do turno
+
+<a id="v66"></a>
+
+Status: `Concluído` (27/12/2026), a partir de achados do mantenedor.
+
+- **Janela de opções** (`0043FD20`, Draw `0043EA27`): a opção sob o ponteiro tem o rabisco azul, que surge em 16 updates, entre duas linhas brancas; as outras, a linha azul. Antes só uma linha fina
+  mudava. Os botões ficavam 12 pixels abaixo do texto: a altura usada em `0043FE1A` é a da imagem do texto, sem os 0x0C da janela. A linha vazia do texto tem 8 pixels e as opções mantêm o recuo.
+- **Viagem entre a mão e as pilhas** (`00418B60`): a carta do adversário vira no caminho para o Cemitério. Antes chegava de costas e aparecia virada na pilha. A carta comprada estreita sem encolher na altura.
+- **Cor do turno** (`00480BC0`): azul é o turno de quem está deste lado. Com o adversário começando, e para o segundo jogador online, as cores saíam trocadas.
+
+Aberto: os textos da janela têm larguras um pouco diferentes das do GDI.
+
+[Relato](history/VISUALS.md#v66)

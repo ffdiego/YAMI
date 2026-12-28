@@ -73,7 +73,7 @@ static partial class Game
                 if (Hit(PositionCardBounds(i, NativeYesNoDialog.CenterY, frameHeight))) hovered = i;
             model.SetHover(hovered);
             int? pick = PointerPressed(MouseButton.Left) ? hovered : null;
-            if (pick is int chosen && model.Select(chosen)) PlayDuelSound(DuelSoundCue.Decide);
+            if (pick is int chosen) model.Select(chosen);
             onCard = hovered is not null;
         }
         if (!dragging) BeginWindowDrag(view.Drag, active && model.Selected is null, baseTexture.Width, frameHeight, onCard);

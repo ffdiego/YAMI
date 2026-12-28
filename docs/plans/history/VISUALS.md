@@ -2007,3 +2007,16 @@ demonstração começa com 450 updates parado, não 1800.
   virada, clarão e seta batem; a posição dos pixels não foi medida.
 - Os 8 replays do original fecham como antes; 60 de 60 duelos de fumaça.
 - **Não conferido:** exclusão de carta da mão do adversário em imagem, e o mesmo no Enhanced.
+
+<a id="v66"></a>
+
+## V66 — Janela de opções, cartas que viram no caminho e cor do turno
+
+27/12/2026. Original ao vivo sob Proton (Single Duel, topo do deck gravado com `native_force_cards.py`) e o `perdi-por-cartas.ydr` filmado a 60 quadros por segundo.
+
+- **Janela 0xE5** aberta nos dois a 800×600: título, opções, rabisco e moldura nas mesmas alturas.
+- **Morphing Jar** (registros 302 a 305): quatro descartes, 11 quadros cada, com a carta do Joey virando no meio do caminho. No App, filmados: Flip Summon do próprio jogador e do Joey, ataque do Joey
+  e ataque do jogador, no visual clássico e no HD. As cartas voam em todos.
+- **Não reproduzido:** o mantenedor viu as cartas do Morphing Jar do Joey irem "imediatamente". A 0.1.0 também mostra o voo; nela, as cartas do Joey chegavam de costas e viravam de uma vez na pilha.
+- **Kuriboh:** o descarte da mão voa. Maryokutai não é descartada: é oferecida do campo.
+- 52301 checks, 60 de 60 duelos de fumaça. Replays: 467 de 469 em Match, com os 8 do original; os outros dois são gravações cortadas no fim, com o mesmo resultado na versão anterior.

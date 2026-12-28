@@ -26,6 +26,17 @@ internal static class NativeCpuTurnChecks
 
         var strong = Monster(3, "Strong", 1500);
 
+        // 005AB106: The Fiend Megacyber is Special Summoned by its own condition, also after the turn's Normal Summon.
+        var megacyber = new Card(1350, 1350, "The Fiend Megacyber", "", 1u << 20 | 6u << 25 | 220u);
+        Duel Facing(int monsters) => Table([strong, megacyber], theirs: [.. Enumerable.Repeat<Card?>(strong, monsters), .. new Card?[5 - monsters]]);
+        var outnumbered = Facing(3);
+        var placing = outnumbered.CreatePrimitiveActionQueue();
+        bool placed = outnumbered.TryQueueNormalPlacement(0, 0, faceDown: false, out _);
+        for (int i = 0; i < 100 && placing.IsBusy; i++) placing.Tick();
+        check(!Facing(1).SummonsAsSpecial(1) && !Facing(1).CanSummonFromHand(1) && placed && outnumbered.SummonsAsSpecial(0) &&
+            outnumbered.CanSummonFromHand(0) && !outnumbered.CanSetFromHand(0) && outnumbered.SummonTributesFor(0) == 0,
+            "C the Fiend Megacyber is a Special Summon with two monsters fewer, even after the Normal Summon");
+
         // 005B48D0: the cards that heal wait for Fire Princess when he holds her.
         Card heal = Spell(338, "Red Medicine"), princess = Monster(1434, "Fire Princess", 1300);
         check(NativeCpuWishes.Wants(Table([heal]), 0, heal) == true && NativeCpuWishes.Wants(Table([heal, princess]), 0, heal) == false &&

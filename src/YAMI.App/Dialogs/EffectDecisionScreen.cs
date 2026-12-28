@@ -360,8 +360,7 @@ static partial class Game
         int id = NativeYesNoDialog.Group(button) * 4;
         int offsetX = dialogButtonEntries![id].Value, offsetY = dialogButtonEntries[id + 1].Value;
         return NativeYesNoDialog.OptionIndex(button) is int option
-            ? NativeYesNoDialog.OptionCenter(layout.FrameHeight, layout.TextHeight + NativeDialogText.BlockPadding,
-                option, view.Buttons.Length, offsetX, offsetY)
+            ? NativeYesNoDialog.OptionCenter(layout.FrameHeight, layout.TextHeight, option, view.Buttons.Length, offsetX, offsetY)
             : NativeYesNoDialog.ButtonCenter(layout.FrameHeight, offsetX, offsetY);
     }
 
@@ -408,6 +407,15 @@ static partial class Game
             int id = NativeYesNoDialog.Group(button) * 4;
             var mask = DialogTexture(dialogButtonEntries![id].Name);
             var (cx, cy) = YesNoButtonCenter(view, layout, button);
+            if (view.IsOptions)
+            {
+                foreach (var pass in model.OptionPasses(button))
+                {
+                    var image = DialogTexture(dialogButtonEntries[id + pass.Entry].Name);
+                    Raylib.DrawTexture(image, cx - image.Width / 2, cy + pass.OffsetY - image.Height / 2, new Color(255, 255, 255, pass.Opacity));
+                }
+                continue;
+            }
             var face = DialogTexture(dialogButtonEntries[id + NativeYesNoDialog.FaceEntry(model.Face(button))].Name);
             Raylib.DrawTexture(face, cx - mask.Width / 2, cy - mask.Height / 2, Color.White);
             if (model.CircleFrame(button) is int frame)
@@ -458,22 +466,22 @@ static partial class Game
     {
         var lines = NativeDialogText.Wrap(text, wrapWidth, MeasureDialogRun);
         int width = lines.Max(line => MeasureDialogRun(string.Concat(line.Select(run => run.Text)).TrimEnd()));
-        return (width, lines.Count * NativeDialogText.LineHeight);
+        return (width, NativeDialogText.HeightOf(lines));
     }
 
     static void DrawDialogText(string text, int x, int y, int wrapWidth, int revealedUnits)
     {
         // Lines are left-aligned inside the block centred on the full text width.
-        var lines = NativeDialogText.Reveal(
-            NativeDialogText.Wrap(text, wrapWidth, MeasureDialogRun), revealedUnits);
-        for (int i = 0; i < lines.Count; i++)
+        var whole = NativeDialogText.Wrap(text, wrapWidth, MeasureDialogRun);
+        var lines = NativeDialogText.Reveal(whole, revealedUnits);
+        for (int i = 0; i < lines.Count; y += NativeDialogText.HeightOf(whole[i]), i++)
         {
             int cursor = x;
             foreach (var run in lines[i])
             {
                 var (r, g, b) = NativeDialogText.Color(run.Color);
                 var tint = new Color(r, g, b, (byte)255);
-                var position = new System.Numerics.Vector2(cursor, y + i * NativeDialogText.LineHeight);
+                var position = new System.Numerics.Vector2(cursor, y);
                 if (duelTheme.DialogTextFont() is Font font)
                 {
                     // The card's letters are thinner than the original's bold: a shadow keeps them clear over the glass.

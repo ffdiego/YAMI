@@ -128,7 +128,6 @@ static partial class Game
             {
                 var art = graphics.Texture(graphics.Artwork.MiniFor(candidateAt(view.Window.CardIndexAtSlot(slot)))!);
                 var bounds = NativeSelectionManifest.SlotBounds(slot, backgroundHeight, view.Background.SlotYOffset, art.Width, art.Height);
-                PlayDuelSound(DuelSoundCue.Cursor);
                 GlidePointer(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2, view.Drag);
             }
         }

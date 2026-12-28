@@ -148,8 +148,9 @@ public sealed partial class Duel
     public bool TryDescribeTributeSummon(DuelCommand command, out Card card, out int tributes)
     {
         card = null!; tributes = 0;
-        if (command is not PrepareNormalPlacementCommand { FaceDown: false, Special: false } prepare ||
-            !TryResolveCardTarget(prepare.Source, out _, out card)) return false;
+        if (command is not PrepareNormalPlacementCommand { FaceDown: false } prepare ||
+            !TryResolveCardTarget(prepare.Source, out _, out card) ||
+            prepare.Special && !SpecialSummonsItself(prepare.Side, card)) return false; // The Fiend Megacyber raises type 5
         tributes = prepare.FirstTribute is null ? 0 : 1 + (prepare.SecondTribute is null ? 0 : 1) + prepare.MoreTributes.Count;
         return true;
     }
@@ -455,8 +456,12 @@ public sealed partial class Duel
     /// <summary>The Tributes <paramref name="side"/> must offer for this card now: a card may waive them (The Fiend Megacyber).</summary>
     internal int NormalTributesFor(int side, Card card) =>
         NamedTributes(card) is { } named ? named.Count :
-        NormalTributes(card) > 0 && card.IsMonster && CardRegistry.For(card.Id) is MonsterCard monster &&
-        monster.SummonsWithoutTribute(ActivationContext(card, side)) ? 0 : NormalTributes(card);
+        SpecialSummonsItself(side, card) ? 0 : NormalTributes(card);
+
+    /// <summary>Special Summoned from the hand by its own condition, without Tributes (The Fiend Megacyber).</summary>
+    internal bool SpecialSummonsItself(int side, Card card) => card.IsMonster && !SpecialSummonsLocked(side) &&
+        CardRegistry.For(card.Id) is MonsterCard monster && monster.SpecialSummonsItselfFromHand(ActivationContext(card, side));
+
     private bool CanAttemptNormalSummon(int index, bool forSet = false) => !ActionsBlocked && Phase == DuelPhase.Main &&
         !SummonsLocked(ActivePlayer, null, forSet) && index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
         !Prohibited(Hand[index], onField: false) &&
@@ -472,7 +477,7 @@ public sealed partial class Duel
         CardEffects.Behavior(card).SummonedFromHandOnlyWith is { } needed && !SpecialSummonsLocked(side) &&
         Enumerable.Range(0, 5).Any(zone => Spells[side, zone] is { } spell && !SpellFaceDown[side, zone] && spell.Name == needed) ||
         NamedTributes(card) is not null && !SpecialSummonsLocked(side) && NamedTributePlan(side, card) is not null ||
-        !SpecialSummonsLocked(side) && SummonedFromHandByFaceUpMonster(card));
+        !SpecialSummonsLocked(side) && SummonedFromHandByFaceUpMonster(card) || SpecialSummonsItself(side, card));
 
     private bool SummonedFromHandByFaceUpMonster(Card card) =>
         Enumerable.Range(0, 2).Any(owner => Enumerable.Range(0, 5).Any(slot =>

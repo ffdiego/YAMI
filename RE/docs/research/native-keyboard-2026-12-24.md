@@ -53,7 +53,7 @@ apertadas de novo, trocam de lado.
 ## Botão direito, Esc e a fase
 
 - Sobre uma carta com ação, o botão direito e Tab passam à próxima ação (`005B8910`).
-- Sem ação sob o ponteiro, o botão direito pergunta para onde vai o turno. Esc pergunta em qualquer lugar (`005A0CD0` desiste da carta com 0x02).
+- Na mesa vazia, o botão direito pergunta para onde vai o turno. Sobre uma carta ou pilha, mesmo sem ação, não (visto sob Proton em 27/12/2026: `005A0CD0` devolve 1). Esc pergunta em qualquer lugar (`005A0CD0` desiste da carta com 0x02).
 - Main Phase (`005A5A40`): se algum monstro puder atacar (`005A0DD0`), dlg 0xE5, "End your Main Phase?" com três respostas; senão, 0xE6, "End your turn?".
 - Battle Phase: dlg 0xDD, ou 0xDC com a carta 0x246 em jogo.
 - Cancelar essas janelas é a última resposta, "Continue" (`005BF9A0(3, 2)`).

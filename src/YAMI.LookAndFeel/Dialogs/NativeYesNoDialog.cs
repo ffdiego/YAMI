@@ -88,6 +88,9 @@ public sealed class NativeYesNoDialog
     public NativeYesNoButton? Held { get; private set; }
     public NativeYesNoButton? Pressed { get; private set; }
     public int PressRemaining { get; private set; }
+    /// <summary>+28h of the button: Updates the pointer has been over it (0043E780).</summary>
+    public int HoverUpdates { get; private set; }
+    private NativeYesNoButton? hoverCounted;
     /// <summary>Text units revealed: one per Update with the counter at 0 (004880E0).</summary>
     public int RevealedUnits { get; private set; }
 
@@ -113,13 +116,32 @@ public sealed class NativeYesNoDialog
             return true;
         }
         RevealedUnits++;
+        HoverUpdates = Hovered is null ? 0 : Hovered == hoverCounted ? Math.Min(HoverUpdates + 1, 0xFF) : 1;
+        hoverCounted = Hovered;
         return false;
     }
 
     /// <summary>The button Draw consumes the press counter (0043EE4E).</summary>
     public void AfterButtonsDrawn()
     {
-        if (PressRemaining > 0) PressRemaining -= CounterStep;
+        // An option loses 0x40 per Draw (0043EE31), the other buttons 0x20.
+        if (PressRemaining > 0) PressRemaining -= Pressed is { } pressed && OptionIndex(pressed) is not null ? 2 * CounterStep : CounterStep;
+    }
+
+    /// <summary>One image of an option button, centred at the button's centre plus <paramref name="OffsetY"/>.</summary>
+    /// <param name="Entry">Of group 3 in button_e.txt: 1 and 2 are the line, blue and white; 3 and 4 the scribble under the text, plain and pressed.</param>
+    public readonly record struct OptionPass(int Entry, int OffsetY, int Opacity);
+
+    /// <summary>
+    /// 0043EA27, the Draw of a group 3 button. The one pointed at has a scribble behind its text, which comes up in 16 Updates, between
+    /// two white lines; pressed, the scribble changes. The others have the blue line under them, and the first one also has it above.
+    /// </summary>
+    public IEnumerable<OptionPass> OptionPasses(NativeYesNoButton option)
+    {
+        bool down = Held == option || Pressed == option && PressRemaining > 0, lit = down || Hovered == option;
+        if (lit) yield return down ? new(4, 3, 255) : new(3, 3, Math.Min(HoverUpdates * 16, 255));
+        if (lit || OptionIndex(option) == 0) yield return new(lit ? 2 : 1, -9, 255);
+        yield return new(lit ? 2 : 1, 14, 255);
     }
 
     public void SetHover(NativeYesNoButton? button)
@@ -209,9 +231,10 @@ public sealed class NativeYesNoDialog
     /// (cx + X, cy + Y + textHeight + 0xE + (index - count) * 0x17 - frameHeight / 2), X/Y being entries 12/13 of
     /// button_e.txt (0 for `3taku_*`): the buttons sit on the last <paramref name="count"/> lines of the text.
     /// </summary>
-    public static (int X, int Y) OptionCenter(int frameHeight, int textBlockHeight, int index, int count, int offsetX, int offsetY) =>
+    /// <param name="textHeight">Of the text's own image (its +38h, at 0043FE1A), without the 0x0C the window adds to it.</param>
+    public static (int X, int Y) OptionCenter(int frameHeight, int textHeight, int index, int count, int offsetX, int offsetY) =>
         (CenterX + offsetX,
-         CenterY + offsetY + textBlockHeight + OptionBelowText + (index - count) * OptionSpacing - frameHeight / 2);
+         CenterY + offsetY + textHeight + OptionBelowText + (index - count) * OptionSpacing - frameHeight / 2);
 
     /// <summary>
     /// 00488350 base piece: `dial_base.bmp` cropped to height+areaY, drawn at

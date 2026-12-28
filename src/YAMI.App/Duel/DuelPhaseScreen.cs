@@ -36,8 +36,10 @@ static partial class Game
     static NativeTurnNoticePlan? turnNoticePlan;
     // Blue is the near side's turn (00480BC0 compares the side with (~00A54E5C)&1). The panel keeps side 0 as its
     // reference in the local two-player view; Replay Mode (the timing run) looks from side 1.
-    static int PanelPerspective => fixedViewPlayer ?? 0;
-    static bool RedPhaseSide => displayedTurn != 0 && ((displayedTurn - 1) & 1) != PanelPerspective;
+    static int PanelPerspective => HotSeat ? 0 : ViewPlayer;
+    /// <summary>Whoever goes first plays the odd turns.</summary>
+    static int SideOfTurn(int turn) => (turn - 1 + duel.FirstPlayer) & 1;
+    static bool RedPhaseSide => displayedTurn != 0 && SideOfTurn(displayedTurn) != PanelPerspective;
     static bool TurnFlipping => drawNoticePending && turnFlipElapsed < NativePhaseTurnFlip.Updates;
     // The notice keeps fading after its hold, but no longer holds the duel (004812B0).
     static int? watchedDrawNoticeLeft;
@@ -127,8 +129,8 @@ static partial class Game
             if(displayedTurn!=0)PlayDuelSound(DuelSoundCue.TurnChange);
             // Match the existing blue/red phase panel (fixed side 0
             // reference even in the local two-player view).
-            int previousSide=displayedTurn==0?duel.ActivePlayer:(displayedTurn-1)&1;
-            int newSide=(duel.Turn-1)&1;
+            int previousSide=displayedTurn==0?duel.ActivePlayer:SideOfTurn(displayedTurn);
+            int newSide=SideOfTurn(duel.Turn);
             turnNoticePlan=animate?new NativeTurnNoticePlan(previousSide,newSide,PanelPerspective,0):null;
             displayedTurn = duel.Turn;
             drawNoticePending = true;

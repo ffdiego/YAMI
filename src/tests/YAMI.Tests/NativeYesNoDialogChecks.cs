@@ -73,6 +73,30 @@ internal static class NativeYesNoDialogChecks
               cancel.CircleFrame(NativeYesNoButton.No) is null,
             "V33: cancel closes immediately with answer 0 and no button animation");
 
+        // V66: the option pointed at stands out, and the buttons lie on the lines of the text, here dlg 0xE5 as filmed under Proton (27/12/2026).
+        var options = new NativeYesNoDialog();
+        for (int i = 0; i < 8; i++) options.Update();
+        NativeYesNoButton first = NativeYesNoDialog.Option(0), second = NativeYesNoDialog.Option(1);
+        options.SetHover(second);
+        options.Update();
+        check(options.OptionPasses(first).SequenceEqual([new(1, -9, 255), new(1, 14, 255)]) &&
+            options.OptionPasses(second).SequenceEqual([new(3, 3, 16), new(2, -9, 255), new(2, 14, 255)]),
+            "V66: only the option pointed at has the scribble and the white lines");
+        for (int i = 0; i < 20; i++) options.Update();
+        bool full = options.OptionPasses(second).First() == new NativeYesNoDialog.OptionPass(3, 3, 255);
+        options.PointerDown();
+        options.PointerUp();
+        int pressed = 0;
+        while (options.PressRemaining > 0) { pressed += options.OptionPasses(second).First().Entry == 4 ? 1 : 0; options.AfterButtonsDrawn(); }
+        check(full && pressed == 4 && options.Chosen == second, "V66: it comes up in 16 Updates, and the click shows the other scribble for 4 Draws");
+        var phase = NativeDialogText.Wrap("End your@2 Main Phase@0?\n\n    Enter @3Battle Phase@0\n    Complete turn\n    Continue @2Main Phase@0", 352, text => text.Length * 8);
+        check(phase.Count == 5 && phase[1].Count == 0 && string.Concat(phase[2].Select(run => run.Text)) == "    Enter Battle Phase" && NativeDialogText.HeightOf(phase) == 4 * 22 + 8,
+            "V66: the options are indented under the question, over a short empty line");
+        int textHeight = NativeDialogText.HeightOf(phase), optionFrame = NativeYesNoDialog.FrameHeight(textHeight + NativeDialogText.BlockPadding, buttonBand: false);
+        int textTop = NativeYesNoDialog.TextOrigin(optionFrame, 100).Y;
+        check(Enumerable.Range(0, 3).All(i => Math.Abs(NativeYesNoDialog.OptionCenter(optionFrame, textHeight, i, 3, 0, 0).Y + 3 - (textTop + 22 + 8 + i * 22 + 11)) <= 3),
+            "V66: each option's scribble is behind its own line");
+
         var runs = NativeDialogText.Runs("Do you wish to @3activate@0 a @2Trap@0 card?");
         check(runs.Select(r => (r.Text, r.Color)).SequenceEqual(
                 [("Do you wish to ", 0), ("activate", 3), (" a ", 0), ("Trap", 2), (" card?", 0)]),

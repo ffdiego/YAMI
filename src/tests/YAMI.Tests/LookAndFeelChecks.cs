@@ -699,20 +699,6 @@ internal static class LookAndFeelChecks
                   .AttributesCenter is null,
               "No ATK/DEF in non-monster zones");
 
-        var revealStart = NativeHandDrawReveal.FromUpdate(0, nearSide: true);
-        var revealMid = NativeHandDrawReveal.FromUpdate(4, nearSide: true);
-        var revealEnd = NativeHandDrawReveal.FromUpdate(CardTravel.Updates, nearSide: true);
-        check(revealStart.FaceDown && !revealMid.FaceDown && !revealEnd.FaceDown &&
-              Math.Abs(revealStart.HorizontalScale - 1) < 0.00001 &&
-              revealMid.HorizontalScale < 0.00001 &&
-              Math.Abs(revealEnd.HorizontalScale - 1) < 0.00001,
-              "Own draw: face-down at deck, edge-on halfway, face-up when landing");
-        check(Math.Abs(NativeHandDrawReveal.FromUpdate(2, true).HorizontalScale -
-                       NativeHandDrawReveal.FromUpdate(6, true).HorizontalScale) < 0.00001 &&
-              NativeHandDrawReveal.FromUpdate(2, false).FaceDown &&
-              NativeHandDrawReveal.FromUpdate(7, false).FaceDown &&
-              NativeHandDrawReveal.FromUpdate(7, false).HorizontalScale == 1,
-              "CPU drawn card stays hidden; player reveal has a symmetric preview");
 
         check(NativeCardSelectionFrame.LargeSprite(nearSide: true) ==
                   @"j\duel\card\card_waku#l.bmp" &&

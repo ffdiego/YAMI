@@ -326,3 +326,7 @@ Pedidos do mantenedor.
 - **Conferido:** duas CPUs pelo `YAMI.Server`, uma entrando pelo IPv6 global da máquina e outra por IPv4, mesma soma de estado no fim; o App com `--server=::1` lista a partida e tem o
   nome repetido recusado.
 - **Não conferido:** IPv6 entre duas redes, atrás de roteador. Os navegadores bloqueiam a porta 6666, então a página de estado do servidor só abre neles em outra porta.
+
+### 27/12/2026 — porta 7777
+
+- O mantenedor jogou online por IPv6 com a 0.1.1 de teste. A porta padrão passou de 6666 para 7777, que os navegadores não bloqueiam. Quem hospeda precisa liberar a porta nova.

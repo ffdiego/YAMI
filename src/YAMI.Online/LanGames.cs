@@ -69,7 +69,7 @@ internal static class LanSearch
 /// </summary>
 public sealed class LanHost : IDisposable
 {
-    public const int DefaultPort = 6666, DefaultSearchPort = 5181;
+    public const int DefaultPort = 7777, DefaultSearchPort = 5181;
     private const int MostConnections = 16;
 
     private readonly TcpListener listener;

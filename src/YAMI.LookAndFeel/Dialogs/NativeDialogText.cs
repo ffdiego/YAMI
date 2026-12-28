@@ -17,6 +17,11 @@ public static class NativeDialogText
     public const int FontSize = 0x12;
     // Capture 81: one line gives a 74-px frame (22 + 0x0C + 0x28), two give 96.
     public const int LineHeight = 22;
+    // Proton, 27/12/2026, dlg 0xE5: from the question to the first option, over an empty line, there are 30 pixels.
+    public const int EmptyLineHeight = 8;
+
+    public static int HeightOf(IReadOnlyList<NativeDialogTextRun> line) => line.Count == 0 ? EmptyLineHeight : LineHeight;
+    public static int HeightOf(IEnumerable<IReadOnlyList<NativeDialogTextRun>> lines) => lines.Sum(HeightOf);
 
     /// <summary>
     /// 005BF590 replaces `@n` with entry n of the table at 005DD9AC
@@ -61,12 +66,13 @@ public static class NativeDialogText
 
     /// <summary>
     /// Greedy word wrap of coloured runs to a pixel width, measured by the
-    /// caller's font. Returns lines as run lists.
+    /// caller's font. Returns lines as run lists. The spaces after a forced break stay: they indent the options.
     /// </summary>
     public static List<List<NativeDialogTextRun>> Wrap(string text, int maxWidth, Func<string, int> measure)
     {
         List<List<NativeDialogTextRun>> lines = [[]];
         string lineText = "";
+        bool forced = false;
         foreach (var run in Runs(text))
         {
             foreach (string token in Tokens(run.Text))
@@ -75,17 +81,16 @@ public static class NativeDialogText
                 {
                     // 005BF590 turns "\n" into <BR>: a forced line break.
                     lines.Add([]);
-                    lineText = "";
+                    (lineText, forced) = ("", true);
                     continue;
                 }
                 string candidate = lineText + token;
                 if (lineText.Length > 0 && token.Trim().Length > 0 && measure(candidate.TrimEnd()) > maxWidth)
                 {
                     lines.Add([]);
-                    lineText = "";
-                    if (token.Trim().Length == 0) continue;
+                    (lineText, forced) = ("", false);
                 }
-                if (lineText.Length == 0 && token.Trim().Length == 0) continue;
+                if (lineText.Length == 0 && token.Trim().Length == 0 && !forced) continue;
                 lines[^1].Add(new(token, run.Color));
                 lineText += token;
             }

@@ -2515,3 +2515,7 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
 - **Duelos com deck aleatório (`YUGIRE_RANDOM_DECK=1`):** as falhas das seeds 37, 59, 88, 100 e 109 ("CPU action rejected") não vinham de Magical Hats nem de Prohibition.
   - Causa: `CanQueueFixedSpellActivation` não olhava `SpellTrapsLocked`, que `TryQueueActivation` recusa. Corrigido; as cinco e a seed 3 terminam.
 - **Validação:** 51739 checks; 7 replays Match e replaycomrelinquishe Inconclusive 987; smoke 60/60 (965 ataques, differ 0); duelos com deck aleatório: 0 falhas em 120 seeds; solução compila.
+
+- **27/12/2026 — The Fiend Megacyber é Special Summon.** `005AB106` oferece as ações 0xC00 com zona livre e mais de um monstro de diferença, mesmo depois da Normal Summon do turno. O App a tratava como
+  Normal Summon sem Tributo, com o ícone "Summon". Agora mostra o ícone de Special Summon, pergunta a posição e não gasta a Normal Summon. Limite: enquanto a condição vale, não dá para escolher a Tribute
+  Summon nem o Set com Tributo, que o original também oferece.

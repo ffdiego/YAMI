@@ -45,7 +45,7 @@ Dá para jogar com o mouse, o teclado ou um controle, e misturar os três. As se
 | Mover | Setas | Direcional ou alavanca esquerda | Vai à próxima carta, botão ou opção |
 | Clique | Enter | Botão de baixo (A, ✕) | Joga a carta, escolhe, confirma |
 | Botão direito | Backspace | Botão da direita (B, ○) | Troca o que a carta vai fazer (Summon, Set, Activate); cancela; volta |
-| Botão direito na mesa vazia | Esc | Start | Pergunta para onde vai o turno: batalha, fim ou continuar |
+| Botão direito fora das cartas com ação | Esc | Start | Pergunta para onde vai o turno: batalha, fim ou continuar |
 
 | Outras teclas | O que faz |
 | --- | --- |

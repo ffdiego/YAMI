@@ -279,9 +279,9 @@ public class MonsterCard : CardBehavior
     /// one instead of going to the Graveyard (Dimensional Warrior 0058CC00).</summary>
     public virtual bool BanishesBattlersAfterDamage => false;
 
-    /// <summary>The monster may be Normal Summoned without Tributes right now (The Fiend Megacyber: the opponent has 2 or more
-    /// monsters than you).</summary>
-    public virtual bool SummonsWithoutTribute(EffectContext ctx) => false;
+    /// <summary>The monster may be Special Summoned from the hand right now, without Tributes and besides the turn's Normal Summon
+    /// (005AAE00; The Fiend Megacyber: the opponent has 2 or more monsters than you).</summary>
+    public virtual bool SpecialSummonsItselfFromHand(EffectContext ctx) => false;
 
     /// <summary>The token this monster Special Summons in the End Phase after it destroys a monster in
     /// battle, while it stays face-up and its controller has a free zone (Insect Queen).</summary>

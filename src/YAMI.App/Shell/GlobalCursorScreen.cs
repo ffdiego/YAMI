@@ -41,7 +41,8 @@ static partial class Game
         if (screen == "duel" && !ConsoleCapturesInput && CanActivateResponseCardUnderPointer())
             return NativeDuelCursor.CursorSprite(NativeCursorAction.Activate, pressed);
         if (surrenderArmed && CanSurrender && OverOwnDeck) return NativeDuelCursor.CursorSprite(NativeCursorAction.Surrender, pressed);
-        if (screen == "duel" && !ConsoleCapturesInput && !visualReviewPaused &&
+        // A window over the table takes the clicks: what is under it offers nothing.
+        if (screen == "duel" && !ConsoleCapturesInput && !visualReviewPaused && !DuelWindowOpen &&
             !MotionBusy && !PhaseBusy && !cpuBlocked &&
             CanPlayTurn && CanPlayMainOrBattle &&
             CpuDuelController.PendingOwner(duel) is null &&
