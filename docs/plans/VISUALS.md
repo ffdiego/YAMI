@@ -939,3 +939,18 @@ volta à faixa do Duel Mode, onde estão as estrelas; o original volta ao menu p
 Fora do pedido: `--export-upscale-input` agora tira o verde do canto antes de aumentar a imagem. No pacote de alta definição, o nome em cores tinha borda verde e roxa.
 
 [Relato](history/VISUALS.md#v74)
+
+## V75 — Topo do Deck e do Cemitério em movimento
+
+<a id="v75"></a>
+
+Status: `Concluído` (28/12/2026). O App já esperava o tempo certo, mas não desenhava nada. Lido no objeto da pilha (Update `0043C870`, Draw `0043C980`), em `NativePileTop` e `DuelPileTopPresentation`.
+
+- **Carta do topo do Deck** (`0x20`): vira na própria pilha em 8 updates, com o som de carta virando, e fica exposta até sair. Indo para a mão, a do jogador voa de face para cima; a do oponente vira de costas no caminho. Invocada, fica na pilha até
+  aparecer na zona. Vale para Cyber Jar, Morphing Jar #2 e Drill Bug, que a desvira.
+- **Carta escolhida no Cemitério** (`0xDF` e `0x08`): sai de lado por baixo da carta do topo, volta por cima dela em 8 updates e pisca. A que já está no topo só pisca. Uma vez por carta escolhida.
+- **Ordem:** Soul Release e Gravedigger Ghoul mostram as escolhas na ativação, antes da corrente. Eles e Kycoo removem da última escolhida para a primeira, como `00588830`.
+
+Diferença que fica: no original o Soul Release usa uma lista só, com os dois Cemitérios; no App são duas janelas, a do oponente e a sua.
+
+[Relato](history/VISUALS.md#v75)

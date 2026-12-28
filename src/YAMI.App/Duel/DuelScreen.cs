@@ -769,6 +769,7 @@ static partial class Game
         AdvanceFieldPoses(frameElapsed);
         AdvanceHandShuffle(frameElapsed);
         AdvanceFieldPointer(frameElapsed);
+        AdvanceDeckTopTurn(frameElapsed);
         AdvanceSetCardReveal(frameElapsed);
         AdvanceZoneCollapsePointer(frameElapsed);
         AdvanceChainIndicators(frameElapsed);

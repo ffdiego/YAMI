@@ -27,19 +27,22 @@ public sealed class SoulRelease : SpellCard
             foreach (var step in FieldSubstitutes.Remove(ctx, Limit, minimum: 1)) yield return step;
             yield break;
         }
-        int taken = 0;
+        var taken = new List<ZoneCard>();
         if (ctx.Board.GraveyardOf(ctx.Opponent).Count > 0)
         {
             var theirs = new ChooseFromZone(ctx.Owner, ctx.Opponent, CardZone.Graveyard, _ => true, 1, Limit,
                 card => card.IsMonster ? card.Attack : -1) { ExcludeSource = true };
-            yield return theirs;
-            foreach (var card in theirs.Chosen) yield return ctx.Banish(card);
-            taken = theirs.Chosen.Count;
+            yield return theirs.OnActivation();
+            taken.AddRange(theirs.Chosen);
         }
-        if (taken == Limit || ctx.Board.GraveyardOf(ctx.Owner).Count == 0) yield break;
-        // Optional: the CPU keeps its own Graveyard.
-        var mine = ctx.ChooseFromGraveyard(_ => true, 0, Limit - taken, _ => -1) with { ExcludeSource = true };
-        yield return mine;
-        foreach (var card in mine.Chosen) yield return ctx.Banish(card);
+        if (taken.Count < Limit && ctx.Board.GraveyardOf(ctx.Owner).Count > 0)
+        {
+            // Optional: the CPU keeps its own Graveyard.
+            var mine = ctx.ChooseFromGraveyard(_ => true, 0, Limit - taken.Count, _ => -1) with { ExcludeSource = true };
+            yield return mine.OnActivation();
+            taken.AddRange(mine.Chosen);
+        }
+        // 00588830: the last picked first, so that each leaves from the top of its Graveyard.
+        foreach (var card in taken.AsEnumerable().Reverse()) yield return ctx.Banish(card);
     }
 }

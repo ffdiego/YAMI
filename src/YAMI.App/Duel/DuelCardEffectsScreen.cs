@@ -49,12 +49,13 @@ static partial class Game
     sealed record GeneralFusionPlacement(DuelSpecialSummon Summon, NativeFusionPlayback Playback,
         string[] Miniatures, CardBounds[] Sizes) : CardEffect;
     sealed record DuelOpening : CardEffect;
-    // Native 0xDF (00407160: the Graveyard pile shows the picked card, card_move, waits for the field) 9 updates, then
-    // 0x08 with 0xE (00404460: the pile object in state 1 at 0x100) 17, for each card picked from a Graveyard in the
-    // selection window, before it is summoned (oWe014, BMbYGj). The pile top change is not drawn.
-    sealed record GraveyardPick(int Side) : CardEffect
+    // Native 0xDF (00407160: the picked card comes to the top of the Graveyard, card_move, waits for the field) 9 updates, or 1 when
+    // it already is the top (no Under), then 0x08 with 0xE (00404460: the pile object in state 1 at 0x100) 17, for each card picked from
+    // a Graveyard in the selection window, before it is summoned or removed (oWe014, BMbYGj). Drawn by DrawGraveyardPick.
+    sealed record GraveyardPick(int Side, Card Card, Card? Under) : CardEffect
     {
-        public const int Updates = 9 + 17;
+        public const int BlinkUpdates = 17;
+        public int Updates => (Under is null ? 1 : NativePileTop.Updates + 1) + BlinkUpdates;
     }
     // 0x08 on the monster an Equip Spell goes on, before its 0xB2 travel: 17 updates in all 7 samples of the probes
     // (perdi RznMX1 182/613, esgota-cartas qgIioY 718, jam DwO58p 180, exodia k5fSE9 1042, ...). Drawn by the field pointer.
@@ -131,6 +132,7 @@ static partial class Game
         ResetHandShuffle();
         ResetSpiritMessages();
         ResetFieldPointer();
+        ResetPileTops();
         ResetSetCardReveal();
         ResetZoneCollapse();
         ResetLights();
@@ -378,7 +380,7 @@ static partial class Game
                 SpecialSummonPlacement=>DuelSoundCue.SpecialSummon,
                 BattleScene=>DuelSoundCue.CardMove,
                 DuelOpening=>DuelSoundCue.Start,
-                GraveyardPick=>DuelSoundCue.CardMove,
+                GraveyardPick { Under: not null }=>DuelSoundCue.CardMove,
                 _=>null
             };
             if(cue is { } sound)PlayDuelSound(sound);
@@ -585,15 +587,23 @@ static partial class Game
             int graves = VisibleGraveCount(player);
             if (!ActivationBusy || graveyardGlowTop[player] is { } glowing && !duel.Graveyard(player).Contains(glowing))
                 graveyardGlowTop[player] = null;
-            DrawPile(NativeDuelLayout.GraveBounds(near), graves, "GRAVE", near,
-                graveyardGlowTop[player] ?? (graves > 0 ? duel.Graveyard(player)[graves - 1] : null));
+            if (pickedGraveCards[player] is [.., var lastPicked] && HeldOnPile(lastPicked)) graves++;
+            DrawPile(NativeDuelLayout.GraveBounds(near), graves, "GRAVE", near, graveyardGlowTop[player] ?? ShownGraveTop(player, graves),
+                drawTop: top => DrawGraveyardPick(player, top, near));
             int deck = VisibleDeckCount(player);
             if (cardEffects.Current?.Kind is ShuffleDeck shuffle && shuffle.Player == player)
                 deck = NativePileStack.ShuffleCount(deck, cardEffects.ElapsedUpdates);
+            var turned = TurnedDeckTop(player, out bool heldOnDeck);
+            if (heldOnDeck) deck++;
             // A card lying face-up on top of the Deck (Parasite Paracide) shows on the pile, as in the original
             // (jam replay under Proton); while a draw is still travelling the Core top is no longer the pile's top.
             DrawPile(NativeDuelLayout.DeckBounds(near), deck, "DECK", near,
-                VisibleDeckCount(player) == duel.DeckCount(player) ? duel.FaceUpDeckTop(player) : null);
+                VisibleDeckCount(player) == duel.DeckCount(player) ? duel.FaceUpDeckTop(player) : null, drawTop: turned is null ? null : top =>
+                {
+                    if (deck > 1) DrawCardBack(top.X, top.Y, top.Width, top.Height, degrees: near ? 0 : 180);
+                    DrawTurnedDeckTop(turned, top, near);
+                    return true;
+                });
             // V46: the Fusion Deck is the third pile object (region 0C), face down, without a count.
             DrawPile(NativeDuelLayout.FusionDeckBounds(near), duel.FusionDeck(player).Count, "FUSION", near, null,
                 printCount: false);
@@ -636,7 +646,7 @@ static partial class Game
                 new System.Numerics.Vector2(pass.Destination.X, pass.Destination.Y), Color.White);
     }
 
-    static void DrawPile(CardBounds bounds, int count, string label, bool near, Card? faceUpTop, bool printCount = true)
+    static void DrawPile(CardBounds bounds, int count, string label, bool near, Card? faceUpTop, bool printCount = true, Func<CardBounds, bool>? drawTop = null)
     {
         if (duelDebug)
         {
@@ -656,7 +666,8 @@ static partial class Game
             DrawPileBlit(graphics.CornerKeyedBitmapTexture(NativePileStack.Side), stack.Side, Color.White);
         // The far side's piles are turned 180 degrees like its other cards.
         var top = DuelCardLayout.BoardPortrait(stack.TopCenter);
-        if (faceUpTop is null) DrawCardBack(top.X, top.Y, top.Width, top.Height, degrees: near ? 0 : 180);
+        if (drawTop?.Invoke(top) == true) { }
+        else if (faceUpTop is null) DrawCardBack(top.X, top.Y, top.Width, top.Height, degrees: near ? 0 : 180);
         else DrawArtwork(faceUpTop, top.X, top.Y, top.Width, top.Height, degrees: near ? 0 : 180);
         // The top card is a field card object: its Draw (00418EF0) shows the selection frame on hover.
         if (Hit(ToRectangle(bounds)) && !IsJoeySpeaking())
@@ -1016,7 +1027,7 @@ static partial class Game
         // 00418B60, as every travel: the opponent's hand is face-down and its card turns over on the way to the Graveyard, as an own
         // card does on the way from the Deck (filmed: perdi-por-cartas 302-305, the discards of Morphing Jar).
         int angle = near ? 0 : 256;
-        CardTravelPose inHand = new(handSlot, angle, FaceDown: !near), onPile = effect.FromField ?? new(pile, nearPile ? 0 : 256, FaceDown: arrives && move.From != DuelZone.Graveyard || move.To == DuelZone.Deck);
+        CardTravelPose inHand = new(handSlot, angle, FaceDown: !near), onPile = effect.FromField ?? new(pile, nearPile ? 0 : 256, FaceDown: arrives && move.From != DuelZone.Graveyard && !IsTurnedDeckCard(move.Card) || move.To == DuelZone.Deck);
         DrawPlacementTravelCard(move.Card, SmoothTravel(cardEffects.ElapsedUpdates, CardEffectTravelClock,
             update => NativePlacementTravel.Sample(arrives ? onPile : inHand, arrives ? inHand : onPile, update, effectCosine)));
     }

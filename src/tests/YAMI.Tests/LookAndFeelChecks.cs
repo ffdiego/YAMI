@@ -243,6 +243,12 @@ internal static class LookAndFeelChecks
               NativePileCount.Passes(new(760, 460), 0, 66, 8).Length == 0,
             "V36 pile counts: right edge at centre X + 7, top at the card's bottom edge, 7 px advance, none when empty");
 
+        // Mode 5 of the pile object (0043CD6A): out until 0x80, under the top card, then back over it.
+        check(NativePileTop.Updates == 8 && NativePileTop.Offset(new(760, 366), 0) == (0f, 0f) && NativePileTop.Offset(new(760, 366), 8) == (0f, 0f) &&
+              NativePileTop.Offset(new(760, 366), 4) is { X: < 0, Y: < 0 } near && near.X == near.Y * 4 &&
+              NativePileTop.Offset(new(290, 232), 4) == (-near.X, -near.Y) && !NativePileTop.Over(3) && NativePileTop.Over(4),
+              "A Graveyard card coming to the top leans towards the middle of the table and passes over the top card halfway");
+
         // 0043C980 pile stack, rectangles logged by probe 85.
         var farFull = NativePileStack.Compose(new(290, 140), 42);
         var farNine = NativePileStack.Compose(new(290, 140), 39);

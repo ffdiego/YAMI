@@ -71,7 +71,7 @@ static partial class Game
             // a summon without a choice (Time Machine, Revival Jam) has no 0xDF/0x08.
             if (command.Command is ResolveZoneChoiceCommand picked)
                 foreach (var target in picked.Targets.Where(target => target.Zone == DuelZone.Graveyard))
-                    QueueCardEffect(new GraveyardPick(target.Side), GraveyardPick.Updates);
+                    QueueGraveyardPick(target);
             // Native 0x08 (00404460) after an effect's use: the picked field card is pointed at; 17 updates in every jam
             // BMbYGj sample (B = the zone), 15/24 in chainlink oWe014.
             if (command.Command is ResolveCardChoiceCommand { Target: { Zone: DuelZone.Monster or DuelZone.SpellTrap or DuelZone.FieldSpell } pointed })
@@ -295,14 +295,15 @@ static partial class Game
 
     /// <summary>Native 0x75 (00407120: the card in the detail panel), 0x20 (0040AE80 with B=13, the Deck pile: card_open
     /// through 0044EF40(6) and the pile's top card turns over, 9 updates) and 0xF1 (0040BA20: wait 30, 31 updates).
-    /// The pile's own turn-over is not drawn yet (its geometry is not ported): the panel shows the card meanwhile.</summary>
+    /// The card stays face-up on the pile until it leaves (DuelPileTopPresentation).</summary>
     static void BeginDeckTopReveal(int side, bool turnBack)
     {
         var deck = duel.DeckSnapshot(side);
         if (!presentation.Style.PlayAnimations || deck.Count == 0) return;
-        // TurnBack (Drill Bug): no 0x75, so the panel keeps the card it shows; the second 0x20's card_open is not played.
+        // TurnBack (Drill Bug): no 0x75, so the panel keeps the card it shows.
         if (!turnBack) ShowPlayedCardDetail(deck[0]);
         PlayDuelSound(DuelSoundCue.CardOpen);
+        BeginDeckTopTurn(side, deck[0], turnBack);
         if (!FieldPoseBusy) fieldPoseClock.Reset();
         // Shown (0x75, 1), turned (0x20, 9) and held (0xF1, 31): 41 in all 60 samples of the probes (Cyber Jar, Morphing Jar #2 and other
         // deck-top reveals in esgota-cartas, perdi, chainlink, relinquished and esgota-cartas-2).

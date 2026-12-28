@@ -33,6 +33,6 @@ public sealed class KycooTheGhostDestroyer : EffectMonster
         }
         var pick = ctx.ChooseFromOpponentGraveyard(card => card.IsMonster, min: 1, max: 2, card => card.Attack);
         yield return pick;
-        foreach (var card in pick.Chosen) yield return ctx.Banish(card);
+        foreach (var card in pick.Chosen.Reverse()) yield return ctx.Banish(card); // 00588830: the last picked first
     }
 }
