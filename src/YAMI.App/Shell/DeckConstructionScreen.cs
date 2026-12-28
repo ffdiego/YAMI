@@ -91,13 +91,11 @@ static partial class Game
         hovered = DrawTrunk(input) ?? hovered;
         if (hovered is not null && !deckDragging && !ReferenceEquals(hovered, deckDetail)) (deckDetail, deckTextScroll) = (hovered, 0);
         DrawDeckCounters();
-        using (new CanvasShift(-ListShift))
-        {
-            DrawDeckDetail(input);
-            if (DeckButton("export", 10, 59, input)) OpenDeckFiles(DeckDialogKind.Export);
-            if (DeckButton("import", 112, 59, input)) OpenDeckFiles(DeckDialogKind.Import);
-            if (DeckButton("back", BackSign.X + 15, BackSign.Y + 5, input)) LeaveDeckConstruction();
-        }
+        using (new CanvasShift(-ListShift)) DrawDeckDetail(input);
+        if (DeckButton("export", 10, 59, input)) OpenDeckFiles(DeckDialogKind.Export);
+        if (DeckButton("import", 112, 59, input)) OpenDeckFiles(DeckDialogKind.Import);
+        // The tall card covers the BACK of the original; the right button and Esc leave.
+        if (TallCard is null && DeckButton("back", 61, 548, input)) LeaveDeckConstruction();
         UpdateDeckDrag(input);
         DrawDeckNotice();
         if (trunkSortOpen) DrawTrunkSortMenu();
@@ -218,7 +216,7 @@ static partial class Game
         DrawDetailMonsterRow(card, duelTheme.DetailTextFont(bold: true), NativeDetailPanel.EnglishTextSize, 13, 187, 525);
     }
 
-    /// <summary>The bricks of kabegami_l behind the tall card, with the sign of the original on top.</summary>
+    /// <summary>The bricks of kabegami_l behind the tall card. Its sign stays beside the Deck, where the pointer is.</summary>
     static void DrawTallDeckPanel()
     {
         var art = graphics.CornerKeyedBitmapTexture(DeckArt + "kabegami\\kabegami_l_e.bmp");
@@ -230,13 +228,8 @@ static partial class Game
             for (int x = 0; x < right; x += width) Raylib.DrawTextureRec(art, new(from, top, Math.Min(width, right - x), tall), new(x, y), Color.White);
             Raylib.DrawTextureRec(art, new(edge, top, ListPanelWidth - edge, tall), new(right, y), Color.White);
         }
-        Raylib.DrawTextureRec(art, new(0, 0, DeckSignWidth, DuelLayout.ListSigns), new(0, 0), Color.White);
-        Raylib.DrawTextureRec(art, new(46, 543, BackSignWidth, 52), new(BackSign.X, BackSign.Y), Color.White);
+        Raylib.DrawTextureRec(art, new(0, 0, 213, DuelLayout.ListSigns), new(ListShift, 0), Color.White);
     }
-
-    const int DeckSignWidth = 213, BackSignWidth = 118;
-    /// <summary>The BACK of kabegami_l. Its place at the bottom is under the tall card, so there it hangs beside the other sign.</summary>
-    static (int X, int Y) BackSign => TallCard is null ? (46, 543) : ((DeckSignWidth + ListPanelWidth + ListShift - BackSignWidth) / 2, 18);
 
     /// <summary>A card, or the back for null, squeezed on its vertical axis.</summary>
     static void DrawTurningCard(Card? card, int x, int y, int width, int height, double scale, double opacity)

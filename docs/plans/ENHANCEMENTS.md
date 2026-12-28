@@ -489,7 +489,7 @@ e o texto se lê nela mesma. O painel de texto sai.
 
 - O resto da tela anda para a direita. Em 16:9 a Card List fica com 12 colunas (eram 14) e a Deck Construction com uma coluna no baú, ao lado do deck.
 - Em 16:10 o baú volta a ser a gaveta do original. Em 4:3 sobram faixas pretas, como no duelo.
-- Na Deck Construction, a placa BACK do original fica ao lado da outra placa, no alto.
+- Na Deck Construction, a placa com EXPORT e IMPORT fica junto do deck, e não há BACK (mantenedor, 28/12/2026): sai-se com o botão direito ou Esc.
 - Na Card List, a roda do mouse vira a página em qualquer lugar.
 - F4 e o visual sem Enhanced continuam com o painel do original.
 - A troca de cartas do Match Duel (CARD SWAP) não mudou.
