@@ -29,6 +29,7 @@ namespace YAMI.Core;
 [JsonDerivedType(typeof(FieldSpellActivationIntent), "fieldSpellActivation")]
 [JsonDerivedType(typeof(MonsterEffectIntent), "monsterEffect")]
 [JsonDerivedType(typeof(HandMonsterEffectIntent), "handMonsterEffect")]
+[JsonDerivedType(typeof(PileEffectIntent), "pileEffect")]
 [JsonDerivedType(typeof(EquipmentAtIntent), "equipmentAt")]
 [JsonDerivedType(typeof(EquipmentIntent), "equipment")]
 [JsonDerivedType(typeof(AttackIntent), "attack")]
@@ -78,6 +79,8 @@ public sealed record ActivationIntent(int Index, bool FromSet) : DuelIntent;
 public sealed record FieldSpellActivationIntent(DuelZone Zone, int Index) : DuelIntent;
 public sealed record MonsterEffectIntent(int Slot) : DuelIntent;
 public sealed record HandMonsterEffectIntent(int Index) : DuelIntent;
+/// <summary>Use what a card left this turn in the own Deck or Graveyard (Last Will).</summary>
+public sealed record PileEffectIntent(DuelZone Pile) : DuelIntent;
 public sealed record EquipmentAtIntent(DuelZone SourceZone, int Index, int TargetPlayer, int TargetZone) : DuelIntent;
 public sealed record EquipmentIntent(CardTarget Source, CardTarget Target) : DuelIntent;
 

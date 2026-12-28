@@ -20,6 +20,7 @@ internal static class OnlineMatchChecks
         "TryQueueGraveyardBanishSummon(CardTarget,Int32,IReadOnlyList`1,Boolean)", "TryQueueHandMonsterEffect(Int32)",
         "TryQueueMonsterEffect(Int32)",
         "TryQueueNormalPlacement(Int32,Int32,Boolean,IReadOnlyList`1,Nullable`1,IReadOnlyList`1)",
+        "TryQueuePileEffect(DuelZone)",
         "TryQueueRitualSummon(CardTarget,CardTarget,Int32,IReadOnlyList`1,Boolean)", "TryQueueSpellTrapSet(Int32)",
         "TryQueueSurrender()", "TryQueueTargetedAttack(Int32,Int32)", "TryQueueTurnDraw()", "TrySubmitCardChoice(PendingCardChoice,Int32,Int32)",
         "TrySubmitCardChoice(PendingCardChoice,Nullable`1)",

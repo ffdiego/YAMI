@@ -114,6 +114,8 @@ public sealed class ActionQueue : IActionCommandSink
     private readonly Func<bool>? externalAdmission;
     /// <summary>Commands the owner puts before an admitted player/CPU/console batch (a hand play's Life Point cost).</summary>
     internal Func<DuelCommand, ActionOrigin, IEnumerable<DuelCommand>>? AdmissionPrelude { get; init; }
+    /// <summary>Tells the owner a command was applied, with who asked for it.</summary>
+    internal Action<QueuedDuelCommand>? Applied { get; init; }
     private bool allowLabEdits;
     private bool configurationSealed;
     private ActionContinuation? decisionContinuation;
@@ -237,6 +239,7 @@ public sealed class ActionQueue : IActionCommandSink
                 EffectDecisionKind.ChooseOption => picked < 0 || picked >= pending.OptionCount,
                 EffectDecisionKind.ChooseAttributes => !Duel.ValidAttributeMask(picked, pending.OptionCount, pending.AttributeMask),
                 EffectDecisionKind.ChooseMonsterType => picked < 0 || picked >= Duel.MonsterTypeCount,
+                EffectDecisionKind.ChooseMonsterZone => picked is < 0 or > 9 || (pending.AttributeMask >> picked & 1) == 0,
                 _ => true,
             }))
             return false;
@@ -283,6 +286,7 @@ public sealed class ActionQueue : IActionCommandSink
                     throw new InvalidOperationException("Executor returned an unknown outcome.");
                 ActiveResult = result;
                 trace.Add(new(next, ActionTraceStage.Executed, result));
+                if (result.Outcome == CommandOutcome.Applied) Applied?.Invoke(next);
                 return TryComplete(); // even immediate completion does not dequeue again
             }
 

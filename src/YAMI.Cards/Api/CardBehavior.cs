@@ -30,6 +30,19 @@ public abstract class CardBehavior
     /// <summary>Whether the card may be activated now (its own condition, not timing).</summary>
     public virtual bool CanActivate(EffectContext ctx) => false;
 
+    /// <summary>A Spell or Trap on the native list of cards that target exactly 1 monster (00567C90, Equip Spells via 00567B00):
+    /// Fairy's Hand Mirror (Spells) and Shift may switch its target. Equip Spells count without it.</summary>
+    public virtual bool TargetsOneMonster => false;
+
+    /// <summary>What it left for its owner to use from a pile this turn (<see cref="WaitInPile"/>) can be used now.</summary>
+    public virtual bool CanUseFromPile(EffectContext ctx) => false;
+
+    /// <summary>Not used by the End Phase, it is used then without asking; the others are asked about (the third field of 005EFA44).</summary>
+    public virtual bool UsedFromPileAtEndPhase => false;
+
+    /// <summary>Its owner used it from the pile (<see cref="WaitInPile"/>).</summary>
+    public virtual IEnumerable<EffectStep> OnUsedFromPile(EffectContext ctx) => [];
+
     /// <summary>Steps performed after the card is activated and paid for.</summary>
     public virtual IEnumerable<EffectStep> OnActivate(EffectContext ctx) => [];
 
@@ -160,10 +173,6 @@ public abstract class SpellCard : CardBehavior
 
     /// <summary>While face-up on the field (an Equip Spell), its effect can be activated again in its owner's Main
     /// Phase (Magical Labyrinth), checked by <see cref="CardBehavior.CanActivate"/>.</summary>
-    /// <summary>A Spell on the native list of cards that target exactly 1 monster (00567C90, Equip Spells via 00567B00):
-    /// Fairy's Hand Mirror may switch its target. Equip Spells count without it.</summary>
-    public virtual bool TargetsOneMonster => false;
-
     public virtual bool ActivatesAgainWhileFaceUp => false;
 }
 
@@ -358,6 +367,9 @@ public abstract class EffectMonster : MonsterCard
 public abstract class FlipMonster : EffectMonster
 {
     public abstract IEnumerable<EffectStep> OnFlip(EffectContext ctx);
+
+    /// <summary>Its text goes on once it leaves the field after having been flipped (The Immortal of Thunder, Spear Cretin).</summary>
+    public virtual bool FlipMarksIt => false;
 
     /// <summary>Whether the FLIP effect activates now (the native availability callback, e.g. <c>00582860</c>: false
     /// means no activation at all, no <c>0xAD</c>/<c>0x72</c>, and an attacked monster battles like any other). An effect with

@@ -59,7 +59,7 @@ Uma mensagem JSON por quadro, com propriedades em camelCase, enums por nome e o 
 ```
 
 - `seq` numera a partida (um por intent aceito); `clientSeq` numera os envios de um cliente e volta no `rejected`.
-- `OnlineProtocol.Version` (hoje 2: lobby do 2-Player Duel, 17/12/2026) é trocado no handshake (O03).
+- `OnlineProtocol.Version` (hoje 4: efeitos usados de uma pilha, 28/12/2026) é trocado no handshake (O03).
 
 ## Entrada: intents tipados, nunca `DuelCommand`
 

@@ -12,7 +12,7 @@ namespace YAMI.Online;
 public static class OnlineProtocol
 {
     /// <summary>Bump on any incompatible change of the messages or intents.</summary>
-    public const int Version = 3;
+    public const int Version = 4;
 
     /// <summary><see cref="MatchStartedMessage.YourSide"/> of a spectator: no side of its own.</summary>
     public const int SpectatorSide = -1;

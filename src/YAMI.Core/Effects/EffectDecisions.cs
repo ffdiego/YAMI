@@ -13,7 +13,10 @@ public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, Optional
     ChooseAttributes,
     /// <summary>Pick one Monster Type: the answer's option is the Type's index 0-19 (class code − 1; window type 4,
     /// 00441C90); Accept alone takes the CPU's Type (<see cref="PendingEffectDecision.DefaultOption"/>, −1 = none).</summary>
-    ChooseMonsterType }
+    ChooseMonsterType,
+    /// <summary>Point at a free Monster Card Zone: the answer's option is side * 5 + slot, one of the bits of
+    /// <see cref="PendingEffectDecision.AttributeMask"/>; Accept alone takes <see cref="PendingEffectDecision.DefaultOption"/>.</summary>
+    ChooseMonsterZone }
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 
@@ -50,7 +53,7 @@ public sealed record PendingEffectDecision(
     /// <summary>ChooseOption only: the option an Accept without an explicit option takes (the CPU's).</summary>
     public int DefaultOption { get; init; }
 
-    /// <summary>ChooseAttributes only: the Attributes offered (bit n = Attribute n + 1).</summary>
+    /// <summary>ChooseAttributes: the Attributes offered (bit n = Attribute n + 1). ChooseMonsterZone: the zones offered (bit = option).</summary>
     public int AttributeMask { get; init; }
 
     /// <summary>ChooseOption only: the option the window's cancel gives (native default answer ≥ 0); null: no cancel.</summary>

@@ -838,15 +838,17 @@ static partial class Game
             CanPlayMainOrBattle && CpuDuelController.PendingOwner(duel) is null;
         // A pile click opens the Graveyard list only from the plain input loop;
         // while it is open, the field and hand take no input.
+        bool pileClicked = false;
         bool canBrowseGraveyard = !ConsoleCapturesInput && !visualReviewPaused &&
             !cpuBlocked && !duel.GameOver && pendingOwner is null && queuedDuel?.PendingDecision is null;
         // The console laboratory has no turn input, but browsing never changes the duel.
         if (!GraveyardBrowseOpen && canBrowseGraveyard && (actionInput || labSession is not null && !showingMotion) &&
             !joeySpeaking && queuedDuel?.IsBusy != true &&
             queuedEquipChoice is null && banishSummonChoice is null &&
-            ritualBoardChoice is null && !choosingTributes && !choosingEquip && duel.PendingEndDiscards == 0)
+            ritualBoardChoice is null && !choosingTributes && !choosingEquip && duel.PendingEndDiscards == 0 &&
+            !(pileClicked = actionInput && yesNoDialog is null && ReadPileEffect()))
             TryOpenGraveyardBrowse();
-        ReadSurrender();
+        if (!pileClicked) ReadSurrender();
         if (!dropSelection) ReadPhaseQuestion();
         if (listWindowFrames > 0) listWindowFrames--;
         if (GraveyardBrowseOpen) actionInput = choiceInput = false;

@@ -5,6 +5,8 @@ namespace YAMI.Cards;
 [CardId(461)]
 public sealed class TheImmortalOfThunder : FlipMonster
 {
+    public override bool FlipMarksIt => true;
+
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx) => [ctx.GainLifePoints(ctx.Owner, 3000)];
 
     public override IEnumerable<EffectStep> OnSentToGraveyard(EffectContext ctx) =>

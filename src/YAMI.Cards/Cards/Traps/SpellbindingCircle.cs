@@ -11,6 +11,7 @@ namespace YAMI.Cards;
 public sealed class SpellbindingCircle : TrapCard
 {
     public override bool StaysFaceUpAfterResolving => true;
+    public override bool TargetsOneMonster => true;
 
     public override bool CanActivate(EffectContext ctx) => ctx.Board.Monsters.Any(monster => monster.Side == ctx.Opponent && !monster.Shielded);
     public override bool CpuWantsToActivate(EffectContext ctx) => false; // only in answer to an attack (NativeCpuResponses)

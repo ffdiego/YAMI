@@ -79,6 +79,8 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     /// For <see cref="DuelEventKind.CardSentToGraveyard"/>: set only when the card was destroyed in that side's Spell &amp; Trap Zone
     /// or Field Zone (then <see cref="Destroyed"/> is true); this event opens the "activate a card?" window (dlg 0x10B).</summary>
     public int? FieldSide { get; init; }
+    /// <summary>With <see cref="ByBattle"/>: the other monster of the battle was destroyed too.</summary>
+    public bool BothDestroyedInBattle { get; init; }
     /// <summary>For a monster sent to the Graveyard: it was in Defense Position when it left.</summary>
     public bool WasInDefense { get; init; }
     /// <summary>The card involved, when there is one.</summary>

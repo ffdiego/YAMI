@@ -24,7 +24,7 @@ static partial class Game
 
     static void ReadSurrender()
     {
-        if (!CanSurrender || !OverOwnDeck) { surrenderArmed = false; return; }
+        if (!CanSurrender || !OverOwnDeck || PileEffectUnderPointer() is not null) { surrenderArmed = false; return; }
         if (!PointerPressed(MouseButton.Left) || !LoadDialogResources()) return;
         if (!surrenderArmed) { surrenderArmed = true; return; }
         surrenderArmed = false;

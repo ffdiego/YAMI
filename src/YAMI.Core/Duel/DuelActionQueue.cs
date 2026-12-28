@@ -45,7 +45,7 @@ public sealed partial class Duel
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
                 CanAdmitCardChoice()) &&
                 (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()))
-        { AdmissionPrelude = HandPlayCostPrelude, ChoiceOpen = () => EffectPaused };
+        { AdmissionPrelude = HandPlayCostPrelude, ChoiceOpen = () => EffectPaused, Applied = NoteMainPhaseAction };
 
     /// <summary>Existing fixed-effect executors; no target or cost selection at admission.</summary>
     public static bool SupportsQueuedFixedSpell(Card card) => HasCardActivation(card) || FieldSpellRules.Supports(card.Id);
@@ -462,6 +462,8 @@ public sealed partial class Duel
                     return MovePosition(position.Target, false, position.Defense, followups);
                 case ChangePositionByFlipCommand flipPosition:
                     return ApplyFlipPositionChange(flipPosition);
+                case UsePileEffectCommand pileEffect:
+                    return duel.UsePileEffect(pileEffect, followups);
                 case ActivateCardCommand activateCard:
                     return duel.ActivateCard(activateCard, followups);
                 case PayAttackCostCommand attackCost:

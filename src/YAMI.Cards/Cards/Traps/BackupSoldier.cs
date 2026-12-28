@@ -3,7 +3,7 @@ namespace YAMI.Cards;
 // "You can activate this card when there are 5 or more Monster Cards in your Graveyard.
 // Take up to 3 Monster Cards (except monsters with effects) with an ATK of 1500 points or
 // less from your Graveyard and add them to your hand."
-// "except monsters with effects" is read as Normal Monsters (conservative for Fusion/Ritual).
+// The list 00599E30 leaves out the monsters 00567990 says have an effect; a Fusion or Ritual Monster without one is offered.
 [CardId(1147)]
 public sealed class BackupSoldier : TrapCard
 {
@@ -19,5 +19,5 @@ public sealed class BackupSoldier : TrapCard
         foreach (var card in pick.Chosen.Reverse()) yield return ctx.AddToHand(card, shufflesHand: ReferenceEquals(card, pick.Chosen[0]));
     }
 
-    private static bool Eligible(CardInfo card) => card.Kind == MonsterKind.Normal && card.Attack <= 1500;
+    private static bool Eligible(CardInfo card) => card.IsMonster && !card.HasMonsterEffect && card.Attack <= 1500;
 }

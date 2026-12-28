@@ -1,11 +1,13 @@
 namespace YAMI.Cards;
 
 // "Both players must discard their entire hands and draw the same number of cards that they
-// discarded from their respective Decks."
+// discarded from their respective Decks." Native 005820A0: its owner's Deck must hold as many cards as the rest of the hand; the
+// opponent's hand is not looked at.
 [CardId(1221), Limited(1)]
 public sealed class CardDestruction : SpellCard
 {
-    public override bool CanActivate(EffectContext ctx) => ctx.Board.HandCount(ctx.Opponent) > 0;
+    public override bool CanActivate(EffectContext ctx) =>
+        ctx.Board.DeckCount(ctx.Owner) >= ctx.Board.HandCount(ctx.Owner) - (ctx.SelfSpellTrap is null ? 1 : 0);
 
     // The CPU refreshes a hand it cannot use while the opponent holds more cards.
     public override bool CpuWantsToActivate(EffectContext ctx) =>

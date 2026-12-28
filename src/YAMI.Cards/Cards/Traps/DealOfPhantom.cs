@@ -8,7 +8,10 @@ public sealed class DealOfPhantom : TrapCard
 {
     public override bool OpensBattleStep => true;
 
-    public override bool CanActivate(EffectContext ctx) => ctx.Board.Monsters.Any(monster => !monster.FaceDown);
+    public override bool TargetsOneMonster => true;
+
+    // 00583340: at least one monster in its owner's Graveyard.
+    public override bool CanActivate(EffectContext ctx) => MonstersInGraveyard(ctx) > 0 && ctx.Board.Monsters.Any(monster => !monster.FaceDown);
 
     public override bool CpuWantsToActivate(EffectContext ctx) =>
         MonstersInGraveyard(ctx) >= 2 && ctx.Board.MonstersOf(ctx.Owner).Any(monster => !monster.FaceDown);

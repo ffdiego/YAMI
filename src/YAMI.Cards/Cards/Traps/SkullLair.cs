@@ -65,7 +65,7 @@ public sealed class SkullLair : TrapCard
             yield break;
         }
 
-        int max = Math.Min(MaxCount, ctx.Board.GraveyardOf(ctx.Owner).Count);
+        int max = Math.Min(MaxCount, MonstersInGraveyard(ctx));
         int cpuCount = Enumerable.Range(1, max).Reverse()
             .Where(count => Matching(ctx, count).Any(monster => monster.Side == ctx.Opponent))
             .Concat(Enumerable.Range(1, max).Reverse().Where(count => Matching(ctx, count).Any()))
@@ -74,8 +74,8 @@ public sealed class SkullLair : TrapCard
         ChooseFromZone cost;
         while (true)
         {
-            cost = ctx.ChooseFromGraveyard(_ => true, min: 1, max: max,
-                card => card.IsMonster ? -card.Attack : 10000) with { Prompt = prompt, CpuCount = cpuCount };
+            cost = ctx.ChooseFromGraveyard(card => card.IsMonster, min: 1, max: max,
+                card => -card.Attack) with { Prompt = prompt, CpuCount = cpuCount };
             yield return cost;
             if (cost.Chosen.Count == 0) yield break;
             if (Matching(ctx, cost.Chosen.Count).Any()) break;
@@ -98,6 +98,9 @@ public sealed class SkullLair : TrapCard
         if (target.Chosen is { } doomed) yield return ctx.Destroy(doomed);
     }
 
+    // 0056CDC0 counts monsters only, and the list of 00599E30 (case 0x5FC) holds nothing else.
+    private static int MonstersInGraveyard(EffectContext ctx) => ctx.Board.GraveyardOf(ctx.Owner).Count(card => card.IsMonster);
+
     private static IEnumerable<FieldMonster> Matching(EffectContext ctx, int count) =>
         ctx.Board.Monsters.Where(monster => !monster.FaceDown && monster.Card.Level == count);
 
@@ -105,7 +108,7 @@ public sealed class SkullLair : TrapCard
     {
         int count = ctx.Board.BanishesFromFieldInstead(ctx.Owner)
             ? ctx.Board.MonstersOf(ctx.Owner).Count()
-            : Math.Min(MaxCount, ctx.Board.GraveyardOf(ctx.Owner).Count);
+            : Math.Min(MaxCount, MonstersInGraveyard(ctx));
         return ctx.Board.CanBanishFromGraveyards(ctx.Owner) && ctx.Board.Monsters.Any(monster => !monster.FaceDown &&
             monster.Card.Level >= 1 && monster.Card.Level <= count);
     }

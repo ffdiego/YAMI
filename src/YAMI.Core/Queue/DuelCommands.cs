@@ -563,6 +563,8 @@ internal static class DuelCommandValidation
             case ChangePositionByFlipCommand forcedPosition:
                 Target(forcedPosition.Target, forcedPosition.Side, DuelZone.Monster);
                 break;
+            case UsePileEffectCommand { Pile: DuelZone.Deck or DuelZone.Graveyard }:
+                break;
             case ActivateCardCommand activateCard:
                 Target(activateCard.Source, activateCard.Side, DuelZone.SpellTrap, DuelZone.Hand, DuelZone.Monster);
                 break;

@@ -2,11 +2,13 @@ namespace YAMI.Cards;
 
 // "Each player takes 1 Monster Card from his/her respective Graveyard and Special Summons
 // them on the field in face-down Defense Position."
-// Each player picks on resolution; a player with no monster there or no free zone skips.
+// Native 00581C30: both players need a free zone and a monster that can come back. Each player picks on resolution; one who no longer
+// can skips.
 [CardId(1159)]
 public sealed class TheShallowGrave : SpellCard
 {
-    public override bool CanActivate(EffectContext ctx) => CanRevive(ctx, ctx.Owner);
+    public override bool CanActivate(EffectContext ctx) =>
+        ctx.CanSpecialSummon && CanRevive(ctx, ctx.Owner) && CanRevive(ctx, ctx.Opponent);
 
     // 005B5490: the monster he would bring has more than 1700 ATK and a DEF that holds against what the opponent shows and brings
     // back, or it has an effect.

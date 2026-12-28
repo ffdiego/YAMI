@@ -5,6 +5,8 @@ namespace YAMI.Cards;
 [CardId(1301)]
 public sealed class Michizure : EventResponseTrap
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool RespondsTo(EffectContext ctx, DuelEventView e) =>
         // A Tribute does not open it (00582270; jam replay 1318: Joey keeps it when he Tributes for Insect Queen).
         e is { Kind: DuelEventKind.MonsterSentToGraveyard } && (e.Destroyed || e.EffectOfSide is not null) && e.Side == ctx.Owner &&
@@ -14,7 +16,7 @@ public sealed class Michizure : EventResponseTrap
     {
         // The CPU destroys the strongest opposing monster, never its own if it can help it.
         var pick = ctx.ChooseMonster(_ => true,
-            monster => monster.Side == ctx.Opponent ? monster.Attack : -10000 - monster.Attack);
+            monster => monster.Side == ctx.Opponent ? monster.Attack : -10000 - monster.Attack).OnActivation();
         yield return pick;
         if (pick.Chosen is { } target) yield return ctx.Destroy(target);
     }

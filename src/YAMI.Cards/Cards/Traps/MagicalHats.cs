@@ -19,14 +19,14 @@ public sealed class MagicalHats : AttackResponseTrap
 
     public override bool RespondsToAttack(EffectContext ctx, AttackView attack) =>
         ctx.Board.IsBattlePhase && ctx.Board.ActivePlayer == ctx.Opponent && !ctx.Board.SummonsLocked[ctx.Owner] &&
-        5 - ctx.Board.MonstersOf(ctx.Owner).Count() >= 2 && ctx.Board.MonstersOf(ctx.Owner).Any() &&
+        5 - ctx.Board.MonstersOf(ctx.Owner).Count() >= 2 && ctx.Board.MonstersOf(ctx.Owner).Any(monster => !monster.IsToken) &&
         ctx.Board.DeckMatches(ctx.Owner, NonMonster) >= 2;
 
     public override bool CpuWantsToActivate(EffectContext ctx) => true;
 
     public override IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack)
     {
-        var hidden = ctx.ChooseMonster(monster => monster.Side == ctx.Owner,
+        var hidden = ctx.ChooseMonster(monster => monster.Side == ctx.Owner && !monster.IsToken,
             monster => attack.Target is { } target && target.Side == monster.Side && target.Slot == monster.Slot ? 1 : 0) with
             { IgnoresShield = true, Prompt = "Designate one of your monsters." };
         yield return hidden;

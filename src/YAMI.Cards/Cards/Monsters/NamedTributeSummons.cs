@@ -29,7 +29,7 @@ public sealed class ValkyrionTheMagnaWarrior : EffectMonster
     public override bool SpecialSummonTributesFromHand => true;
 
     public override bool CanActivate(EffectContext ctx) =>
-        ctx.SelfOnField is { FaceDown: false } && ctx.CanTribute && ctx.CanSpecialSummon && ctx.FreeMonsterZones >= 3 &&
+        ctx.SelfOnField is { FaceDown: false } && ctx.CanTribute && ctx.CanSpecialSummon && ctx.FreeMonsterZones >= 2 && // 00580100: it leaves the third free itself
         Magnets.All(id => ctx.Board.GraveyardOf(ctx.Owner).Any(card => card.Id == id));
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)

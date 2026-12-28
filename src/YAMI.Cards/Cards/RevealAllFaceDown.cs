@@ -55,9 +55,11 @@ public sealed class TheSternMystic : FlipMonster
 [CardId(1183)]
 public sealed class SealOfTheAncients : SpellCard
 {
-    public override bool CanActivate(EffectContext ctx) => ctx.Board.LifePoints[ctx.Owner] > 1000;
+    public override bool CanActivate(EffectContext ctx) => ctx.Board.LifePoints[ctx.Owner] > 1000 && OpponentHides(ctx); // 00581E10
 
-    public override bool CpuWantsToActivate(EffectContext ctx) =>
+    public override bool CpuWantsToActivate(EffectContext ctx) => OpponentHides(ctx);
+
+    private static bool OpponentHides(EffectContext ctx) =>
         ctx.Board.MonstersOf(ctx.Opponent).Any(m => m.FaceDown) || ctx.Board.SpellTrapsOf(ctx.Opponent).Any(c => c.FaceDown);
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)

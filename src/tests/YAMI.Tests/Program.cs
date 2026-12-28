@@ -122,6 +122,7 @@ NativeListScrollBarChecks.Run(Check);
 NativeListCardMarksChecks.Run(Check);
 TrapWindowChecks.Run(Check);
 CardMoveChecks.Run(Check);
+CardRuleAuditChecks.Run(Check);
 CursorLegalityChecks.Run(Check);
 DebugOverlayChecks.Run(Check);
 NativeCursorActionSelectorChecks.Run(Check, Reject);

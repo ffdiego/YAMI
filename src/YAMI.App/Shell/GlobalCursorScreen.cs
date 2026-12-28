@@ -51,6 +51,7 @@ static partial class Game
             mouse.Y >= 0 && mouse.Y < NativeDuelLayout.CanvasHeight &&
             !duel.GameOver)
         {
+            if (PileEffectUnderPointer() is not null) return NativeDuelCursor.CursorSprite(NativeCursorAction.Activate, pressed);
             if (hoverHand >= 0 && hoverHand < ViewHand.Count)
                 return NativeDuelCursor.CursorSprite(CurrentHandAction(hoverHand), pressed);
 

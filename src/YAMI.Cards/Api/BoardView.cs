@@ -25,6 +25,9 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
     /// <summary>It was Special Summoned (tokens included) and has stayed on the field since.</summary>
     public bool SpecialSummoned { get; init; }
 
+    /// <summary>In a Graveyard it could be Special Summoned (00568BD0): false for one that was never summoned its own way.</summary>
+    public bool CanBeRevived { get; init; } = true;
+
     /// <summary>The player who owns it: the hand, Deck or Graveyard it goes back to.</summary>
     public int Owner { get; init; }
 
@@ -114,11 +117,21 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// <summary>Per side: how many cards in its Graveyard were destroyed in battle during this turn.</summary>
     public IReadOnlyList<int> DestroyedInBattleThisTurn { get; init; } = [0, 0];
 
-    /// <summary>Per side: Spell/Trap cards in its Graveyard sent there this turn by a card effect of its opponent.</summary>
+    /// <summary>Per side: Spell Cards in its Graveyard sent there this turn by a card effect of its opponent.</summary>
     public IReadOnlyList<int> SpellsSentByOpponentEffectThisTurn { get; init; } = [0, 0];
 
     /// <summary>Per side: Graveyard cards that were sent there as Fusion Material for a Fusion Summon.</summary>
     public IReadOnlyList<int> FusionMaterialsInGraveyard { get; init; } = [0, 0];
+
+    /// <summary>Whether the card at that place of a side's Graveyard was sent there as a Fusion Material (De-Fusion).</summary>
+    public Func<int, int, bool> SentAsFusionMaterial { get; init; } = (_, _) => false;
+
+    /// <summary>Per side: a monster of its own went from its field to the Graveyard this turn (native player bit 0x18, for Last Will).</summary>
+    public IReadOnlyList<bool> LostMonsterThisTurn { get; init; } = [false, false];
+
+    /// <summary>The active player already did something in this Main Phase 1 (native player bit 0x13, set by the menu 005B8C00: the CPU,
+    /// which has no menu, never sets it).</summary>
+    public bool ActedThisMainPhase { get; init; }
 
     /// <summary>Per side: it cannot offer monsters as Tributes now (Mask of Restrict).</summary>
     public IReadOnlyList<bool> TributesForbidden { get; init; } = [false, false];

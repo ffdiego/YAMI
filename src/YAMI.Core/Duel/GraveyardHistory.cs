@@ -27,7 +27,7 @@ public sealed partial class Duel
         sentByOpponentEffectTurn.TryGetValue(card, out int turn) && turn == Turn;
 
     private int SpellsSentByOpponentEffectThisTurnCount(int side) =>
-        graves[side].Count(card => card.ClassCode is 21 or 22 && SentByOpponentEffectThisTurn(card));
+        graves[side].Count(card => card.ClassCode == 22 && SentByOpponentEffectThisTurn(card));
 
     // Native Graveyard record flag 0x100000 (bits 0x180000, read by Supply in 00599E30): the card arrived as a Fusion Material.
     private readonly HashSet<Card> sentAsFusionMaterial = new(ReferenceEqualityComparer.Instance);

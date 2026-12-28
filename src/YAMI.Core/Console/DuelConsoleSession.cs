@@ -8,7 +8,7 @@ public sealed record DuelConsoleResult(bool Success, string Message, bool Enqueu
 /// The host must opt in and drive Queue.Tick; parsing never mutates duel state.</summary>
 public sealed partial class DuelConsoleSession
 {
-    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE|mSLOT [..] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | decision ID option N | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | help";
+    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE|mSLOT [..] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX | activate field | activate deck|graveyard | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | decision ID option N | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | help";
     private readonly Duel duel;
     private readonly Dictionary<ushort, Card> catalog;
     private string[]? baseline;
@@ -408,7 +408,12 @@ public sealed partial class DuelConsoleSession
 
     private DuelConsoleResult ExecuteActivation(string[] words)
     {
-        const string usage = "Expected activate hand|set INDEX, activate monster SLOT or activate field.";
+        const string usage = "Expected activate hand|set INDEX, activate monster SLOT, activate field, activate deck or activate graveyard.";
+        if (words.Length == 2 && words[1] is ("deck" or "graveyard"))
+        {
+            bool used = duel.TryQueuePileEffect(words[1] == "deck" ? DuelZone.Deck : DuelZone.Graveyard, out string pileMessage, ActionOrigin.Console);
+            return new(used, pileMessage, used);
+        }
         if (words.Length == 3 && words[1] == "monster" && Index(words[2], out int monsterSlot))
         {
             bool started = duel.TryQueueMonsterEffect(monsterSlot, out string effectMessage, ActionOrigin.Console);

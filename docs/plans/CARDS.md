@@ -254,3 +254,26 @@ Status: `Concluído` (28/12/2026), a partir de achados do mantenedor.
 - **Conferência geral:** as 112 armadilhas e magias rápidas do jogo, baixadas num duelo com alvos, são oferecidas nos mesmos momentos da tabela nativa. As condições de cada uma não foram relidas.
 
 [Relato](history/CARDS.md#c22)
+
+## C23 — Condições e efeitos relidos carta a carta
+
+<a id="c23"></a>
+
+Status: `Concluído` (28/12/2026).
+
+As classes de carta foram lidas ao lado das funções do original (efeito, candidatos, disponibilidade e custo de `005ED0A8`), com ajuda de
+uma decompilação de outro jogo da mesma base, usada só como pista: o que mudou foi conferido no assembly do `joey_pc.exe`.
+
+- **Efeito diferente:** Type Zero Magic Crusher (`005826D0`, `0057DA50`), Last Will (`00589610`, `00581050`), Return of the Doomed
+  (`00590080`), Electromagnetic Bagworm (`0058E950`), Shift (`00582590`), Fairy Box (`0058DA80`), Ground Collapse (`00596D70`), De-Fusion
+  (`005914A0`), Ring of Destruction (`00587950`), Skull Lair e Bazoo (só monstros), Lady Panther, Crimson Sentry, The Forgiving Maiden e
+  Fairy Guardian (`005901A0`).
+- **Condição de uso diferente:** Cold Wave, Valkyrion, The Shallow Grave, Card Destruction, Insect Imitation, Chosen One, Deal of Phantom,
+  Ceasefire, Time Machine, Bait Doll, Gravedigger Ghoul, Seal of the Ancients, Makiu, Magical Hats, Horn of Heaven e Backup Soldier.
+- **Efeito usado de uma pilha:** a carta deixa uma marca no jogador e o menu do próprio Deck ou Cemitério oferece "Activate" (`0059FF90`, tabela
+  `005EFA44`); o que sobra é oferecido na End Phase (`005A4F00`). No motor: `WaitInPile`, `UsePileEffectCommand`, `PileEffectIntent`.
+- **Fora desta fatia:** Crush Card e o atributo tratado; Chain Destruction no Fusion Deck; Magic Drain com Anti-Spell Fragrance; Darkness
+  Approaches com Light of Intervention; ver o Deck do outro depois das Noblemen; Toon sem Toon World nas listas. Batalha, fases e decisões da CPU
+  não foram relidas aqui.
+
+[Relato](history/CARDS.md#c23)

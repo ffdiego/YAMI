@@ -5,13 +5,19 @@ namespace YAMI.Cards;
 // your Standby Phases. If you cannot, this card is destroyed."
 // Native 0058DA80 with availability 00582BF0: answers an attack declaration (event 0x480) by an opponent's monster;
 // the controller calls (dlg 0x38, the CPU at random), the coin lands (bank 0xE0) and a right call sets the
-// attacker's ATK to 0 (005747E0 mode 6). The upkeep is paid as for Mirror Wall.
+// attacker's ATK to 0 (005747E0 mode 6). A Set one can be activated wherever a Trap can; in answer to an attack it
+// tosses for that attack already (state 0x80 reads the event it answers). The upkeep is paid as for Mirror Wall.
 [CardId(1424)]
 public sealed class FairyBox : TrapCard
 {
-    public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
+    public override IEnumerable<EffectStep> OnActivate(EffectContext ctx) =>
+        ctx.Board.Attack is { Attacker: var attacker } && attacker.Side == ctx.Opponent ? Toss(ctx, attacker) : [];
+
+    public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e) =>
+        e.Kind == DuelEventKind.AttackDeclared && e.Side != ctx.Owner && e.Monster is { } attacker ? Toss(ctx, attacker) : [];
+
+    private static IEnumerable<EffectStep> Toss(EffectContext ctx, FieldMonster attacker)
     {
-        if (e.Kind != DuelEventKind.AttackDeclared || e.Side == ctx.Owner || e.Monster is not { } attacker) yield break;
         var coin = ctx.CallCoinToss();
         yield return coin;
         var now = ctx.Board.Monsters.FirstOrDefault(monster => monster.Side == attacker.Side && monster.Slot == attacker.Slot);

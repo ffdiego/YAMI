@@ -27,8 +27,42 @@ static partial class Game
             zoneCollapsePointer = null;
     }
 
+    // The free zone under the pointer while a human picks the zones to close (00596D70 → 00449780, every frame).
+    static (int Side, int Slot)? pointedFreeZone;
+    // The decision whose text (type-0 window, OK) the human closed.
+    static long acknowledgedZonePrompt = -1;
+
+    /// <summary>00596D70 states 1 and 3: a click on a free Monster Zone of either side takes it.</summary>
+    static void ReadMonsterZoneChoice(PendingEffectDecision request)
+    {
+        long id = request.Id;
+        if (request.Text is { } text && acknowledgedZonePrompt != id && LoadDialogResources())
+        {
+            ShowPromptDialog(("zone-prompt", id), text, () => queuedDuel?.PendingDecision?.Id == id, () => acknowledgedZonePrompt = id);
+            return;
+        }
+        if (yesNoDialog is not null || ConsoleCapturesInput) return;
+        for (int side = 0; side < 2; side++)
+            for (int slot = 0; slot < 5; slot++)
+            {
+                if ((request.AttributeMask >> side * 5 + slot & 1) == 0 || !Hit(ZoneBounds(side, slot, spell: false))) continue;
+                pointedFreeZone = (side, slot);
+                if (PointerPressed(MouseButton.Left)) duel.Submit(new DecisionIntent(id, EffectDecisionAnswer.Accept, Option: side * 5 + slot), out message);
+                return;
+            }
+    }
+
+    static void DrawZonePointer((int Side, int Slot) zone)
+    {
+        var at = DuelCardLayout.Center(DuelCardZone.Monster, zone.Side == ViewPlayer, zone.Slot);
+        DrawEffectStamp(NativeZoneCollapse.OuterMark, at, NativeZoneCollapse.OuterMarkAngle(liveReactionScene), 0x10000, 0xFF);
+        DrawEffectStamp(NativeZoneCollapse.InnerMark, at, NativeZoneCollapse.InnerMarkAngle(liveReactionScene), 0x10000, 0xFF);
+    }
+
     static void ResetZoneCollapse()
     {
+        pointedFreeZone = null;
+        acknowledgedZonePrompt = -1;
         Array.Clear(zoneCollapseCounters);
         zoneCollapsePointer = null;
         zoneCollapsePointerClock.Reset();
@@ -53,13 +87,15 @@ static partial class Game
                 DrawEffectStamp(NativeZoneCollapse.Frames[NativeZoneCollapse.Frame(counter)], center, 0, 0x10000, 0xFF);
                 zoneCollapseCounters[side, slot] = NativeZoneCollapse.Advance(counter, updates);
             }
+        if (pointedFreeZone is { } pointed)
+        {
+            pointedFreeZone = null; // read again each frame
+            DrawZonePointer(pointed);
+        }
         if (zoneCollapsePointer is not { } zones) return;
         int index = zoneCollapsePointerUpdates / NativeZoneCollapse.PointerUpdates;
         int step = zoneCollapsePointerUpdates % NativeZoneCollapse.PointerUpdates + 1;
         if (index >= zones.Length || !NativeZoneCollapse.PointerShown(step)) return;
-        var (pointedSide, pointedSlot) = zones[index];
-        var at = DuelCardLayout.Center(DuelCardZone.Monster, pointedSide == ViewPlayer, pointedSlot);
-        DrawEffectStamp(NativeZoneCollapse.OuterMark, at, NativeZoneCollapse.OuterMarkAngle(liveReactionScene), 0x10000, 0xFF);
-        DrawEffectStamp(NativeZoneCollapse.InnerMark, at, NativeZoneCollapse.InnerMarkAngle(liveReactionScene), 0x10000, 0xFF);
+        DrawZonePointer(zones[index]);
     }
 }

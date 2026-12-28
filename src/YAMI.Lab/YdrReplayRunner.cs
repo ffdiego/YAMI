@@ -307,6 +307,21 @@ public static class YdrReplayRunner
                         inEffect = true;
                         continue;
                     }
+                    if (d.Kind == EffectDecisionKind.ChooseMonsterZone && Lookahead().Where(x => x.Op == 0x08 && x.A < 2 && (x.B & 0xFF) == 0 && x.B >> 8 < 5 &&
+                        !usedPickRecords.Contains(x.Index)).Cast<YdrRecord?>().FirstOrDefault() is { } aimed)
+                    {
+                        // 00596D70: 008 (side, zone * 256, 1) for each zone, in the order of the picks.
+                        usedPickRecords.Add(aimed.Index);
+                        if (!session.Execute($"decision {d.Id} option {(aimed.A ^ first) * 5 + (aimed.B >> 8)}").Success) { stop = $"Zone pick rejected (#{aimed.Index})."; return false; }
+                        answeredDecisions++;
+                        inEffect = true;
+                        continue;
+                    }
+                    if (d.Kind == EffectDecisionKind.Notice)
+                    {
+                        if (!session.Execute($"decision {d.Id} accept").Success) { stop = "Notice rejected."; return false; }
+                        continue;
+                    }
                     if (d.Kind is not (EffectDecisionKind.ActivateCard or EffectDecisionKind.OptionalEffect))
                     { stop = $"Engine asks a {d.Kind} question for {d.Source.Name} (resource {d.Source.Id}) that is not mapped."; return false; }
                     // An answer to the turn's draw comes before the Standby Phase (0x51); a later 0x72 of that card is another activation.

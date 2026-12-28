@@ -2133,14 +2133,17 @@
       "mechanics": [
         "Queue-backed activation from hand or Set during own Main Phase",
         "Spend the source, discard each remaining hand occurrence, and draw by successful discard count",
-        "Adjudicate deck-out and simultaneous Exodia after the replacement batch"
+        "Adjudicate deck-out and simultaneous Exodia after the replacement batch",
+        "Needs as many cards in its owner's Deck as in the rest of their hand; the opponent's hand is not looked at"
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Spells/HandSpells.cs",
-        "RE/docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
+        "RE/docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Card class in YAMI.Cards (A10), answerable as a chain link; costs (Confiscation, Delinquent Duo LP) are paid on activation. App captures scratch/c06/hand1 and hand2 on 2026-11-30; no native comparison."
+        "Card class in YAMI.Cards (A10), answerable as a chain link; costs (Confiscation, Delinquent Duo LP) are paid on activation. App captures scratch/c06/hand1 and hand2 on 2026-11-30; no native comparison.",
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -3188,6 +3191,7 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
+        "Main Phase 1 only, and before any other action of its owner in it (the CPU is not held to the second part, as in the original)",
         "Neither player can Set or activate Spell/Trap Cards until the controller's next Draw Phase (LockSpellTrapsCommand, Duel.SpellTrapsLocked)"
       ],
       "status": "Done",
@@ -3196,10 +3200,11 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Spells/ColdWave.cs",
-        "src/YAMI.Core/Duel/SummonLock.cs"
+        "src/YAMI.Core/Duel/SummonLock.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "The Main Phase 1 only restriction is not checked. Face-up continuous effects keep working. Lab script on 2026-12-02; jam replay matches through its activation and the lift (records 1092-1134)."
+        "Face-up continuous effects keep working. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -3304,19 +3309,20 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Stays face-up for the turn it is played (StaysFaceUpAfterResolving)",
-        "When one of its owner's monsters is sent from the field to the Graveyard that turn: optional Special Summon of a Deck monster with ATK 1500 or less (position asked), Deck shuffled, card used up",
-        "Destroyed in its owner's End Phase if unused"
+        "Goes to the Graveyard; for the rest of the turn its owner's Deck can be activated once, when a monster of theirs has gone from their field to the Graveyard in this turn, before or after this card (WaitInPile, UsePileEffectCommand)",
+        "Special Summon of a Deck monster with ATK 1500 or less (position asked), Deck shuffled",
+        "Offered once more in the End Phase if unused; the CPU uses it then"
       ],
       "status": "Done",
       "resourceIds": [
         1054
       ],
       "evidence": [
-        "src/YAMI.Cards/Cards/Spells/LastWill.cs"
+        "src/YAMI.Cards/Cards/Spells/LastWill.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "The summon is offered once per activation (the card is used up after it). Lab script on 2026-12-01; no native comparison."
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -3325,17 +3331,18 @@
       "subtype": "Normal",
       "mechanics": [
         "Cost: discard 1 Monster Card from hand (chosen on activation)",
-        "Stays face-up for the turn; in its owner's End Phase they pick 1 of their monsters destroyed in battle that turn and return it to hand, then the card is destroyed"
+        "Goes to the Graveyard; in the End Phase its owner picks 1 of their monsters destroyed in battle that turn and returns it to hand"
       ],
       "status": "Done",
       "resourceIds": [
         1421
       ],
       "evidence": [
-        "src/YAMI.Cards/Cards/Spells/ReturnOfTheDoomed.cs"
+        "src/YAMI.Cards/Cards/Spells/ReturnOfTheDoomed.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Only monsters destroyed in battle count (the engine's per-turn battle list). The pick is the owner's, in the shared selection window. Lab script on 2026-12-01; no native comparison."
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel. It needs the card itself still in the Graveyard then; the original keeps a mark on the player."
       ]
     },
     {
@@ -3383,7 +3390,7 @@
       "kind": "Trap",
       "subtype": "Continuous",
       "mechanics": [
-        "500 damage to the opponent for each Spell discarded from its owner's hand (event Discarded flag)"
+        "An effect its owner uses, as it is flipped (yes/no) or while face-up: discard 1 Spell from the hand, 500 damage to the opponent"
       ],
       "status": "Done",
       "resourceIds": [
@@ -3391,10 +3398,11 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/GraveyardCards.cs",
-        "src/YAMI.Core/Duel/DuelActionQueue.cs"
+        "src/YAMI.Core/Duel/DuelActionQueue.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Includes costs and the End Phase hand limit; a Spell used from hand is not a discard. Lab script on 2026-12-01 (Forced Requisition and Type Zero together); no native comparison."
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -3440,7 +3448,9 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "Ignition: Tribute itself (cost), then return 1 Spell/Trap card sent to its owner's Graveyard by the opponent's card effect this turn to the bottom of the Deck"
+        "Ignition: Tribute this face-up card, with or without a target; for the rest of the turn its owner's Graveyard can be activated once",
+        "Returns 1 Spell Card sent to its owner's Graveyard by the opponent's card effect this turn to the bottom of the Deck",
+        "Used without asking in the End Phase if unused"
       ],
       "status": "Done",
       "resourceIds": [
@@ -3449,10 +3459,11 @@
       "evidence": [
         "src/YAMI.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
         "src/YAMI.Core/Duel/GraveyardHistory.cs",
-        "src/YAMI.Core/Effects/CardActivation.cs"
+        "src/YAMI.Core/Effects/CardActivation.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "EffectOfSide is stamped on commands issued by RunSteps (Destroy, Discard, Mill, discard hand...); other paths (zone-choice discards, rules) carry none. The ignition itself was not exercised end to end in the lab (the opponent's effect needs the owner's own Main Phase); the shared flag was checked through Magic Thorn. No native comparison."
+        "Only The Forgiving Maiden's Tribute was run in the checks. The CPU Tributes only when there is something to return. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -3460,8 +3471,7 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
-        "Attack response (AttackResponseTrap.RespondsToAttack: needs a monster target and another monster of the defender)",
-        "New step RedirectAttack: the declared attack aims at another monster on the defender's side; battle is calculated against it"
+        "Answers the opponent's attack on a monster (RedirectAttack), or the opponent's Spell or Trap that targets exactly 1 monster of this side when it could target another of them (RedirectPreviousLink)"
       ],
       "status": "Done",
       "resourceIds": [
@@ -3470,10 +3480,11 @@
       "evidence": [
         "src/YAMI.Cards/Cards/Traps/Shift.cs",
         "src/YAMI.Core/Commands/AttackWindow.cs",
-        "src/YAMI.Core/Effects/CardActivation.cs"
+        "src/YAMI.Core/Effects/CardActivation.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Battle attacks on a monster only: the Spell/Trap targeting part of the text has no window in the engine, and direct attacks have no target. Lab script on 2026-12-02 (attacked monster swapped; the other one battled); no native comparison."
+        "The Traps that count are those whose class says TargetsOneMonster. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -3491,10 +3502,12 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Spells/ChosenOne.cs",
-        "src/YAMI.Core/Effects/CardActivation.cs"
+        "src/YAMI.Core/Effects/CardActivation.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "The opponent does not see a menu: the random pick is made by the engine (hypothesis). If the summon is impossible (no free zone, summons locked) the monster is discarded. Both branches ran in the lab on 2026-12-02; no native comparison."
+        "The opponent does not see a menu: the random pick is made by the engine (hypothesis). If the summon is impossible (no free zone, summons locked) the monster is discarded. Both branches ran in the lab on 2026-12-02; no native comparison.",
+        "Needs a free zone, Special Summons allowed, a monster that may be summoned and 2 other cards that are no monsters. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -3612,7 +3625,8 @@
       "kind": "Spell",
       "subtype": "Continuous",
       "mechanics": [
-        "Continuous: the first 2 empty Monster Card Zones of the opponent (the order the game fills zones for summons; nobody chooses) cannot receive any monster while the card is face-up"
+        "Needs 2 empty Monster Card Zones on the whole field; its player points at 2 of them, on either side (ChooseFreeMonsterZone), which cannot receive any monster while the card is face-up",
+        "The CPU takes the opponent's first empty zones, then its own"
       ],
       "status": "Done",
       "resourceIds": [
@@ -3620,10 +3634,11 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Spells/GroundCollapse.cs",
-        "docs/plans/ACTIONS.md"
+        "docs/plans/ACTIONS.md",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Per the maintainer the zones are not chosen. Unknown: behavior with 4 or 5 opponent monsters (here it needs 2 free zones to activate); matches the chainlink replay (opponent zones 0 and 1, records 444-451). Lab edits ignore the block."
+        "Matches the chainlink replay (records 444-451). Lab edits ignore the block. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -3631,7 +3646,7 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Picks 1 face-down Spell/Trap of the opponent and shows it: a Trap that could be activated now is activated for its controller as a chain of its own (step ForceTrapActivation), any other Trap is destroyed, a Spell is turned back; Bait Doll then goes into its owner's Deck, which is shuffled"
+        "Picks 1 face-down Spell/Trap of either side but itself and shows it: a Trap that could be activated now is activated for its controller as a chain of its own (step ForceTrapActivation), any other Trap is destroyed, a Spell is turned back; Bait Doll then goes into its owner's Deck, which is shuffled"
       ],
       "status": "Done",
       "resourceIds": [
@@ -3640,10 +3655,12 @@
       "evidence": [
         "src/YAMI.Cards/Cards/Spells/BaitDoll.cs",
         "src/YAMI.Core/Effects/CardActivation.cs",
-        "docs/plans/history/CARDS.md"
+        "docs/plans/history/CARDS.md",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Native primary 005912F0 decoded (0057ED20 → 0057E650 availability, 005BA860 activation, 00577880 destruction, 00574F40 turned back). 'Could be activated now' is the engine's test for a freely chained Trap (not an attack or event response), checked against the card's class instead of the native availability table. Seen in perdi-por-cartas 42-61 (destroyed case); the forced activation is Lab console only (2026-12-20)."
+        "Native primary 005912F0 decoded (0057ED20 → 0057E650 availability, 005BA860 activation, 00577880 destruction, 00574F40 turned back). 'Could be activated now' is the engine's test for a freely chained Trap (not an attack or event response), checked against the card's class instead of the native availability table. Seen in perdi-por-cartas 42-61 (destroyed case); the forced activation is Lab console only (2026-12-20).",
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -4259,6 +4276,7 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
+        "Needs a face-down Defense Position monster or a face-up one with an effect",
         "Flip all face-down monsters face-up in place without FLIP effects; 500 damage per Effect Monster on the field"
       ],
       "status": "Done",
@@ -4267,11 +4285,13 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Traps/Ceasefire.cs",
-        "src/YAMI.Core/Effects/CardActivation.cs"
+        "src/YAMI.Core/Effects/CardActivation.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
         "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in YAMI.Cards (A10); no native comparison.",
-        "Effect Monster means the versioned subtype Effect (monster-subtypes.json)."
+        "Effect Monster means the versioned subtype Effect (monster-subtypes.json).",
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -4302,7 +4322,7 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
-        "With 5+ monsters in your Graveyard: up to 3 Normal Monsters with ATK 1500 or less from Graveyard to hand"
+        "With 5+ monsters in your Graveyard: up to 3 monsters without an effect and with ATK 1500 or less from Graveyard to hand"
       ],
       "status": "Done",
       "resourceIds": [
@@ -4314,7 +4334,7 @@
       ],
       "limitations": [
         "Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains.",
-        "\"except monsters with effects\" read as Normal Monsters (versioned subtype); no native comparison."
+        "The list 00599E30 read in the original's assembly on 2026-12-28 (C23)."
       ]
     },
     {
@@ -4322,7 +4342,7 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
-        "Banish N cards from your Graveyard; destroy a face-up monster of Level N"
+        "Banish N monsters from your Graveyard; destroy a face-up monster of Level N"
       ],
       "status": "Done",
       "resourceIds": [
@@ -4330,12 +4350,14 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Traps/SkullLair.cs",
-        "src/YAMI.Core/Effects/ZoneChoice.cs"
+        "src/YAMI.Core/Effects/ZoneChoice.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
         "Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains.",
         "The target monster is chosen before the cards to banish (same outcome); no native comparison.",
-        "Continuous Trap (DAT subtype 4): stays face-up after it resolves and its effect can be activated again (ActivatesAgainWhileFaceUp); infra test \"C06 continuous\" on 2026-11-30."
+        "Continuous Trap (DAT subtype 4): stays face-up after it resolves and its effect can be activated again (ActivatesAgainWhileFaceUp); infra test \"C06 continuous\" on 2026-11-30.",
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -4523,6 +4545,7 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
+        "Each player needs a free zone and a monster that can come back",
         "Each player, starting with the caster, picks 1 monster from their own Graveyard and Special Summons it face-down Defense"
       ],
       "status": "Done",
@@ -4530,10 +4553,11 @@
         1159
       ],
       "evidence": [
-        "src/YAMI.Cards/Cards/Spells/TheShallowGrave.cs"
+        "src/YAMI.Cards/Cards/Spells/TheShallowGrave.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Card class in YAMI.Cards (A10). Activation only needs a monster in the caster's Graveyard; a player without one or without a free zone skips. App capture scratch/c06/box on 2026-11-30; no native comparison."
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -4559,17 +4583,18 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Tribute 1 own monster (cost), Special Summon an Insect 1 Level higher from the Deck in face-up Attack or face-down Defense (window 0xF7), shuffle"
+        "Tribute 1 own monster (cost) with an Insect 1 Level higher in the Deck, Special Summon that Insect in face-up Attack or face-down Defense (window 0xF7), shuffle"
       ],
       "status": "Done",
       "resourceIds": [
         1318
       ],
       "evidence": [
-        "src/YAMI.Cards/Cards/Spells/InsectImitation.cs"
+        "src/YAMI.Cards/Cards/Spells/InsectImitation.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Card class in YAMI.Cards (A10). Activation does not check the hidden Deck; with no match nothing is summoned. The CPU does not play it. App capture scratch/c06/misc on 2026-11-30; no native comparison."
+        "The CPU does not play it. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -4779,6 +4804,7 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
+        "Needs a monster in its owner's Graveyard",
         "Face-up monster gains 100 ATK per monster in your Graveyard (counted on activation) until end of turn"
       ],
       "status": "Done",
@@ -4786,10 +4812,12 @@
         1534
       ],
       "evidence": [
-        "src/YAMI.Cards/Cards/Traps/DealOfPhantom.cs"
+        "src/YAMI.Cards/Cards/Traps/DealOfPhantom.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Card class in YAMI.Cards (A10). App capture scratch/c06/simple1 on 2026-11-30; no native comparison."
+        "Card class in YAMI.Cards (A10). App capture scratch/c06/simple1 on 2026-11-30; no native comparison.",
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -4983,17 +5011,18 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
-        "Returns a monster destroyed by battle to the field it was on, in the same position"
+        "Returns the one monster a battle destroyed to the field it was on, in the same position; not offered when both were destroyed, or for one that cannot come back"
       ],
       "status": "Done",
       "resourceIds": [
         950
       ],
       "evidence": [
-        "src/YAMI.Cards/Cards/Traps/TimeMachine.cs"
+        "src/YAMI.Cards/Cards/Traps/TimeMachine.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Card class answering MonsterSentToGraveyard (ByBattle) with the event's FieldSide and WasInDefense; returns face-up. Hypothesis: the latest copy of that monster in its owner's Graveyard. App capture scratch/c06/tm on 2026-11-30, chained with Card of Safe Return's draw; no native comparison."
+        "Hypothesis: the latest copy of that monster in its owner's Graveyard. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -5310,7 +5339,9 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "Ignition: Tribute this face-up card to return 1 own monster destroyed in battle this turn to the bottom of the Deck"
+        "Ignition: Tribute this face-up card, with or without a target; for the rest of the turn its owner's Graveyard can be activated once",
+        "Returns 1 own monster destroyed in battle this turn to the bottom of the Deck",
+        "Used without asking in the End Phase if unused"
       ],
       "status": "Done",
       "resourceIds": [
@@ -5318,10 +5349,11 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
-        "src/YAMI.Core/Duel/GraveyardHistory.cs"
+        "src/YAMI.Core/Duel/GraveyardHistory.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
+        "Only The Forgiving Maiden's Tribute was run in the checks. The CPU Tributes only when there is something to return. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -5329,7 +5361,9 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "Ignition: Tribute this face-up card to return 1 own monster destroyed in battle this turn to the hand"
+        "Ignition: Tribute this face-up card, with or without a target; for the rest of the turn its owner's Graveyard can be activated once",
+        "Returns 1 own monster destroyed in battle this turn to the hand",
+        "Used without asking in the End Phase if unused"
       ],
       "status": "Done",
       "resourceIds": [
@@ -5337,10 +5371,11 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
-        "src/YAMI.Core/Duel/GraveyardHistory.cs"
+        "src/YAMI.Core/Duel/GraveyardHistory.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
+        "Only The Forgiving Maiden's Tribute was run in the checks. The CPU Tributes only when there is something to return. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -5348,7 +5383,9 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "Ignition: Tribute this face-up card to return 1 own monster destroyed in battle this turn to the top of the Deck"
+        "Ignition: Tribute this face-up card, with or without a target; for the rest of the turn its owner's Graveyard can be activated once",
+        "Returns 1 own monster destroyed in battle this turn to the top of the Deck",
+        "Used without asking in the End Phase if unused"
       ],
       "status": "Done",
       "resourceIds": [
@@ -5356,10 +5393,11 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
-        "src/YAMI.Core/Duel/GraveyardHistory.cs"
+        "src/YAMI.Core/Duel/GraveyardHistory.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
+        "Only The Forgiving Maiden's Tribute was run in the checks. The CPU Tributes only when there is something to return. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -5445,16 +5483,18 @@
       ],
       "mechanics": [
         "Rigras Leever FLIP: as in the original (0058EA30), the controller and then the other player each discard 1 card of their own hand; the monster that destroys it in battle loses 500 ATK/DEF",
-        "Electromagnetic Bagworm FLIP: take control of one face-up Machine-Type opposing monster until end of turn; same destroyer penalty"
+        "Electromagnetic Bagworm FLIP: take control of one face-up Machine-Type opposing monster through the end of its new controller's next turn; same destroyer penalty"
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Monsters/Flip/RigrasLeever.cs",
         "src/YAMI.Cards/Cards/Monsters/Flip/ElectromagneticBagworm.cs",
-        "RE/docs/evidence/v48-rigras.txt"
+        "RE/docs/evidence/v48-rigras.txt",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
         "Checked in the lab console (flip, hand picks, control transfer); no native replay yet.",
-        "Bagworm: control returns at the end of the current turn, which is the controller's next End Phase only when flipped on their own turn; face-down opposing monsters are not eligible."
+        "Bagworm: control returns at the end of the current turn, which is the controller's next End Phase only when flipped on their own turn; face-down opposing monsters are not eligible.",
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -5485,7 +5525,7 @@
         1513
       ],
       "mechanics": [
-        "Ignition, once per turn: remove 1-3 own Graveyard cards from play (cost) for +300 ATK each until the end of the opponent's next turn (new engine feature: stat change with a turn-number lifetime, ChangeStatsThroughNextTurn)"
+        "Ignition, once per turn: remove 1-3 monsters of the own Graveyard from play (cost) for +300 ATK each until the end of the opponent's next turn (new engine feature: stat change with a turn-number lifetime, ChangeStatsThroughNextTurn)"
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Monsters/BazooTheSoulEater.cs",
@@ -5493,7 +5533,8 @@
         "src/tests/YAMI.Tests/CardModifierChecks.cs"
       ],
       "limitations": [
-        "Lifetime infrastructure checked in C#; the card itself in the lab console only. The CPU does not yet weigh the boost beyond the generic ignition policy. No native replay."
+        "Lifetime infrastructure checked in C#; the card itself in the lab console only. The CPU does not yet weigh the boost beyond the generic ignition policy. No native replay.",
+        "The list of monsters read in the original's selection code on 2026-12-28 (C23)."
       ]
     },
     {
@@ -5528,14 +5569,15 @@
         1546
       ],
       "mechanics": [
-        "Return a face-up Fusion Monster (either side) to its owner's Fusion Deck; if the activator's Graveyard holds all its Fusion-Materials and zones suffice, optionally Special Summon them all (position asked per monster); CardInfo.FusionMaterials exposes the recipe"
+        "Return a face-up Fusion Monster (either side) to its owner's Fusion Deck; if it was the activator's own and Fusion Summoned, and one card per material (or one Fusion Substitute) sent there as Fusion Material is in their Graveyard, with zones for all, optionally Special Summon exactly those (position asked per monster)"
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Spells/DeFusion.cs",
-        "src/YAMI.Core/Rules/FusionRules.cs"
+        "src/YAMI.Core/Rules/FusionRules.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Checked in the lab console only. Substitute materials are not counted; the alternate-art copy (+2000) is. Materials are picked one distinct ID at a time, so an ambiguous Graveyard prompts per material. No native replay."
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -5618,17 +5660,18 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Banish 2 monsters from the opponent's Graveyard"
+        "Banish 1 or 2 monsters from the opponent's Graveyard"
       ],
       "status": "Done",
       "resourceIds": [
         1011
       ],
       "evidence": [
-        "src/YAMI.Cards/Cards/Spells/HandAndGraveyardSpells.cs"
+        "src/YAMI.Cards/Cards/Spells/HandAndGraveyardSpells.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Needs 2 monsters there (conservative reading of 'Select 2'). Console-validated in the Lab on 2026-12-04; no native differential validation."
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -5674,17 +5717,18 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
-        "Destroy 1 face-up monster; both players take damage equal to its ATK (read before the destruction)"
+        "Destroy 1 face-up monster; the opponent, then its owner take damage equal to its ATK (read before the destruction); the duel's result is read after both"
       ],
       "status": "Done",
       "resourceIds": [
         939
       ],
       "evidence": [
-        "src/YAMI.Cards/Cards/Traps/DestructionTraps.cs"
+        "src/YAMI.Cards/Cards/Traps/DestructionTraps.cs",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "The CPU targets the opponent's strongest face-up monster whose ATK it survives. Console-validated in the Lab on 2026-12-04; no native differential validation."
+        "The CPU targets the opponent's strongest face-up monster whose ATK it survives. Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -5766,7 +5810,8 @@
       "kind": "Trap",
       "subtype": "Normal",
       "mechanics": [
-        "Targets 1 face-down Defense Position monster on either side, flips it face-up without its FLIP effect, then destroys it with DEF <= 2000 or turns it face-down again"
+        "Targets 1 face-down Defense Position monster on either side, flips it face-up without its FLIP effect, then destroys it with DEF <= 2000 or turns it face-down again",
+        "The Immortal of Thunder and Spear Cretin do get their FLIP effect"
       ],
       "status": "Done",
       "resourceIds": [
@@ -5776,7 +5821,7 @@
         "src/YAMI.Cards/Cards/Traps/AcidTrapHole.cs"
       ],
       "limitations": [
-        "Native 0057AD50/005868A0 read statically. The DEF compared is the printed one (read while face-down); the native special case for resource IDs 461 and 1116 is not modelled. Console-validated in the Lab on 2026-12-04; no native differential validation."
+        "Native 0057AD50/005868A0 read statically. The DEF compared is the printed one (read while face-down). The two FLIP exceptions were not run."
       ]
     },
     {
@@ -6320,7 +6365,7 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "Special Summoned by offering Alpha, Beta and Gamma the Magnet Warrior, each from the hand or the field, picked in that order with dlg 0xD3 before each pick (0059DF40 states 0x28/0x29); once on the field it may Tribute itself to Special Summon the three from the Graveyard (with three free zones), in the native order"
+        "Special Summoned by offering Alpha, Beta and Gamma the Magnet Warrior, each from the hand or the field, picked in that order with dlg 0xD3 before each pick (0059DF40 states 0x28/0x29); once on the field it may Tribute itself to Special Summon the three from the Graveyard (with two free zones besides its own), in the native order"
       ],
       "status": "Done",
       "resourceIds": [
@@ -6328,10 +6373,12 @@
       ],
       "evidence": [
         "src/YAMI.Cards/Cards/Monsters/NamedTributeSummons.cs",
-        "RE/docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Native 005877E0 / 00580100 for the second effect; availability 005AB3F0 and Tribute choice 0059DF40 for its own summon (the CPU prefers hand copies unless a zone must be freed). The native pays each pick at once; here the three picks are submitted together, so a hand pick stays in the hand until then. An opponent's monster lent by Soul Exchange is not offered as a named Tribute. Console-validated in the Lab on 2026-12-04 and 2026-12-20; the App picking flow is not observed side by side."
+        "Native 005877E0 / 00580100 for the second effect; availability 005AB3F0 and Tribute choice 0059DF40 for its own summon (the CPU prefers hand copies unless a zone must be freed). The native pays each pick at once; here the three picks are submitted together, so a hand pick stays in the hand until then. An opponent's monster lent by Soul Exchange is not offered as a named Tribute. Console-validated in the Lab on 2026-12-04 and 2026-12-20; the App picking flow is not observed side by side.",
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {
@@ -6620,6 +6667,7 @@
       "subtype": "Continuous",
       "mechanics": [
         "While face-up, each attack declared by an opponent's monster triggers it before the response window (DuelEventKind.AttackDeclared): its controller calls a coin toss (CallCoinToss); a right call sets the attacker's ATK to 0 (ChangeStats)",
+        "Flipped in answer to an attack, it tosses for that attack already",
         "Upkeep: pays 500 LP in each of its controller's Standby Phases, or is destroyed"
       ],
       "status": "Done",
@@ -6629,10 +6677,12 @@
       "evidence": [
         "src/YAMI.Cards/Cards/Traps/FairyBox.cs",
         "src/YAMI.Core/Commands/AttackWindow.cs",
-        "RE/docs/evidence/batch-dcj.txt"
+        "RE/docs/evidence/batch-dcj.txt",
+        "src/tests/YAMI.Tests/CardRuleAuditChecks.cs"
       ],
       "limitations": [
-        "Native 0058DA80 / availability 00582BF0 (event 0x480, coin call dlg 0x38, ATK set by 005747E0 mode 6). The ATK 0 lasts until the end of the turn, not only the Battle Phase. The call uses the provisional yes/no box (Heads = yes) shared with Time Wizard; the CPU calls Heads (native: random). The trigger is shown as a link (ShowCardEffect) before the window; the original's presentation is not observed. Lab script on 2026-12-05; no native comparison."
+        "Native 0058DA80 / availability 00582BF0 (event 0x480, coin call dlg 0x38, ATK set by 005747E0 mode 6). The ATK 0 lasts until the end of the turn, not only the Battle Phase. The call uses the provisional yes/no box (Heads = yes) shared with Time Wizard; the CPU calls Heads (native: random). The trigger is shown as a link (ShowCardEffect) before the window; the original's presentation is not observed. Lab script on 2026-12-05; no native comparison.",
+        "Availability and effect read in the original's assembly on 2026-12-28 (C23), checked in src/tests/YAMI.Tests/CardRuleAuditChecks.cs; not compared in a native duel."
       ]
     },
     {

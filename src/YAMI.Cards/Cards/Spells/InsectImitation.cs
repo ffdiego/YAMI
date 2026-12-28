@@ -10,21 +10,28 @@ public sealed class InsectImitation : SpellCard
 {
     private const int Insect = 10;
 
-    public override bool CanActivate(EffectContext ctx) => ctx.CanTribute && ctx.Board.MonstersOf(ctx.Owner).Any();
+    // 00582680 (Special Summons allowed) and the candidates 0057B9A0: a Tribute counts only with its Insect in the Deck.
+    public override bool CanActivate(EffectContext ctx) =>
+        ctx.CanTribute && ctx.CanSpecialSummon && ctx.Board.MonstersOf(ctx.Owner).Any(monster => HasInsectFor(ctx, monster));
+
+    private static bool HasInsectFor(EffectContext ctx, FieldMonster tribute) =>
+        ctx.Board.DeckHas(ctx.Owner, card => IsInsect(card, tribute.Card.Level + 1));
+
+    private static bool IsInsect(CardInfo card, int level) =>
+        card.IsMonster && card.MonsterType == Insect && card.Level == level && card.CanBeSpecialSummoned;
 
     // The Deck is hidden from card code, so the CPU does not gamble a Tribute on it.
     public override bool CpuWantsToActivate(EffectContext ctx) => false;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var tribute = (ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack) with
+        var tribute = (ctx.ChooseMonster(monster => monster.Side == ctx.Owner && HasInsectFor(ctx, monster), monster => -monster.Attack) with
             { IgnoresShield = true, Prompt = "Designate one of your monsters that you wish to offer as tribute." }).OnActivation();
         yield return tribute;
         if (tribute.Chosen is not { } offered) yield break;
         yield return ctx.Tribute(offered).OnActivation();
         int level = offered.Card.Level + 1;
-        var pick = ctx.ChooseFromDeck(card => card.IsMonster && card.MonsterType == Insect && card.Level == level &&
-            card.CanBeSpecialSummoned, min: 1, max: 1, card => card.Attack);
+        var pick = ctx.ChooseFromDeck(card => IsInsect(card, level), min: 1, max: 1, card => card.Attack);
         yield return pick;
         foreach (var card in pick.Chosen) yield return ctx.SpecialSummonAskingPosition(card, defenseFaceDown: true);
         yield return ctx.ShuffleDeck(ctx.Owner);

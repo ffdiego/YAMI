@@ -97,12 +97,13 @@ public sealed partial class Duel
                 TryCaptureCardTarget(command.Side, DuelZone.Monster, slot, out var target))
                 queuedEndReturns.Enqueue(target);
         // Face-up cards with an End Phase effect (Garuda) act first, one at a time.
-        if (PhaseEffectCards(command.Side, endPhase: true) is { Count: > 0 } endCards)
+        var endCards = PhaseEffectCards(command.Side, endPhase: true);
+        if (endCards.Count > 0 || HasPileEffectAtEnd)
         {
             int side = command.Side, turn = command.ExpectedTurn;
             endPhaseEffectsRunning = true;
             followups.ScheduleContinuation(_ => RunStandbyEffects(new(endCards), endPhase: true,
-                done: () => new([new ContinueEndPhaseCommand(side, turn)])));
+                done: () => RunPileEffectsAtEnd(() => new([new ContinueEndPhaseCommand(side, turn)]))));
         }
         else ContinueQueuedEndTurn(followups);
         return new(CommandOutcome.Applied, "End Phase.");

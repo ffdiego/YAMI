@@ -16,6 +16,29 @@ static partial class Game
 
     static bool GraveyardBrowseOpen => graveyardBrowse is not null;
 
+    // What a card left to use from the own Deck or Graveyard (Last Will): the pile's menu (0059FF90) offers "activate" first, and the
+    // right button goes on to its other action, looking into the Graveyard or surrendering (order 005DD980).
+    static bool pileOtherAction;
+
+    /// <summary>The own pile under the pointer whose effect a click would use.</summary>
+    static DuelZone? PileEffectUnderPointer()
+    {
+        DuelZone? pile = Hit(ToRectangle(NativeDuelLayout.DeckBounds(true))) ? DuelZone.Deck
+            : Hit(ToRectangle(NativeDuelLayout.GraveBounds(true))) ? DuelZone.Graveyard : null;
+        if (pile is not { } at || !duel.CanUsePileEffect(at)) { pileOtherAction = false; return null; }
+        return pileOtherAction ? null : at;
+    }
+
+    /// <summary>The click on that pile; true when it was taken.</summary>
+    static bool ReadPileEffect()
+    {
+        var pile = PileEffectUnderPointer();
+        if (PointerPressed(MouseButton.Right) && (pile is not null || pileOtherAction)) { pileOtherAction = !pileOtherAction; return true; }
+        if (pile is not { } at || !PointerPressed(MouseButton.Left)) return false;
+        if (duel.Submit(new PileEffectIntent(at), out message)) ClearDuelSelection();
+        return true;
+    }
+
     static bool TryOpenGraveyardBrowse()
     {
         if (!PointerPressed(MouseButton.Left)) return false;

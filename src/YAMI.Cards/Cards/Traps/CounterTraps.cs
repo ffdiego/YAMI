@@ -26,7 +26,7 @@ public sealed class HornOfHeaven : EventResponseTrap
 {
     public override bool RespondsTo(EffectContext ctx, DuelEventView e) =>
         e is { Kind: DuelEventKind.MonsterSummoned, Monster: { } summoned } && summoned.Side == ctx.Opponent &&
-        ctx.Board.MonstersOf(ctx.Owner).Any();
+        ctx.CanTribute && ctx.Board.MonstersOf(ctx.Owner).Any();
 
     public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e)
     {

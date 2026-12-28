@@ -35,6 +35,8 @@ public sealed partial class Duel
     internal void RaiseEvent(DuelEventView e, Card? card = null)
     {
         if (e.Kind is DuelEventKind.MonsterSummoned or DuelEventKind.DamageTaken) summonsAndDamage++;
+        // 00573E30 and the other ways off the field: a monster on its owner's own field.
+        if (e.Kind == DuelEventKind.MonsterSentToGraveyard && e.FieldSide == e.Side) lostMonsterTurn[e.Side] = Turn;
         raisedEvents.Add((e, card));
     }
 

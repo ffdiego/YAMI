@@ -15,7 +15,7 @@ public sealed class Makiu : SpellCard
 
     public override bool CanActivate(EffectContext ctx) =>
         ctx.Board.IsMainPhase1 && ctx.Board.ActivePlayer == ctx.Owner &&
-        ctx.Board.MonstersOf(ctx.Opponent).Any() && ctx.Board.MonstersOf(ctx.Owner).Any(Selectable);
+        ctx.Board.MonstersOf(ctx.Opponent).Any(monster => !monster.FaceDown) && ctx.Board.MonstersOf(ctx.Owner).Any(Selectable);
 
     public override bool CpuWantsToActivate(EffectContext ctx) =>
         ctx.Board.MonstersOf(ctx.Owner).Where(Selectable).Any(source => Victims(ctx, source.Attack).Any());

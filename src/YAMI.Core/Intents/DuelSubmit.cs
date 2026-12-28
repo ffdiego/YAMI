@@ -80,6 +80,7 @@ public sealed partial class Duel
             case FieldSpellActivationIntent i: return TryQueueFieldSpellActivation(i.Zone, i.Index, out message, origin);
             case MonsterEffectIntent i: return TryQueueMonsterEffect(i.Slot, out message, origin);
             case HandMonsterEffectIntent i: return TryQueueHandMonsterEffect(i.Index, out message, origin);
+            case PileEffectIntent i: return TryQueuePileEffect(i.Pile, out message, origin);
             case EquipmentAtIntent i: return TryQueueEquipment(i.SourceZone, i.Index, i.TargetPlayer, i.TargetZone, out message, origin);
             case EquipmentIntent i: return TryQueueEquipment(i.Source, i.Target, out message, origin);
             case AttackIntent i: return TryQueueAttack(i.AttackerSlot, i.DefenderSlot, out message, origin);

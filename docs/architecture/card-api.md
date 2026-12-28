@@ -138,6 +138,12 @@ exemplo ao oponente; `ctx.SendFromDeckToGraveyard(carta)` manda uma carta escolh
 - `ctx.MoveEquipment(equipamento, monstro)` passa uma Equip Spell já ligada para outro monstro;
   `ctx.Board.EquipFits(equipamento, monstro)` diz se ele é um alvo correto (`TailorOfTheFickle.cs`,
   `CollectedPower.cs`).
+- `new ChooseFreeMonsterZone(lado) { Prompt, Except }` e `new BlockMonsterZones(zonas)`: o jogador aponta zonas de monstro livres, dos dois
+  lados, e elas ficam fechadas enquanto a carta estiver com a face para cima (`GroundCollapse.cs`).
+- `new WaitInPile(CardZone.Deck)` (ou `Graveyard`): a carta deixa um efeito para o dono usar, uma vez, até o fim do turno, clicando no
+  próprio Deck ou Cemitério (`CanUseFromPile`, `OnUsedFromPile`). O que sobrar é oferecido na End Phase (`LastWill.cs`,
+  `BattleCasualtyRecovery.cs`).
+- `TargetsOneMonster => true` numa Magia ou Armadilha que mira exatamente 1 monstro: Fairy's Hand Mirror e Shift podem trocar o alvo.
 - Armadilha Contínua que responde a cada ataque: `AttackResponseTrap` com `ActivatesAgainWhileFaceUp`
   (`JamDefender.cs`); de face, ela volta a ser oferecida na janela de ataque.
 

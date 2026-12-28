@@ -17,7 +17,7 @@ public sealed class DustTornado : TrapCard
         if (target.Chosen is not { } chosen) yield break;
         yield return ctx.Destroy(chosen);
 
-        if (!ctx.Board.HandHas(ctx.Owner, IsSpellOrTrap)) yield break;
+        if (!ctx.Board.HandHas(ctx.Owner, IsSpellOrTrap) || ctx.FreeSpellTrapZonesOf(ctx.Owner) == 0) yield break;
         var ask = ctx.Confirm() with { Question = "Do you wish to set Spell/Trap cards on the Field?", CpuAccepts = false };
         yield return ask;
         if (!ask.Accepted) yield break;

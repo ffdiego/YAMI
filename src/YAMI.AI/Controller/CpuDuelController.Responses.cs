@@ -20,7 +20,7 @@ public sealed partial class CpuDuelController
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
             EffectDecisionKind.OptionalEffect or EffectDecisionKind.CoinCall or EffectDecisionKind.RitualTribute or
             EffectDecisionKind.Notice or EffectDecisionKind.ChooseOption or EffectDecisionKind.ChooseAttributes or
-            EffectDecisionKind.ChooseMonsterType
+            EffectDecisionKind.ChooseMonsterType or EffectDecisionKind.ChooseMonsterZone
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
 
     /// <summary>

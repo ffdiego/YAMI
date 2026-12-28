@@ -151,7 +151,7 @@ static partial class Game
         if (request.Prompt?.Event is ActivationPromptEvent.BattleStep or ActivationPromptEvent.BattleCalculated) TurnUpHiddenDefender(); // asked about the revealed monster: it is shown before the scene
         // The native type-9 window (RitualDialogScreen) carries the ritual picks.
         if (request.Kind == EffectDecisionKind.RitualTribute && NativeRitualWindowAvailable()) return;
-        if (!LoadDialogResources())
+        if (!LoadDialogResources() && request.Kind != EffectDecisionKind.ChooseMonsterZone)
         {
             DrawLegacyEffectDecision(request);
             return;
@@ -174,6 +174,11 @@ static partial class Game
                     ClearDuelSelection();
                 },
                 () => queuedDuel?.PendingDecision?.Id == id);
+            return;
+        }
+        if (request.Kind == EffectDecisionKind.ChooseMonsterZone)
+        {
+            ReadMonsterZoneChoice(request);
             return;
         }
         if (request.Kind == EffectDecisionKind.Notice)

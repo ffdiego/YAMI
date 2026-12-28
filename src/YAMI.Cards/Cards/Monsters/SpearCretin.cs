@@ -8,6 +8,8 @@ namespace YAMI.Cards;
 [CardId(1116)]
 public sealed class SpearCretin : FlipMonster
 {
+    public override bool FlipMarksIt => true;
+
     // The FLIP effect itself only arms the Graveyard trigger below (ctx.WasFlipped).
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx) { yield break; }
 

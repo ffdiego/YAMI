@@ -29,6 +29,6 @@ public sealed class JigenBakudan : FlipMonster
         var own = ctx.Board.MonstersOf(ctx.Owner).Where(monster => monster.Slot != self.Slot).ToList();
         int total = own.Sum(monster => monster.Attack);
         foreach (var monster in own) yield return ctx.Destroy(monster);
-        if (total / 2 > 0) yield return ctx.Damage(ctx.Opponent, total / 2);
+        if (total > 0) yield return ctx.Damage(ctx.Opponent, (total + 1) / 2); // 005BE050 rounds up
     }
 }

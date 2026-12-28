@@ -20,14 +20,35 @@ public sealed class BanisherOfTheLight : EffectMonster
 }
 
 // "For each Spell Card that you discard from your hand, inflict 500 points of Direct Damage to your
-// opponent's Life Points." Every discard (cost, effect or the End Phase hand limit); a used Spell is no discard.
+// opponent's Life Points." An effect its owner uses, as often as there are Spells: the discard is its cost. Native 005826D0 (a Set one
+// can always be flipped; face-up it needs a Spell in the hand), 0057DA50 (flipped with a Spell in the hand: yes/no 0x10E for a human, never
+// for the CPU; then OK 0x14 and the click on the Spell) and 0058F5D0 (500, while it is still there).
 [CardId(1324)]
 public sealed class TypeZeroMagicCrusher : TrapCard
 {
-    public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
+    public override bool ActivatesAgainWhileFaceUp => true;
+
+    private static bool HasSpell(EffectContext ctx) => ctx.Board.HandHas(ctx.Owner, card => card.IsSpell);
+
+    public override bool CanActivate(EffectContext ctx) => ctx.SelfSpellTrap is { FaceDown: true } || HasSpell(ctx);
+
+    public override bool CpuWantsToActivate(EffectContext ctx) => false;
+
+    public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        if (e.Kind == DuelEventKind.CardSentToGraveyard && e.Discarded && e.Side == ctx.Owner && e.Card is { IsSpell: true })
-            yield return ctx.Damage(ctx.Opponent, 500);
+        if (!HasSpell(ctx)) yield break;
+        if (!ctx.ActivatedWhileFaceUp)
+        {
+            var use = new Confirm(ctx.Owner) { Question = "Use the effect now?", CpuAccepts = false };
+            yield return use;
+            if (!use.Accepted) yield break;
+        }
+        var pick = ctx.ChooseDiscards(card => card.IsSpell, min: 1, max: 1, _ => 0) with
+            { Prompt = "Please select a Spell Card to be discarded from your hand." };
+        yield return pick;
+        if (pick.Chosen.Count == 0) yield break;
+        yield return ctx.Discard(pick.Chosen[0]);
+        yield return ctx.Damage(ctx.Opponent, 500);
     }
 }
 

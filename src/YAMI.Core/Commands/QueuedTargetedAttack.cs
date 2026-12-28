@@ -12,6 +12,8 @@ public sealed partial class Duel
         public bool WasFlipped { get; set; }
     }
     private readonly BattleReservation?[] queuedBattleRemoved = new BattleReservation?[2];
+    // The battle under way destroys both monsters.
+    private bool bothFell;
     private readonly HashSet<CardTarget> queuedBattleEquipmentRemovals = [];
     private readonly Queue<DuelCommand> queuedBattlePostRemovalEffects = new();
     private sealed record BattleRevealReservation(BattleReservation Attacker, BattleReservation Defender, int Turn)
@@ -241,6 +243,7 @@ public sealed partial class Duel
             calculation = observation with { DefenderRemoved = delta > 0 };
             reserved.FlipCalculated=true;
             queuedBattleRemoved[1]=delta>0?reserved.Defender:null;
+            bothFell = false;
             // Native order for an attacked FLIP monster: 031, 03C (record only), damage, the FLIP, then 07C.
             var flipBatch = new List<DuelCommand>();
             if (delta > 0) flipBatch.Add(new SnapshotBattleRemovalCommand(reserved.Defender.Target.Side, reserved.Defender.Target, 1) { RecordOnly = true });
@@ -568,6 +571,7 @@ public sealed partial class Duel
         }
         queuedBattleRemoved[0]=removeA?a:null;
         queuedBattleRemoved[1]=removeB?b:null;
+        bothFell = removeA && removeB;
         return calculation with { PlannedDamage = damage.OfType<DamageCommand>().ToArray(), DefenderRemoved = removeB, AttackerRemoved = removeA };
     }
 
@@ -703,7 +707,7 @@ public sealed partial class Duel
             RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
                 {
                     ByBattle = true, Destroyed = true, Card = CardEffects.Info(r.Card), WasFlipped = r.WasFlipped,
-                    FieldSide = r.Target.Side, WasInDefense = r.Defense,
+                    FieldSide = r.Target.Side, WasInDefense = r.Defense, BothDestroyedInBattle = bothFell,
                 }, r.Card);
             RaiseCardSentEvent(owner, r.Card);
         }

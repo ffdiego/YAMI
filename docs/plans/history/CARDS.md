@@ -2533,3 +2533,21 @@ As duas armadilhas eram Pending. Elas respondem a uma Magia/Armadilha própria d
 - **Nos 468 replays** a DNA Surgery aparece duas vezes, sempre do Joey na compra, e a Destruction Punch nenhuma: ela não está na lista de respostas dele (`005DD0A8`).
 - 52328 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
 - **Sanga, Kazejin e Suijin:** lidos no assembly e testados no motor (virada para baixo, em ataque e em defesa). Não vistos no original: nenhum replay os tem.
+
+## C23 — Condições e efeitos relidos carta a carta
+
+<a id="c23"></a>
+
+28/12/2026. Leitura das classes de carta ao lado das funções do original; as correções pedidas pelo mantenedor para a 0.1.1.
+
+- **Confirmado pelo mantenedor no original:** na Ground Collapse o jogador escolhe as zonas, com a marca girando sob o ponteiro. A anotação de 02/12, de que ninguém escolhe, estava errada.
+- **Decisão dele:** Ring of Destruction na ordem do original (oponente primeiro) e De-Fusion com as condições do original.
+- **Fairy Box:** o motor já a oferecia na declaração do ataque, mas virá-la ali não jogava a moeda para aquele ataque. Agora joga.
+- **Filtros das listas conferidos no nosso executável** (`00599E30`): Bazoo (`0059BBC6`), Backup Soldier (`0059B2AF`), Fairy Guardian (`0059BAAE`), De-Fusion (`0059BF07`, substituto em `0059BFBC`); também o limite de 2 da Gravedigger Ghoul (`00594F49`) e a exceção da Acid Trap Hole (`0058695D`).
+- **Protocolo online 4:** o intento novo separa a 0.1.1 da 0.1.0.
+- **Ring of Destruction com os dois a 0:** dá empate, como a Tremendous Fire no motor; o resultado não foi visto no original.
+- **Cold Wave:** "já agiu" é marcado por qualquer ação do menu na Main Phase 1. A CPU do original não passa pelo menu e por isso não é barrada.
+- **Limite:** a Return of the Doomed age na End Phase só se ainda estiver no Cemitério; no original a marca é do jogador.
+- **App sob Xvfb:** Ground Collapse (texto, marca nas zonas dos dois lados, desabamento) e Last Will (aviso, cursor "Activate" no Deck, botão direito alterna, lista de monstros).
+- **Replays:** a escolha das zonas do chainlink sai dos registros `008`; ele voltou a Match 694/694.
+- 52388 checks, 60 de 60 duelos de fumaça (1003 ataques), 466 de 468 replays em Match, como antes.

@@ -125,6 +125,8 @@ public sealed partial class Duel
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             SpellsSentByOpponentEffectThisTurn = [SpellsSentByOpponentEffectThisTurnCount(0), SpellsSentByOpponentEffectThisTurnCount(1)],
             FusionMaterialsInGraveyard = [FusionMaterialsInGraveyardCount(0), FusionMaterialsInGraveyardCount(1)],
+            SentAsFusionMaterial = (side, index) => index >= 0 && index < graves[side].Count && SentAsFusionMaterial(graves[side][index]),
+            LostMonsterThisTurn = [lostMonsterTurn[0] == Turn, lostMonsterTurn[1] == Turn], ActedThisMainPhase = actedTurn == Turn && !cpuPlayers[ActivePlayer],
             TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],
             DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
             DeckMatches = (side, filter) => decks[side].Count(card => filter(CardEffects.Info(card))),
@@ -194,6 +196,7 @@ public sealed partial class Duel
             WasFlipped = MonsterWasFlipped[side, slot],
             SpecialSummoned = Modifier<SpecialSummonedModifier>(monster) is not null,
             Owner = OwnerOr(monster, side),
+            CanBeRevived = !AwaitsProperSummon(monster),
             IsToken = IsToken(monster),
             EquipCount = equipment.Count(e => CountsAsEquipOf(e, monster)),
             AbsorbedMonsters = AbsorbedLinks(monster).Count(),
@@ -606,6 +609,35 @@ public sealed partial class Duel
                     if (zones.Length > 0) commands.Add(new BlockZonesCommand(blocker.Side, blocker, zones));
                     continue;
                 }
+                case BlockMonsterZones block when FindOnField(source) is { } blocker:
+                {
+                    var zones = block.Zones.Where(zone => ZoneFree(zone.Side, zone.Slot)).ToArray();
+                    if (zones.Length > 0) commands.Add(new BlockZonesCommand(blocker.Side, blocker, zones));
+                    continue;
+                }
+                case ChooseFreeMonsterZone chooseZone:
+                {
+                    // An option is a zone: side * 5 + slot.
+                    int[] order = [.. new[] { 1 - chooseZone.Chooser, chooseZone.Chooser }.SelectMany(side => Enumerable.Range(side * 5, 5))];
+                    int zonesOffered = order.Where(zone => ZoneFree(zone / 5, zone % 5) && chooseZone.Except != (zone / 5, zone % 5)).Sum(zone => 1 << zone);
+                    if (zonesOffered == 0) { chooseZone.Chosen = null; continue; }
+                    var zoneQuestion = new PendingEffectDecision(++nextEffectDecisionId, chooseZone.Chooser, source, EffectDecisionKind.ChooseMonsterZone, 0, Turn)
+                    {
+                        Text = chooseZone.Prompt, OptionCount = 10, AttributeMask = zonesOffered,
+                        DefaultOption = order.First(zone => (zonesOffered >> zone & 1) != 0),
+                    };
+                    return new(commands, flushed => new([], answer =>
+                    {
+                        int picked = Actions.DecisionOption ?? zoneQuestion.DefaultOption;
+                        chooseZone.Chosen = (picked / 5, picked % 5);
+                        effectDecisionHistory.Add(new(zoneQuestion.Id, chooseZone.Chooser, zoneQuestion.Kind,
+                            answer ?? EffectDecisionAnswer.Accept, Turn, Life[chooseZone.Chooser], Life[chooseZone.Chooser]));
+                        return RunSteps(source, steps, after);
+                    }, zoneQuestion));
+                }
+                case WaitInPile wait when ControllerOf(source) is int waiting:
+                    pileEffects.Add((source, waiting, wait.Pile == CardZone.Deck ? DuelZone.Deck : DuelZone.Graveyard, Turn));
+                    continue;
                 case LookAtRandomHandCard look:
                 {
                     int count = hands[look.Side].Count;
@@ -1230,7 +1262,7 @@ public sealed partial class Duel
             case TakeControlUntilEndOfTurn control:
                 return control.Monster.Side != control.Side &&
                     TryCaptureCardTarget(control.Monster.Side, DuelZone.Monster, control.Monster.Slot, out var taken)
-                    ? [new TransferMonsterControlCommand(control.Side, taken, control.Side, Turn) { ReturnsAfterBattle = control.ReturnsAfterBattle }] : [];
+                    ? [new TransferMonsterControlCommand(control.Side, taken, control.Side, Turn + control.TurnsLater) { ReturnsAfterBattle = control.ReturnsAfterBattle }] : [];
             case DestroyAtEndOfTurn doomed:
                 return TryCaptureCardTarget(doomed.Monster.Side, DuelZone.Monster, doomed.Monster.Slot, out var marked)
                     ? [new ScheduleEndPhaseDestructionCommand(doomed.Monster.Side, marked, doomed.TurnsLater)] : [];
@@ -1610,13 +1642,13 @@ public sealed partial class Duel
         // A link's single target pick at activation (not a cost), which a redirect may change.
         private readonly Dictionary<int, ChooseMonster> targetPicks = [];
 
-        /// <summary>A single-target Spell link that picked exactly 1 monster: the others its own pick would accept now (00582520).</summary>
+        /// <summary>A single-target Spell or Trap link that picked exactly 1 monster: the others its own pick would accept now (00582520).</summary>
         public ChainLinkView WithOtherTargets(Duel duel, ChainLinkView link)
         {
             int index = link.Number - 1;
             // The native single-target list (00567C90, Equip Spells through 00567B00), as declared by the card classes.
-            if (index < 0 || index >= links.Count || links[index].Card is not { ClassCode: 22 } spell ||
-                !(spell.SpellSubtype == 3 || CardRegistry.For(spell.Id) is SpellCard { TargetsOneMonster: true }) ||
+            if (index < 0 || index >= links.Count || links[index].Card is not { ClassCode: 21 or 22 } spell ||
+                !(spell is { ClassCode: 22, SpellSubtype: 3 } || CardRegistry.For(spell.Id).TargetsOneMonster) ||
                 !targetPicks.TryGetValue(index, out var pick) || pick.Chosen is not { } current) return link;
             return link with
             {

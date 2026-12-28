@@ -3,7 +3,7 @@ namespace YAMI.Cards;
 // "You can remove up to 3 cards in your Graveyard from play to increase the ATK of this monster by 300 points for
 // each card removed from play until the end of your opponent's next turn. This effect can only be used once during
 // your turn."
-// The removed cards are the cost, chosen on activation. The CPU removes as many as it can.
+// The removed cards are the cost, chosen on activation; only monsters are listed (00599E30, case 0x5E9). The CPU removes as many as it can.
 // Under Spirit Elimination (RE/docs/evidence/c-spirit-elimination-consumers.txt): availability 00582FA0 needs more
 // than one monster on the owner's field (00569D50 > 1); prep 0057DE30 shows dlg 0x50 and the owner clicks up to 3 of
 // its own monsters, each removed from play at once (00577950); a right click ends after the first. The CPU path has no
@@ -18,7 +18,7 @@ public sealed class BazooTheSoulEater : EffectMonster
     public override bool CanActivate(EffectContext ctx) => ctx.SelfOnField is not null &&
         ctx.Board.CanBanishFromGraveyards(ctx.Owner) && (ctx.Board.BanishesFromFieldInstead(ctx.Owner)
             ? ctx.Board.MonstersOf(ctx.Owner).Count() > 1
-            : ctx.Board.GraveyardOf(ctx.Owner).Count > 0);
+            : ctx.Board.GraveyardOf(ctx.Owner).Any(card => card.IsMonster));
 
     public override bool CpuWantsToActivate(EffectContext ctx) => !ctx.Board.BanishesFromFieldInstead(ctx.Owner);
 
@@ -46,7 +46,7 @@ public sealed class BazooTheSoulEater : EffectMonster
         }
         else
         {
-            var pick = ctx.ChooseFromGraveyard(_ => true, min: 1, max: Limit, card => card.IsMonster ? 1 : 2).OnActivation();
+            var pick = ctx.ChooseFromGraveyard(card => card.IsMonster, min: 1, max: Limit, _ => 1).OnActivation();
             yield return pick;
             foreach (var card in pick.Chosen) yield return ctx.Banish(card).OnActivation();
             removed = pick.Chosen.Count;

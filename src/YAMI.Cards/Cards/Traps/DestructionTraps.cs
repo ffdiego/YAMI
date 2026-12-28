@@ -1,11 +1,13 @@
 namespace YAMI.Cards;
 
 // "Destroy 1 face-up Monster Card and inflict Direct Damage equal to the destroyed card's ATK to the Life Points of
-// both you and your opponent." The ATK is read before the destruction. The CPU targets the opponent's strongest
-// face-up monster whose ATK it can survive.
+// both you and your opponent." The ATK is read before the destruction. Native 00587950: the opponent's damage first, then its owner's,
+// and only then is the duel's result read. The CPU targets the opponent's strongest face-up monster whose ATK it can survive.
 [CardId(939), Limited(1)]
 public sealed class RingOfDestruction : TrapCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) => ctx.Board.Monsters.Any(monster => !monster.FaceDown);
 
     public override bool CpuWantsToActivate(EffectContext ctx) =>
@@ -16,14 +18,13 @@ public sealed class RingOfDestruction : TrapCard
     {
         int ownLife = ctx.Board.LifePoints[ctx.Owner];
         var pick = ctx.ChooseMonster(monster => !monster.FaceDown,
-            monster => monster.Side == ctx.Opponent && monster.Attack < ownLife ? 1 + monster.Attack : -monster.Attack);
+            monster => monster.Side == ctx.Opponent && monster.Attack < ownLife ? 1 + monster.Attack : -monster.Attack).OnActivation();
         yield return pick;
         if (pick.Chosen is not { } target) yield break;
         int damage = target.Attack;
         yield return ctx.Destroy(target);
         if (damage <= 0) yield break;
-        yield return ctx.Damage(ctx.Owner, damage);
-        yield return ctx.Damage(ctx.Opponent, damage);
+        yield return new SimultaneousDamage(ctx.Opponent, damage, ctx.Owner, damage);
     }
 }
 

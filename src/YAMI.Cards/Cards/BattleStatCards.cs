@@ -32,6 +32,7 @@ internal static class BattleStats
 [CardId(1015)]
 public sealed class Reinforcements : TrapCard
 {
+    public override bool TargetsOneMonster => true;
     public override bool OpensBattleStep => true;
     public override bool CanActivate(EffectContext ctx) => BattleStats.CanActivate(ctx);
     public override bool CpuWantsToActivate(EffectContext ctx) => false; // only as an answer (NativeCpuResponses)
@@ -42,6 +43,7 @@ public sealed class Reinforcements : TrapCard
 [CardId(1016)]
 public sealed class CastleWalls : TrapCard
 {
+    public override bool TargetsOneMonster => true;
     public override bool OpensBattleStep => true;
     public override bool CanActivate(EffectContext ctx) => BattleStats.CanActivate(ctx);
     public override bool CpuWantsToActivate(EffectContext ctx) => false;
@@ -52,6 +54,7 @@ public sealed class CastleWalls : TrapCard
 [CardId(1082)]
 public sealed class SnakeFang : TrapCard
 {
+    public override bool TargetsOneMonster => true;
     public override bool OpensBattleStep => true;
     public override bool CanActivate(EffectContext ctx) => BattleStats.CanActivate(ctx);
     public override bool CpuWantsToActivate(EffectContext ctx) => false;

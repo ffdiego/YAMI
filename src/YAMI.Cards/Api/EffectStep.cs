@@ -524,6 +524,26 @@ public sealed record ExcavateUntilMonsters(int Side, int Monsters, Func<CardInfo
 /// summons, cannot be used while the source stays face-up (Ground Collapse). Nobody picks them.</summary>
 public sealed record BlockFreeMonsterZones(int Side, int Count) : EffectStep;
 
+/// <summary><see cref="Chooser"/> points at a free Monster Card Zone of either side (Ground Collapse, 00596D70). The CPU, or an answer
+/// without a zone, takes the first one: the other side's before its own, left to right.</summary>
+public sealed record ChooseFreeMonsterZone(int Chooser) : EffectStep
+{
+    /// <summary>The native text a human is shown with OK before picking.</summary>
+    public string? Prompt { get; init; }
+
+    /// <summary>A zone already picked, which is not offered again.</summary>
+    public (int Side, int Slot)? Except { get; init; }
+    public (int Side, int Slot)? Chosen { get; internal set; }
+}
+
+/// <summary>These free Monster Card Zones cannot be used while the executing card stays face-up.</summary>
+public sealed record BlockMonsterZones(IReadOnlyList<(int Side, int Slot)> Zones) : EffectStep;
+
+/// <summary>For the rest of this turn its owner may use, once, what the executing card left (<see cref="CardBehavior.CanUseFromPile"/>,
+/// <see cref="CardBehavior.OnUsedFromPile"/>) by activating their own <see cref="Pile"/>, the Deck or the Graveyard. Native: a mark on the
+/// player (00579790) that the pile's menu reads (0059FF90, table 005EFA44).</summary>
+public sealed record WaitInPile(CardZone Pile) : EffectStep;
+
 /// <summary>The given Monster Card Zones cannot be used while the source card stays face-up on the field.</summary>
 /// <summary>Special Summon the first card with <paramref name="ResourceId"/> from a Deck to the first free zone (no selection
 /// window). With <paramref name="ProbeOnly"/> nothing moves: <see cref="Available"/> says whether a copy and a free zone exist
@@ -628,6 +648,9 @@ public sealed record ChangePosition(FieldMonster Monster) : EffectStep
 /// to its previous controller at the end of this turn.</summary>
 public sealed record TakeControlUntilEndOfTurn(FieldMonster Monster, int Side) : EffectStep
 {
+    /// <summary>It goes back at the end of a turn this many turns later.</summary>
+    public int TurnsLater { get; init; }
+
     /// <summary>It goes back when the Battle Phase ends (Magic-Arm Shield).</summary>
     public bool ReturnsAfterBattle { get; init; }
 }
