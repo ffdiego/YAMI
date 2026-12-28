@@ -38,11 +38,13 @@ static partial class Game
     static void DrawZoneCollapse(int updates)
     {
         var blocked = duel.BlockedMonsterZones;
+        // The zone Dimensionhole holds keeps its mark through the notice, until the monster starts back.
+        (int, int)? awaited = cardEffects.Current?.Kind is ReturnTravel { Return: var back } && !CanPlayCardEffects ? (back.Side, back.Slot) : null;
         for (int side = 0; side < 2; side++)
             for (int slot = 0; slot < 5; slot++)
             {
                 // The card holds a zone from its 0x86, after the pointer went through all of them (chainlink-replay 446-449).
-                if (!blocked.Contains((side, slot)) || zoneCollapsePointer?.Contains((side, slot)) == true) { zoneCollapseCounters[side, slot] = 0; continue; }
+                if (!blocked.Contains((side, slot)) && awaited != (side, slot) || zoneCollapsePointer?.Contains((side, slot)) == true) { zoneCollapseCounters[side, slot] = 0; continue; }
                 int counter = zoneCollapseCounters[side, slot];
                 if (counter == 0) counter = NativeZoneCollapse.MarkCounterStart;
                 // Without animations the mark is shown settled.

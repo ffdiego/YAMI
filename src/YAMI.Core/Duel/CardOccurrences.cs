@@ -25,6 +25,8 @@ public sealed partial class Duel
 
     private int OwnerOr(Card card, int controller) => OriginalOwner(card) ?? controller;
 
+    private int BorrowedInHand(int side) => hands[side].Count(card => OwnerOr(card, side) != side);
+
     private Card NewOccurrence(Card template, int owner)
     {
         var card = template with { };

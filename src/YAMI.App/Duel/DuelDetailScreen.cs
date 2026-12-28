@@ -194,7 +194,7 @@ static partial class Game
                     IsHiddenAttackTargetBeforeImpact(player, zone))
                     return (null, true);
                 if (duel.Monsters[player, zone] is Card monster && !MonsterHidden(player, zone) &&
-                    !ControlTransferInFlight(player, zone, monster) && Hit(ZoneBounds(player, zone, false)))
+                    !ZoneArrivalInFlight(player, zone, monster) && Hit(ZoneBounds(player, zone, false)))
                     return !own && duel.MonsterFaceDown[player, zone]
                         ? (null, true) : (monster, false);
                 if (duel.Spells[player, zone] is Card spell &&

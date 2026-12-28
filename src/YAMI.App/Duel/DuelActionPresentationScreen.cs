@@ -318,7 +318,7 @@ static partial class Game
         ShowPlayedCardDetail(card);
         PlayDuelSound(DuelSoundCue.CardOpen);
         BeginSetCardTurn(reveal, card);
-        BeginPause(NativePositionCommandUpdates + 1 + NativeShowWaitUpdates + 1 + (reveal.TurnBack ? NativePositionCommandUpdates : 0) - 1);
+        BeginPause(!reveal.Waits ? NativePositionCommandUpdates : NativePositionCommandUpdates + 1 + NativeShowWaitUpdates + 1 + (reveal.TurnBack ? NativePositionCommandUpdates : 0) - 1);
     }
 
     /// <summary>Native 0x8B (0040B270): the card's status object enters state 3 at 0x200 and the opcode waits until no

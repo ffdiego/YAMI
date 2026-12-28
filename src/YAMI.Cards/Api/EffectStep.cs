@@ -299,7 +299,11 @@ public sealed record ShowMonster(FieldMonster Monster) : EffectStep;
 
 /// <summary>Turn a face-down Spell/Trap face-up for the players to see, then (with <paramref name="TurnBack"/>) face-down
 /// again; no state change (native 0x80, 0x75 and a 0xF1 wait, then 0x80 again: Bait Doll).</summary>
-public sealed record RevealSetCard(FieldSpellTrap Card, bool TurnBack) : EffectStep;
+public sealed record RevealSetCard(FieldSpellTrap Card, bool TurnBack) : EffectStep
+{
+    /// <summary>The duel stops for the card to be seen; not when it leaves at once (Nobleman of Extermination).</summary>
+    public bool Waits { get; init; } = true;
+}
 
 /// <summary>Turn a face-up monster face-down in its current position.</summary>
 public sealed record TurnFaceDown(FieldMonster Monster) : EffectStep

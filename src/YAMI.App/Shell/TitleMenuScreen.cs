@@ -25,6 +25,7 @@ static partial class Game
 
         Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
         DrawOtherGames();
+        DrawVersion();
         if (!duelStrip && chosen < 0 && !click && DemonstrationDue()) { StartDemonstration(); return -1; }
         if (titleMenu.Now == NativeTitleMenu.Stage.Open)
             for (int row = 0; row < 5; row++)
@@ -61,13 +62,27 @@ static partial class Game
         float y = bottom - size * otherOpponents.Count;
         foreach (var other in otherOpponents.Values)
         {
-            string words = $"+ {other.Character.Game}";
-            // Over the wire fence: an outline all around keeps it readable.
-            for (int x = -2; x <= 2; x++)
-                for (int up = -2; up <= 2; up++)
-                    if (x * x + up * up is > 0 and <= 5) DrawTextAt(font, words, new(left + x, y + up), size, 0.5f, new Color(20, 14, 10, 90));
-            DrawTextAt(font, words, new(left, y), size, 0.5f, Color.White);
+            DrawOverFence(font, $"+ {other.Character.Game}", new(left, y), size);
             y += size;
         }
+    }
+
+    static readonly string VersionShown = "v" + typeof(Duel).Assembly.GetName().Version?.ToString(3);
+
+    /// <summary>Not in the original: which build this is, in the upper corner (the lower one has the copyright line).</summary>
+    static void DrawVersion()
+    {
+        const int size = 18, right = 788, top = 8;
+        var font = duelTheme.ReadingFont(bold: true) ?? Raylib.GetFontDefault();
+        DrawOverFence(font, VersionShown, new(right - TextWidth(font, VersionShown, size, 0.5f), top), size);
+    }
+
+    /// <summary>Over the wire fence an outline all around keeps the words readable.</summary>
+    static void DrawOverFence(Font font, string words, Vector2 at, int size)
+    {
+        for (int x = -2; x <= 2; x++)
+            for (int y = -2; y <= 2; y++)
+                if (x * x + y * y is > 0 and <= 5) DrawTextAt(font, words, at + new Vector2(x, y), size, 0.5f, new Color(20, 14, 10, 90));
+        DrawTextAt(font, words, at, size, 0.5f, Color.White);
     }
 }

@@ -179,6 +179,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **V70 — Fim do duelo com música, brilho em defesa e cartas guardadas na lista.** Status: `Concluído` (28/12/2026). O Joey reage ao dano antes de os LP caírem; vitória e derrota têm a música do original; o brilho de ativação deita com o monstro em defesa; a lista de fora do jogo mostra as cartas da Lightforce Sword e da Dimensionhole. [Detalhes](docs/plans/VISUALS.md#v70)
 - [x] **V71 — Ícones de Tipo e Atributo sobre as cartas.** Status: `Concluído` (28/12/2026). DNA Surgery, The Regulation of Tribe e Scroll of Bewitchment mostram o que foi escolhido, e cada monstro tratado como outro Tipo ou Atributo também. [Detalhes](docs/plans/VISUALS.md#v71)
 - [x] **V72 — Os dois movimentos que faltavam.** Status: `Concluído` (28/12/2026). A carta removida do Deck e a magia que volta ao Deck viajam. Todos os movimentos com viagem nos 468 replays têm animação. [Detalhes](docs/plans/VISUALS.md#v72)
+- [x] **V73 — Quatro movimentos forçados no original.** Status: `Concluído` (28/12/2026). Mão para o Deck, troca entre mãos, volta da Dimensionhole e magia ou armadilha removida do jogo viajam. Monster Recovery segue as condições do original. [Detalhes](docs/plans/VISUALS.md#v73)
 
 ## Trilha AI
 

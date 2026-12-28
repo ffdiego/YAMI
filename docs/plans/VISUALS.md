@@ -894,6 +894,29 @@ Status: `Concluído` (28/12/2026).
 - **Levantamento:** os 468 replays têm 3882 movimentos `0x8E`/`0x8F`, de 16 tipos, e todos os tipos têm viagem no App. Sem viagem também no original: destruição em batalha (explode), destruição por efeito (quebra), Tributo
   (brilho) e Invocação-Especial do Deck ou do Cemitério (surge no campo).
 
-Aberto, sem amostra do original: carta da mão que volta ao Deck, troca entre as mãos, volta da Dimensionhole, e Magia ou Armadilha removida do jogo a partir do campo.
+Os quatro que não tinham amostra do original estão em [V73](#v73).
 
 [Relato](history/VISUALS.md#v72)
+
+## V73 — Quatro movimentos forçados no original
+
+<a id="v73"></a>
+
+Status: `Concluído` (28/12/2026).
+
+Nenhum replay tem estes quatro casos. Foram montados num duelo ao vivo no original (Proton), escolhendo as cartas do topo do Deck. Os quatro têm viagem.
+
+- **Da mão para o Deck** (Monster Recovery; vale também para The Forceful Sentry e para o monstro que devolve cartas ao mudar de posição): uma carta por vez, sai de frente e chega de costas.
+- **Entre as mãos** (Exchange, `0xC7`): primeiro a carta que quem ativou escolheu, depois a outra. Cada uma gira e vira no caminho. Depois as duas mãos são embaralhadas, a do jogador do turno primeiro.
+- **Volta da Dimensionhole:** aviso da carta no centro, e então o monstro sai da seta das removidas e vai para a zona dele, sem efeito de Invocação. A marca da zona fica até ele sair.
+- **Magia ou Armadilha removida do jogo** (Nobleman of Extermination, `0058C080`): vira de frente na zona (`0x80`) e viaja inteira. Antes o App a quebrava.
+
+Regras acertadas junto:
+
+- **Monster Recovery:** não pode ser ativada com carta do oponente na mão (`00582440`), e só escolhe monstro próprio que não seja do oponente (`0057BB20`). Visto no original.
+- **Carta do oponente recebida pela Exchange:** ao sair para o Deck, a mão ou o Cemitério, vai para o dono também quando é magia ou armadilha. Pela descrição da carta; não visto no original.
+- **Nobleman of Extermination numa magia de campo virada para baixo:** remove do jogo em vez de mandar ao Cemitério.
+
+Fora do original: a tela de título mostra a versão no canto superior direito.
+
+[Relato](history/VISUALS.md#v73)

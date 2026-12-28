@@ -50,12 +50,12 @@ static partial class Game
 
     /// <summary>What the original shows for a card that enters or leaves a hand. From the hand to the Graveyard it has one routine, whatever the
     /// reason (00575AF0: 0x8E, a travel), and another for a card destroyed there (0x79, which breaks it in place). A resolved Spell leaves from
-    /// its zone, a removed card has its own travel, and for the Deck and the other hand the original has no sample.</summary>
+    /// its zone and a removed card has its own travel. Back to the Deck or to the other hand it travels too (filmed 28/12/2026).</summary>
     static HandMoveVisual HandMoveShown(DuelHandTransfer move) => move switch
     {
         { From: DuelZone.Hand, Cause: RemovalCause.EffectDestruction } => HandMoveVisual.Break,
         { From: DuelZone.Hand, Cause: RemovalCause.Resolved } => HandMoveVisual.None,
-        { From: DuelZone.Hand, To: DuelZone.Graveyard } or { From: not DuelZone.Hand, To: DuelZone.Hand } => HandMoveVisual.Travel,
+        { From: DuelZone.Hand, To: DuelZone.Graveyard or DuelZone.Deck or DuelZone.Hand } or { From: not DuelZone.Hand, To: DuelZone.Hand } => HandMoveVisual.Travel,
         _ => HandMoveVisual.None
     };
 

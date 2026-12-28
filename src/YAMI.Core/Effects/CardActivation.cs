@@ -69,7 +69,11 @@ public sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool
 internal sealed record ShowMonsterCommand(int Side, CardTarget Target) : DuelCommand(Side);
 
 /// <summary>No state change: a face-down Spell/Trap is shown face-up, then turned back with <see cref="TurnBack"/>.</summary>
-public sealed record RevealSetCardCommand(int Side, CardTarget Target, bool TurnBack) : DuelCommand(Side);
+public sealed record RevealSetCardCommand(int Side, CardTarget Target, bool TurnBack) : DuelCommand(Side)
+{
+    /// <summary>The duel stops for the card to be seen (0xF1).</summary>
+    public bool Waits { get; init; } = true;
+}
 
 /// <summary>Turn a face-up monster face-down in its current position.</summary>
 internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCommand(Side)
@@ -113,6 +117,7 @@ public sealed partial class Duel
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
             SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
+            BorrowedHandCounts = [BorrowedInHand(0), BorrowedInHand(1)],
             ActivePlayer = ActivePlayer, Attack = AttackInWindow, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SpecialSummonsLocked(0), SpecialSummonsLocked(1)], GraveyardBanishes = GraveyardBanishes,
             GraveyardBanishLocked = [GraveyardBanishLocked(0), GraveyardBanishLocked(1)],
@@ -845,7 +850,7 @@ public sealed partial class Duel
                 case BanishUntilNextStandby held:
                     if (!TryCaptureCardTarget(held.Monster.Side, DuelZone.Monster, held.Monster.Slot, out var removed))
                         continue;
-                    var holdCommand = new BanishUntilStandbyCommand(removed.Side, removed);
+                    var holdCommand = new BanishUntilStandbyCommand(removed.Side, removed) { Source = source };
                     if (commands.Count > 0) return new(commands, flushed => new([holdCommand], Resume()));
                     return new([holdCommand], Resume());
                 case YAMI.Cards.Destroy destroy:
@@ -1167,7 +1172,7 @@ public sealed partial class Duel
             case ExchangeHandCards exchange:
                 return exchange.First is { Zone: CardZone.Hand } swapA && exchange.Second is { Zone: CardZone.Hand } swapB &&
                     swapA.Side != swapB.Side && CaptureZoneCard(swapA, out var swapATarget) && CaptureZoneCard(swapB, out var swapBTarget)
-                    ? [new ExchangeHandCardsCommand(swapA.Side, swapATarget, swapBTarget)] : [];
+                    ? [new ExchangeHandCardsCommand(swapA.Side, swapATarget, swapBTarget), new ShuffleHandCommand(ActivePlayer), new ShuffleHandCommand(1 - ActivePlayer)] : [];
             case ReturnHandCardToDeck back:
                 return back.Card.Zone == CardZone.Hand &&
                     CaptureZoneCard(back.Card, out var handCard)
@@ -1188,7 +1193,7 @@ public sealed partial class Duel
                 return TryCaptureCardTarget(show.Monster.Side, DuelZone.Monster, show.Monster.Slot, out var shown)
                     ? [new ShowMonsterCommand(show.Monster.Side, shown)] : [];
             case RevealSetCard reveal:
-                return SpellTrapTarget(reveal.Card) is { } shownCard ? [new RevealSetCardCommand(reveal.Card.Side, shownCard, reveal.TurnBack)] : [];
+                return SpellTrapTarget(reveal.Card) is { } shownCard ? [new RevealSetCardCommand(reveal.Card.Side, shownCard, reveal.TurnBack) { Waits = reveal.Waits }] : [];
             case TurnFaceDown hide:
                 return TryCaptureCardTarget(hide.Monster.Side, DuelZone.Monster, hide.Monster.Slot, out var faceUp)
                     ? [new TurnFaceDownCommand(hide.Monster.Side, faceUp) { ToDefense = hide.ToDefense }] : [];

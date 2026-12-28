@@ -99,6 +99,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public IReadOnlyList<FieldSpellTrap> SpellTraps { get; init; } = [];
     public IReadOnlyList<int> LifePoints { get; init; } = [0, 0];
     public IReadOnlyList<int> HandCounts { get; init; } = [0, 0];
+
+    /// <summary>How many cards of each hand belong to the other player (after Exchange).</summary>
+    public IReadOnlyList<int> BorrowedHandCounts { get; init; } = [0, 0];
     public int ActivePlayer { get; init; }
     /// <summary>The attack both players may answer now, or null.</summary>
     public AttackView? Attack { get; init; }

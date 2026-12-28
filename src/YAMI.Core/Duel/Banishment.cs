@@ -11,6 +11,9 @@ public sealed record DuelBanishment(int Side,DuelZone Source,Card? VisibleCard)
     public DuelFieldDeparture? Departure { get; init; }
 }
 
+/// <summary>A monster back from outside the game, in the zone and position it left; <paramref name="Owner"/> is whose removed cards it was among.</summary>
+public sealed record DuelMonsterReturn(int Side, int Slot, Card Card, bool Defense, bool FaceDown, int Owner);
+
 /// <summary>A card that leaves its zone on the field whole (native 0x8F): where and how it lay, and where it goes.</summary>
 public sealed record DuelFieldDeparture(int Side, DuelZone Zone, int Slot, Card Card, bool FaceDown, bool Defense, DuelZone To, int ToSide, RemovalCause Cause)
 {

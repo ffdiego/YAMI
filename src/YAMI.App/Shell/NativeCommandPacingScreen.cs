@@ -34,7 +34,7 @@ static partial class Game
         MoveToHandCommand { Source.Zone: DuelZone.Graveyard } toHand =>
             NativeCommandPacing.GraveyardToHandUpdates(toHand.Side == ViewPlayer),
         BanishCommand { Target.Zone: DuelZone.Graveyard or DuelZone.Hand } or SetAsideFromHandCommand => NativeCommandPacing.BanishUpdates,
-        ReturnSetAsideCommand => NativeCommandPacing.SetAsideReturnUpdates,
+        ReturnSetAsideCommand or ReturnHeldMonsterCommand => NativeCommandPacing.SetAsideReturnUpdates,
         BecomeEquipCardCommand { Source.Zone: DuelZone.Graveyard } => NativeCommandPacing.GraveyardEquipUpdates,
         LinkEquipmentCommand => NativeCommandPacing.EquipLinkUpdates,
         PickRandomFromHandCommand => NativeCommandPacing.RandomHandPickUpdates,
@@ -71,6 +71,7 @@ static partial class Game
         {
             AutomaticEffectNoticeCommand notice => notice.Card,
             ReturnSetAsideCommand back => duel.SetAsideReturnedBy(back.Side),
+            ReturnHeldMonsterCommand back => duel.HeldMonsterReturnedBy(back.Side),
             _ => null,
         });
     }

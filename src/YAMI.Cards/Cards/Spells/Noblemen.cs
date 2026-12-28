@@ -47,6 +47,8 @@ public sealed class NoblemanOfExtermination : SpellCard
         var target = ctx.ChooseSpellTrap(Eligible(ctx), card => card.Side == ctx.Opponent ? 1 : -1).OnActivation();
         yield return target;
         if (target.Chosen is not { } chosen) yield break;
+        // 0058C142: turned face-up (0x80) and shown (0x75), then removed (0x8F), with no wait in between.
+        yield return new RevealSetCard(chosen, TurnBack: false) { Waits = false };
         yield return ctx.DestroyAndBanish(chosen);
         if (chosen.Card.IsTrap)
             yield return ctx.BanishFromDecks(card => card.IsTrap && card.Name == chosen.Card.Name);

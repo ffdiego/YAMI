@@ -72,6 +72,8 @@ public sealed partial class Duel
     /// <summary>A card returned from the field to a hand or a Deck, or one offered for a Fusion Summon. For one removed from play, see
     /// <see cref="CardBanished"/>.</summary>
     public event Action<DuelFieldDeparture>? CardLeftField;
+    /// <summary>A monster removed for a while is back in its zone (Dimensionhole): not a summon.</summary>
+    public event Action<DuelMonsterReturn>? MonsterReturned;
     public event Action<DuelSpecialSummon>? MonsterSpecialSummoned;
     /// <summary>Presentation-only notice of a successful normal summon or Set.</summary>
     public event Action<DuelNormalSummon>? MonsterNormalSummoned;
@@ -780,9 +782,10 @@ public sealed partial class Duel
             leavingLinkedMonster = link?.TargetCard;
             ClearSpellTrapSlot(player, zone);
         }
-        hands[player].Add(card);
+        int owner = OwnerOr(card, player);
+        hands[owner].Add(card);
         CardLeftField?.Invoke(new(player, zone == SpellTrapTargetRules.FieldZone ? DuelZone.FieldSpell : DuelZone.SpellTrap, zone == SpellTrapTargetRules.FieldZone ? 0 : zone,
-            card, faceDown, false, DuelZone.Hand, player, RemovalCause.ReturnToHand) { HandIndex = hands[player].Count - 1 });
+            card, faceDown, false, DuelZone.Hand, owner, RemovalCause.ReturnToHand) { HandIndex = hands[owner].Count - 1 });
     }
 
     private Card? SpellTrapCardAt(int player, int zone) => zone == SpellTrapTargetRules.FieldZone
@@ -806,7 +809,7 @@ public sealed partial class Duel
     {
         if (zone == SpellTrapTargetRules.FieldZone)
         {
-            SendFieldSpellToGraveyard(owner, destroyed: true);
+            SendFieldSpellToGraveyard(owner, destroyed: true, banish);
             return;
         }
         if (Spells[owner, zone] is not Card card) return;
@@ -818,13 +821,18 @@ public sealed partial class Duel
             ClearSpellTrapSlot(owner, zone);
         }
         finally { destroyingSpellTrap = false; }
-        if (banish)
-        {
-            banished[OwnerOr(card, owner)].Add(card);
-            CardBanished?.Invoke(new(OwnerOr(card, owner), DuelZone.SpellTrap, card));
-        }
+        if (banish) BanishSpellTrap(owner, card, DuelZone.SpellTrap, zone);
         // Destroyed on the field: the native card-moved event (0x1C, 00576B30) with the zone and side it left.
         else SendToOwnerGraveyard(OwnerOr(card, owner), card, DuelZone.SpellTrap, destroyedOnSide: owner);
+    }
+
+    /// <summary>Nobleman of Extermination (0058C080): the Set card was turned face-up (0x80) before it leaves, whole, for the removed cards.</summary>
+    private void BanishSpellTrap(int side, Card card, DuelZone zone, int slot)
+    {
+        int owner = OwnerOr(card, side);
+        banished[owner].Add(card);
+        CardBanished?.Invoke(new(owner, zone, card)
+            { Departure = new(side, zone, slot, card, FaceDown: false, Defense: false, DuelZone.Banished, owner, RemovalCause.Banish) });
     }
 
     // The monster a leaving Spell/Trap was linked to, and whether it is being destroyed (OnLeftField).
@@ -905,12 +913,13 @@ public sealed partial class Duel
         return monsters;
     }
 
-    private void SendFieldSpellToGraveyard(int owner, bool destroyed = false)
+    private void SendFieldSpellToGraveyard(int owner, bool destroyed = false, bool banish = false)
     {
         if (FieldSpells[owner] is not Card field) return;
         NoteSpellTrapLeaving(field);
         FieldSpells[owner] = null;
-        SendToOwnerGraveyard(owner, field, DuelZone.FieldSpell, destroyedOnSide: destroyed ? owner : null);
+        if (banish) BanishSpellTrap(owner, field, DuelZone.FieldSpell, 0);
+        else SendToOwnerGraveyard(OwnerOr(field, owner), field, DuelZone.FieldSpell, destroyedOnSide: destroyed ? owner : null);
         FieldSpellFaceDown[owner] = false;
     }
 

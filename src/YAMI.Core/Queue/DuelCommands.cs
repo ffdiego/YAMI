@@ -117,9 +117,11 @@ public sealed record ReturnSetAsideCommand(int Side, int ExpectedTurn) : DuelCom
 /// <summary>Dimensionhole: the monster is removed from play and its zone held until its controller's next Standby Phase.</summary>
 internal sealed record BanishUntilStandbyCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
+    /// <summary>The card whose effect removes the monster: its notice comes before the return.</summary>
+    public Card? Source { get; init; }
     public RemovalCause Cause => RemovalCause.Banish;
 }
-internal sealed record ReturnHeldMonsterCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
+public sealed record ReturnHeldMonsterCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record LinkSpellTrapCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record AllowTributeCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);

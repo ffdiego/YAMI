@@ -380,7 +380,7 @@ public sealed partial class Duel
                     bool heldDefense = duel.DefensePosition[held.Target.Side, heldSlot], heldDown = duel.MonsterFaceDown[held.Target.Side, heldSlot];
                     var removal = DestroyMonster(held.Target, followups, RemovalCause.Banish, banish: true);
                     if (removal.Outcome == CommandOutcome.Applied)
-                        duel.HoldMonster(held.Target.Side, heldSlot, heldCard, heldDefense, heldDown);
+                        duel.HoldMonster(held.Target.Side, heldSlot, heldCard, heldDefense, heldDown, held.Source);
                     return removal;
                 }
                 case ReturnHeldMonsterCommand returnHeld:
@@ -1219,9 +1219,10 @@ public sealed partial class Duel
             if (target.Zone != DuelZone.Hand || !duel.TryResolveCardTarget(target,out int index,out var card))
                 return new(CommandOutcome.Rejected,"No reserved hand return.");
             duel.hands[target.Side].RemoveAt(index);
-            duel.decks[target.Side].Enqueue(card);
+            int owner = duel.OwnerOr(card, target.Side);
+            duel.decks[owner].Enqueue(card);
             duel.MarkFaceUpInDeck(card, false);
-            duel.HandTransferred?.Invoke(new(target.Side, index, card, DuelZone.Hand, DuelZone.Deck, RemovalCause.ReturnToDeck));
+            duel.HandTransferred?.Invoke(new(target.Side, index, card, DuelZone.Hand, DuelZone.Deck, RemovalCause.ReturnToDeck) { ToSide = owner });
             return new(CommandOutcome.Applied);
         }
 
@@ -1374,7 +1375,7 @@ public sealed partial class Duel
             // Do not synthesize Break for dependent equipment/Board cleanup.
             bool directEffect = cause == RemovalCause.EffectDestruction;
             duel.DestroySpellTrapCard(target.Side, removedZone, banish);
-            if (directEffect)
+            if (directEffect && !banish)
                 duel.SpellTrapDestroyed?.Invoke(new(target.Side, removedZone, card, wasHidden));
             return new(CommandOutcome.Applied);
         }
