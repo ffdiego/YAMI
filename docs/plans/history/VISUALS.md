@@ -2131,7 +2131,8 @@ demonstração começa com 450 updates parado, não 1800.
 
 - **Filmado no original sob Proton:** o Cyber Jar do replay chainlink. O movimento no Cemitério foi lido no assembly (`0043C730`, `0043CD6A`, `00407160`), não filmado.
 - **Filmado no App:** Cyber Jar completo com os dois Decks e Soul Release com duas cartas de cada lado, no clássico; Monster Reborn e Morphing Jar #2 no visual melhorado, com pacote de alta definição.
-- **Só em código:** Drill Bug, Gravedigger Ghoul e Kycoo.
+- **Filmados depois, antes da 0.1.2, no clássico:** Drill Bug e Gravedigger Ghoul.
+- **Só em código:** Kycoo.
 - O protocolo online passou à versão 5: a ordem das remoções muda o estado que os dois lados comparam.
 - 52389 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
 
