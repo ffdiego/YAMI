@@ -13,17 +13,53 @@ static partial class Game
 
     static Texture2D TitleMenuStrip(bool duelStrip, int frame) => graphics.Texture($@"j\title\menu_e_{(duelStrip ? "d_" : "")}ani{frame}.bmp");
 
+    // False while another scene is on the screen; its return plays the entrance again (0048A3EF).
+    static bool titleOnScreen;
+
+    /// <summary>Options and the list of replays lie over the title and do not leave it.</summary>
+    static void NoteTitleScreen() => titleOnScreen &= screen is "menu" or "duel-menu" or "options" or "replays";
+
+    /// <summary>The background and the name of the game: a light crosses its plate and its letters, then it takes its colours.</summary>
+    static void DrawTitleBackground()
+    {
+        const int top = NativeTitleMenu.LogoY, plate = NativeTitleMenu.LogoPlateX, letters = NativeTitleMenu.LogoLettersX;
+        Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
+        if (titleMenu.LightLeft(letters: false) is { } overPlate && titleMenu.LightLeft(letters: true) is { } overLetters)
+        {
+            Raylib.BeginBlendMode(BlendMode.Additive);
+            Raylib.DrawTexture(graphics.LightOver(MenuResources.LogoLight, MenuResources.LogoPlate, overPlate), plate + overPlate, top, Color.White);
+            Raylib.DrawTexture(graphics.LightOver(MenuResources.LogoLight, MenuResources.LogoLetters, overLetters), letters + overLetters, top, Color.White);
+            Raylib.EndBlendMode();
+        }
+        if (titleMenu.LogoWeight > 0)
+            Raylib.DrawTexture(graphics.CornerKeyedBitmapTexture(MenuResources.Logo), plate, top, new Color(255, 255, 255, Math.Min(255, titleMenu.LogoWeight)));
+    }
+
     /// <summary>Draws the title screen and takes the click; the button to act on, once it has blinked, or -1.</summary>
     static int DrawTitleMenu(MenuResources menu, bool duelStrip)
     {
-        if (titleMenu.Duel != duelStrip) titleMenu.Open(duelStrip); // back from another screen
+        if (!titleOnScreen)
+        {
+            titleOnScreen = true;
+            titleMenu.Enter(duelStrip);
+            titleMenuClock.Reset();
+        }
+        else if (titleMenu.Duel != duelStrip) titleMenu.Open(duelStrip); // back from the list of replays
         bool click = ButtonPressed(MouseButton.Left);
-        int chosen = titleMenu.Advance(titleMenuClock.Advance(TimeSpan.FromSeconds(Math.Min(Raylib.GetFrameTime(), 0.25)), presentation.Style));
+        // A slow frame, as the first ones are, does not eat the entrance.
+        double most = titleMenu.Now == NativeTitleMenu.Stage.Entering ? 0.05 : 0.25;
+        int chosen = titleMenu.Advance(titleMenuClock.Advance(TimeSpan.FromSeconds(Math.Min(Raylib.GetFrameTime(), most)), presentation.Style));
+        // Not in the original: neither does a click wait for the entrance.
+        if (titleMenu.Now == NativeTitleMenu.Stage.Entering && (click || !presentation.Style.PlayAnimations))
+        {
+            titleMenu.Finish();
+            click = false;
+        }
         // Not in the original: a second click, or a style without animations, does not wait for the blinking.
         if (chosen < 0 && titleMenu.Now == NativeTitleMenu.Stage.Chosen && (click || !presentation.Style.PlayAnimations)) (chosen, click) = (titleMenu.Finish(), false);
         if (titleMenu.Now == NativeTitleMenu.Stage.Switching && !presentation.Style.PlayAnimations) titleMenu.Open(duelStrip);
 
-        Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
+        DrawTitleBackground();
         DrawOtherGames();
         DrawVersion();
         if (!duelStrip && chosen < 0 && !click && DemonstrationDue()) { StartDemonstration(); return -1; }
@@ -32,6 +68,11 @@ static partial class Game
                 if (!duelStrip || row != DuelistLevelRow) Focusable(new(menu.Buttons.X, menu.Buttons.Y + row * MenuResources.ButtonHeight, MenuResources.ButtonWidth, MenuResources.ButtonHeight));
         int hover = menu.Hit(mouse.X, mouse.Y);
         if (duelStrip && hover == DuelistLevelRow) hover = -1;
+        if (titleMenu.Now == NativeTitleMenu.Stage.Entering)
+        {
+            if (titleMenu.ButtonsWeight > 0) Strip(duelStrip, titleMenu.ButtonsWeight);
+            return chosen;
+        }
         if (titleMenu.Now == NativeTitleMenu.Stage.Switching)
         {
             Strip(!duelStrip, 0x100 - titleMenu.SwitchWeight);

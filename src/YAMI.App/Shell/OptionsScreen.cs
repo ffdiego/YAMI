@@ -128,7 +128,7 @@ static partial class Game
 
     static void DrawOptions()
     {
-        Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
+        DrawTitleBackground();
         if (graphics.Menu is { } menu) // the title is the menu's own OPTIONS plank
             Raylib.DrawTextureRec(graphics.Texture(MenuResources.Highlight), new Rectangle(0, 150, 400, 50),
                 new Vector2(menu.Buttons.X, 312), Color.White);

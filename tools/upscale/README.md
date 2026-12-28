@@ -44,6 +44,7 @@ dotnet run --project src\tools\YAMI.Tools -- pack create "$env:LOCALAPPDATA\YAMI
 2. **Input**: `YAMI.App --export-upscale-input=DIR --sprite-prefix=P` writes each sprite as prepared by the game
    itself (key colours, RGB565 compares), with transparent pixels filled from the nearest opaque colour. That stops
    the model from blending a key colour (green, black) into the edges. The script needs no transparency rules.
+   A sprite with a pure green corner is keyed by it (since 28/12/2026; packs made before may show a green or purple edge).
 3. **Rules**: `sprites.conf` picks the model and final factor per sprite (first matching glob). The default is
    `realesrgan-x4plus-anime` at 2x.
 4. **Upscale**: each model runs once at 4x. Factors 2 and 3 are Lanczos reductions of that output, which is

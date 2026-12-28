@@ -71,6 +71,8 @@ public sealed record MenuResources(SceneSprite Buttons)
 {
     public const int Width = 800, Height = 600, ButtonWidth = 400, ButtonHeight = 50;
     public const string Background = @"j\title\title_1_e.bmp";
+    /// <summary>The name in colours, over the dull one of the background; the shapes of its plate and of its letters, and the light that crosses them.</summary>
+    public const string Logo = @"j\title\joey_logo.bmp", LogoPlate = @"j\title\joey_title_m1.bmp", LogoLetters = @"j\title\joey_title_m2.bmp", LogoLight = @"j\title\koutaku0.bmp";
     public const string Normal = @"j\title\menu_e_ani0.bmp";
     public const string Highlight = @"j\title\menu_e_ani6.bmp";
     public static MenuResources Load(Archive archive) => new(SceneSprite.Find(archive.Read(@"j\title\title.txt"), "menu_?_ani0.bmp"));

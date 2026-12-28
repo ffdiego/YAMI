@@ -588,7 +588,7 @@ Status: `Concluído` (22/12/2026). Lido no Update `0048A150` e no Draw `00489490
 O contador da cena anda de quatro em quatro (`0048A171`); até 22/12/2026 o jogo o contava de um em um e o menu saía quatro
 vezes mais lento. Cronometrado no original sob Proton: 0,28 s piscando e 0,15 s de troca com `-speedy`; 0,54 s e 0,27 s sem.
 
-Fora daqui: a entrada da tela de título (logos e fade, estados 0 e 1). A demonstração está em V27.
+A entrada da tela de título está em [V74](#v74). Fora daqui: os logos antes dela. A demonstração está em V27.
 
 ## V54 — Cena de invocação do Red-Eyes (`bust_up/summon.txt`)
 
@@ -920,3 +920,22 @@ Regras acertadas junto:
 Fora do original: a tela de título mostra a versão no canto superior direito.
 
 [Relato](history/VISUALS.md#v73)
+
+## V74 — Entrada da tela de título
+
+<a id="v74"></a>
+
+Status: `Concluído` (28/12/2026). Lido no Update `0048A150` (estado 1) e no Draw `00489170`, em `NativeTitleMenu`.
+
+O fundo `title_1_e.bmp` traz o nome do jogo apagado. Por cima dele, em 64 updates (o contador anda de quatro em quatro):
+
+- **Luz**, até 0x80: a faixa `koutaku0.bmp` atravessa da direita para a esquerda, somada ao fundo. Uma passada só aparece na placa (`joey_title_m1.bmp`), a outra só nas letras (`joey_title_m2.bmp`), um pouco adiantada.
+- **Cor**, de 0x80 a 0xC0: `joey_logo.bmp` aparece sobre o nome apagado, e fica. Até aqui o App nunca o desenhava.
+- **Botões**, de 0x100 a 0x13C.
+
+Toca quando a tela abre e na volta de outra cena (lista de cartas, duelo, demonstração). Options e a lista de replays ficam por cima do título e não a repetem. Diferenças do original: um clique pula a entrada, e depois de um duelo o App
+volta à faixa do Duel Mode, onde estão as estrelas; o original volta ao menu principal.
+
+Fora do pedido: `--export-upscale-input` agora tira o verde do canto antes de aumentar a imagem. No pacote de alta definição, o nome em cores tinha borda verde e roxa.
+
+[Relato](history/VISUALS.md#v74)

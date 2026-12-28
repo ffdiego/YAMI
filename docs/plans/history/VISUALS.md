@@ -2108,3 +2108,17 @@ demonstração começa com 450 updates parado, não 1800.
 - **No App:** os quatro em duelo de laboratório, no visual rápido e no HD; no clássico, só a Nobleman of Extermination.
 - **Só em código:** The Forceful Sentry, o retorno por mudança de posição, a magia de campo virada para baixo e a volta de carta emprestada.
 - 52344 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
+
+## V74 — Entrada da tela de título
+
+<a id="v74"></a>
+
+28/12/2026. Original ao vivo sob Proton, filmado a 60 quadros por segundo: abertura, volta da lista de cartas, ida e volta de Options e volta de um duelo.
+
+- **Conferido em pixels:** a conta lida no assembly foi refeita com as imagens do DAT e comparada com os quadros da abertura. Da contagem 16 à 96, cada quadro do original bate com a contagem esperada, com erro médio de 4 em 255, o mesmo do
+  fundo parado (16 bits e compressão do vídeo). Somar a luz acerta; misturar por transparência ou dobrar a luz, não.
+- **No App**, os quadros da luz batem com a mesma conta.
+- **Filmado no App:** abertura, volta da lista de cartas e da demonstração a 800×600, Options, faixa do Duel Mode, e a abertura com o pacote de alta definição.
+- **Só em código:** a volta de um duelo jogado, na faixa do Duel Mode.
+- **Pacote de alta definição:** refeito só o `joey_logo.png` (versão 1.1). Outras 273 imagens com canto verde passaram pelo mesmo caminho e não foram refeitas nem olhadas uma a uma.
+- 52350 checks. Sem duelos de fumaça nem replays: nada mudou nas regras.

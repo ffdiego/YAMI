@@ -374,6 +374,38 @@ sealed class DatGraphics : IDisposable
         return texture;
     }
 
+    /// <summary>A light over a shape, to be added to what is behind (joey_pc.exe 00489170): as large as the light's picture, which starts
+    /// <paramref name="left"/> pixels into the shape; the shape's colour by the light's.</summary>
+    public unsafe Texture2D LightOver(string light, string shape, int left)
+    {
+        string cacheKey = $"{shape}#light{left}";
+        if (cache.TryGet(cacheKey, out var cached)) return cached;
+        var shine = ReadImage(light);
+        var form = ReadImage(shape);
+        Texture2D texture;
+        try
+        {
+            Raylib.ImageFormat(ref shine, PixelFormat.UncompressedR8G8B8A8);
+            Raylib.ImageFormat(ref form, PixelFormat.UncompressedR8G8B8A8);
+            var lit = new Span<byte>(shine.Data, shine.Width * shine.Height * 4);
+            var shaped = new ReadOnlySpan<byte>(form.Data, form.Width * form.Height * 4);
+            for (int y = 0; y < shine.Height; y++)
+                for (int x = 0; x < shine.Width; x++)
+                {
+                    int at = (y * shine.Width + x) * 4, u = x + left;
+                    bool inside = u >= 0 && u < form.Width && y < form.Height;
+                    for (int c = 0; c < 3; c++) lit[at + c] = inside ? (byte)(lit[at + c] * shaped[(y * form.Width + u) * 4 + c] / 255) : (byte)0;
+                    lit[at + 3] = 255;
+                }
+            texture = Raylib.LoadTextureFromImage(shine);
+        }
+        finally { Raylib.UnloadImage(shine); Raylib.UnloadImage(form); }
+        if (texture.Id == 0) throw new InvalidDataException($"Cannot upload texture {light}");
+        Raylib.SetTextureFilter(texture, TextureFilter.Bilinear);
+        cache.Add(cacheKey, texture);
+        return texture;
+    }
+
     /// <summary>A corner-keyed bitmap whose surface was darkened in place by 004F64E0 (per-pixel 0062EE04 table at
     /// level intensity / 16, RGB565): e.g. the losing hand of the rock-paper-scissors scene (V50).</summary>
     public unsafe Texture2D DimmedCornerKeyedBitmapTexture(string name, int intensity)
@@ -565,6 +597,13 @@ sealed class DatGraphics : IDisposable
         var image = ReadImage(name);
         try
         {
+            // A green corner is a key the general reading does not take away: some draws key those by the corner (CornerKeyedBitmapTexture).
+            var corner = Raylib.GetImageColor(image, 0, 0);
+            if (corner is { R: < 8, G: > 247, B: < 8, A: 255 })
+            {
+                Raylib.UnloadImage(image);
+                image = ReadImage(name, cornerKey: true);
+            }
             Raylib.ImageFormat(ref image, PixelFormat.UncompressedR8G8B8A8);
             HighResolutionSprite.Bleed(new Span<byte>(image.Data, image.Width * image.Height * 4), image.Width, image.Height);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);

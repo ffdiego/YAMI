@@ -440,6 +440,7 @@ static partial class Game
             if (enhancedView) largeCardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             Raylib.BeginTextureMode(canvas); Raylib.ClearBackground(Background);
             if (canvasZoom != 1) Raylib.BeginMode2D(new Camera2D { Zoom = canvasZoom });
+            NoteTitleScreen();
             if (screen == "break-review")
             {
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape)) quit = true;

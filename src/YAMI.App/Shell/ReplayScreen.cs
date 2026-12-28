@@ -91,7 +91,7 @@ static partial class Game
 
     static void DrawReplayList()
     {
-        Raylib.DrawTexture(graphics.Texture(MenuResources.Background), 0, 0, Color.White);
+        DrawTitleBackground();
         if (Raylib.IsKeyPressed(KeyboardKey.Escape)) deckDialog = null;
         if (deckDialog is not null) DrawDeckDialog(deckDialog);
         if (screen != "replays") return;
