@@ -50,17 +50,11 @@ static partial class Game
         damageShownInScene.AsSpan().Clear();
     }
 
+    /// <summary>The scene reveals the attacked monster; one whose effect takes the place of the battle turns up on the table (Blast Sphere).</summary>
     static void KeepDefenderHidden(RevealBattleDefenderCommand command)
     {
-        if (BattlesIn3D && MonsterSlot(command.Defender) is >= 0 and var slot) sceneHiddenTarget = CaptureHiddenAttackTarget(command.Side, slot);
-    }
-
-    /// <summary>Its effect takes the place of the battle (Blast Sphere): no scene will reveal it, so it turns up on the table.</summary>
-    static void ShowDefenderInPlace(ShowCardEffectCommand command)
-    {
-        if (sceneHiddenTarget is not { } hidden || command.Source.Side != hidden.Player || MonsterSlot(command.Source) != hidden.Zone) return;
-        sceneHiddenTarget = null;
-        battleAim = null;
+        if (command.ReplacesBattle) battleAim = null;
+        else if (BattlesIn3D && MonsterSlot(command.Defender) is >= 0 and var slot) sceneHiddenTarget = CaptureHiddenAttackTarget(command.Side, slot);
     }
 
     static int MonsterSlot(CardTarget monster) => Enumerable.Range(0, 5).FirstOrDefault(slot =>

@@ -976,6 +976,7 @@ public sealed partial class Duel
         {
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
+            bool faceDown = duel.MonsterFaceDown[target.Side, slot], defense = duel.DefensePosition[target.Side, slot];
             duel.ClearMonsterSlot(target.Side, slot, removeEquipment: false);
             int owner = toOpponentDeck ? 1 - target.Side : duel.OwnerOr(card, target.Side);
             if (IsToken(card)) { } // it goes nowhere
@@ -986,6 +987,9 @@ public sealed partial class Duel
                 foreach (var c in rest) duel.decks[owner].Enqueue(c);
                 duel.MarkFaceUpInDeck(card, faceUp);
             }
+            if (!IsToken(card))
+                duel.CardLeftField?.Invoke(new(target.Side, DuelZone.Monster, slot, card, faceDown, defense,
+                    FusionRules.IsFusionMonster(card) ? DuelZone.FusionDeck : DuelZone.Deck, owner, RemovalCause.ReturnToDeck));
             return new(CommandOutcome.Applied);
         }
 
@@ -1230,7 +1234,8 @@ public sealed partial class Duel
             }
             else return new(CommandOutcome.Rejected, "Unsupported source zone.");
             duel.hands[source.Side].Add(card);
-            // Recovery is not a draw; do not emit the deck-draw event.
+            // Not a draw: the event says why.
+            duel.HandTransferred?.Invoke(new(source.Side, duel.hands[source.Side].Count - 1, card, source.Zone, DuelZone.Hand, RemovalCause.ReturnToHand));
             duel.CheckExodia(source.Side);
             return new(CommandOutcome.Applied);
         }

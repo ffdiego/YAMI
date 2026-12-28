@@ -215,7 +215,13 @@ public sealed partial class Duel
 
             if (banish)
             {
-                duel.banished[duel.OwnerOr(card, target.Side)].Add(card);
+                int owner = duel.OwnerOr(card, target.Side);
+                duel.banished[owner].Add(card);
+                duel.CardBanished?.Invoke(new(owner, DuelZone.Monster, card)
+                {
+                    Departure = new(target.Side, DuelZone.Monster, index, card, duel.MonsterFaceDown[target.Side, index], duel.DefensePosition[target.Side, index],
+                        DuelZone.Banished, owner, RemovalCause.FusionMaterial)
+                });
                 duel.ClearMonsterSlot(target.Side, index, removeEquipment: false);
             }
             else

@@ -173,6 +173,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **V65 — A carta excluída voa até a borda.** Status: `Concluído` (27/12/2026). Da mão e do Cemitério, como no original; Lightforce Sword com saída, seta e volta. [Detalhes](docs/plans/VISUALS.md#v65)
 - [x] **V66 — Janela de opções, cartas que viram no caminho e cor do turno.** Status: `Concluído` (27/12/2026). A opção apontada fica marcada, atrás do próprio texto; o descarte do adversário vira em voo; azul é sempre o turno de quem joga. [Detalhes](docs/plans/VISUALS.md#v66)
 - [x] **V67 — Rolagem das listas e cartas que saem da mão.** Status: `Concluído` (27/12/2026). A roda anda uma carta por passo, o Fusion Deck tem a corrente do original, e o motor diz por que cada carta deixa a mão. [Detalhes](docs/plans/VISUALS.md#v67)
+- [x] **V68 — Cartas que saem inteiras do campo e virada do monstro atacado.** Status: `Concluído` (27/12/2026). Morphing Jar #2, Penguin Soldier, Nobleman of Crossout e Fusão com monstros do campo viajam; Sangan traz a carta do Deck; o monstro atacado de costas gira. [Detalhes](docs/plans/VISUALS.md#v68)
 
 ## Trilha AI
 

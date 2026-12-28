@@ -262,7 +262,7 @@ internal static class QueuedTargetedAttackChecks
             }
             var d=State();var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             int positionChanges=0, summons=0;
-            d.MonsterPositionChanged+=_=>positionChanges++;
+            d.MonsterPositionChanged+=x=>{if(x is {WasFaceDown:true,IsFaceDown:false,WasInDefense:true,IsInDefense:true})positionChanges++;};
             d.MonsterSpecialSummoned+=_=>summons++;
             d.MonsterNormalSummoned+=_=>summons++;
             check(d.TryQueueTargetedAttack(2,3,out _),"A06 hidden defender admitted");
@@ -277,8 +277,8 @@ internal static class QueuedTargetedAttackChecks
                 !d.MonsterFaceDown[1-side,3] && d.MonsterWasFlipped[1-side,3] &&
                 d.DefensePosition[1-side,3] && d.Monsters[1-side,3] is not null &&
                 d.Life.SequenceEqual([8000,8000]) && d.Graveyard(1-side).Count==0 &&
-                positionChanges==0 && summons==0,
-                "A06 reveal gates calculation without changing pose or emitting Flip Summon");
+                positionChanges==1 && summons==0,
+                "A06 reveal turns the defender up in place, before the calculation and without a Flip Summon");
             gate.Release=true;q.Tick();
             gate.Release=false;q.Tick();q.Tick();
             check(q.Active?.Command.GetType().Name=="ResolveRevealedBattleCommand" &&

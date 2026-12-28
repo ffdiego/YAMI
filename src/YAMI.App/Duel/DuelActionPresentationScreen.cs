@@ -51,15 +51,15 @@ static partial class Game
             // Native 0x51 (00404920): the Standby notice opens inside the draw batch and holds it like a phase command.
             if (command.Command is BeginStandbyPhaseCommand && LivePhasePresentation && displayedPhase == DuelPhaseDisplay.Draw)
                 ShowPhase(DuelPhaseDisplay.Standby);
-            positionCommandRunning = command.Command is FlipCommand or ChangePositionCommand or RevealFaceUpAttackCommand or GoblinAttackForceDefenseCommand;
+            positionCommandRunning = command.Command is FlipCommand or ChangePositionCommand or RevealFaceUpAttackCommand or GoblinAttackForceDefenseCommand or RevealBattleDefenderCommand;
+            battleRevealRunning = command.Command is RevealBattleDefenderCommand;
             if (command.Command is FlipCommand flipSummon) BeginFlipSummonReaction(flipSummon);
             if (command.Command is ChangePositionCommand positionChange) BeginPositionChangeReaction(positionChange);
-            if (command.Command is DestroyCommand destroy) BeginDestroyedMonsterReaction(destroy);
+            if (command.Command is DestroyCommand { Banish: false } destroy) BeginDestroyedMonsterReaction(destroy); // 0x79 only
             BeginTributeSummonReaction(command.Command);
             if (command.Command is DamageCommand damage) BeginDamageReaction(damage);
             if (command.Command is DamageCommand { Unlogged: true } unlogged) lifeDrainUnblocked[unlogged.Side] = true;
             if (command.Command is RevealBattleDefenderCommand attacked) KeepDefenderHidden(attacked);
-            if (command.Command is ShowCardEffectCommand shownEffect) ShowDefenderInPlace(shownEffect);
             if (command.Command is DeclareTargetedAttackCommand or DeclareDirectAttackCommand) AimBattle(command.Command);
             if (command.Command is RevealDeckTopCommand reveal) BeginDeckTopReveal(reveal.Side, reveal.TurnBack);
             if (command.Command is RevealSetCardCommand setReveal) BeginSetCardReveal(setReveal);

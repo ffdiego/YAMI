@@ -8,4 +8,13 @@ public sealed record DuelBanishment(int Side,DuelZone Source,Card? VisibleCard)
 {
     public Card? Moved { get; init; }
     public int Index { get; init; } = -1;
+    /// <summary>How a card removed from the field without breaking lay there.</summary>
+    public DuelFieldDeparture? Departure { get; init; }
+}
+
+/// <summary>A card that leaves its zone on the field whole (native 0x8F): where and how it lay, and where it goes.</summary>
+public sealed record DuelFieldDeparture(int Side, DuelZone Zone, int Slot, Card Card, bool FaceDown, bool Defense, DuelZone To, int ToSide, RemovalCause Cause)
+{
+    /// <summary>Its place in the hand it returns to.</summary>
+    public int HandIndex { get; init; } = -1;
 }

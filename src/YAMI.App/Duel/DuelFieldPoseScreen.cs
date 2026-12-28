@@ -16,6 +16,8 @@ static partial class Game
     // sample without a voice 12 (jam BMbYGj and chainlink oWe014). Set while such a command runs.
     const int NativePositionCommandUpdates = 12;
     static bool positionCommandRunning;
+    // The attacked monster turned up between the sword and the result: 0x80, then 0x75 (1 update, the card in the detail panel).
+    static bool battleRevealRunning;
     static int fieldShowHold;
 
     static bool FieldPoseBusy
@@ -39,11 +41,22 @@ static partial class Game
     static void BeginFieldPoseTransition(DuelMonsterPositionChange change)
     {
         if (!presentation.Style.PlayAnimations || change.Player is < 0 or > 1 || change.Zone is < 0 or >= 5) return;
+        // The battle scene turns this one over.
+        if (sceneHiddenTarget is { } hidden && (hidden.Player, hidden.Zone) == (change.Player, change.Zone)) return;
         if (!FieldPoseBusy) fieldPoseClock.Reset();
         fieldPoseTransitions[change.Player, change.Zone] = new(change.Card, new(change.Player == ViewPlayer,
             change.WasInDefense, change.WasFaceDown, change.IsInDefense, change.IsFaceDown));
         PlayDuelSound(DuelSoundCue.CardOpen);
-        if (positionCommandRunning) fieldShowHold = Math.Max(fieldShowHold, NativePositionCommandUpdates);
+        if (positionCommandRunning) fieldShowHold = Math.Max(fieldShowHold, NativePositionCommandUpdates + (battleRevealRunning ? 1 : 0));
+        if (battleRevealRunning) ShowPlayedCardDetail(change.Card);
+    }
+
+    /// <summary>The attacked monster turns up on the table after all: there will be no scene, or not yet.</summary>
+    static void TurnUpHiddenDefender()
+    {
+        if (sceneHiddenTarget is not { } hidden) return;
+        sceneHiddenTarget = null;
+        BeginFieldPoseTransition(new(hidden.Player, hidden.Zone, hidden.Card, WasFaceDown: true, WasInDefense: hidden.Defense, IsFaceDown: false, IsInDefense: hidden.Defense));
     }
 
     static void BeginFieldShowHold()

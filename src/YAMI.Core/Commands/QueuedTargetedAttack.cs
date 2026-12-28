@@ -148,7 +148,7 @@ public sealed partial class Duel
             // Reveal is a separate operation after the declaration gate.
             // Never turn this into a Flip Summon or invoke its triggers.
             queuedBattleReveal=new(a,b,Turn) { Replaced = replaced };
-            queue.Enqueue(new RevealBattleDefenderCommand(b.Target.Side,a.Target,b.Target));
+            queue.Enqueue(new RevealBattleDefenderCommand(b.Target.Side,a.Target,b.Target) { ReplacesBattle = replaced });
             return null;
         }
         return QueuePlainBattleOutcome(a,b,queue);
@@ -178,6 +178,7 @@ public sealed partial class Duel
         int slot=reserved.Defender.Slot;
         MonsterFaceDown[command.Side,slot]=false;
         MonsterWasFlipped[command.Side,slot]=true;
+        MonsterPositionChanged?.Invoke(new(command.Side, slot, reserved.Defender.Card, WasFaceDown: true, WasInDefense: true, IsFaceDown: false, IsInDefense: true));
         queue.Enqueue(new ResolveRevealedBattleCommand(command.Attacker.Side,command.Attacker,command.Defender));
         return new(CommandOutcome.Applied, $"Revealed {reserved.Defender.Card.Id}.");
     }

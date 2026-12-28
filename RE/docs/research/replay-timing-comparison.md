@@ -655,8 +655,8 @@ Entre `0x35` e `0x30`, o original faz:
 - `0x75`: painel de detalhes; 1 atualização.
 
 O App soma `NativeBattleResult.FaceDownTargetUpdates` (13) ao resultado quando o alvo estava virado para baixo na
-declaração. Lacunas desse tipo: 82 no original, 83,5 no App (5 no chainlink, 1 no jam). A virada continua desenhada no
-impacto da espada, não depois dela.
+declaração. Lacunas desse tipo: 82 no original, 83,5 no App (5 no chainlink, 1 no jam). A virada era desenhada no
+impacto da espada; desde 27/12/2026 (V68) ela gira depois dele, no próprio `RevealBattleDefenderCommand`, que segura os 13.
 
 **Totais.** Chainlink +45 → +110; os desvios positivos restantes ficaram expostos (`0x61` +117 com o RNG da
 Appropriate, `0x7C` +45, `0x43` +26). Jam −466 → −452. Regressão: 8/8.

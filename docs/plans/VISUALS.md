@@ -808,3 +808,20 @@ Status: `Concluído` (27/12/2026), a partir de achados do mantenedor.
 Aberto: nas listas faltam o ATK/DEF e o ícone de cada carta, que o original mostra. Chain Destruction quebra as cartas do Deck (`0x79`, região 0D); o App ainda as faz voar.
 
 [Relato](history/VISUALS.md#v67)
+
+## V68 — Cartas que saem inteiras do campo e virada do monstro atacado
+
+<a id="v68"></a>
+
+Status: `Concluído` (27/12/2026), a partir de achados do mantenedor.
+
+- **`0x8F`** (`00409240`) pede a mesma viagem de qualquer carta (`0040CDB0`). O App só esperava o tempo, e a carta sumia de um lugar e aparecia no outro. Agora `Duel.CardLeftField` diz de onde ela sai, como
+  estava e para onde vai: Deck, Fusion Deck, mão ou, como material de Fusão, Cemitério. A removida do jogo sem quebrar vai em `DuelBanishment.Departure`.
+- **Do Deck ou do Cemitério para a mão** (`0x8E`: Sangan, Witch of the Black Forest, Sinister Serpent): a carta viaja. O motivo no `HandTransferred` a separa da compra.
+- **Nobleman of Crossout:** o monstro viaja até a borda. Antes quebrava e, além disso, chamava a reação do Joey à destruição.
+- **Monstro atacado de costas** (`0x80`, depois `0x75`): gira no lugar depois da espada, com o som da virada, e aparece no painel. Antes trocava de face de um quadro para o outro; o tempo já era
+  compensado. No HD, a cena de batalha continua virando a carta; quando uma pergunta vem antes da cena ou o efeito substitui a batalha (Blast Sphere), ela gira na mesa em perspectiva.
+
+Aberto: a carta que chega à mão é mostrada de frente no original (`0x1F`), e o App só espera esse tempo.
+
+[Relato](history/VISUALS.md#v68)

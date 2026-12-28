@@ -2032,3 +2032,15 @@ demonstração começa com 450 updates parado, não 1800.
 - **Filmados no original:** a quebra na mão (`replaycomrelinquishe`, registro 327) e o material de Fusão da mão (`demo-1797925949`, registro 624). No App, os dois casos em duelo de laboratório.
 - **Só lido no assembly:** o Tributo da mão do Valkyrion (`0059F328` chama a mesma `00575AF0`). Ritual com material da mão não foi filmado.
 - 52304 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match (os dois restantes são gravações cortadas, como antes).
+
+<a id="v68"></a>
+
+## V68 — Cartas que saem inteiras do campo e virada do monstro atacado
+
+27/12/2026. O mantenedor identificou o Morphing Jar #2 (e não o Morphing Jar) e confirmou a animação no original.
+
+- **Nos 468 replays**, `0x8F` do campo para o Deck com Morphing Jar #2 314 vezes, para a mão com Penguin Soldier 140, para fora do jogo com Nobleman of Crossout 61 e com Fusion Gate 6.
+- **Comparado com o original filmado:** Morphing Jar #2 (`esgota-cartas-2`), carta por carta, girando de volta da defesa.
+- **Filmado só no App:** Sangan dos dois lados, Giant Trunade, Nobleman of Crossout, Fusão com material do campo e da mão, ataque a monstro de costas no visual clássico e no HD, Blast Sphere no HD.
+- **Não filmado:** Penguin Soldier e Fusion Gate, que usam o mesmo caminho, e a pergunta antes da cena no HD.
+- 52304 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.

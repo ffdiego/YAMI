@@ -49,7 +49,11 @@ public sealed record DeclareTargetedAttackCommand(int Side, CardTarget Attacker,
     /// <summary>The attacker's Tribute (Panther Warrior) is taken after the declaration, before the battle.</summary>
     public bool TributeAfter { get; init; }
 }
-public sealed record RevealBattleDefenderCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
+public sealed record RevealBattleDefenderCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side)
+{
+    /// <summary>Its effect takes the place of the battle (Kiseitai, Blast Sphere).</summary>
+    public bool ReplacesBattle { get; internal init; }
+}
 internal sealed record ResolveRevealedBattleCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
 internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record RunBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);

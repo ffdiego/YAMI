@@ -12,6 +12,8 @@ public sealed record DuelCheckpoint(int Turn, DuelPhase Phase = DuelPhase.Main,
 public sealed record DuelMonsterDestruction(int Player, int Zone, Card Card, bool FaceDown, bool Defense)
 {
     public RemovalCause Cause { get; init; } = RemovalCause.EffectDestruction;
+    /// <summary>It was removed from play whole instead (<see cref="DuelBanishment.Departure"/>).</summary>
+    public bool Banished { get; init; }
 }
 /// <summary>A normal or ritual tribute, distinct from destruction.</summary>
 public sealed record DuelMonsterTribute(int Player, int Zone, Card Card, bool FaceDown, bool Defense)
@@ -67,6 +69,9 @@ public sealed partial class Duel
     /// <summary>Observational visual event after a valid tribute reaches the Graveyard.</summary>
     public event Action<DuelMonsterTribute>? MonsterTributed;
     public event Action<DuelHandTransfer>? HandTransferred;
+    /// <summary>A card returned from the field to a hand or a Deck, or one offered for a Fusion Summon. For one removed from play, see
+    /// <see cref="CardBanished"/>.</summary>
+    public event Action<DuelFieldDeparture>? CardLeftField;
     public event Action<DuelSpecialSummon>? MonsterSpecialSummoned;
     /// <summary>Presentation-only notice of a successful normal summon or Set.</summary>
     public event Action<DuelNormalSummon>? MonsterNormalSummoned;
@@ -760,6 +765,7 @@ public sealed partial class Duel
     {
         Card? card = SpellTrapCardAt(player, zone);
         if (card is null) return;
+        bool faceDown = IsSpellTrapFaceDown(player, zone);
         if (zone == SpellTrapTargetRules.FieldZone)
         {
             NoteSpellTrapLeaving(card);
@@ -775,6 +781,8 @@ public sealed partial class Duel
             ClearSpellTrapSlot(player, zone);
         }
         hands[player].Add(card);
+        CardLeftField?.Invoke(new(player, zone == SpellTrapTargetRules.FieldZone ? DuelZone.FieldSpell : DuelZone.SpellTrap, zone == SpellTrapTargetRules.FieldZone ? 0 : zone,
+            card, faceDown, false, DuelZone.Hand, player, RemovalCause.ReturnToHand) { HandIndex = hands[player].Count - 1 });
     }
 
     private Card? SpellTrapCardAt(int player, int zone) => zone == SpellTrapTargetRules.FieldZone
@@ -1126,7 +1134,8 @@ public sealed partial class Duel
         else if (banish || GraveyardBanishes)
         {
             banished[owner].Add(removed); // removed from play: no Graveyard event
-            CardBanished?.Invoke(new(owner, DuelZone.Monster, removed));
+            CardBanished?.Invoke(new(owner, DuelZone.Monster, removed)
+                { Departure = banish && !destroyedByBattle || isFusionMaterial ? new(p, DuelZone.Monster, z, removed, faceDown, defense, DuelZone.Banished, owner, removalCause ?? RemovalCause.Banish) : null });
         }
         else
         {
@@ -1152,22 +1161,30 @@ public sealed partial class Duel
         if (isTribute)
             MonsterTributed?.Invoke(new(p, z, removed, faceDown, defense)
                 { Cause = removalCause ?? RemovalCause.Tribute });
-        else if (!isFusionMaterial)
+        else if (isFusionMaterial)
+        {
+            if (!banish && !GraveyardBanishes && !IsToken(removed))
+                CardLeftField?.Invoke(new(p, DuelZone.Monster, z, removed, faceDown, defense, DuelZone.Graveyard, owner, RemovalCause.FusionMaterial));
+        }
+        else
             MonsterDestroyed?.Invoke(new(p, z, removed, faceDown, defense)
                 { Cause = destroyedByBattle ? RemovalCause.BattleDestruction :
-                    removalCause ?? RemovalCause.EffectDestruction });
+                    removalCause ?? RemovalCause.EffectDestruction, Banished = banish && !destroyedByBattle && !IsToken(removed) });
     }
 
     private void ReturnMonsterToHand(int player, int zone, bool removeEquipment = true)
     {
         Card card = Monsters[player, zone]!;
+        bool faceDown = MonsterFaceDown[player, zone], defense = DefensePosition[player, zone];
         ClearMonsterSlot(player, zone, removeEquipment);
         int owner = OwnerOr(card, player);
         if (IsToken(card)) return;
-        if (FusionRules.IsFusionMonster(card)) fusionDecks[owner].Add(card);
-        else
+        bool fusion = FusionRules.IsFusionMonster(card);
+        (fusion ? fusionDecks[owner] : hands[owner]).Add(card);
+        CardLeftField?.Invoke(new(player, DuelZone.Monster, zone, card, faceDown, defense, fusion ? DuelZone.FusionDeck : DuelZone.Hand, owner, RemovalCause.ReturnToHand)
+            { HandIndex = fusion ? -1 : hands[owner].Count - 1 });
+        if (!fusion)
         {
-            hands[owner].Add(card);
             CheckExodia(owner);
             RaiseEvent(new(DuelEventKind.MonsterReturnedToHand, owner)
                 { Card = CardEffects.Info(card), FieldSide = player, EffectOfSide = currentEffectSide }, card);

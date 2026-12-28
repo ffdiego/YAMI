@@ -136,7 +136,7 @@ internal static class QueuedDeckSearchChecks
                 "Distinct copies and exact request/owner required");
             try{q.Enqueue(new ShuffleDeckCommand(side));check(false,"Pending choice blocks arbitrary shuffle");}
             catch(InvalidOperationException){check(true,"Pending choice blocks arbitrary shuffle");}
-            int shuffles=0, transfers=0;d.DeckShuffled+=p=>{if(p==side)shuffles++;};d.HandTransferred+=_=>transfers++;
+            int shuffles=0, transfers=0;d.DeckShuffled+=p=>{if(p==side)shuffles++;};d.HandTransferred+=x=>{if(x.Cause is null)transfers++;};
             check(d.TryQueueDeckSearch(request,selected.Target,out _)&&d.PendingCardSelection==request&&
                 d.DeckCount(side)==6&&d.HandFor(side).Count==0,"Search admission is nonmutating");
             q.Tick();gate.Release=false;q.Tick();q.Tick();
@@ -184,7 +184,7 @@ internal static class QueuedDeckSearchChecks
                 "Mandatory exact-owner queued response only");
             int shuffled=0,drawn=0;
             d.DeckShuffled+=p=>{if(p==side)shuffled++;};
-            d.HandTransferred+=_=>drawn++;
+            d.HandTransferred+=x=>{if(x.Cause is null)drawn++;};
             check(d.UsesQueuedHandSelection(request)&&!d.TrySubmitQueuedHandSelection(request with {},chosen.SourceIndex,out _)&&
                 !d.TrySubmitQueuedHandSelection(request,null,out _),"UI adapter rejects stale request and mandatory decline");
             check(d.TrySubmitQueuedHandSelection(request,chosen.SourceIndex,out _)&&d.PendingCardSelection==request&&

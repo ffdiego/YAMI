@@ -102,7 +102,7 @@ internal static class QueuedGraveyardRecoveryChecks
                 "Recovery requires current request, exact occurrence and owner");
             try{q.Enqueue(new DrawCommand(side));check(false,"Unrelated command blocked");}
             catch(InvalidOperationException){check(true,"Unrelated command blocked");}
-            int transfers=0;d.HandTransferred+=_=>transfers++;
+            int transfers=0;d.HandTransferred+=x=>{if(x.Cause is null)transfers++;};
             check(d.UsesQueuedHandSelection(request)&&!d.TrySubmitQueuedHandSelection(request,null,out _)&&
                 !d.TrySubmitQueuedHandSelection(request,1,out _),"UI adapter rejects decline and wrong class");
             check(d.TrySubmitQueuedHandSelection(request,second.SourceIndex,out _)&&

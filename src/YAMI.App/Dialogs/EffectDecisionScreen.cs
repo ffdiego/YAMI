@@ -146,7 +146,7 @@ static partial class Game
     static void DrawEffectDecisionOverlay()
     {
         if (queuedDuel?.PendingDecision is not { } request) return;
-        if (request.Prompt?.Event == ActivationPromptEvent.BattleStep) sceneHiddenTarget = null; // asked about the revealed monster: it is shown before the scene
+        if (request.Prompt?.Event == ActivationPromptEvent.BattleStep) TurnUpHiddenDefender(); // asked about the revealed monster: it is shown before the scene
         // The native type-9 window (RitualDialogScreen) carries the ritual picks.
         if (request.Kind == EffectDecisionKind.RitualTribute && NativeRitualWindowAvailable()) return;
         if (!LoadDialogResources())

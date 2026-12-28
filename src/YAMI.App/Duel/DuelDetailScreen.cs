@@ -88,7 +88,6 @@ static partial class Game
                 return true;
             }
             battleResultHold = NativeBattleResult.HoldUpdates +
-                (attackTargetWasFaceDown ? NativeBattleResult.FaceDownTargetUpdates : 0) +
                 (calculation.Defender is { } defender && !calculation.DefenderRemoved &&
                  !calculation.PlannedDamage.Any(d => d.Side == defender.Target.Side && d.Amount > 0)
                     ? NativeBattleResult.DefenderUnharmedUpdates : 0);
