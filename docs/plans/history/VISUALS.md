@@ -2057,3 +2057,19 @@ demonstração começa com 450 updates parado, não 1800.
   and Light.
 - **Não visto em imagem:** ícones de material de Fusão e da Fusion Gate (só em teste), Crush Card revelando a mão e a quebra no Deck do próprio jogador.
 - 52316 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.
+
+<a id="v70"></a>
+
+## V70 — Fim do duelo com música, brilho em defesa e cartas guardadas na lista
+
+28/12/2026. Assembly, os 468 replays e dois replays filmados no original sob Proton.
+
+- **Fim do duelo:** `demo-1797963508` no original e um golpe final igual no App. Número, reação, queda dos LP, escurecimento e letreiro na mesma ordem. Do `0x43` ao `0x04` são 108 updates no original. A troca de faixa foi
+  conferida pelo registro do App, sem ouvir.
+- **Correção de leitura:** o relato de 13/12/2026 (ACTIONS) dizia que o Joey reage "depois de o LP assentar". O que assenta no estágio 1 é o número do dano, não os LP.
+- **Crush Card:** nas 8 compras vigiadas dos replays, `0x1F` sempre vem, e em 4 delas a carta não é destruída. Filmado no original (`replaycomrelinquishe`, registros 282 e 326) e no App.
+- **Filmado no App**, no clássico e no HD: Bubonic Vermin atacado e a cópia em defesa, Total Defense Shogun, as listas de fora do jogo dos dois lados.
+- **Já estavam certos em defesa:** as Invocações-Especiais por exclusão, Fusão, Monster Reborn e Scapegoat.
+- **Só em código:** Light of Intervention, empate, e o som em si.
+- **Replays pelo App** (`app_replay_timing.sh --fast`): relinquished 21561 quadros (21599 antes) e perdi-por-cartas 21205 (21197 antes), os dois até o último registro.
+- 52319 checks, 60 de 60 duelos de fumaça, 466 de 468 replays em Match, como antes.

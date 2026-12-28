@@ -58,6 +58,9 @@ public static class DuelSoundAssets
 
     public static string StreamFile(int index) => StreamPrefix + streams[index];
 
+    /// <summary>The second field of the entry: the menu's and the duel's music start over; the result's and the scenes' play once.</summary>
+    public static bool Repeats(string stream) => Array.FindIndex(streams, name => StreamPrefix + name == stream) is >= 1 and <= 8;
+
     /// <summary>
     /// Duel music by 0044C320: the opponent's Life Points minus the human player's (relative to
     /// 00A54E5C) of 3000 or more select m_furi (stream 8), -3000 or less m_yuri (7); otherwise the duel
@@ -68,6 +71,9 @@ public static class DuelSoundAssets
     public static string DuelMusic(int playerLife, int opponentLife, int nativeMode = 0) =>
         StreamFile(NativeDuelAudioCues.DuelMusic((ushort)Math.Clamp(opponentLife, 0, ushort.MaxValue),
             (ushort)Math.Clamp(playerLife, 0, ushort.MaxValue), nativeMode).Index);
+
+    /// <summary>The music of the result, asked by the banner itself when it is made (00451B80: stream 9 for the player's victory, 10 for the rest).</summary>
+    public static string ResultMusic(bool won) => StreamFile(won ? 9 : 10);
 
     public static string? Music(string screen) => screen switch
     {

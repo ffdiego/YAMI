@@ -26,6 +26,8 @@ static partial class Game
         public int ShownFocus { get; set; } = -1;
         /// <summary>Whose each card is, and the icons over it.</summary>
         public IReadOnlyList<(bool Own, NativeListCardNote Note)> Marks { get; init; } = [];
+        /// <summary>0040CAF0: a card of the opponent kept face-down outside the game is listed, but only its back is seen.</summary>
+        public bool ShowsBack(int index) => index >= 0 && index < Marks.Count && Marks[index] is { Own: false, Note: var note } && note.HasFlag(NativeListCardNote.HeldByLightforceSword);
         /// <summary>V47: the list is a native window too (0043AD50 → 0043E140).</summary>
         public NativeWindowDrag Drag { get; } = new();
 
@@ -70,6 +72,7 @@ static partial class Game
         bool In(IEnumerable<Card> zone) => zone.Any(held => ReferenceEquals(held, card));
         for (int side = 0; side < 2; side++)
         {
+            if (In(duel.SetAside(side))) return (side == ViewPlayer, NativeListCardNote.Banished | NativeListCardNote.HeldByLightforceSword);
             var note = In(duel.Graveyard(side)) ? NativeListCardNote.Graveyard : In(duel.Banished(side)) ? NativeListCardNote.Banished :
                 In(duel.FusionDeck(side)) ? NativeListCardNote.FusionDeck : In(duel.HandFor(side)) ? NativeListCardNote.Hand :
                 In(duel.DeckSnapshot(side)) ? NativeListCardNote.Deck : NativeListCardNote.None;
@@ -78,6 +81,7 @@ static partial class Game
             {
                 if (note == NativeListCardNote.Graveyard && duel.SentAsFusionMaterial(card)) note |= NativeListCardNote.FusionMaterial;
                 if (note == NativeListCardNote.Banished && duel.BanishedByFusionGate(card)) note |= NativeListCardNote.FusionGate;
+                if (note.HasFlag(NativeListCardNote.Banished) && duel.IsHeld(card)) note |= NativeListCardNote.HeldByDimensionhole;
                 if (duel.AwaitsProperSummon(card)) note |= NativeListCardNote.CannotBeRevived;
             }
             return (side == ViewPlayer, note);
@@ -95,7 +99,7 @@ static partial class Game
             Raylib.DrawTexture(band, at.X - band.Width / 2, at.Y - band.Height / 2, Color.White);
             foreach (var (sprite, x, y) in NativeListCardMarks.IconsOf(note, slot)) Raylib.DrawTexture(graphics.CornerKeyedBitmapTexture(sprite), x, y, Color.White);
         }
-        if (!card.IsMonster) return;
+        if (!card.IsMonster || view.ShowsBack(index)) return;
         var font = graphics.CornerKeyedBitmapTexture(NativePileCount.FontResource);
         int width = font.Width / NativePileCount.Columns;
         foreach (var (glyph, x, y) in NativeListCardMarks.Numbers(card.Attack, card.Defense, slot, width))
@@ -116,11 +120,11 @@ static partial class Game
     static bool listUnderPointer;
     static Card? listCardPointed;
 
-    static void ShowListedCardDetail(Card card)
+    static void ShowListedCardDetail(Card? card)
     {
-        if (ReferenceEquals(detailCard, card) && !detailShowsBack) return;
+        if (ReferenceEquals(detailCard, card) && detailShowsBack == card is null) return;
         detailCard = card;
-        detailShowsBack = false;
+        detailShowsBack = card is null;
         duelDescriptionScroll = 0;
         activatedDetail = false;
     }
@@ -144,11 +148,11 @@ static partial class Game
             Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
             if (!dragging) onCard = FocusSelectionUnderPointer(view, candidateAt, texture.Height);
             listUnderPointer = Hit(ToRectangle(bounds));
-            listCardPointed = onCard && view.Window.SelectedCardIndex is >= 0 and var pointed && pointed < view.Window.TotalCards ? candidateAt(pointed) : null;
+            listCardPointed = onCard && view.Window.SelectedCardIndex is >= 0 and var pointed && pointed < view.Window.TotalCards && !view.ShowsBack(pointed) ? candidateAt(pointed) : null;
             if (view.Window.SelectedCardIndex is >= 0 and var focus && focus < view.Window.TotalCards && (onCard || focus != view.ShownFocus))
             {
                 view.ShownFocus = focus;
-                ShowListedCardDetail(candidateAt(focus));
+                ShowListedCardDetail(view.ShowsBack(focus) ? null : candidateAt(focus));
             }
             // 0043B487: the scroll bar is drawn over the background, under the cards.
             if (view.Scroll is { } scroll && AdvanceAndDrawListScroll(view, scroll, bounds, dragging)) onCard = true;
@@ -213,8 +217,10 @@ static partial class Game
         var rect = ToRectangle(bounds);
         using var space = new WindowSpace(view.Drag, draw: true);
         var middle = DuelCardLayout.FrameCenter(bounds);
-        DrawListCardMarks(view, card, view.Window.CardIndexAtSlot(slot), middle);
-        if (!TryDrawCardFace(card, bounds.X, bounds.Y, bounds.Width, bounds.Height, 0, Color.White))
+        int index = view.Window.CardIndexAtSlot(slot);
+        DrawListCardMarks(view, card, index, middle);
+        if (view.ShowsBack(index)) DrawCardBack(bounds.X, bounds.Y, bounds.Width, bounds.Height);
+        else if (!TryDrawCardFace(card, bounds.X, bounds.Y, bounds.Width, bounds.Height, 0, Color.White))
             Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
         bool focused = view.Window.SelectedSlot == slot;
         Focusable(new(rect.X + view.Drag.OffsetX, rect.Y + view.Drag.OffsetY, rect.Width, rect.Height));

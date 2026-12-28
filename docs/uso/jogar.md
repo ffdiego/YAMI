@@ -47,6 +47,9 @@ Dá para jogar com o mouse, o teclado ou um controle, e misturar os três. As se
 | Botão direito | Backspace | Botão da direita (B, ○) | Troca o que a carta vai fazer (Summon, Set, Activate); cancela; volta |
 | Botão direito fora das cartas com ação | Esc | Start | Pergunta para onde vai o turno: batalha, fim ou continuar |
 
+Para ver as cartas de uma pilha, clique nela: os Cemitérios, o seu Fusion Deck e as cartas fora do jogo, que ficam na seta com um número ao lado de cada
+Cemitério (azul a sua, rosa a do adversário). O botão direito fecha a lista.
+
 | Outras teclas | O que faz |
 | --- | --- |
 | Esc | Fora do duelo, volta; na cena do adversário, pula |

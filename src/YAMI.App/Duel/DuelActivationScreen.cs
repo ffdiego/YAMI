@@ -15,7 +15,7 @@ static partial class Game
     static Card? activationCard;
     static CardBounds activationBounds, activationOrigin;
     static int activationCategory;
-    static bool activationNearSide;
+    static bool activationNearSide, activationInDefense;
     static bool activationReactionPending;
     static bool ActivationBusy => activation.Current is not null;
 
@@ -30,11 +30,22 @@ static partial class Game
         BeginActivation(ToCardBounds(zone), 0, card, origin, revealFromField);
     }
 
-    static void BeginSpellActivation(int centerX, int centerY, int category)
+    static void BeginSpellActivation(int centerX, int centerY, int category, bool inDefense = false)
     {
         const int width = 66, height = 88;
         BeginActivation(new(centerX - width / 2, centerY - height / 2, width, height), category);
+        activationInDefense = inDefense;
     }
+
+    static void BeginMonsterActivation(int side, int slot)
+    {
+        var center = NativeDuelLayout.MonsterCenter(slot, side == ViewPlayer);
+        BeginSpellActivation(center.X, center.Y, category: 1, inDefense: slot is >= 0 and < 5 && duel.DefensePosition[side, slot]);
+    }
+
+    /// <summary>The white card of the glow lies down with a monster in Defense Position (004503E0).</summary>
+    static CardBounds ActivationPlate() =>
+        DuelCardLayout.InTransit(DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(activationBounds)), activationNearSide, activationInDefense, false).Bounds;
 
     static void BeginActivation(CardBounds zone, int category, Card? card = null, Rectangle? origin = null,
         bool revealFromField = false)
@@ -44,6 +55,7 @@ static partial class Game
         activationCard = card;
         activationBounds = zone;
         activationCategory = category;
+        activationInDefense = false;
         if (origin is { } from)
         {
             activationOrigin = ToCardBounds(from);
@@ -80,7 +92,7 @@ static partial class Game
         // first travel update; 72 requests magic_active on its first Update.
         // Do not cross stages in one catch-up batch or consume their cues.
         if (activation.ElapsedUpdates==0 && step.Kind == ActivationStage.Glow)
-            AddLight(LightBurst.Activation, ToRectangle(DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(activationBounds))));
+            AddLight(LightBurst.Activation, ToRectangle(ActivationPlate()));
         if (activation.ElapsedUpdates==0)
             PlayDuelSound(step.Kind switch
             {
@@ -136,7 +148,7 @@ static partial class Game
         DrawActivationSprite(frame.Lower);
         // 00450260 fills a card-sized scratch with 0xFFFFFF; 004505D0 draws it centred
         // with intensity cos >> 9. Linear alpha here; the native blend is not verified.
-        var scratchCard = DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(scratch));
+        var scratchCard = ActivationPlate();
         Raylib.DrawRectangle(scratchCard.X, scratchCard.Y, scratchCard.Width, scratchCard.Height,
             new Color(255, 255, 255, Math.Clamp(frame.Scratch.Opacity, 0, 255)));
         DrawActivationSprite(frame.Upper);

@@ -175,6 +175,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **V67 — Rolagem das listas e cartas que saem da mão.** Status: `Concluído` (27/12/2026). A roda anda uma carta por passo, o Fusion Deck tem a corrente do original, e o motor diz por que cada carta deixa a mão. [Detalhes](docs/plans/VISUALS.md#v67)
 - [x] **V68 — Cartas que saem inteiras do campo e virada do monstro atacado.** Status: `Concluído` (27/12/2026). Morphing Jar #2, Penguin Soldier, Nobleman of Crossout e Fusão com monstros do campo viajam; Sangan traz a carta do Deck; o monstro atacado de costas gira. [Detalhes](docs/plans/VISUALS.md#v68)
 - [x] **V69 — Marcas das listas, carta mostrada na mão e quebra no Deck.** Status: `Concluído` (28/12/2026). As listas mostram dono, lugar, ATK/DEF e a ordem das escolhas; a carta que um efeito traz para a mão é mostrada de frente; Chain Destruction quebra as cartas no Deck. [Detalhes](docs/plans/VISUALS.md#v69)
+- [x] **V70 — Fim do duelo com música, brilho em defesa e cartas guardadas na lista.** Status: `Concluído` (28/12/2026). O Joey reage ao dano antes de os LP caírem; vitória e derrota têm a música do original; o brilho de ativação deita com o monstro em defesa; a lista de fora do jogo mostra as cartas da Lightforce Sword e da Dimensionhole. [Detalhes](docs/plans/VISUALS.md#v70)
 
 ## Trilha AI
 

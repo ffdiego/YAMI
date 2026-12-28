@@ -40,7 +40,7 @@ static partial class Game
         // V40: the removed-from-play pile (region 0F) opens the excludelist window (mode 4).
         for (int player = 0; player < 2; player++)
         {
-            var banished = duel.Banished(player).ToArray();
+            Card[] banished = [.. duel.Banished(player), .. duel.SetAside(player)];
             if (banished.Length == 0 || !Hit(BanishedPileBounds(player == ViewPlayer))) continue;
             if (CreateSelectionList(4, player, banished) is not { } view) return false;
             graveyardBrowse = new(player, banished, view, Zone: DuelZone.Banished);
@@ -51,7 +51,7 @@ static partial class Game
 
     static int BrowsedCount(GraveyardBrowse browse) => browse.Zone switch
     {
-        DuelZone.Banished => duel.Banished(browse.Owner).Count,
+        DuelZone.Banished => duel.Banished(browse.Owner).Count + duel.SetAsideCount(browse.Owner),
         DuelZone.FusionDeck => duel.FusionDeck(browse.Owner).Count,
         _ => VisibleGraveCount(browse.Owner)
     };

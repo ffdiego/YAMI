@@ -9,6 +9,9 @@ public sealed partial class Duel
 {
     private readonly List<(int Side, int Slot, Card Card, bool Defense, bool FaceDown, int DueTurn)> heldMonsters = [];
 
+    /// <summary>A removed monster that comes back at the next Standby Phase.</summary>
+    public bool IsHeld(Card card) => heldMonsters.Any(held => ReferenceEquals(held.Card, card));
+
     internal void HoldMonster(int side, int slot, Card card, bool defense, bool faceDown) =>
         heldMonsters.Add((side, slot, card, defense, faceDown, Turn + 1));
 

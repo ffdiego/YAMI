@@ -25,6 +25,10 @@ public sealed class NativeLifePointPresentation
     public bool HoldConsumption { get; private set; }
     public bool Animating => PendingDelta != 0 || RampCounter < RampEnd || FlashCounter > 0;
     public int PauseRemaining { get; private set; }
+    /// <summary>The persona's reaction to the damage plays between the number and the pause (stage 1, 00403CE0): the Life Points fall only after it.</summary>
+    public bool ReactionHolds { get; set; }
+    /// <summary>The number has arrived and the Life Points have not begun to fall: the moment of the reaction.</summary>
+    public bool ReactionDue => RampCounter >= RampEnd && PauseRemaining > 0 && !Prepared;
     /// <summary>A battle result requested this change before Core applied it (00414110 state 7).</summary>
     public bool Prepared { get; private set; }
     /// <summary>What holds the duel: 0047C4B0 answers busy while the ramp runs or an unheld delta remains; the LP
@@ -44,6 +48,7 @@ public sealed class NativeLifePointPresentation
         HoldConsumption = false;
         PauseRemaining = 0;
         Prepared = false;
+        ReactionHolds = false;
     }
 
     public static int ClampToNativeDisplay(int value) =>
@@ -152,7 +157,7 @@ public sealed class NativeLifePointPresentation
         }
         else if (HoldConsumption && PauseRemaining > 0)
         {
-            if (--PauseRemaining == 0) HoldConsumption = false;
+            if (!ReactionHolds && --PauseRemaining == 0) HoldConsumption = false;
         }
         else if (!HoldConsumption && PendingDelta != 0)
         {

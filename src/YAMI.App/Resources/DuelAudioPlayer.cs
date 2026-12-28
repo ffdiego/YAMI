@@ -177,12 +177,12 @@ internal sealed class DuelAudioPlayer : IDisposable
             StopMusic();
             musicPath=packed?.Name??path;
             // A pack's file that does not play is not asked for again: the next frame takes the original's.
-            if(musicPath is not null) music=LoadMusic(musicPath,packed);
+            if(musicPath is not null) music=LoadMusic(musicPath,packed,DuelSoundAssets.Repeats(path!));
         }
         if(music is { } current) Raylib.UpdateMusicStream(current);
     }
 
-    Music? LoadMusic(string path,PackFile? packed)
+    Music? LoadMusic(string path,PackFile? packed,bool repeats)
     {
         if(failed.Contains(path)) return null;
         GCHandle buffer=default;
@@ -197,7 +197,7 @@ internal sealed class DuelAudioPlayer : IDisposable
             stream=Raylib.LoadMusicStreamFromMemory(packed?.Extension??".wav",bytes);
             valid=Raylib.IsMusicValid(stream);
             if(!valid) throw new InvalidDataException("Could not decode the music.");
-            stream.Looping=true;
+            stream.Looping=repeats;
             Raylib.SetMusicVolume(stream,0.35f);
             Raylib.PlayMusicStream(stream);
             Console.WriteLine($"[audio] Music stream: {path} ({Raylib.GetMusicTimeLength(stream):F1} s)");

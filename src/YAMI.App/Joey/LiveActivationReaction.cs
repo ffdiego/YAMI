@@ -229,8 +229,10 @@ static partial class Game
     }
     static bool tributeSummonReactionRunning;
 
-    // Native 043 stage 1: the reaction starts once the Life Points display settles (00408470).
+    // Native 043 (00408470): the number of the damage arrives (stage 0), the persona reacts with the Life Points still whole (1), and only then
+    // they fall (3). Filmed: demo-1797963508, the last damage, where the banner and its music follow the fall at once.
     static PersonaReaction? pendingDamageReaction;
+    static int pendingDamageSide;
     static bool damageReactionRunning;
 
     static void BeginDamageReaction(DamageCommand damage)
@@ -239,12 +241,12 @@ static partial class Game
         bool own = damage.Side != ViewPlayer;
         // Damage the persona ignores must not cancel its own reaction still waiting for the Life Points to settle.
         var request = Reacting.Damage(own, duel.Life[damage.Side], damage.Amount);
-        if (own || request is not null) pendingDamageReaction = request;
+        if (own || request is not null) (pendingDamageReaction, pendingDamageSide) = (request, damage.Side);
     }
 
     static void AdvancePendingDamageReaction()
     {
-        if (pendingDamageReaction is not { } request || LifePresentationBusy || liveReaction is not null) return;
+        if (pendingDamageReaction is not { } request || LifePresentationBusy && !lifeDisplays[pendingDamageSide].ReactionDue || liveReaction is not null) return;
         pendingDamageReaction = null;
         damageReactionRunning = StartLiveReaction(request);
     }

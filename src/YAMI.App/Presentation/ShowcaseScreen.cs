@@ -197,7 +197,7 @@ static partial class Game
     }
 
     /// <summary>E16: a monster that took Tributes is shown over its zone and slammed onto it; the others keep the original's flight.</summary>
-    static bool SlamsDown(CardFlight card) => ExtraAnimations && landingTributes > 0 && card is { Spell: false, Hidden: false };
+    static bool SlamsDown(CardFlight card) => ExtraAnimations && landingTributes > 0 && card is { Spell: false, Hidden: false, Defense: false };
 
     static void DrawTributeLanding(CardFlight card)
     {

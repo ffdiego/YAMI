@@ -123,6 +123,16 @@ internal static class NativeLifeDeltaChecks
             check(held.Displayed == Math.Max(0, start - damage) && !held.CommandBusy,
                   $"Battle LP {start}-{damage}: pause, release and consumption reach the clamped total");
         }
+        var reacting = new NativeLifePointPresentation(1500) { ReactionHolds = true };
+        reacting.SetLogicalLife(0, pauseUpdates: pause);
+        for (int i = 0; i < NativeLifePointPresentation.RampUpdates + 60; i++) reacting.AdvanceNativeUpdate();
+        bool waited = reacting is { Displayed: 1500, ReactionDue: true, CommandBusy: true };
+        reacting.ReactionHolds = false;
+        for (int i = 0; i < pause; i++) reacting.AdvanceNativeUpdate();
+        bool paused = reacting is { Displayed: 1500, ReactionDue: false };
+        for (int i = 0; i < 15; i++) reacting.AdvanceNativeUpdate();
+        check(waited && paused && reacting is { Displayed: 0, CommandBusy: false }, "V70: the Life Points wait for the reaction to the damage, then fall");
+
         var unused = new NativeLifePointPresentation(8000);
         unused.PrepareHeldChange(-400, -1);
         unused.CancelNativeChange();

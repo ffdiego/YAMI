@@ -9,12 +9,15 @@ static partial class Game
     static NativeDuelDim duelResultDim = new() { Target = true };
     static int duelResultUpdates;
     static bool duelResultAcknowledged;
+    /// <summary>From the end of the duel until its last scene is over.</summary>
+    static string? resultMusic;
 
     static void ResetDuelResultNotice()
     {
         duelResultUpdates = 0;
         duelResultDim = new() { Target = true };
         matchBoard = null;
+        resultMusic = null;
         duelResultAcknowledged = false;
         duelResultClock.Reset();
     }
@@ -22,13 +25,14 @@ static partial class Game
     static void DrawDuelResultNotice(TimeSpan elapsed)
     {
         if (!duel.GameOver || SpiritSceneBusy || (duel.ExodiaWinner is not null && ExodiaOpeningQueued)) return;
-        // 0x43 holds the queue through Joey's reaction to the last damage; the duel ends after it.
-        if (pendingDamageReaction is not null || damageReactionRunning) return;
+        // 0x43 holds the queue through Joey's reaction to the last damage and the fall of the Life Points; the duel ends when they reach zero.
+        if (pendingDamageReaction is not null || damageReactionRunning || LifePresentationBusy) return;
 
         bool liveCpuResult = !HotSeat && labSession is null;
         if (liveCpuResult && (MotionBusy || queuedDuel?.IsBusy == true)) return;
         if (demoPlayer is not null) { LeaveDuel("menu"); return; } // the demonstration gives no result
         KeepFinishedDuel();
+        resultMusic ??= DuelSoundAssets.ResultMusic(!duel.IsDraw && duel.Winner == ViewPlayer);
         watching?.Step(); // compares the end with the recorded one
 
         const int fullBanner = NativeDuelEndFrame.MaxCounter / NativeDuelEndFrame.UpdateIncrement;

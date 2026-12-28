@@ -847,6 +847,23 @@ Status: `Concluído` (28/12/2026), fechando os três pontos em aberto do V67 e d
   painel. A do adversário vira antes e desvira depois, 8 updates cada. Vale também para as cartas reveladas pela Crush Card. O tempo já era esperado.
 - **Quebra no Deck** (`0x79`, região 0D): cada carta destruída pela Chain Destruction quebra na pilha, de costas.
 
-Aberto: os ícones da Dimensionhole e da Lightforce Sword (0x200 e 0x400), porque as cartas guardadas por elas não entram na nossa lista de cartas fora do jogo.
+Os ícones da Dimensionhole e da Lightforce Sword ficaram para o [V70](#v70).
 
 [Relato](history/VISUALS.md#v69)
+
+## V70 — Fim do duelo com música, brilho em defesa e cartas guardadas na lista
+
+<a id="v70"></a>
+
+Status: `Concluído` (28/12/2026), a partir de achados do mantenedor.
+
+- **Ordem do dano** (`0x43`, `00408470`): o número chega, o personagem reage com os LP ainda inteiros, vem a pausa de 11 updates e só então os LP caem. O App fazia os LP caírem antes da reação. A duração total é a mesma.
+- **Música do resultado** (`00451B80`): o próprio letreiro a pede ao ser criado, junto com o escurecimento: `m_win.wav` na vitória, `m_lose.wav` na derrota e no empate. O App não tocava nenhuma. Como o letreiro segue a queda
+  dos LP, a música entra quando eles chegam a zero.
+- **Repetição** (`005F0A30`, segundo campo): as músicas do menu e do duelo recomeçam; as do resultado e das cenas tocam uma vez.
+- **Brilho de ativação** (`004503E0`): a carta branca do brilho tem largura e altura trocadas quando o monstro está em defesa, como num FLIP atacado.
+- **Invocação comum em defesa** (`0044FA10`): a carta chega girando e o arco-íris fica deitado (Total Defense Shogun, Light of Intervention).
+- **Lista de fora do jogo** (clique na seta): inclui a carta guardada pela Lightforce Sword, com o ícone dela. A do adversário aparece só de costas (`0040CAF0`). A guardada pela Dimensionhole ganhou o ícone.
+- **Crush Card:** o original mostra toda carta comprada nos três turnos, destruída ou não. O App já fazia assim.
+
+[Relato](history/VISUALS.md#v70)

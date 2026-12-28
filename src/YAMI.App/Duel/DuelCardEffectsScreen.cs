@@ -42,7 +42,7 @@ static partial class Game
     sealed record ControlTravel(MonsterControlTransfer Transfer, CardTravelPose From, CardTravelPose To) : CardEffect;
     sealed record GraveyardTravel(Card Card, CardTravelPose From, CardTravelPose To, int GraveyardSide) : CardEffect;
     sealed record SetPlacement(int Player, int Zone, bool Spell, CardPoint[] ParticleOrigins, bool Field = false) : CardEffect;
-    sealed record NormalSummonPlacement(Card Card, int Player, int Zone) : CardEffect;
+    sealed record NormalSummonPlacement(Card Card, int Player, int Zone, bool Defense) : CardEffect;
     sealed record SpecialSummonPlacement(DuelSpecialSummon Summon, bool RevealDetailOnStart) : CardEffect;
     sealed record GeneralFusionPlacement(DuelSpecialSummon Summon, NativeFusionPlayback Playback,
         string[] Miniatures, CardBounds[] Sizes) : CardEffect;
@@ -274,7 +274,7 @@ static partial class Game
     {
         // Native 0044F9F0: 33 updates. Core has already applied the summon.
         // The same queue keeps the visual presentation after the hand flight.
-        QueueCardEffect(new NormalSummonPlacement(card, player, zone), NativeNormalSummonFrame.Updates);
+        QueueCardEffect(new NormalSummonPlacement(card, player, zone, duel.DefensePosition[player, zone]), NativeNormalSummonFrame.Updates);
         QueueJinzoSuppression(card,player,zone);
     }
 
@@ -917,7 +917,7 @@ static partial class Game
         {
             float scale = frame.ScaleFixed16 / 65536f;
             float width = sprite.Width * scale, height = sprite.Height * scale;
-            DrawTableCard(summon.Card, new(center.X, center.Y, width, height), new(width / 2, height / 2), summon.Player == ViewPlayer ? 0 : 180, tint);
+            DrawTableCard(summon.Card, new(center.X, center.Y, width, height), new(width / 2, height / 2), DuelCardLayout.OnBoard(DuelCardZone.Monster, summon.Player == ViewPlayer, summon.Zone, summon.Defense, false).Degrees, tint);
             return;
         }
 
@@ -926,7 +926,8 @@ static partial class Game
         // Exact horizontal offset and native +18 blend require assembly.
         var rainbow=graphics.Texture(NativePlacementAssets.Rainbow);
         foreach(var strip in NativeSummonRainbow.Strips(frame.ScrollPixels,
-            rainbow.Width,rainbow.Height,DuelCardLayout.MiniWidth,DuelCardLayout.MiniHeight,center))
+            rainbow.Width,rainbow.Height,summon.Defense?DuelCardLayout.MiniHeight:DuelCardLayout.MiniWidth, // 0044FB69
+            summon.Defense?DuelCardLayout.MiniWidth:DuelCardLayout.MiniHeight,center))
             Raylib.DrawTexturePro(rainbow,ToRectangle(strip.Source),ToRectangle(strip.Destination),
                 System.Numerics.Vector2.Zero,0,tint);
     }

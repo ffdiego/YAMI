@@ -15,6 +15,11 @@ internal static class NativeListCardMarksChecks
               gate.Select(icon => icon.X).SequenceEqual([373, 389, 405]), "V69: several icons stand side by side, in the order of the bits");
         check(!NativeListCardMarks.IconsOf(NativeListCardNote.None, slot).Any(), "V69: no icon for a card of no known place");
 
+        var kept = NativeListCardMarks.IconsOf(NativeListCardNote.Banished | NativeListCardNote.HeldByLightforceSword, slot).ToArray();
+        check(kept.Length == 2 && kept[1].Sprite.EndsWith("list_fusatu.bmp") &&
+              NativeListCardMarks.IconsOf(NativeListCardNote.HeldByDimensionhole, slot).Single().Sprite.EndsWith("list_hole.bmp"),
+              "V70: a card kept by Lightforce Sword or Dimensionhole says which one keeps it");
+
         var numbers = NativeListCardMarks.Numbers(1700, 0, slot, 6).ToArray();
         check(numbers[0] == (NativeListCardMarks.SeparatorGlyph, 394, 354) &&
               numbers.Skip(1).Take(4).SequenceEqual([(0, 388, 354), (0, 382, 354), (7, 376, 354), (1, 370, 354)]) &&

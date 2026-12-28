@@ -10,6 +10,9 @@ public enum NativeListCardNote
     CannotBeRevived = 0x40,
     FusionMaterial = 0x80,
     FusionGate = 0x100,
+    /// <summary>Kept outside the game until it comes back.</summary>
+    HeldByDimensionhole = 0x200,
+    HeldByLightforceSword = 0x400,
 }
 
 /// <summary>

@@ -133,6 +133,9 @@ public sealed partial class Duel
     /// <summary>How many of the side's cards are kept face-down outside the field.</summary>
     public int SetAsideCount(int side) => setAsideCards.Count(held => held.Owner == side);
 
+    /// <summary>Those cards. Only their owner may see their faces.</summary>
+    public IEnumerable<Card> SetAside(int side) => setAsideCards.Where(held => held.Owner == side).Select(held => held.Card);
+
     /// <summary>The card whose effect gives a set-aside card back to the side now (Lightforce Sword), or null.</summary>
     public Card? SetAsideReturnedBy(int side) => setAsideCards.FirstOrDefault(held => held.Owner == side && held.DueTurn <= Turn).Source;
 

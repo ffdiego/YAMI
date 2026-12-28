@@ -300,10 +300,10 @@ static partial class Game
             NativeDuelLayout.MonsterCardWidth, NativeDuelLayout.MonsterCardHeight);
     }
 
-    static void BeginFlight(Card card, int player, int zone, Rectangle origin, bool spell, bool hidden, bool field = false)
+    static void BeginFlight(Card card, int player, int zone, Rectangle origin, bool spell, bool hidden, bool field = false, bool defense = false)
     {
         if (!presentation.Style.PlayAnimations) return;
-        var planned = new CardFlight(card, hidden, !spell && hidden, player, zone, spell, origin,
+        var planned = new CardFlight(card, hidden, !spell && (hidden || defense), player, zone, spell, origin,
             ToRectangle(DuelCardLayout.OnBoard(field ? DuelCardZone.Field : spell ? DuelCardZone.Spell : DuelCardZone.Monster,
                 player == ViewPlayer, zone, false, hidden).Bounds), field);
         if (!spell && HasQueuedTributesFor(player))
@@ -627,8 +627,7 @@ static partial class Game
         }
         else if (step.Action == CpuAction.Position && step.SourceZone is int zone && duel.MonsterWasFlipped[step.Player, zone])
         {
-            var center = NativeDuelLayout.MonsterCenter(zone, step.Player == ViewPlayer);
-            BeginSpellActivation(center.X, center.Y, category: 1);
+            BeginMonsterActivation(step.Player, zone);
             ShowActivatedDetail(card);
         }
     }

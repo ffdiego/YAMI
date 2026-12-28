@@ -40,7 +40,7 @@ internal static class LiveExclusionChecks
             kept.TryCaptureCardTarget(owner,DuelZone.Hand,1,out var second);
             keepQueue.EnqueueBatch([new SetAsideFromHandCommand(owner,second,9,template)]);
             for(int i=0;i<100&&keepQueue.IsBusy;i++)keepQueue.Tick();
-            check(gone.Count==1 && gone[0]==new DuelBanishment(owner,DuelZone.Hand,null){Moved=template,Index=1} && kept.SetAsideCount(owner)==1 &&
+            check(gone.Count==1 && gone[0]==new DuelBanishment(owner,DuelZone.Hand,null){Moved=template,Index=1} && kept.SetAsideCount(owner)==1 && kept.SetAside(owner).Single().Id==template.Id &&
                 kept.SetAsideCount(1-owner)==0 && kept.Banished(owner).Count==0 && kept.HandFor(owner).Count==1,
                 "V26: a card kept outside the field leaves the hand face-down, for the viewer to see it go");
             foreach(var e in events)

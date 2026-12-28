@@ -228,7 +228,7 @@ static partial class Game
                 if (preview.Origin is { } from)
                 {
                     handLayouts[side].RemoveAt(a.SourceIndex);
-                    BeginFlight(a.Card, side, slot, from, spell, set, field);
+                    BeginFlight(a.Card, side, slot, from, spell, set, field, defense: !spell && duel.DefensePosition[side, slot]);
                     if (PersonaTriggers.SetReacts(a)) BeginLiveSetReaction(a);
                     if (set) QueueSetEffect(side, slot, spell, field);
                     else QueueNormalSummonEffect(a.Card, side, slot);
@@ -265,7 +265,6 @@ static partial class Game
             case ActionPresentationKind.Flip:
             {
                 ShowActivatedDetail(a.Card);
-                var center = NativeDuelLayout.MonsterCenter(slot, near);
                 bool flipSummon = preview.Command is FlipCommand;
                 bool flipEffect = PersonaTriggers.FlipEffectReacts(duel, a, preview.Command, out bool battleFlip);
                 void Glow()
@@ -273,7 +272,7 @@ static partial class Game
                     // Native 0xAD (00407440 -> 00403C80 -> 00403770) reacts before the FLIP effect's use (0x72);
                     // the glow waits for the reaction (AdvanceLiveActivationReaction) and is hidden meanwhile.
                     if (flipEffect) BeginFlipEffectReaction(side, battle: battleFlip);
-                    BeginSpellActivation(center.X, center.Y, category: 1);
+                    BeginMonsterActivation(side, slot);
                 }
                 if (flipSummon && presentation.Style.PlayAnimations)
                 {

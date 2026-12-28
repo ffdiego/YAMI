@@ -60,6 +60,7 @@ static partial class Game
                 NativeLifePointPresentation.CommandPauseUpdates);
         }
         int updates = lifeClock.Advance(elapsed, presentation.Style);
+        foreach (var display in lifeDisplays) display.ReactionHolds = pendingDamageReaction is not null || damageReactionRunning;
         for (int player = 0; player < lifeDisplays.Length; player++)
             for (int update = 0; update < updates && lifeDisplays[player].Animating; update++)
                 lifeDisplays[player].AdvanceNativeUpdate();

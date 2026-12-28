@@ -20,6 +20,10 @@ internal static class DuelSoundAssetChecks
             DuelSoundAssets.DuelMusic(8000, 5001)==DuelSoundAssets.StreamPrefix+"m_duel2.wav" &&
             DuelSoundAssets.DuelMusic(8000, 8000, nativeMode: 3)==DuelSoundAssets.StreamPrefix+"m_duel1.wav",
             "V18: duel music by Life Point difference and mode (0044C320, stream bank 005F0A30)");
+        check(DuelSoundAssets.ResultMusic(won: true)==DuelSoundAssets.StreamPrefix+"m_win.wav" &&
+            DuelSoundAssets.ResultMusic(won: false)==DuelSoundAssets.StreamPrefix+"m_lose.wav" &&
+            !DuelSoundAssets.Repeats(DuelSoundAssets.ResultMusic(true)) && DuelSoundAssets.Repeats(DuelSoundAssets.DuelMusic(8000, 5000)),
+            "V70: the result has its own music, played once (00451B80, 005F0A30)");
         check(DuelSoundAssets.Music("duel")==DuelSoundAssets.StreamPrefix+"m_duel2.wav" &&
             DuelSoundAssets.Music("cards")==DuelSoundAssets.Music("menu") &&
             DuelSoundAssets.Music("coin-review") is null,

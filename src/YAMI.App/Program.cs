@@ -414,7 +414,7 @@ static partial class Game
             if (Raylib.IsKeyPressed(KeyboardKey.F11)) ToggleFullscreen();
             if (!measuringEffects) ApplyFrameRate(); // the window may have moved to another monitor
             else if (AdvanceEffectMeasure()) break;
-            duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
+            duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen is "duel" or "result-bust" && resultMusic is not null ? resultMusic : screen == "duel" && duel is not null
                 ? cutInMusic ?? DuelSoundAssets.DuelMusic(musicLife[0], musicLife[1], nativeMode: liveMatch is null ? 0 : 1) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
             if (reactionLog) LogSlowFrame();
