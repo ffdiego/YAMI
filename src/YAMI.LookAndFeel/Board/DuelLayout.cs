@@ -41,6 +41,11 @@ public abstract class DuelLayout
     public virtual int FloatingCardHeight => 0;
     public virtual DuelTextPlace? Text(int width) => null;
     public abstract DuelLifePlace Life(bool near, int width);
+
+    /// <summary>The inspected card in the Card List and in the Deck Construction, on the left under their signs (<see cref="ListSigns"/>); as much
+    /// on its right as on its left. Null: the original's small card with the text under it.</summary>
+    public virtual CardBounds? CardBesideLists => null;
+    public const int ListSigns = 88;
 }
 
 /// <summary>The original's screen. The App draws it with the original's own positions, not from here.</summary>

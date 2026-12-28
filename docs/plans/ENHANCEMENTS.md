@@ -479,3 +479,19 @@ do `Voice.dat`. Os nomes estão em [YAMI.Tools](../uso/yami-tools.md#sons).
 Aberto: o pacote em si. O repositório não leva sons de terceiros.
 
 Status: `Concluído`. [Relato](history/UI.md#e25)
+
+## E26
+
+<a id="e26"></a>
+
+**Carta alta na Card List e na Deck Construction: feito** (28/12/2026; pedido do mantenedor; `DuelLayout.CardBesideLists`). Rolar o texto da carta era incômodo. Com o visual Tall card (E13), as duas telas mostram a carta do tamanho do duelo,
+e o texto se lê nela mesma. O painel de texto sai.
+
+- O resto da tela anda para a direita. Em 16:9 a Card List fica com 12 colunas (eram 14) e a Deck Construction com uma coluna no baú, ao lado do deck.
+- Em 16:10 o baú volta a ser a gaveta do original. Em 4:3 sobram faixas pretas, como no duelo.
+- Na Deck Construction, a placa BACK do original fica ao lado da outra placa, no alto.
+- Na Card List, a roda do mouse vira a página em qualquer lugar.
+- F4 e o visual sem Enhanced continuam com o painel do original.
+- A troca de cartas do Match Duel (CARD SWAP) não mudou.
+
+Status: `Concluído`. [Relato](history/UI.md#e26)

@@ -15,8 +15,10 @@ static partial class Game
     static void DrawCards()
     {
         // On a wide window the shutter is wider and has more columns; what is on its right moves along (U3).
-        int extra = logicalWidth - 800;
-        DrawCardListBackground(extra);
+        int extra = ListWidth - 800;
+        using (new CanvasShift(ListShift)) DrawCardListBackground(extra);
+        DrawTallCardWall();
+        using var beside = new CanvasShift(ListShift);
         Raylib.DrawTexture(graphics.Texture(@"j\list\e_cardlistmoji2.bmp"), 205, 0, Color.White);
         bool back = Raylib.CheckCollisionPointRec(mouse, new Rectangle(692 + extra, 0, 108, 93));
         Focusable(new(692 + extra, 0, 108, 93));
@@ -47,7 +49,7 @@ static partial class Game
         if (PageArrow(CardListResources.Right, Moved(resources.Next, extra / 2), page < lastPage)) turn = 1;
         if (KeyTyped(KeyboardKey.PageUp)) turn = -1;
         if (KeyTyped(KeyboardKey.PageDown)) turn = 1;
-        if (mouse.X >= 210 && wheel != 0) turn = -wheel;
+        if ((mouse.X >= 210 || TallCard is not null) && wheel != 0) turn = -wheel;
         if (turn != 0 && Math.Clamp(page + turn, 0, lastPage) is var next && next != page)
         {
             page = next;
@@ -74,9 +76,32 @@ static partial class Game
         if (ActiveCardFaces is { Pending: 0 } faces)
             foreach (var card in found.Skip(first + grid.PageSize).Take(grid.PageSize)) faces.Request(card);
 
+        if (TallCard is { } tall) { using (new CanvasShift(-ListShift)) DrawInspectedCard(tall, found[selected]); return; }
         DrawLoadingArtwork(found[selected], 6, 87, 200, 290);
         if (mouse.X < 210) detailScroll -= wheel * 3;
         DrawCardListText(found[selected]);
+    }
+
+    /// <summary>The inspected card at the duel's size, where the layout gives it to these screens: its own text is large enough, so there is none beside it.</summary>
+    static CardBounds? TallCard => screen is "deck" or "cards" ? ActiveDuelLayout.CardBesideLists : null;
+    /// <summary>How far the rest of the screen goes to the right to make room for it, and what is left for that rest.</summary>
+    static int ListShift => TallCard is { } card ? 2 * card.X + card.Width - ListPanelWidth : 0;
+    static int ListWidth => logicalWidth - ListShift;
+    const int ListPanelWidth = 217;
+
+    /// <summary>The wall of list_bg.bmp behind the tall card, without the board of the text.</summary>
+    static void DrawTallCardWall()
+    {
+        if (TallCard is null) return;
+        var art = graphics.Texture(@"j\list\list_bg.bmp");
+        // The plain part of the wall, between the poster and the board, and the edge of the shutter.
+        const int wall = 205, bricks = 83, plain = 185, board = 325;
+        void Piece(int x, int width, int at, int wide) =>
+            Raylib.DrawTexturePro(art, new(x, plain, width, board - plain), new(at, bricks, wide, DuelLayout.Height - bricks), Vector2.Zero, 0, Color.White);
+        Piece(0, wall, 0, ListShift + wall);
+        Piece(wall, ListPanelWidth - wall, ListShift + wall, ListPanelWidth - wall);
+        Raylib.DrawTextureRec(art, new(0, 0, wall, bricks), new(0, 0), Color.White);
+        Raylib.DrawTextureRec(art, new(300, 0, ListShift, bricks), new(wall, 0), Color.White);
     }
 
     /// <summary>list_bg.bmp, pulled apart where that does not show: the shutter's slats and the dark floor are stretched, the

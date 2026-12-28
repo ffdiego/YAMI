@@ -14,6 +14,9 @@ static class DuelLayoutChecks
         DuelLayout[] enhanced = [.. high.Layouts, .. high.ShelvedLayouts];
         check(plain[0] is ClassicDuelLayout && enhanced[0] is ClassicDuelLayout && enhanced.Select(l => l.Id).Distinct().Count() == enhanced.Length &&
             plain.All(l => enhanced.Any(e => e.Id == l.Id)), "E13 the original's layout is the default, and Enhanced keeps the plain ones");
+        check(originals.DefaultLayout.CardBesideLists is null && high.DefaultLayout is { CardBesideLists: { } beside } tall && tall.Card(DuelLayout.Wide) is { } inDuel &&
+            (beside.Width, beside.Height) == (inDuel.Width, inDuel.Height) && beside.Y >= DuelLayout.ListSigns && beside.Y + beside.Height <= DuelLayout.Height,
+            "E26 the lists show the inspected card as large as the duel does, under their signs; the original's look keeps its own panel");
         foreach (var layout in enhanced)
             foreach (double shape in new[] { 4 / 3.0, 16 / 10.0, 16 / 9.0, 21 / 9.0, 0.6 })
             {

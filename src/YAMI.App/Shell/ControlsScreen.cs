@@ -135,9 +135,9 @@ static partial class Game
 
     /// <summary>Something that can be pressed, drawn in this frame: the arrows stop at it in the next one.</summary>
     /// <param name="edge">In a list that scrolls: what an arrow does at its first or last line; true when it did something.</param>
-    static void Focusable(Rectangle area, Func<PointerDirection, bool>? edge = null) => focusDrawn.Add(new(new(area.X, area.Y, area.Width, area.Height), edge));
+    static void Focusable(Rectangle area, Func<PointerDirection, bool>? edge = null) => focusDrawn.Add(new(new(area.X + canvasShift, area.Y, area.Width, area.Height), edge));
 
-    static bool PointerOnTarget => focusTargets.Any(target => target.Area.Contains(mouse.X, mouse.Y));
+    static bool PointerOnTarget => focusTargets.Any(target => target.Area.Contains(mouse.X + canvasShift, mouse.Y));
 
     static void MoveScreenFocus()
     {
@@ -149,7 +149,7 @@ static partial class Game
         bool sideways = arrowControl is PointerDirection.Left or PointerDirection.Right;
         if (focusTargets.Count == 0 || screen is "two-player" or "janken" || screen == "duel" && deckDialog is null && (!ListWindowOpen || sideways)) return;
         if (arrowControl is null && !confirmControl.Pressed) return;
-        var pointer = new Vector2(mouse.X, mouse.Y);
+        var pointer = new Vector2(mouse.X + canvasShift, mouse.Y);
         if (pointerGlide.Active) pointer = new(pointerGlide.Target.X, pointerGlide.Target.Y);
         int on = focusTargets.FindLastIndex(target => target.Area.Contains(pointer.X, pointer.Y));
         var areas = focusTargets.Select(target => target.Area).ToList();
@@ -173,7 +173,7 @@ static partial class Game
         void GoTo(int index)
         {
             var area = areas[index];
-            GlidePointer((int)(area.X + area.Width / 2), (int)(area.Y + area.Height / 2));
+            GlidePointer((int)(area.X + area.Width / 2) - canvasShift, (int)(area.Y + area.Height / 2));
         }
     }
 

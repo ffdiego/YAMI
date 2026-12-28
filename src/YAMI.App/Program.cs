@@ -77,7 +77,7 @@ static partial class Game
     const int WidestLogicalWidth = 1068;
 
     static int LogicalWidth() => screen is "duel" ? DuelWidth() : screen is "deck" or "cards"
-        ? Math.Clamp((int)MathF.Round(600f * Raylib.GetScreenWidth() / Math.Max(1, Raylib.GetScreenHeight())), 800, WidestLogicalWidth) : 800;
+        ? Math.Clamp((int)MathF.Round(600f * Raylib.GetScreenWidth() / Math.Max(1, Raylib.GetScreenHeight())), 800 + ListShift, WidestLogicalWidth) : 800;
 
     /// <summary>BeginScissorMode in logical 800x600 coordinates (the camera does not scale scissors).</summary>
     static void BeginLogicalScissor(int x, int y, int width, int height) =>

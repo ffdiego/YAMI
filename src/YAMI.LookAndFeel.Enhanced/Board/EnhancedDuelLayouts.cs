@@ -19,6 +19,7 @@ public class TallCardDuelLayout : DuelLayout
     private const int Band = 44, CardHeight = Height - 2 * Band - 8, CardWidth = CardHeight * 59 / 86, Panel = CardWidth + 20;
     public override string Id => "tall-card";
     public override string Name => "Tall card";
+    public override CardBounds? CardBesideLists => new((Panel - CardWidth) / 2, ListSigns + 2, CardWidth, CardHeight);
     public override int Width(double windowShape) => Math.Clamp((int)Math.Round(Height * windowShape), Panel + TableWidth, Wide);
     public override int TableLeft(int width) => Panel;
     public override CardBounds? Card(int width) => new((Panel - CardWidth) / 2, (Height - CardHeight) / 2, CardWidth, CardHeight);

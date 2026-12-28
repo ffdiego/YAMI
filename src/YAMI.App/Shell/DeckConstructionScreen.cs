@@ -40,7 +40,7 @@ static partial class Game
     static string deckNotice = "";
     static double deckNoticeUntil;
 
-    static int TrunkRightX => logicalWidth - 33;
+    static int TrunkRightX => ListWidth - 33;
     static int TrunkOpenX => Math.Min(TrunkClosedX, TrunkRightX - TrunkArtWidth);
     static bool TrunkBeside => TrunkOpenX == TrunkClosedX;
     static bool TrunkShown => trunkOpen || TrunkBeside;
@@ -83,16 +83,21 @@ static partial class Game
     static void DrawDeckConstruction()
     {
         bool input = deckDialog is null && !trunkSortOpen && !ConsoleCapturesInput;
-        DrawKeyed("kabegami\\kabegami_l_e.bmp", 0, 0);
+        if (TallCard is null) DrawKeyed("kabegami\\kabegami_l_e.bmp", 0, 0);
+        else DrawTallDeckPanel();
+        using var beside = new CanvasShift(ListShift);
         Raylib.DrawTexture(graphics.Texture(DeckArt + "kabegami\\kabegami_c.bmp"), 217, 0, Color.White);
         Card? hovered = DrawDeckZones(input);
         hovered = DrawTrunk(input) ?? hovered;
         if (hovered is not null && !deckDragging && !ReferenceEquals(hovered, deckDetail)) (deckDetail, deckTextScroll) = (hovered, 0);
         DrawDeckCounters();
-        DrawDeckDetail(input);
-        if (DeckButton("export", 10, 59, input)) OpenDeckFiles(DeckDialogKind.Export);
-        if (DeckButton("import", 112, 59, input)) OpenDeckFiles(DeckDialogKind.Import);
-        if (DeckButton("back", 61, 548, input)) LeaveDeckConstruction();
+        using (new CanvasShift(-ListShift))
+        {
+            DrawDeckDetail(input);
+            if (DeckButton("export", 10, 59, input)) OpenDeckFiles(DeckDialogKind.Export);
+            if (DeckButton("import", 112, 59, input)) OpenDeckFiles(DeckDialogKind.Import);
+            if (DeckButton("back", BackSign.X + 15, BackSign.Y + 5, input)) LeaveDeckConstruction();
+        }
         UpdateDeckDrag(input);
         DrawDeckNotice();
         if (trunkSortOpen) DrawTrunkSortMenu();
@@ -197,6 +202,11 @@ static partial class Game
     {
         deckPreview.Show(deckDetail);
         deckPreview.Advance(presentation.Style.PlayAnimations ? Raylib.GetFrameTime() * presentation.Style.UpdatesPerSecond : 16);
+        if (TallCard is { } tall)
+        {
+            DrawInspectedCard(tall, deckPreview.Shown, (float)deckPreview.Opacity(SmoothMotion), (float)deckPreview.Width(SmoothMotion));
+            return;
+        }
         DrawTurningCard(deckPreview.Shown, 8, 90, 200, 290, deckPreview.Width(SmoothMotion), deckPreview.Opacity(SmoothMotion));
         if (deckDetail is not { } card) return;
         var area = new CardBounds(13, 392, 174, card.IsMonster ? 126 : 142);
@@ -207,6 +217,26 @@ static partial class Game
         Raylib.DrawRectangle(13, 522, 174, 1, new Color(30, 30, 30, 255));
         DrawDetailMonsterRow(card, duelTheme.DetailTextFont(bold: true), NativeDetailPanel.EnglishTextSize, 13, 187, 525);
     }
+
+    /// <summary>The bricks of kabegami_l behind the tall card, with the sign of the original on top.</summary>
+    static void DrawTallDeckPanel()
+    {
+        var art = graphics.CornerKeyedBitmapTexture(DeckArt + "kabegami\\kabegami_l_e.bmp");
+        const int top = 208, height = 106, from = 4, width = 200, edge = 205;
+        int right = ListShift + edge;
+        for (int y = 0; y < DuelLayout.Height; y += height)
+        {
+            int tall = Math.Min(height, DuelLayout.Height - y);
+            for (int x = 0; x < right; x += width) Raylib.DrawTextureRec(art, new(from, top, Math.Min(width, right - x), tall), new(x, y), Color.White);
+            Raylib.DrawTextureRec(art, new(edge, top, ListPanelWidth - edge, tall), new(right, y), Color.White);
+        }
+        Raylib.DrawTextureRec(art, new(0, 0, DeckSignWidth, DuelLayout.ListSigns), new(0, 0), Color.White);
+        Raylib.DrawTextureRec(art, new(46, 543, BackSignWidth, 52), new(BackSign.X, BackSign.Y), Color.White);
+    }
+
+    const int DeckSignWidth = 213, BackSignWidth = 118;
+    /// <summary>The BACK of kabegami_l. Its place at the bottom is under the tall card, so there it hangs beside the other sign.</summary>
+    static (int X, int Y) BackSign => TallCard is null ? (46, 543) : ((DeckSignWidth + ListPanelWidth + ListShift - BackSignWidth) / 2, 18);
 
     /// <summary>A card, or the back for null, squeezed on its vertical axis.</summary>
     static void DrawTurningCard(Card? card, int x, int y, int width, int height, double scale, double opacity)
@@ -310,7 +340,7 @@ static partial class Game
     /// <summary>The trunk's art, repeated to the right when it is wider than the original's.</summary>
     static void DrawTrunkPanel(int x)
     {
-        BeginLogicalScissor(x, 0, logicalWidth - x, 600);
+        BeginLogicalScissor(x, 0, ListWidth - x, 600);
         DrawKeyed("kabegami\\kaban.bmp", x, 0);
         var art = graphics.CornerKeyedBitmapTexture(DeckArt + "kabegami\\kaban.bmp");
         const int from = 126, piece = 64;
@@ -421,7 +451,7 @@ static partial class Game
     static void DrawTrunkSortMenu()
     {
         const int y = 222;
-        int x = 193 + (logicalWidth - 800) / 2;
+        int x = 193 + (ListWidth - 800) / 2;
         Raylib.DrawTexture(graphics.Texture(DeckArt + "filter_small_e\\w_filter_small.bmp"), x, y, Color.White);
         (TrunkSort Sort, string Art, int X, int Y)[] buttons =
         [

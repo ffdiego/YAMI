@@ -276,3 +276,12 @@ pé para o jogador e volta à posição dele antes de cair. **Não conferido:** 
   `0x10000000` direto. O som saiu das setas na mesa, nos menus e nas janelas, e também do clique nas janelas de posição e de ícones e da desistência de uma escolha.
 - **Botão direito** no original sob Proton: pergunta para onde vai o turno na mesa vazia e não faz nada sobre monstro sem ação, Deck, Cemitério ou Fusion Deck. No App, só uma carta com ação fica com o
   botão; nos outros lugares ele pergunta. É uma diferença proposital.
+
+<a id="e26"></a>
+
+### 28/12/2026 — E26 carta alta nas listas
+
+- Conferido em imagem sob Xvfb: Card List em 1280×720, 1920×1080 e 4:3; Deck Construction em 16:9 e 16:10, com cartas no deck, a janela EXPORT aberta e a BACK acesa; F4 na Card List.
+- O texto da Blue-Eyes Toon Dragon (548 letras em português, um dos mais longos) cabe na carta e se lê em 1080p.
+- As setas do teclado agora guardam o lugar das cartas já com o deslocamento da tela. Testado nas duas telas.
+- Fundo: tijolos e parede das próprias artes `kabegami_l_e.bmp` e `list_bg.bmp`, repetidos ou esticados atrás da carta.

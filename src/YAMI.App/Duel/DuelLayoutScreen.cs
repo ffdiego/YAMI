@@ -139,17 +139,18 @@ static partial class Game
         Raylib.DrawTextureRec(background, new(12, near ? 527 : 0, 46, 38), new(12, place.Number.Y - 1), Color.White);
     }
 
-    /// <summary>The card, or the back of one, as large as fits the place.</summary>
-    static void DrawInspectedCard(CardBounds place, Card? card, float opacity = 1)
+    /// <summary>The card, or the back of one, as large as fits the place; <paramref name="shown"/> is how much of its width shows while it turns.</summary>
+    static void DrawInspectedCard(CardBounds place, Card? card, float opacity = 1, float shown = 1)
     {
         var tint = new Color(255, 255, 255, (int)(255 * opacity));
         void Fit(Texture2D texture, bool upsideDown)
         {
             float scale = Math.Min(place.Width / (float)texture.Width, place.Height / (float)texture.Height);
-            float width = texture.Width * scale, height = texture.Height * scale;
+            float width = texture.Width * scale * shown, height = texture.Height * scale;
             Raylib.DrawTexturePro(texture, new(0, 0, texture.Width, upsideDown ? -texture.Height : texture.Height),
                 new(place.X + (place.Width - width) / 2, place.Y + (place.Height - height) / 2, width, height), Vector2.Zero, 0, tint);
         }
+        if (shown <= 0) return;
         if (card is null) { if (duelTheme.CardBack is Texture2D back) Fit(back, false); return; }
         if (enhanced is not null && enhancedView && place.Height * canvasZoom > CardFaceRenderer.Height)
         {

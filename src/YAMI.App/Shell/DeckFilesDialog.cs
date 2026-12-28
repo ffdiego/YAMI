@@ -24,7 +24,7 @@ static partial class Game
     }
 
     static DeckDialog? deckDialog;
-    static int DeckSignX => 226 + (logicalWidth - 800) / 2;
+    static int DeckSignX => 226 + (ListWidth - 800) / 2;
     const int DeckSignY = 150, DeckListRows = 7, DeckListPitch = 15;
 
     static void OpenDeckFiles(DeckDialogKind kind)
